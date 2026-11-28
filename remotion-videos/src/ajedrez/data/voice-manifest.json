@@ -7,59 +7,59 @@
     },
     "02_intro_b": {
       "file": "02_intro_b.wav",
-      "durationInFrames": 50
+      "durationInFrames": 70
     },
     "03_objetivo_a": {
       "file": "03_objetivo_a.wav",
-      "durationInFrames": 75
+      "durationInFrames": 94
     },
     "04_objetivo_b": {
       "file": "04_objetivo_b.wav",
-      "durationInFrames": 59
+      "durationInFrames": 101
     },
     "05_rey": {
       "file": "05_rey.wav",
-      "durationInFrames": 69
+      "durationInFrames": 87
     },
     "06_dama": {
       "file": "06_dama.wav",
-      "durationInFrames": 67
+      "durationInFrames": 83
     },
     "07_torre": {
       "file": "07_torre.wav",
-      "durationInFrames": 60
+      "durationInFrames": 77
     },
     "08_alfil": {
       "file": "08_alfil.wav",
-      "durationInFrames": 47
+      "durationInFrames": 65
     },
     "09_caballo": {
       "file": "09_caballo.wav",
-      "durationInFrames": 83
+      "durationInFrames": 103
     },
     "10_peon_a": {
       "file": "10_peon_a.wav",
-      "durationInFrames": 88
+      "durationInFrames": 89
     },
     "11_peon_b": {
       "file": "11_peon_b.wav",
-      "durationInFrames": 47
+      "durationInFrames": 43
     },
     "12_jaque": {
       "file": "12_jaque.wav",
-      "durationInFrames": 77
+      "durationInFrames": 95
     },
     "13_jaque_mate": {
       "file": "13_jaque_mate.wav",
-      "durationInFrames": 91
+      "durationInFrames": 99
     },
     "14_enroque": {
       "file": "14_enroque.wav",
-      "durationInFrames": 86
+      "durationInFrames": 104
     },
     "15_promocion": {
       "file": "15_promocion.wav",
-      "durationInFrames": 84
+      "durationInFrames": 113
     },
     "16_partida_intro": {
       "file": "16_partida_intro.wav",
@@ -67,35 +67,35 @@
     },
     "17_e4": {
       "file": "17_e4.wav",
-      "durationInFrames": 34
+      "durationInFrames": 35
     },
     "18_e5": {
       "file": "18_e5.wav",
-      "durationInFrames": 35
+      "durationInFrames": 34
     },
     "19_cf3": {
       "file": "19_cf3.wav",
-      "durationInFrames": 39
+      "durationInFrames": 38
     },
     "20_cc6": {
       "file": "20_cc6.wav",
-      "durationInFrames": 34
+      "durationInFrames": 35
     },
     "21_ac4": {
       "file": "21_ac4.wav",
-      "durationInFrames": 38
+      "durationInFrames": 39
     },
     "22_centro": {
       "file": "22_centro.wav",
-      "durationInFrames": 58
+      "durationInFrames": 55
     },
     "23_final_a": {
       "file": "23_final_a.wav",
-      "durationInFrames": 43
+      "durationInFrames": 37
     },
     "24_final_b": {
       "file": "24_final_b.wav",
-      "durationInFrames": 70
+      "durationInFrames": 72
     }
   }
 }

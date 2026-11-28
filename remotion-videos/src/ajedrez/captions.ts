@@ -1,9 +1,15 @@
 import narration from "./data/narration.json";
 import voiceManifest from "./data/voice-manifest.json";
+import voiceTiming from "./data/voice-timing.json";
 
 const VOICE = voiceManifest.files as Record<
   string,
   { durationInFrames: number }
+>;
+/** Per-line speech segments (frames relative to the line start). */
+const TIMING = voiceTiming.lines as unknown as Record<
+  string,
+  { segments: [number, number][] }
 >;
 
 export type NarrationLine = {
@@ -11,11 +17,18 @@ export type NarrationLine = {
   scene: string;
   start: number;
   end: number;
+  /**
+   * Caption + voice text. Markup:
+   *   *word*  highlighted keyword
+   *   /  //   short / long spoken pause (also a caption break)
+   *   |       caption break only
+   */
   text: string;
+  emocion?: string;
   onScreen?: boolean;
 };
 
-export type CaptionWord = { text: string; em: boolean };
+export type CaptionWord = { text: string; em: boolean; seg: number };
 export type CaptionChunk = {
   lineId: string;
   start: number;
@@ -23,34 +36,16 @@ export type CaptionChunk = {
   words: CaptionWord[];
 };
 
-/** Narration text without caption markup. */
+/** Narration text without caption / pause markup. */
 export const plainText = (text: string) =>
-  text.replace(/\s\|\s/g, " ").replace(/\*/g, "");
+  text.replace(/\s(\|{1}|\/{1,2})\s/g, " ").replace(/\*/g, "");
 
 export const LINES = narration.lines as NarrationLine[];
 
 const MAX_WORDS = 4;
 
-/** Split a narration line into short TikTok-style chunks timed by length. */
-export const chunkLine = (line: NarrationLine): CaptionChunk[] => {
-  const words: CaptionWord[] = [];
-  let em = false;
-  const breaks = new Set<number>();
-  for (const raw of line.text.split(/\s+/)) {
-    if (raw === "|") {
-      breaks.add(words.length);
-      continue;
-    }
-    // A word can open and/or close emphasis: *jaque mate* spans 2 words.
-    const opens =
-      raw.startsWith("*") || raw.startsWith("¡*") || raw.startsWith("¿*");
-    const stars = (raw.match(/\*/g) ?? []).length;
-    const wordEm = em || opens;
-    words.push({ text: raw.replace(/\*/g, ""), em: wordEm });
-    if (stars % 2 === 1) em = !em;
-  }
-
-  // Split into phrases at punctuation, then into balanced chunks of <= MAX_WORDS.
+/** Phrase-aware split of one group into balanced chunks of <= MAX_WORDS. */
+const splitGroup = (words: CaptionWord[]): CaptionWord[][] => {
   const phrases: CaptionWord[][] = [[]];
   words.forEach((w, i) => {
     phrases[phrases.length - 1].push(w);
@@ -69,42 +64,85 @@ export const chunkLine = (line: NarrationLine): CaptionChunk[] => {
       }
     }
   }
+  return phrases.flatMap((p) => {
+    const n = Math.ceil(p.length / MAX_WORDS);
+    const size = Math.ceil(p.length / n);
+    return Array.from({ length: n }, (_, k) =>
+      p.slice(k * size, (k + 1) * size),
+    ).filter((g) => g.length);
+  });
+};
+
+/** Split a narration line into short TikTok-style chunks, timed to the voice. */
+export const chunkLine = (line: NarrationLine): CaptionChunk[] => {
+  const words: CaptionWord[] = [];
+  const breaks = new Set<number>();
+  let em = false;
+  let seg = 0;
+  for (const raw of line.text.split(/\s+/)) {
+    if (raw === "|" || raw === "/" || raw === "//") {
+      breaks.add(words.length);
+      if (raw !== "|") seg++;
+      continue;
+    }
+    // A word can open and/or close emphasis: *jaque mate* spans 2 words.
+    const opens =
+      raw.startsWith("*") || raw.startsWith("¡*") || raw.startsWith("¿*");
+    const stars = (raw.match(/\*/g) ?? []).length;
+    words.push({ text: raw.replace(/\*/g, ""), em: em || opens, seg });
+    if (stars % 2 === 1) em = !em;
+  }
+
   const manual: CaptionWord[][] = [];
   words.forEach((w, i) => {
     if (i === 0 || breaks.has(i)) manual.push([]);
     manual[manual.length - 1].push(w);
   });
-  const groups: CaptionWord[][] = breaks.size
-    ? manual
-    : phrases.flatMap((p) => {
-        const n = Math.ceil(p.length / MAX_WORDS);
-        const size = Math.ceil(p.length / n);
-        return Array.from({ length: n }, (_, k) =>
-          p.slice(k * size, (k + 1) * size),
-        ).filter((g) => g.length);
-      });
-
+  const groups = manual.flatMap(splitGroup);
   const weight = (g: CaptionWord[]) =>
     g.reduce((n, w) => n + w.text.length + 2, 0);
-  const total = groups.reduce((n, g) => n + weight(g), 0);
-  // With a recorded/generated take, spread the chunks over the real speech
-  // and keep the last chunk on screen until the line's end.
-  const spoken = VOICE[line.id]?.durationInFrames;
-  const span = spoken
-    ? Math.min(spoken, line.end - line.start)
-    : line.end - line.start;
-  let t = line.start;
+
+  // Start offset (frames from line start) of every chunk.
+  const timing = TIMING[line.id]?.segments;
+  const starts: number[] = [];
+  let speechEnd: number;
+  if (timing && timing.length === seg + 1) {
+    // Distribute chunks inside the real spoken segments (pauses included).
+    timing.forEach(([a, b], s) => {
+      const inSeg = groups.filter((g) => g[0].seg === s);
+      const tot = inSeg.reduce((n, g) => n + weight(g), 0);
+      let t = a;
+      inSeg.forEach((g) => {
+        starts.push(t);
+        t += (weight(g) / tot) * (b - a);
+      });
+    });
+    speechEnd = timing[timing.length - 1][1];
+  } else {
+    const spoken = VOICE[line.id]?.durationInFrames;
+    const span = spoken
+      ? Math.min(spoken, line.end - line.start)
+      : line.end - line.start;
+    const total = groups.reduce((n, g) => n + weight(g), 0);
+    let t = 0;
+    groups.forEach((g) => {
+      starts.push(t);
+      t += (weight(g) / total) * span;
+    });
+    speechEnd = span;
+  }
+
   return groups.map((g, i) => {
-    const d = (weight(g) / total) * span;
     const isLast = i === groups.length - 1;
-    const chunk = {
+    const end = isLast
+      ? Math.max(line.start + speechEnd, line.end)
+      : line.start + starts[i + 1];
+    return {
       lineId: line.id,
-      start: Math.round(t),
-      end: isLast ? Math.max(Math.round(t + d), line.end) : Math.round(t + d),
+      start: Math.round(line.start + starts[i]),
+      end: Math.round(end),
       words: g,
     };
-    t += d;
-    return chunk;
   });
 };
 

@@ -4,15 +4,15 @@
 
 2
 00:00:02,667 --> 00:00:04,467
-Te lo explico en un minuto.
+Te lo explico… en un minuto.
 
 3
-00:00:05,500 --> 00:00:08,267
+00:00:05,333 --> 00:00:08,100
 El objetivo: dar jaque mate al rey rival.
 
 4
 00:00:08,733 --> 00:00:11,400
-Atacado y sin escape… ¡ganaste!
+Atacado… y sin escape. ¡Ganaste!
 
 5
 00:00:12,200 --> 00:00:14,867
@@ -20,7 +20,7 @@ El rey: una casilla en cualquier dirección.
 
 6
 00:00:15,200 --> 00:00:17,867
-La dama: recta o diagonal, sin límite.
+La dama: recta o diagonal, ¡sin límite!
 
 7
 00:00:18,333 --> 00:00:20,667
@@ -43,15 +43,15 @@ El peón avanza una casilla, o dos en su primera jugada.
 Y captura en diagonal.
 
 12
-00:00:32,200 --> 00:00:35,167
-Jaque: tu rey está atacado y debes salvarlo.
+00:00:32,133 --> 00:00:35,100
+¡Jaque! Tu rey está atacado y debes salvarlo.
 
 13
-00:00:35,533 --> 00:00:39,000
-Jaque mate: atacado y sin salida. ¡Fin de la partida!
+00:00:35,667 --> 00:00:39,133
+¡Jaque mate! Sin salida. ¡Fin de la partida!
 
 14
-00:00:39,333 --> 00:00:42,933
+00:00:39,433 --> 00:00:43,033
 Enroque: el rey da dos pasos y la torre lo cruza.
 
 15
@@ -88,7 +88,7 @@ Alfil c4.
 
 23
 00:01:00,400 --> 00:01:02,200
-Ahora te toca jugar.
+¡Ahora te toca jugar!
 
 24
 00:01:02,400 --> 00:01:04,667

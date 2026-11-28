@@ -6,7 +6,7 @@
  *   npm run ajedrez:voz
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LINES } from "../src/ajedrez/captions";
 import { FPS, TOTAL_FRAMES } from "../src/ajedrez/timeline";
@@ -14,6 +14,7 @@ import { FPS, TOTAL_FRAMES } from "../src/ajedrez/timeline";
 const ROOT = join(__dirname, "..");
 const DIR = join(ROOT, "public", "ajedrez", "audio", "voz");
 const MANIFEST = join(ROOT, "src", "ajedrez", "data", "voice-manifest.json");
+const TIMING = join(ROOT, "src", "ajedrez", "data", "voice-timing.json");
 
 const files = existsSync(DIR) ? readdirSync(DIR) : [];
 const out: Record<string, { file: string; durationInFrames: number }> = {};
@@ -76,3 +77,15 @@ writeFileSync(
 console.log(
   `\n${Object.keys(out).length}/${LINES.length} tomas de voz registradas en ${MANIFEST}`,
 );
+
+// Drop pause timings for takes that were replaced by hand (length changed).
+const timing = JSON.parse(readFileSync(TIMING, "utf8"));
+for (const [id, t] of Object.entries(
+  timing.lines as Record<string, { segments: [number, number][] }>,
+)) {
+  const segs = t.segments;
+  const end = segs[segs.length - 1][1];
+  if (!out[id] || Math.abs(out[id].durationInFrames - end) > 3)
+    delete timing.lines[id];
+}
+writeFileSync(TIMING, JSON.stringify(timing, null, 2) + "\n");

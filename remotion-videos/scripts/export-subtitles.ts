@@ -63,6 +63,8 @@ let md = `# Guion de narración — "Cómo jugar ajedrez desde cero"
 
 Video vertical 1080×1920 · 30 fps · 65 s · español latino.
 
+**Voz actual:** tu propia voz, clonada con FreeVC a partir de tu grabación sobre una base Kokoro (\`scripts/generate_voice.py --clone\`). Las pausas y la emoción de cada frase se marcan en el guion.
+
 **Dirección de voz:** voz joven, clara y cercana, con energía de creador educativo
 (no de locutor de radio). Ritmo ágil pero sin atropellarse; sonríe en "¡ganaste!" y
 en el cierre. Las palabras en **negrita** se enfatizan. Pronuncia las casillas como
@@ -77,7 +79,7 @@ en su ventana ("Duración máx."). Después ejecuta \`npm run ajedrez:voz\` y vu
 for (const [key, title] of Object.entries(SCENE_TITLES)) {
   const sc = SCENES[key as keyof typeof SCENES];
   md += `## ${title} (${sec(sc.from)}–${sec(sc.from + sc.dur)} s)\n\n`;
-  md += `| Archivo | Inicio | Duración máx. | Texto |\n|---|---|---|---|\n`;
+  md += `| Archivo | Inicio | Duración máx. | Emoción | Texto |\n|---|---|---|---|---|\n`;
   const lines = LINES.filter((l) => l.scene === key);
   for (const l of lines) {
     const next = LINES[LINES.indexOf(l) + 1];
@@ -85,8 +87,10 @@ for (const [key, title] of Object.entries(SCENE_TITLES)) {
       (next ? next.start : SCENES.final.from + SCENES.final.dur) - l.start;
     const text = l.text
       .replace(/\s\|\s/g, " ")
+      .replace(/\s\/\/\s/g, " _(pausa larga)_ ")
+      .replace(/\s\/\s/g, " _(pausa)_ ")
       .replace(/\*([^*]+)\*/g, "**$1**");
-    md += `| \`${l.id}\` | ${sec(l.start)} s | ${sec(max)} s | ${text} |\n`;
+    md += `| \`${l.id}\` | ${sec(l.start)} s | ${sec(max)} s | ${l.emocion ?? ""} | ${text} |\n`;
   }
   md += "\n";
 }

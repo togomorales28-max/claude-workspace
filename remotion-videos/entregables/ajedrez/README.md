@@ -52,29 +52,32 @@ Si Remotion no puede descargar su navegador (red restringida), indícale uno loc
 
 ## Narración (voz)
 
-La voz está generada con **Kokoro**, un sistema de texto a voz neuronal, gratuito y de código abierto (licencia Apache-2.0). Sus archivos de modelo se publican en GitHub: [thewh1teagle/kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx).
+La narración usa **tu propia voz**, clonada a partir de tu grabación de unos 5 s, con dos herramientas libres y gratuitas cuyos modelos están publicados en GitHub:
 
-- La voz es `em_alex`, masculina y juvenil. Otras opciones: `ef_dora` (femenina) y `em_santa` (masculina, más grave).
-- El acento es latinoamericano: la pronunciación se genera con la variante `es-419` de espeak-ng, que usa *seseo* (s en lugar de θ) y *yeísmo* (y en lugar de ll).
-- Las casillas se leen en voz alta ("e cuatro", "efe tres", "ce seis").
-- Cada toma se ajusta a su tiempo (solo `10_peon_a` se aceleró, a 1,23×) y se normaliza.
-- Los subtítulos se sincronizan con la duración real de cada toma.
-- La música baja unos 11 dB mientras habla la voz. Así la voz queda unos 9 dB por encima de la música y los efectos.
+1. **Kokoro** (Apache-2.0, [thewh1teagle/kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)) genera cada frase en español latino (`es-419`: seseo y yeísmo) con la voz base `em_alex`.
+2. **FreeVC** (MIT, publicado en [coqui-ai/TTS](https://github.com/coqui-ai/TTS)) transfiere el timbre de tu grabación a esa narración.
 
-Para regenerarla (por ejemplo, con otra voz o tras cambiar el guion):
+**Emoción y pausas.** Están marcadas en `src/ajedrez/data/narration.json`:
+- ` / ` marca una pausa corta y ` // ` una pausa larga.
+- El campo `emocion` elige el tono de cada frase: `pregunta`, `cercano`, `explicacion`, `entusiasmo`, `suspenso` o `tension`. Cada tono ajusta el ritmo, la altura y la intensidad.
+- Las exclamaciones reciben más energía y los puntos suspensivos, más calma.
+- Los subtítulos aparecen sincronizados con cada pausa.
+
+**Parecido con tu voz.** Lo medí con el codificador de hablantes de FreeVC: la voz base tenía una similitud de 0,49 con tu grabación y la narración completa llega a 0,76. El tono medio queda en unos 180 Hz, frente a los 177 Hz de tu grabación. Con una grabación más larga (30–60 s, leyendo con naturalidad y sin ruido) el parecido mejora.
+
+Para regenerarla:
 
 ```bash
-pip install kokoro-onnx soundfile
-python3 scripts/generate_voice.py --voice ef_dora   # descarga el modelo (~350 MB) la primera vez
-npm run ajedrez:voz                                  # registra las tomas
-npm run ajedrez:render
+python3 -m venv .venv-vc && .venv-vc/bin/pip install torch torchaudio "coqui-tts[codec]" kokoro-onnx soundfile librosa
+.venv-vc/bin/python scripts/generate_voice.py --clone ruta/a/tu-grabacion.wav   # modelos desde GitHub la primera vez
+npm run ajedrez:voz && npm run ajedrez:render
 ```
 
-Para usar una voz grabada por una persona, reemplaza los archivos de `public/ajedrez/audio/voz/` (mismos nombres, en .wav, .mp3 o .m4a) y ejecuta `npm run ajedrez:voz`.
+Sin `--clone`, el script genera la voz de Kokoro tal cual (`--voice em_alex | ef_dora | em_santa`). Para usar una grabación real, reemplaza los archivos de `public/ajedrez/audio/voz/` con los mismos nombres y ejecuta `npm run ajedrez:voz`.
 
 ## Recursos y licencias
 
 - **Piezas, tablero y animaciones:** dibujados en SVG para este proyecto. Son originales.
-- **Voz:** Kokoro (Apache-2.0), generada localmente.
+- **Voz:** tu voz, clonada con Kokoro (Apache-2.0) + FreeVC (MIT), todo generado localmente. Tu grabación original no se sube al repositorio.
 - **Música y efectos:** sintetizados con `scripts/generate_audio.py`, sin muestras de terceros, así que no tienen derechos de autor de terceros.
 - **Tipografías:** Montserrat y Playfair Display, ambas con licencia SIL Open Font License (ver `public/ajedrez/fonts/`).
