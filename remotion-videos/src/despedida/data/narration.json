@@ -1,0 +1,96 @@
+{
+  "fps": 30,
+  "note": "Frames are absolute (30 fps, 60 s = 1800). Markup: *word* = golden keyword; ' / ' short pause, ' // ' long pause (both also break subtitles); ' | ' subtitle break only. emocion = delivery preset used by scripts/generate_voice.py. display: center = large text in the middle of the frame, lower = subtitle under the image, none = shown as a visual (names).",
+  "lines": [
+    {
+      "id": "01_huella",
+      "scene": "intro",
+      "start": 40,
+      "end": 228,
+      "emocion": "nostalgia",
+      "display": "center",
+      "text": "Hay personas que llegan a nuestra vida… // y dejan una *huella* // que el tiempo no puede borrar."
+    },
+    {
+      "id": "02_recuerdos",
+      "scene": "recuerdos",
+      "start": 268,
+      "end": 588,
+      "emocion": "calido",
+      "display": "lower",
+      "text": "Cada *momento compartido* / se convierte en un *recuerdo* // que siempre llevaremos con nosotros."
+    },
+    {
+      "id": "03_ruben",
+      "scene": "nombres",
+      "start": 622,
+      "end": 680,
+      "emocion": "emotivo",
+      "display": "none",
+      "text": "Rubén."
+    },
+    {
+      "id": "04_katy",
+      "scene": "nombres",
+      "start": 702,
+      "end": 760,
+      "emocion": "emotivo",
+      "display": "none",
+      "text": "Katy."
+    },
+    {
+      "id": "05_para_ustedes",
+      "scene": "nombres",
+      "start": 778,
+      "end": 950,
+      "emocion": "calido",
+      "display": "lower",
+      "text": "Esta despedida es *para ustedes*. // *Gracias* por formar parte / de tantos *momentos especiales*."
+    },
+    {
+      "id": "06_caminos",
+      "scene": "mensaje",
+      "start": 968,
+      "end": 1212,
+      "emocion": "calido",
+      "display": "lower",
+      "text": "Aunque los *caminos* a veces nos lleven | por diferentes lugares, / eso no significa / que los *buenos recuerdos* desaparezcan."
+    },
+    {
+      "id": "07_deseamos",
+      "scene": "mensaje",
+      "start": 1218,
+      "end": 1314,
+      "emocion": "esperanza",
+      "display": "lower",
+      "text": "Les deseamos *lo mejor* / en todo lo que venga."
+    },
+    {
+      "id": "08_aprecian",
+      "scene": "mensaje",
+      "start": 1322,
+      "end": 1438,
+      "emocion": "emotivo",
+      "display": "lower",
+      "text": "Nunca olviden / que aquí dejan personas / que los *aprecian mucho*."
+    },
+    {
+      "id": "09_hasta_pronto",
+      "scene": "final",
+      "start": 1500,
+      "end": 1628,
+      "emocion": "emotivo",
+      "display": "center",
+      "text": "No es un adiós para olvidar… // es un *hasta pronto* para recordar."
+    },
+    {
+      "id": "10_gracias",
+      "scene": "final",
+      "start": 1650,
+      "end": 1760,
+      "emocion": "emotivo",
+      "display": "center",
+      "text": "*Gracias por todo*. // Los vamos a *extrañar*."
+    }
+  ]
+}
