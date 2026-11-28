@@ -54,7 +54,7 @@ export async function callFunction(name: string, body: unknown, init: RequestIni
 }
 
 export const demoId = async () => {
-  const { data } = await admin.from('restaurants').select('id').eq('slug', 'casa-brasa').single();
+  const { data } = await admin.from('restaurants').select('id').eq('slug', 'burguer-steak').single();
   return data!.id as string;
 };
 

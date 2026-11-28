@@ -9,12 +9,12 @@ let agua: Awaited<ReturnType<typeof product>>;
 beforeAll(async () => {
   rid = await demoId();
   await openAllDay(rid);
-  burger = await product(rid, 'Brasa clásica');
-  agua = await product(rid, 'Agua fresca');
+  burger = await product(rid, 'Clásica Steak');
+  agua = await product(rid, 'Limonada');
 });
 
 const order = (over: Record<string, unknown> = {}) => ({
-  restaurant_slug: 'casa-brasa',
+  restaurant_slug: 'burguer-steak',
   idempotency_key: randomUUID(),
   fulfillment: 'pickup',
   payment_method: 'transfer',
@@ -30,15 +30,15 @@ describe('create-order', () => {
   it('crea el pedido con precios del servidor', async () => {
     const r = await callFunction('create-order', order());
     expect(r.status).toBe(201);
-    // (149 + 45 + 20) × 2 + 35 = 463
-    expect(r.body.total).toBe(46300);
+    // (149 + 45 + 20) × 2 + 45 = 473
+    expect(r.body.total).toBe(47300);
     expect(r.body.order_number).toBeGreaterThan(1000);
 
     const { data: o } = await admin.from('orders').select('*, order_items(*, order_item_options(*)), payments(*)').eq('public_token', r.body.public_token).single();
-    expect(o.subtotal).toBe(46300);
+    expect(o.subtotal).toBe(47300);
     expect(o.status).toBe('received');
     expect(o.payment_status).toBe('pending');
-    const item = o.order_items.find((i: { product_name: string }) => i.product_name === 'Brasa clásica');
+    const item = o.order_items.find((i: { product_name: string }) => i.product_name === 'Clásica Steak');
     expect(item.unit_price).toBe(21400);
     expect(item.order_item_options.map((x: { value_name: string }) => x.value_name)).toContain('Doble carne');
     const pay = Array.isArray(o.payments) ? o.payments[0] : o.payments;
@@ -50,7 +50,7 @@ describe('create-order', () => {
     (body.items as Array<Record<string, unknown>>)[0]!.unit_price = 1;
     Object.assign(body, { total: 1, subtotal: 1 });
     const r = await callFunction('create-order', body);
-    expect(r.body.total).toBe(46300);
+    expect(r.body.total).toBe(47300);
   });
 
   it('es idempotente: un reintento no duplica el pedido', async () => {
@@ -69,8 +69,8 @@ describe('create-order', () => {
       address: { street: 'Calle 1 #23', neighborhood: 'Centro', references: 'Portón negro' },
     }));
     expect(r.status).toBe(201);
-    // subtotal 463 ≥ 400 → envío gratis; 10 % con tope de $50 → -46.30
-    expect(r.body.total).toBe(46300 - 4630);
+    // subtotal 473 ≥ 400 → envío gratis; 10 % con tope de $50 → -47.30
+    expect(r.body.total).toBe(47300 - 4730);
   });
 
   it.each([
