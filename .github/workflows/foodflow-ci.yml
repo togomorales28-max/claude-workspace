@@ -1,0 +1,35 @@
+name: FoodFlow CI
+
+on:
+  push:
+    paths: ['foodflow/**', '.github/workflows/foodflow-ci.yml']
+  pull_request:
+    paths: ['foodflow/**', '.github/workflows/foodflow-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: foodflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: foodflow/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npx vite build
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Lógica compartida compila en Deno (Edge Functions)
+        working-directory: foodflow/supabase/functions
+        run: deno check _shared/domain/index.ts

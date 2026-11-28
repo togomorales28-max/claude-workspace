@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/*
+ * Dos identidades visuales sobre los mismos tokens semánticos:
+ *  - .theme-store  → tienda del restaurante: cálida, editorial, el color lo pone el restaurante (--brand).
+ *  - .theme-admin  → panel FoodFlow: neutra, densa, precisa. Acento lima solo para estados "en vivo".
+ * Los componentes usan los tokens (bg-surface, text-ink…) y funcionan en ambas.
+ */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-signal: var(--signal);
+
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-heading);
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --radius-control: var(--r-control);
+  --radius-panel: var(--r-panel);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  --success: #15803d;
+  --success-soft: #e8f5ec;
+  --warning: #b45309;
+  --warning-soft: #fdf3e3;
+  --danger: #c0262d;
+  --danger-soft: #fcecec;
+  --signal: #d4f53c;
+}
+
+.theme-store {
+  --canvas: #faf8f5;
+  --surface: #ffffff;
+  --sunken: #f3efe9;
+  --ink: #1c1a17;
+  --ink-2: #57524b;
+  --ink-3: #8c857b;
+  --line: #ebe6df;
+  --line-strong: #d9d2c8;
+  /* El restaurante sobrescribe --brand desde su configuración. */
+  --brand: #b4381f;
+  --brand-ink: #ffffff;
+  --brand-soft: color-mix(in oklab, var(--brand) 10%, white);
+  --font-ui: 'Onest Variable', system-ui, sans-serif;
+  --font-heading: 'Newsreader Variable', Georgia, serif;
+  --r-control: 12px;
+  --r-panel: 20px;
+}
+
+.theme-admin {
+  --canvas: #f6f6f5;
+  --surface: #ffffff;
+  --sunken: #efefed;
+  --ink: #111110;
+  --ink-2: #52524e;
+  --ink-3: #8b8b86;
+  --line: #e6e6e3;
+  --line-strong: #d3d3cf;
+  --brand: #111110;
+  --brand-ink: #ffffff;
+  --brand-soft: #efefed;
+  --font-ui: 'Geist Variable', system-ui, sans-serif;
+  --font-heading: 'Geist Variable', system-ui, sans-serif;
+  --r-control: 8px;
+  --r-panel: 12px;
+}
+
+@layer base {
+  /* Cada tema aplica su tipografía y color base a todo su árbol. */
+  .theme-store, .theme-admin {
+    font-family: var(--font-ui);
+    color: var(--ink);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--canvas, #faf8f5);
+    color: var(--ink, #1c1a17);
+    font-family: var(--font-ui, system-ui, sans-serif);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  button, [role='button'] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled { cursor: not-allowed; }
+  /* Evita el zoom de iOS al enfocar campos. */
+  input, select, textarea { font-size: max(16px, 1em); }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
