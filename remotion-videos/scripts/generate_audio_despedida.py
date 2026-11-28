@@ -232,7 +232,7 @@ def build_ambience():
     t = t_axis(DUR)
     noise = rng.standard_normal((2, len(t)))
     air = np.stack([lp(hp(noise[c], 200), 1200) for c in range(2)], axis=1)
-    lfo = 0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t + np.array([[0], [1.3]]).T)
+    lfo = 0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t[:, None] + np.array([0.0, 1.3])[None, :])
     air *= lfo
     save(ROOT / "sfx" / "ambiente.wav", air, -6)
 

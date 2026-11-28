@@ -37,7 +37,10 @@
     "ajedrez:subtitulos": "tsx scripts/export-subtitles.ts",
     "ajedrez:voz": "tsx scripts/sync-voice.ts",
     "ajedrez:render": "remotion render AjedrezTikTok out/ajedrez-tiktok.mp4 --codec=h264 --crf=18 --audio-bitrate=192k",
-    "ajedrez:render-sin-subtitulos": "remotion render AjedrezTikTok out/ajedrez-tiktok-sin-subtitulos.mp4 --codec=h264 --crf=18 --audio-bitrate=192k --props=./src/ajedrez/data/props-sin-subtitulos.json"
+    "ajedrez:render-sin-subtitulos": "remotion render AjedrezTikTok out/ajedrez-tiktok-sin-subtitulos.mp4 --codec=h264 --crf=18 --audio-bitrate=192k --props=./src/ajedrez/data/props-sin-subtitulos.json",
+    "despedida:audio": "python3 scripts/generate_audio_despedida.py",
+    "despedida:subtitulos": "tsx scripts/export-despedida.ts",
+    "despedida:render": "remotion render DespedidaRubenKaty out/despedida-ruben-katy.mp4 --codec=h264 --crf=17 --audio-bitrate=256k"
   },
   "allowScripts": {
     "esbuild": false

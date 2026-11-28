@@ -3,6 +3,7 @@ import { MyComposition } from "./Composition";
 import { HelloWorld } from "./HelloWorld";
 import { AjedrezTikTok } from "./ajedrez/AjedrezTikTok";
 import { PieceSheet } from "./ajedrez/PieceSheet";
+import { Despedida } from "./despedida/Despedida";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -24,6 +25,16 @@ export const RemotionRoot: React.FC = () => {
           fps={30}
           width={2200}
           height={800}
+        />
+      </Folder>
+      <Folder name="Despedida">
+        <Composition
+          id="DespedidaRubenKaty"
+          component={Despedida}
+          durationInFrames={1800}
+          fps={30}
+          width={1080}
+          height={1920}
         />
       </Folder>
       <Folder name="Ejemplos">
