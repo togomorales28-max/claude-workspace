@@ -1,4 +1,4 @@
-import type { FulfillmentType, OrderStatus, PaymentMethod } from './types.ts';
+import type { FulfillmentType, OrderStatus } from './types.ts';
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   received: 'Recibido',
@@ -59,13 +59,4 @@ export function canTransition(from: OrderStatus, to: OrderStatus, fulfillment: F
   if (isTerminal(from)) return false;
   if (to === 'cancelled') return true;
   return nextStatus(from, fulfillment) === to;
-}
-
-/**
- * Regla de cobro: un pedido con pago en línea solo puede pasar de "Recibido"
- * cuando el pago está aprobado (confirmado por webhook). Efectivo y terminal
- * se cobran al entregar.
- */
-export function requiresApprovedPayment(method: PaymentMethod, to: OrderStatus): boolean {
-  return method === 'mercado_pago' && to !== 'cancelled';
 }

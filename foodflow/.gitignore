@@ -10,3 +10,4 @@ supabase/functions/.env
 test-results
 playwright-report
 supabase/functions/deno.lock
+supabase/functions/.local

@@ -26,10 +26,11 @@ export const FULFILLMENT_TYPES = ['pickup', 'delivery'] as const;
 export type FulfillmentType = (typeof FULFILLMENT_TYPES)[number];
 
 /**
- * mercado_pago: pago en línea (Checkout Pro). Solo se marca pagado por webhook.
- * cash / card_on_delivery: se cobra al entregar; el restaurante lo confirma.
+ * Métodos de pago. Hoy solo transferencia bancaria (SPEI): el cliente transfiere
+ * a la cuenta del restaurante, sube su comprobante y el restaurante confirma el
+ * pago en su panel. Agregar un método = agregar un valor aquí y al enum de Postgres.
  */
-export const PAYMENT_METHODS = ['mercado_pago', 'cash', 'card_on_delivery'] as const;
+export const PAYMENT_METHODS = ['transfer'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 /** Define cómo se presenta un grupo de opciones en la tienda. */
@@ -113,4 +114,14 @@ export interface OpeningHours {
   opens_at: string;
   /** "HH:MM". Si es <= opens_at, el turno cruza la medianoche. */
   closes_at: string;
+}
+
+/** Cuenta a la que el cliente transfiere (la configura cada restaurante). */
+export interface BankAccount {
+  bank_name: string;
+  account_holder: string;
+  /** CLABE interbancaria de 18 dígitos. */
+  clabe: string;
+  /** Instrucciones adicionales opcionales ("Envía tu comprobante…"). */
+  instructions?: string | null;
 }

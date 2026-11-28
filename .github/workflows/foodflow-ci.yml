@@ -30,6 +30,35 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Lógica compartida compila en Deno (Edge Functions)
+      - name: Edge Functions compilan en Deno
         working-directory: foodflow/supabase/functions
-        run: deno check _shared/domain/index.ts
+        run: deno check _shared/domain/index.ts create-order/index.ts payment-proof/index.ts
+
+  database:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: foodflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: foodflow/package-lock.json
+      - run: npm ci
+      - name: Supabase local (migraciones + seed)
+        run: npm run db:start
+      - name: Edge Functions
+        run: |
+          npx supabase functions serve > functions.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/create-order -H 'content-type: application/json' -d '{}')
+            [ "$code" = "400" ] && break
+            sleep 2
+          done
+      - name: Pruebas de integración (pedidos, RLS, roles, Storage)
+        run: npm run test:db
+      - name: Registro de funciones
+        if: failure()
+        run: cat functions.log

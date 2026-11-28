@@ -8,6 +8,22 @@ import { FULFILLMENT_TYPES, PAYMENT_METHODS } from './types.ts';
 import { MAX_LINES, MAX_QUANTITY_PER_LINE } from './pricing.ts';
 import { SLUG_PATTERN } from './slug.ts';
 
+// Mensajes por defecto en español (los específicos se definen en cada campo).
+z.setErrorMap((issue, ctx) => {
+  switch (issue.code) {
+    case z.ZodIssueCode.invalid_type:
+      return { message: issue.received === 'undefined' ? 'Este dato es obligatorio.' : 'Dato inválido.' };
+    case z.ZodIssueCode.too_big:
+      return { message: issue.type === 'string' ? `Máximo ${issue.maximum} caracteres.` : 'Valor demasiado grande.' };
+    case z.ZodIssueCode.too_small:
+      return { message: issue.type === 'string' ? `Mínimo ${issue.minimum} caracteres.` : 'Valor demasiado pequeño.' };
+    case z.ZodIssueCode.invalid_enum_value:
+      return { message: 'Opción no válida.' };
+    default:
+      return { message: ctx.defaultError };
+  }
+});
+
 const text = (max: number) => z.string().trim().max(max);
 
 /** Acepta "55 1234 5678", "+52 55-1234-5678", etc. Devuelve solo dígitos. */

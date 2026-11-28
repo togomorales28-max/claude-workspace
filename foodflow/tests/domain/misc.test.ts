@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatMoney, parseMoney } from '@shared/money.ts';
-import { canTransition, nextStatus, requiresApprovedPayment } from '@shared/orderStatus.ts';
-import { mapMercadoPagoStatus, shouldApplyPaymentStatus } from '@shared/payments.ts';
+import { canTransition, nextStatus } from '@shared/orderStatus.ts';
+import { blockedByPayment, canChangePaymentStatus, formatClabe, isValidClabe, transferReference } from '@shared/payments.ts';
 import { isValidSlug, slugify } from '@shared/slug.ts';
 import { checkoutRequestSchema } from '@shared/schemas.ts';
 import { uuid } from './fixtures';
@@ -35,25 +35,32 @@ describe('estados del pedido', () => {
     expect(canTransition('delivered', 'cancelled', 'delivery')).toBe(false);
     expect(canTransition('cancelled', 'accepted', 'delivery')).toBe(false);
   });
-  it('el pago en línea debe estar aprobado para avanzar', () => {
-    expect(requiresApprovedPayment('mercado_pago', 'accepted')).toBe(true);
-    expect(requiresApprovedPayment('mercado_pago', 'cancelled')).toBe(false);
-    expect(requiresApprovedPayment('cash', 'accepted')).toBe(false);
-  });
 });
 
-describe('pagos', () => {
-  it.each([
-    ['approved', 'approved'], ['in_process', 'pending'], ['authorized', 'pending'], ['rejected', 'rejected'],
-    ['cancelled', 'cancelled'], ['refunded', 'refunded'], ['charged_back', 'refunded'], ['algo_nuevo', 'pending'],
-  ] as const)('MP %s → %s', (mp, ours) => {
-    expect(mapMercadoPagoStatus(mp)).toBe(ours);
+describe('pagos por transferencia', () => {
+  it('se puede aceptar sin pago, pero no preparar', () => {
+    expect(blockedByPayment('accepted', 'pending')).toBe(false);
+    expect(blockedByPayment('preparing', 'pending')).toBe(true);
+    expect(blockedByPayment('preparing', 'approved')).toBe(false);
+    expect(blockedByPayment('cancelled', 'pending')).toBe(false);
   });
-  it('un webhook atrasado no regresa un pago aprobado a pendiente', () => {
-    expect(shouldApplyPaymentStatus('approved', 'pending')).toBe(false);
-    expect(shouldApplyPaymentStatus('approved', 'refunded')).toBe(true);
-    expect(shouldApplyPaymentStatus('pending', 'approved')).toBe(true);
-    expect(shouldApplyPaymentStatus('rejected', 'approved')).toBe(true);
+  it('flujo de estados del pago', () => {
+    expect(canChangePaymentStatus('pending', 'approved')).toBe(true);
+    expect(canChangePaymentStatus('rejected', 'pending')).toBe(true);
+    expect(canChangePaymentStatus('approved', 'pending')).toBe(false);
+    expect(canChangePaymentStatus('approved', 'refunded')).toBe(true);
+    expect(canChangePaymentStatus('refunded', 'approved')).toBe(false);
+  });
+  it('valida el dígito verificador de la CLABE', () => {
+    expect(isValidClabe('002180012345678906')).toBe(true);
+    expect(isValidClabe('012 180 00118359719 8')).toBe(true);
+    expect(isValidClabe('002180012345678907')).toBe(false);
+    expect(isValidClabe('00218001234567890')).toBe(false);
+    expect(isValidClabe('abc')).toBe(false);
+  });
+  it('formatea CLABE y concepto', () => {
+    expect(formatClabe('002180012345678906')).toBe('002 180 01234567890 6');
+    expect(transferReference(1042)).toBe('PEDIDO 1042');
   });
 });
 
@@ -75,7 +82,7 @@ describe('checkoutRequestSchema', () => {
     idempotency_key: uuid(77),
     items: [{ product_id: uuid(1), quantity: 1, option_value_ids: [] }],
     fulfillment: 'pickup',
-    payment_method: 'cash',
+    payment_method: 'transfer',
     customer: { name: 'Ana', phone: '+52 55 1234 5678' },
   };
   it('acepta un pedido válido y normaliza el teléfono y el cupón', () => {
