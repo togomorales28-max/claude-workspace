@@ -8,7 +8,7 @@
  */
 import { adminClient } from '../_shared/admin.ts';
 import { fail, json, preflight } from '../_shared/http.ts';
-import { PROOF_MAX_BYTES } from '../_shared/domain/index.ts';
+import { PROOF_MAX_BYTES } from '../_shared/domain/payments.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

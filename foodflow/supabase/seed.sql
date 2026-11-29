@@ -30,6 +30,10 @@ values (pg_temp.id('restaurant'), 'burger-steak', 'Burger Steak',
   'America/Hermosillo',
   true, false, 0, 0, 25, 45);
 
+-- Logo y fotos recortados del catálogo de WhatsApp del restaurante (public/demo/burger-steak).
+-- En producción el restaurante sube sus fotos desde el panel (bucket menu-images).
+update public.restaurants set logo_url = '/demo/burger-steak/logo.webp' where id = pg_temp.id('restaurant');
+
 insert into public.subscriptions (restaurant_id, plan_id, status, current_period_end)
 values (pg_temp.id('restaurant'), 'pro', 'trialing', current_date + 30);
 
@@ -124,3 +128,10 @@ from (values
   ('o-kids-plato', 'Hamburguesa', true, 1), ('o-kids-plato', 'Boneless naturales', false, 2),
   ('o-malteada-sabor', 'Fresa', true, 1), ('o-malteada-sabor', 'Vainilla', false, 2), ('o-malteada-sabor', 'Chocolate', false, 3)
 ) v(opt, n, def, o);
+
+update public.products p set image_url = '/demo/burger-steak/' || v.file || '.webp'
+from (values ('p-house','house-sampler'), ('p-gula','gula'), ('p-club','club-sandwich'), ('p-cowboy','cowboy'),
+  ('p-kids','cajita-kids'), ('p-malteada','malteada'), ('p-papas-esp','papas-especiales'), ('p-flamin','papas-flamin-hot'),
+  ('p-megacombo','mega-combo'), ('p-pareja','combo-pareja'), ('p-familiar','combo-familiar'),
+  ('p-supercombo','super-combo'), ('p-ens-boneless','ensalada-boneless')) v(k, file)
+where p.id = pg_temp.id(v.k);
