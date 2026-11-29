@@ -7,6 +7,8 @@ const read = (v: string | undefined) => (v ?? '').trim();
 export const env = {
   supabaseUrl: read(import.meta.env.VITE_SUPABASE_URL),
   supabaseAnonKey: read(import.meta.env.VITE_SUPABASE_ANON_KEY),
+  /** Opcional: otra URL base para las Edge Functions (desarrollo). Por defecto, <SUPABASE_URL>/functions/v1. */
+  functionsUrl: read(import.meta.env.VITE_FUNCTIONS_URL).replace(/\/$/, ''),
   publicSiteUrl: read(import.meta.env.VITE_PUBLIC_SITE_URL).replace(/\/$/, '') || (typeof window !== 'undefined' ? window.location.origin : ''),
 } as const;
 
