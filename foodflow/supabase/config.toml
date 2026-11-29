@@ -423,3 +423,7 @@ verify_jwt = false
 
 [functions.payment-proof]
 verify_jwt = false
+
+# Valida el token del usuario dentro de la función (compatible con llaves nuevas).
+[functions.manage-users]
+verify_jwt = false
