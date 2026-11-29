@@ -59,7 +59,7 @@ export function Sheet({ open, onClose, title, variant = 'bottom', children, foot
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="presentation">
+    <div className={cn('fixed inset-0 z-50 flex', variant === 'side' ? 'items-stretch justify-end' : 'items-end justify-center sm:items-center')} role="presentation">
       <div className="ff-fade absolute inset-0 bg-black/45" onClick={onClose} aria-hidden />
       <div
         ref={panel}
@@ -71,7 +71,7 @@ export function Sheet({ open, onClose, title, variant = 'bottom', children, foot
           'relative flex max-h-[92dvh] w-full flex-col bg-surface text-ink shadow-2xl outline-none',
           variant === 'bottom'
             ? 'ff-sheet rounded-t-[24px] sm:max-w-lg sm:rounded-panel'
-            : 'ff-side ml-auto h-dvh max-h-dvh max-w-xl sm:h-dvh',
+            : 'ff-side h-dvh max-h-dvh max-w-xl',
           className,
         )}
       >
