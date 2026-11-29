@@ -1,9 +1,11 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- FoodFlow · Datos iniciales
 --  · Planes (precios y límites editables desde el panel CraftCode).
---  · Restaurante "Burguer Steak" (/r/burguer-steak) con menú de ejemplo.
---    Teléfono, dirección, menú real, precios y cuenta bancaria los captura el
---    restaurante desde su panel (los de aquí son de ejemplo).
+--  · Restaurante "Burger Steak", Nogales, Sonora (/r/burger-steak).
+--    Teléfono, dirección y horario: fuentes públicas (Facebook, TikTok,
+--    Restaurant Guru), pendientes de confirmar con el restaurante.
+--    Productos y PRECIOS son de ejemplo: no se encontró la carta publicada.
+--    La cuenta bancaria es ficticia; el restaurante captura la real en su panel.
 -- IDs deterministas (md5 → uuid) para que el seed sea reproducible.
 -- Los usuarios se crean con: npm run user:create (ver README).
 -- ════════════════════════════════════════════════════════════════════════
@@ -17,12 +19,16 @@ on conflict (id) do nothing;
 create function pg_temp.id(k text) returns uuid language sql immutable as $$ select md5('foodflow-demo:' || k)::uuid $$;
 
 -- ─── Restaurante ────────────────────────────────────────────────────────
-insert into public.restaurants (id, slug, name, description, brand_color,
-  pickup_enabled, delivery_enabled, delivery_fee, free_delivery_from, min_order_amount,
-  prep_time_minutes, delivery_time_minutes)
-values (pg_temp.id('restaurant'), 'burguer-steak', 'Burguer Steak',
-  'Hamburguesas y cortes a la parrilla.',
-  '#b4381f', true, true, 3500, 40000, 10000, 25, 45);
+insert into public.restaurants (id, slug, name, description, brand_color, phone, whatsapp,
+  address_line, city, timezone, pickup_enabled, delivery_enabled, delivery_fee, free_delivery_from,
+  min_order_amount, prep_time_minutes, delivery_time_minutes)
+values (pg_temp.id('restaurant'), 'burger-steak', 'Burger Steak',
+  'Hamburguesas, alitas, boneless y cortes en Nogales, Sonora.',
+  '#b4381f', '6311686022', '6311686022',
+  'Plaza San Miguel, locales 1 y 2, Col. San Miguel', 'Nogales, Sonora',
+  -- Sonora no cambia de horario en verano (UTC−7 todo el año).
+  'America/Hermosillo',
+  true, true, 3500, 40000, 10000, 25, 45);
 
 insert into public.subscriptions (restaurant_id, plan_id, status, current_period_end)
 values (pg_temp.id('restaurant'), 'pro', 'trialing', current_date + 30);
@@ -33,22 +39,22 @@ insert into public.restaurant_bank_accounts (restaurant_id, bank_name, account_h
 values (pg_temp.id('restaurant'), 'Banco de demostración', 'CUENTA DE DEMOSTRACION', '999180000000000002',
   'Cuenta de demostración: no realices transferencias reales.');
 
--- Horario de ejemplo: lunes a jueves 13–23 h; viernes y sábado hasta la 1 a. m.; domingo 13–21 h.
+-- Martes a domingo 11:15–20:00; lunes cerrado (según Restaurant Guru; por confirmar).
 insert into public.restaurant_hours (restaurant_id, weekday, opens_at, closes_at)
-select pg_temp.id('restaurant'), d, '13:00',
-  case when d in (5, 6) then '01:00'::time when d = 0 then '21:00'::time else '23:00'::time end
-from generate_series(0, 6) d;
+select pg_temp.id('restaurant'), d, '11:15', '20:00'
+from unnest(array[0, 2, 3, 4, 5, 6]) d;
 
 insert into public.coupons (restaurant_id, code, type, value, min_subtotal, max_discount)
 values (pg_temp.id('restaurant'), 'BIENVENIDA', 'percent', 10, 15000, 5000);
 
 -- ─── Categorías ─────────────────────────────────────────────────────────
 insert into public.categories (id, restaurant_id, name, sort_order) values
-  (pg_temp.id('c-burgers'), pg_temp.id('restaurant'), 'Hamburguesas',     1),
-  (pg_temp.id('c-cortes'),  pg_temp.id('restaurant'), 'Cortes',           2),
-  (pg_temp.id('c-sides'),   pg_temp.id('restaurant'), 'Para acompañar',   3),
-  (pg_temp.id('c-bebidas'), pg_temp.id('restaurant'), 'Bebidas',          4),
-  (pg_temp.id('c-postres'), pg_temp.id('restaurant'), 'Postres',          5);
+  (pg_temp.id('c-burgers'), pg_temp.id('restaurant'), 'Hamburguesas',      1),
+  (pg_temp.id('c-alitas'),  pg_temp.id('restaurant'), 'Alitas y boneless', 2),
+  (pg_temp.id('c-cortes'),  pg_temp.id('restaurant'), 'Cortes',            3),
+  (pg_temp.id('c-sides'),   pg_temp.id('restaurant'), 'Para acompañar',    4),
+  (pg_temp.id('c-bebidas'), pg_temp.id('restaurant'), 'Bebidas',           5),
+  (pg_temp.id('c-postres'), pg_temp.id('restaurant'), 'Postres',           6);
 
 -- ─── Productos (menú de ejemplo) ────────────────────────────────────────
 insert into public.products (id, restaurant_id, category_id, name, description, base_price, is_featured, sort_order)
@@ -58,6 +64,9 @@ from (values
   ('p-bbq',       'c-burgers', 'BBQ Bacon',          'Carne de res, tocino, aros de cebolla, queso cheddar y salsa BBQ.',                           16900, true,  2),
   ('p-doble',     'c-burgers', 'Doble queso',        'Dos carnes de 120 g, doble queso cheddar y salsa de la casa.',                               17900, false, 3),
   ('p-pollo',     'c-burgers', 'Pollo crispy',       'Pechuga empanizada, lechuga, jitomate y mayonesa de chipotle.',                              13900, false, 4),
+  ('p-alitas',    'c-alitas',  'Alitas',             'Alitas de pollo bañadas en la salsa que elijas, con apio, zanahoria y aderezo.', 15900, true,  1),
+  ('p-boneless',  'c-alitas',  'Boneless',           'Trozos de pechuga empanizada bañados en la salsa que elijas.',                  15900, false, 2),
+  ('p-sampler',   'c-alitas',  'Mega Sampler',       'Para compartir: alitas, boneless, aros de cebolla y papas.',                   32900, true,  3),
   ('p-arrachera', 'c-cortes',  'Arrachera 300 g',    'Arrachera marinada a la parrilla con guarnición.',                                           28900, true,  1),
   ('p-ribeye',    'c-cortes',  'Rib eye 350 g',      'Corte rib eye a la parrilla con guarnición.',                                                41900, false, 2),
   ('p-newyork',   'c-cortes',  'New York 350 g',     'Corte New York a la parrilla con guarnición.',                                               38900, false, 3),
@@ -85,6 +94,10 @@ from (values
   ('o-bbq-extra',  'p-bbq',       'Extras',               'extras',      0, 3, 3),
   ('o-doble-term', 'p-doble',     'Término de la carne',  'preparation', 1, 1, 1),
   ('o-pollo-ingr', 'p-pollo',     'Ingredientes',         'ingredients', 0, 3, 1),
+  ('o-alitas-size','p-alitas',    'Cantidad',             'size',        1, 1, 1),
+  ('o-alitas-salsa','p-alitas',   'Salsa',                'preparation', 1, 2, 2),
+  ('o-bone-size',  'p-boneless',  'Cantidad',             'size',        1, 1, 1),
+  ('o-bone-salsa', 'p-boneless',  'Salsa',                'preparation', 1, 2, 2),
   ('o-arr-term',   'p-arrachera', 'Término',              'preparation', 1, 1, 1),
   ('o-arr-guar',   'p-arrachera', 'Guarnición',           'custom',      1, 1, 2),
   ('o-rib-term',   'p-ribeye',    'Término',              'preparation', 1, 1, 1),
@@ -113,6 +126,12 @@ from (values
   ('o-bbq-extra', 'Tocino extra', 2000, false, 1), ('o-bbq-extra', 'Queso extra', 1500, false, 2), ('o-bbq-extra', 'Jalapeños', 1000, false, 3),
   ('o-doble-term', 'Término medio', 0, false, 1), ('o-doble-term', 'Tres cuartos', 0, true, 2), ('o-doble-term', 'Bien cocida', 0, false, 3),
   ('o-pollo-ingr', 'Lechuga', 0, true, 1), ('o-pollo-ingr', 'Jitomate', 0, true, 2), ('o-pollo-ingr', 'Mayonesa de chipotle', 0, true, 3),
+  ('o-alitas-size', '10 piezas', 0, true, 1), ('o-alitas-size', '20 piezas', 13000, false, 2),
+  ('o-alitas-salsa', 'Búfalo', 0, true, 1), ('o-alitas-salsa', 'BBQ', 0, false, 2),
+  ('o-alitas-salsa', 'Mango habanero', 0, false, 3), ('o-alitas-salsa', 'Lemon pepper', 0, false, 4),
+  ('o-bone-size', '250 g', 0, true, 1), ('o-bone-size', '500 g', 13000, false, 2),
+  ('o-bone-salsa', 'Búfalo', 0, true, 1), ('o-bone-salsa', 'BBQ', 0, false, 2),
+  ('o-bone-salsa', 'Mango habanero', 0, false, 3), ('o-bone-salsa', 'Lemon pepper', 0, false, 4),
   ('o-arr-term', 'Rojo', 0, false, 1), ('o-arr-term', 'Término medio', 0, true, 2), ('o-arr-term', 'Tres cuartos', 0, false, 3), ('o-arr-term', 'Bien cocido', 0, false, 4),
   ('o-arr-guar', 'Papas fritas', 0, true, 1), ('o-arr-guar', 'Puré de papa', 0, false, 2), ('o-arr-guar', 'Ensalada', 0, false, 3),
   ('o-rib-term', 'Rojo', 0, false, 1), ('o-rib-term', 'Término medio', 0, true, 2), ('o-rib-term', 'Tres cuartos', 0, false, 3), ('o-rib-term', 'Bien cocido', 0, false, 4),

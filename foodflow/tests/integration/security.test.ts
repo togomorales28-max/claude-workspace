@@ -45,7 +45,7 @@ beforeAll(async () => {
 
   const agua = await product(ridA, 'Limonada');
   const r = await callFunction('create-order', {
-    restaurant_slug: 'burguer-steak', idempotency_key: randomUUID(), fulfillment: 'pickup', payment_method: 'transfer',
+    restaurant_slug: 'burger-steak', idempotency_key: randomUUID(), fulfillment: 'pickup', payment_method: 'transfer',
     customer: { name: 'Cliente Seguridad', phone: randomPhone() },
     items: [{ product_id: agua.id, quantity: 5, option_value_ids: defaults(agua) }],
   });
@@ -167,7 +167,7 @@ describe('flujo del pedido con transferencia', () => {
   it('una clave de rastreo no puede pagar dos pedidos', async () => {
     const agua = await product(ridA, 'Limonada');
     const r = await callFunction('create-order', {
-      restaurant_slug: 'burguer-steak', idempotency_key: randomUUID(), fulfillment: 'pickup', payment_method: 'transfer',
+      restaurant_slug: 'burger-steak', idempotency_key: randomUUID(), fulfillment: 'pickup', payment_method: 'transfer',
       customer: { name: 'Otro', phone: randomPhone() }, items: [{ product_id: agua.id, quantity: 3, option_value_ids: defaults(agua) }],
     });
     const { data: o } = await admin.from('orders').select('id').eq('public_token', r.body.public_token).single();

@@ -2,7 +2,7 @@
 
 Plataforma SaaS de CraftCode para que los restaurantes reciban pedidos desde el celular de sus clientes, cobren por transferencia bancaria y gestionen todo en un panel en tiempo real.
 
-- Tienda del restaurante: `/r/:slug` (demo: `/r/burguer-steak`)
+- Tienda del restaurante: `/r/:slug` (demo: `/r/burger-steak`)
 - Panel del restaurante: `/admin`
 - Panel CraftCode (superadmin): `/platform`
 
@@ -41,7 +41,7 @@ Crear usuarios (la URL y la service role salen de `npx supabase status`):
 ```bash
 export SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SERVICE_ROLE_KEY=…
 npm run user:create -- --email tu@correo.com --password '…' --name "Tu nombre" --superadmin
-npm run user:create -- --email dueno@burguersteak.com --password '…' --restaurant burguer-steak --role owner
+npm run user:create -- --email dueno@burgersteak.com --password '…' --restaurant burger-steak --role owner
 ```
 
 | Comando | Qué hace |

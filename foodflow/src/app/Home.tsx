@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 
 const areas = [
-  { to: '/r/burguer-steak', title: 'Burguer Steak', detail: '/r/burguer-steak' },
+  { to: '/r/burger-steak', title: 'Burger Steak', detail: '/r/burger-steak' },
   { to: '/admin', title: 'Panel del restaurante', detail: '/admin' },
   { to: '/platform', title: 'Panel CraftCode', detail: '/platform' },
 ];

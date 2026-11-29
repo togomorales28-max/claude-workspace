@@ -30,7 +30,7 @@ foodflow/
 ├─ supabase/
 │  ├─ config.toml          configuración local (Auth, Storage, funciones)
 │  ├─ migrations/          esquema, seguridad, funciones, storage/realtime
-│  ├─ seed.sql             planes + restaurante de demostración "Burguer Steak"
+│  ├─ seed.sql             planes + restaurante de demostración "Burger Steak"
 │  └─ functions/
 │     ├─ _shared/domain/   lógica de negocio pura, compartida navegador ↔ servidor
 │     ├─ _shared/*.ts      utilidades HTTP, cliente admin, carga de menú

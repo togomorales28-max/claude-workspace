@@ -14,7 +14,7 @@ beforeAll(async () => {
 });
 
 const order = (over: Record<string, unknown> = {}) => ({
-  restaurant_slug: 'burguer-steak',
+  restaurant_slug: 'burger-steak',
   idempotency_key: randomUUID(),
   fulfillment: 'pickup',
   payment_method: 'transfer',

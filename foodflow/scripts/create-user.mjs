@@ -5,7 +5,7 @@
  *
  *   SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npm run user:create -- \
  *     --email ana@restaurante.com --password '…' --name "Ana López" \
- *     (--superadmin | --restaurant burguer-steak --role owner|admin|staff)
+ *     (--superadmin | --restaurant burger-steak --role owner|admin|staff)
  */
 import { createClient } from '@supabase/supabase-js';
 import { parseArgs } from 'node:util';
