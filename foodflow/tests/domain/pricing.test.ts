@@ -134,3 +134,52 @@ describe('computeOrder', () => {
     });
   });
 });
+
+describe('promociones por volumen (3 × $250)', () => {
+  const sencilla = { ...soda, id: uuid(3), name: 'Sencilla', base_price: 11000, promo: { quantity: 3, price: 25000 } };
+  const withExtra = {
+    ...sencilla,
+    options: [{
+      id: uuid(40), name: 'Extras', kind: 'extras' as const, min_select: 0, max_select: 1, sort_order: 0,
+      values: [{ id: uuid(41), name: 'Tocino', price_delta: 2000, is_default: false, is_available: true, sort_order: 0 }],
+    }],
+  };
+  const run = (items: Array<{ q: number; opts?: string[] }>, product = sencilla) =>
+    computeOrder({ ...base, products: [product, soda], items: items.map((i) => ({ product_id: product.id, quantity: i.q, option_value_ids: i.opts ?? [] })) });
+
+  it.each([
+    [1, 11000], [2, 22000], [3, 25000], [4, 36000], [6, 50000], [7, 61000],
+  ])('%i piezas = %i centavos', (q, total) => {
+    const r = run([{ q }]);
+    expect(r.ok && r.value.subtotal).toBe(total);
+  });
+
+  it('cuenta piezas de varias líneas del mismo producto (distintas indicaciones)', () => {
+    const r = run([{ q: 1 }, { q: 1 }, { q: 1 }]);
+    expect(r.ok && r.value.subtotal).toBe(25000);
+    expect(r.ok && r.value.promo_savings).toBe(8000);
+    // El descuento repartido entre líneas suma exacto y todas muestran la promo.
+    expect(r.ok && r.value.lines.map((l) => l.promo_label)).toEqual(['3 × $250', '3 × $250', '3 × $250']);
+  });
+
+  it('los extras con costo se cobran aparte', () => {
+    const r = run([{ q: 3, opts: [uuid(41)] }], withExtra);
+    expect(r.ok && r.value.subtotal).toBe(25000 + 3 * 2000);
+  });
+
+  it('no mezcla productos distintos', () => {
+    const r = computeOrder({ ...base, products: [sencilla, soda], items: [
+      { product_id: sencilla.id, quantity: 2, option_value_ids: [] },
+      { product_id: soda.id, quantity: 1, option_value_ids: [] },
+    ] });
+    expect(r.ok && r.value.promo_savings).toBe(0);
+  });
+
+  it('cada línea cuadra: unitario × cantidad − descuento', () => {
+    const r = run([{ q: 2 }, { q: 2 }]);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    for (const l of r.value.lines) expect(l.line_total).toBe(l.unit_price * l.quantity - l.promo_discount);
+    expect(r.value.subtotal).toBe(25000 + 11000);
+  });
+});

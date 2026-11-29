@@ -180,9 +180,14 @@ create table public.products (
   is_active boolean not null default true,
   is_available boolean not null default true,
   is_featured boolean not null default false,
+  -- Promoción por volumen: promo_quantity piezas por promo_price (3 × $250).
+  promo_quantity integer check (promo_quantity is null or promo_quantity between 2 and 20),
+  promo_price integer check (promo_price is null or promo_price > 0),
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  check ((promo_quantity is null) = (promo_price is null)),
+  check (promo_quantity is null or promo_price < promo_quantity * base_price),
   unique (id, restaurant_id),
   -- La categoría debe ser del mismo restaurante.
   foreign key (category_id, restaurant_id) references public.categories (id, restaurant_id) on delete set null (category_id)
@@ -304,11 +309,13 @@ create table public.order_items (
   unit_options_price integer not null default 0,
   unit_price integer not null check (unit_price >= 0),
   quantity integer not null check (quantity between 1 and 50),
+  promo_discount integer not null default 0 check (promo_discount >= 0),
+  promo_label text,
   line_total integer not null check (line_total >= 0),
   removed_ingredients text[] not null default '{}',
   notes text check (char_length(notes) <= 300),
   sort_order integer not null default 0,
-  check (line_total = unit_price * quantity),
+  check (line_total = unit_price * quantity - promo_discount),
   unique (id, restaurant_id),
   foreign key (order_id, restaurant_id) references public.orders (id, restaurant_id) on delete cascade
 );

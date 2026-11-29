@@ -43,7 +43,7 @@ beforeAll(async () => {
   ]);
   await admin.from('profiles').update({ platform_role: 'superadmin' }).eq('id', sup.id);
 
-  const agua = await product(ridA, 'Limonada');
+  const agua = await product(ridA, 'Malteada');
   const r = await callFunction('create-order', {
     restaurant_slug: 'burger-steak', idempotency_key: randomUUID(), fulfillment: 'pickup', payment_method: 'transfer',
     customer: { name: 'Cliente Seguridad', phone: randomPhone() },
@@ -117,7 +117,7 @@ describe('roles dentro del restaurante', () => {
     expect(upd).toEqual([]);
   });
   it('el empleado sí puede marcar un producto como agotado', async () => {
-    const p = await product(ridA, 'Pay de queso');
+    const p = await product(ridA, 'Agua fresca');
     expect((await staffA.rpc('set_product_availability', { p_product_id: p.id, p_available: false })).error).toBeNull();
     expect((await staffA.rpc('set_product_availability', { p_product_id: p.id, p_available: true })).error).toBeNull();
   });
@@ -165,7 +165,7 @@ describe('flujo del pedido con transferencia', () => {
     expect(data.history.map((h: { status: string }) => h.status)).toEqual(['received', 'accepted', 'preparing', 'ready', 'delivered']);
   });
   it('una clave de rastreo no puede pagar dos pedidos', async () => {
-    const agua = await product(ridA, 'Limonada');
+    const agua = await product(ridA, 'Malteada');
     const r = await callFunction('create-order', {
       restaurant_slug: 'burger-steak', idempotency_key: randomUUID(), fulfillment: 'pickup', payment_method: 'transfer',
       customer: { name: 'Otro', phone: randomPhone() }, items: [{ product_id: agua.id, quantity: 3, option_value_ids: defaults(agua) }],

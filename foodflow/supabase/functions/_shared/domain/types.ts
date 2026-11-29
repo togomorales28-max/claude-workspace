@@ -77,6 +77,14 @@ export interface MenuProduct {
   is_available: boolean;
   sort_order: number;
   options: OptionGroup[];
+  /** Promoción por volumen: `quantity` piezas por `price` (p. ej. 3 × $250). */
+  promo?: BundlePromo | null;
+}
+
+export interface BundlePromo {
+  quantity: number;
+  /** Precio del paquete, en centavos. Las opciones con costo se cobran aparte. */
+  price: Cents;
 }
 
 export type CouponType = 'percent' | 'fixed' | 'free_delivery';

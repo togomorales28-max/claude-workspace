@@ -97,10 +97,11 @@ begin
 
   for v_line in select * from jsonb_array_elements(p -> 'lines') loop
     insert into public.order_items (restaurant_id, order_id, product_id, product_name, unit_base_price,
-      unit_options_price, unit_price, quantity, line_total, removed_ingredients, notes, sort_order)
+      unit_options_price, unit_price, quantity, promo_discount, promo_label, line_total, removed_ingredients, notes, sort_order)
     values (v_restaurant, v_order.id, (v_line ->> 'product_id')::uuid, v_line ->> 'product_name',
       (v_line ->> 'unit_base_price')::integer, (v_line ->> 'unit_options_price')::integer,
-      (v_line ->> 'unit_price')::integer, (v_line ->> 'quantity')::integer, (v_line ->> 'line_total')::integer,
+      (v_line ->> 'unit_price')::integer, (v_line ->> 'quantity')::integer,
+      coalesce((v_line ->> 'promo_discount')::integer, 0), v_line ->> 'promo_label', (v_line ->> 'line_total')::integer,
       coalesce(array(select jsonb_array_elements_text(v_line -> 'removed_ingredients')), '{}'),
       v_line ->> 'notes', v_i)
     returning id into v_item_id;
@@ -155,7 +156,8 @@ language sql stable security definer set search_path = '' as $$
        from public.restaurant_bank_accounts b where b.restaurant_id = o.restaurant_id) end,
     'items', coalesce((
       select jsonb_agg(jsonb_build_object('name', i.product_name, 'quantity', i.quantity,
-        'unit_price', i.unit_price, 'line_total', i.line_total, 'notes', i.notes,
+        'unit_price', i.unit_price, 'promo_discount', i.promo_discount, 'promo_label', i.promo_label,
+        'line_total', i.line_total, 'notes', i.notes,
         'removed_ingredients', i.removed_ingredients,
         'options', coalesce((select jsonb_agg(jsonb_build_object('group', io.group_name,
           'value', io.value_name, 'price_delta', io.price_delta))

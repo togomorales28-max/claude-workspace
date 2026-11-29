@@ -41,6 +41,11 @@ export interface PricedLine {
   unit_base_price: Cents;
   unit_options_price: Cents;
   unit_price: Cents;
+  /** Descuento por promoción de volumen aplicado a esta línea. */
+  promo_discount: Cents;
+  /** "3 × $250" cuando la promoción aplicó. */
+  promo_label: string | null;
+  /** unit_price × quantity − promo_discount */
   line_total: Cents;
   options: PricedOption[];
   /** Ingredientes incluidos de fábrica que el cliente quitó ("Sin cebolla"). */
@@ -51,6 +56,8 @@ export interface PricedLine {
 export interface PricedOrder {
   lines: PricedLine[];
   item_count: number;
+  /** Ahorro total por promociones (ya descontado del subtotal). */
+  promo_savings: Cents;
   subtotal: Cents;
   discount: Cents;
   delivery_fee: Cents;
@@ -167,6 +174,8 @@ export function priceLine(
     unit_base_price: product.base_price,
     unit_options_price,
     unit_price,
+    promo_discount: 0,
+    promo_label: null,
     line_total: unit_price * item.quantity,
     options,
     removed_ingredients: removed,
@@ -188,6 +197,46 @@ export function defaultSelection(product: MenuProduct): string[] {
     }
   }
   return ids;
+}
+
+// ─── Promociones por volumen ─────────────────────────────────────────────
+
+/**
+ * Aplica promociones "N por $X" sumando TODAS las líneas del mismo producto
+ * (3 hamburguesas con distintas indicaciones siguen contando como 3).
+ * Por cada paquete completo se descuenta (N × precio base − precio promo).
+ * Las opciones con costo se cobran aparte. El descuento se reparte entre las
+ * líneas en enteros y suma exactamente paquetes × ahorro por paquete.
+ */
+export function applyBundlePromos(lines: PricedLine[], products: Map<string, MenuProduct>): PricedLine[] {
+  const out = lines.map((l) => ({ ...l }));
+  const seen = new Set<string>();
+  for (const line of out) {
+    if (seen.has(line.product_id)) continue;
+    seen.add(line.product_id);
+    const promo = products.get(line.product_id)?.promo;
+    if (!promo || promo.quantity < 2) continue;
+
+    const group = out.filter((l) => l.product_id === line.product_id);
+    const units = group.reduce((s, l) => s + l.quantity, 0);
+    const bundles = Math.floor(units / promo.quantity);
+    const perBundle = promo.quantity * line.unit_base_price - promo.price;
+    if (bundles === 0 || perBundle <= 0) continue;
+
+    const covered = bundles * promo.quantity;
+    const share = (u: number) => Math.round((u * perBundle) / promo.quantity);
+    let cum = 0;
+    for (const l of group) {
+      const take = Math.min(l.quantity, covered - cum);
+      if (take <= 0) break;
+      const discount = share(cum + take) - share(cum);
+      cum += take;
+      l.promo_discount += discount;
+      l.line_total -= discount;
+      l.promo_label = `${promo.quantity} × ${formatMoney(promo.price)}`;
+    }
+  }
+  return out;
 }
 
 // ─── Cupón ───────────────────────────────────────────────────────────────
@@ -255,12 +304,13 @@ export function computeOrder(input: ComputeOrderInput): Result<PricedOrder, Pric
   }
 
   const byId = new Map(input.products.map((p) => [p.id, p]));
-  const lines: PricedLine[] = [];
+  const raw: PricedLine[] = [];
   for (const item of input.items) {
     const r = priceLine(byId.get(item.product_id), item);
     if (!r.ok) return r;
-    lines.push(r.value);
+    raw.push(r.value);
   }
+  const lines = applyBundlePromos(raw, byId);
 
   const subtotal = lines.reduce((s, l) => s + l.line_total, 0);
   if (subtotal < settings.min_order_amount) {
@@ -278,6 +328,7 @@ export function computeOrder(input: ComputeOrderInput): Result<PricedOrder, Pric
   return ok({
     lines,
     item_count: lines.reduce((s, l) => s + l.quantity, 0),
+    promo_savings: lines.reduce((s, l) => s + l.promo_discount, 0),
     subtotal,
     discount,
     delivery_fee,

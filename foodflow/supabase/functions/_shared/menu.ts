@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Coupon, MenuProduct, OpeningHours, OrderSettings } from './domain/index.ts';
 
 const PRODUCT_SELECT = `
-  id, category_id, name, description, base_price, image_url, is_active, is_available, sort_order,
+  id, category_id, name, description, base_price, image_url, is_active, is_available, sort_order, promo_quantity, promo_price,
   product_options ( id, name, kind, min_select, max_select, sort_order,
     product_option_values ( id, name, price_delta, is_default, is_available, sort_order ) )`;
 
@@ -22,6 +22,9 @@ export function toMenuProduct(row: Row): MenuProduct {
     is_active: row.is_active as boolean,
     is_available: row.is_available as boolean,
     sort_order: row.sort_order as number,
+    promo: row.promo_quantity && row.promo_price
+      ? { quantity: row.promo_quantity as number, price: row.promo_price as number }
+      : null,
     options: (row.product_options ?? []).map((g) => ({
       id: g.id as string,
       name: g.name as string,

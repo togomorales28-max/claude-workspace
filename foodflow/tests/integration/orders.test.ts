@@ -1,16 +1,29 @@
 import { randomUUID } from 'node:crypto';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { admin, anon, callFunction, defaults, demoId, fnUrl, env, openAllDay, product, randomPhone, valueId } from './setup';
 
 let rid: string;
-let burger: Awaited<ReturnType<typeof product>>;
-let agua: Awaited<ReturnType<typeof product>>;
+let sencilla: Awaited<ReturnType<typeof product>>;
+let malteada: Awaited<ReturnType<typeof product>>;
+let boneless: Awaited<ReturnType<typeof product>>;
 
 beforeAll(async () => {
   rid = await demoId();
   await openAllDay(rid);
-  burger = await product(rid, 'Clásica Steak');
-  agua = await product(rid, 'Limonada');
+  // Envío y cupón solo para las pruebas (el restaurante real aún no define su costo de envío).
+  await admin.from('restaurants').update({ delivery_enabled: true, delivery_fee: 3500 }).eq('id', rid);
+  await admin.from('coupons').upsert(
+    { restaurant_id: rid, code: 'PRUEBA10', type: 'percent', value: 10, max_discount: 5000, is_active: true },
+    { onConflict: 'restaurant_id,code' },
+  );
+  sencilla = await product(rid, 'Sencilla');
+  malteada = await product(rid, 'Malteada');
+  boneless = await product(rid, 'Boneless orden chica');
+});
+
+afterAll(async () => {
+  await admin.from('restaurants').update({ delivery_enabled: false, delivery_fee: 0 }).eq('id', rid);
+  await admin.from('coupons').delete().eq('restaurant_id', rid).eq('code', 'PRUEBA10');
 });
 
 const order = (over: Record<string, unknown> = {}) => ({
@@ -20,8 +33,8 @@ const order = (over: Record<string, unknown> = {}) => ({
   payment_method: 'transfer',
   customer: { name: 'Cliente Prueba', phone: randomPhone() },
   items: [
-    { product_id: burger.id, quantity: 2, option_value_ids: [...defaults(burger).filter((id) => id !== valueId(burger, 'Tamaño', 'Sencilla')), valueId(burger, 'Tamaño', 'Doble carne'), valueId(burger, 'Extras', 'Tocino')] },
-    { product_id: agua.id, quantity: 1, option_value_ids: defaults(agua) },
+    { product_id: sencilla.id, quantity: 2, option_value_ids: [], notes: 'Sin cebolla' },
+    { product_id: malteada.id, quantity: 1, option_value_ids: defaults(malteada) },
   ],
   ...over,
 });
@@ -30,19 +43,34 @@ describe('create-order', () => {
   it('crea el pedido con precios del servidor', async () => {
     const r = await callFunction('create-order', order());
     expect(r.status).toBe(201);
-    // (149 + 45 + 20) × 2 + 45 = 473
-    expect(r.body.total).toBe(47300);
+    // 2 × $110 + $90 = $310
+    expect(r.body.total).toBe(31000);
     expect(r.body.order_number).toBeGreaterThan(1000);
 
     const { data: o } = await admin.from('orders').select('*, order_items(*, order_item_options(*)), payments(*)').eq('public_token', r.body.public_token).single();
-    expect(o.subtotal).toBe(47300);
+    expect(o.subtotal).toBe(31000);
     expect(o.status).toBe('received');
     expect(o.payment_status).toBe('pending');
-    const item = o.order_items.find((i: { product_name: string }) => i.product_name === 'Clásica Steak');
-    expect(item.unit_price).toBe(21400);
-    expect(item.order_item_options.map((x: { value_name: string }) => x.value_name)).toContain('Doble carne');
+    const burger = o.order_items.find((i: { product_name: string }) => i.product_name === 'Sencilla');
+    expect(burger.unit_price).toBe(11000);
+    expect(burger.notes).toBe('Sin cebolla');
+    const shake = o.order_items.find((i: { product_name: string }) => i.product_name === 'Malteada');
+    expect(shake.order_item_options.map((x: { value_name: string }) => x.value_name)).toEqual(['Fresa']);
     const pay = Array.isArray(o.payments) ? o.payments[0] : o.payments;
     expect(pay.reference).toBe(`PEDIDO ${o.order_number}`);
+  });
+
+  it('aplica la promo 3 × $250 aunque las hamburguesas lleven indicaciones distintas', async () => {
+    const r = await callFunction('create-order', order({ items: [
+      { product_id: sencilla.id, quantity: 2, option_value_ids: [], notes: 'Sin cebolla' },
+      { product_id: sencilla.id, quantity: 1, option_value_ids: [] },
+    ] }));
+    expect(r.status).toBe(201);
+    expect(r.body.total).toBe(25000);
+    const { data: o } = await admin.from('orders').select('order_items(promo_discount, promo_label, line_total)').eq('public_token', r.body.public_token).single();
+    const items = o!.order_items as Array<{ promo_discount: number; promo_label: string }>;
+    expect(items.reduce((s, i) => s + i.promo_discount, 0)).toBe(8000);
+    expect(items.every((i) => i.promo_label === '3 × $250')).toBe(true);
   });
 
   it('ignora precios manipulados por el navegador', async () => {
@@ -50,7 +78,7 @@ describe('create-order', () => {
     (body.items as Array<Record<string, unknown>>)[0]!.unit_price = 1;
     Object.assign(body, { total: 1, subtotal: 1 });
     const r = await callFunction('create-order', body);
-    expect(r.body.total).toBe(47300);
+    expect(r.body.total).toBe(31000);
   });
 
   it('es idempotente: un reintento no duplica el pedido', async () => {
@@ -65,17 +93,17 @@ describe('create-order', () => {
   it('aplica cupones y envío a domicilio', async () => {
     const r = await callFunction('create-order', order({
       fulfillment: 'delivery',
-      coupon_code: 'bienvenida',
-      address: { street: 'Calle 1 #23', neighborhood: 'Centro', references: 'Portón negro' },
+      coupon_code: 'prueba10',
+      address: { street: 'Calle 1 #23', neighborhood: 'San Miguel', references: 'Portón negro' },
     }));
     expect(r.status).toBe(201);
-    // subtotal 473 ≥ 400 → envío gratis; 10 % con tope de $50 → -47.30
-    expect(r.body.total).toBe(47300 - 4730);
+    // $310 + $35 envío − 10 % de $310
+    expect(r.body.total).toBe(31000 + 3500 - 3100);
   });
 
   it.each([
-    ['opción de otro producto', () => order({ items: [{ product_id: agua.id, quantity: 1, option_value_ids: [valueId(burger, 'Extras', 'Tocino')] }] }), 422, 'OPTION_NOT_FOUND'],
-    ['falta un grupo obligatorio', () => order({ items: [{ product_id: burger.id, quantity: 1, option_value_ids: [] }] }), 422, 'OPTION_MIN'],
+    ['opción de otro producto', () => order({ items: [{ product_id: malteada.id, quantity: 1, option_value_ids: [valueId(boneless, 'Salsa', 'BBQ')] }] }), 422, 'OPTION_NOT_FOUND'],
+    ['falta elegir la salsa', () => order({ items: [{ product_id: boneless.id, quantity: 1, option_value_ids: [] }] }), 422, 'OPTION_MIN'],
     ['producto inexistente', () => order({ items: [{ product_id: randomUUID(), quantity: 1, option_value_ids: [] }] }), 422, 'PRODUCT_NOT_FOUND'],
     ['domicilio sin dirección', () => order({ fulfillment: 'delivery' }), 400, 'VALIDATION'],
     ['cupón inexistente', () => order({ coupon_code: 'NOEXISTE' }), 422, 'COUPON_NOT_FOUND'],
