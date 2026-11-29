@@ -112,6 +112,7 @@ function Overview() {
   const [range, setRange] = useState<'7' | '30' | '90'>('30');
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { plans } = usePlans();
 
   const load = useCallback(async () => {
     const { data, error: err } = await getSupabase().rpc('platform_stats', {
@@ -151,7 +152,7 @@ function Overview() {
             {!stats ? <tr><td colSpan={5} className="p-4"><Skeleton className="h-24" /></td></tr> : stats.by_restaurant.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-3"><Link to={`/admin/${r.id}/resumen`} className="font-medium hover:underline">{r.name}</Link>{r.status === 'suspended' && <Badge tone="danger" className="ml-2">Suspendido</Badge>}</td>
-                <td className="px-4 text-ink-2">{r.plan_id ?? '—'}{r.subscription_status && <span className="text-ink-3"> · {SUB_LABEL[r.subscription_status] ?? r.subscription_status}</span>}</td>
+                <td className="px-4 text-ink-2">{plans.find((p) => p.id === r.plan_id)?.name ?? r.plan_id ?? '—'}{r.subscription_status && <span className="text-ink-3"> · {SUB_LABEL[r.subscription_status] ?? r.subscription_status}</span>}</td>
                 <td className="px-4 text-right tabular">{r.orders}</td>
                 <td className="px-4 text-right tabular">{formatMoney(r.sales)}</td>
                 <td className="px-4 text-ink-2">{r.last_order_at ? formatDate(r.last_order_at, TZ) : '—'}</td>
