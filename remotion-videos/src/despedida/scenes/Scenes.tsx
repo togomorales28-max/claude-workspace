@@ -12,7 +12,6 @@ import {
   Particles3D,
 } from "../components/Cinematic";
 import { GoldName, Label } from "../components/GoldName";
-import { Lanterns } from "../components/Landscape";
 import { VIGNETTE_COMPONENTS } from "../components/Vignettes";
 import { CenterLine, LowerSubtitles } from "../components/Words";
 import { FINAL, NOMBRES, SCENES, VIGNETTE_DUR, VIGNETTES } from "../timeline";
@@ -461,7 +460,6 @@ export const Final: React.FC = () => {
   });
   return (
     <AbsoluteFill>
-      <Lanterns frame={f} />
       <Particles3D
         count={90}
         seed="final"

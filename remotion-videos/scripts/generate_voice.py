@@ -150,7 +150,7 @@ def segment_style(text, preset):
     return style
 
 
-def synth_line(kokoro, voice, segments, preset, tempo):
+def synth_line(kokoro, voice, segments, preset, tempo, base_shift=0.0):
     clips = []
     for text, _ in segments:
         st = segment_style(text, preset)
@@ -158,8 +158,9 @@ def synth_line(kokoro, voice, segments, preset, tempo):
             latam_phonemes(kokoro, text), voice=voice, speed=st["speed"] * tempo, is_phonemes=True
         )
         a = trim(a.astype(np.float32))
-        if abs(st["pitch"]) > 0.05:
-            a = librosa.effects.pitch_shift(a, sr=SR, n_steps=st["pitch"])
+        shift = st["pitch"] + base_shift
+        if abs(shift) > 0.05:
+            a = librosa.effects.pitch_shift(a, sr=SR, n_steps=shift)
         clips.append((a, st["gain"]))
     return clips
 
@@ -176,6 +177,28 @@ def assemble(clips, segments, pause_scale, pause_base=1.0):
             audio.append(np.zeros(p, np.float32))
             t += p
     return np.concatenate(audio), bounds
+
+
+def median_f0(audio, sr):
+    f, voiced, _ = librosa.pyin(librosa.resample(audio, orig_sr=sr, target_sr=16000), fmin=60, fmax=400, sr=16000)
+    return float(np.nanmedian(f[voiced]))
+
+
+def ltas(audio):
+    spec = np.abs(librosa.stft(audio, n_fft=2048)) ** 2
+    return np.sqrt(spec.mean(axis=1) + 1e-12)
+
+
+def eq_to_reference(audio, ref_ltas, strength):
+    """Long-term spectral match: tilt the converted voice towards the
+    reference recording's average spectrum (timbre / mic colour)."""
+    from scipy.signal import fftconvolve, firwin2
+
+    gain = ref_ltas / ltas(audio)
+    gain = np.convolve(gain, np.ones(25) / 25, mode="same")
+    gain = np.clip(gain / np.median(gain[50:600]), 0.25, 4.0) ** strength
+    fir = firwin2(1025, np.linspace(0, 1, len(gain)), gain)
+    return fftconvolve(audio, fir, mode="same").astype(np.float32)
 
 
 def finish(audio, bounds, target_rms_db=-19.0):
@@ -197,6 +220,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default="em_alex", help="ef_dora | em_alex | em_santa")
     ap.add_argument("--clone", help="reference recording of the target voice (wav/m4a/mp3)")
+    ap.add_argument("--match-pitch", action="store_true", help="shift the base voice to the reference's median pitch")
+    ap.add_argument("--eq-match", type=float, default=0.0, help="0..1 spectral match strength to the reference")
     ap.add_argument("--max-tempo", type=float, default=1.3)
     ap.add_argument("--project", default="ajedrez", help="ajedrez | despedida")
     ap.add_argument("--total-frames", type=int, help="composition length (frames)")
@@ -210,6 +235,16 @@ def main():
     lines = data["lines"]
     kokoro = load_kokoro()
     vc = load_freevc() if args.clone else None
+    base_shift = 0.0
+    ref_ltas = None
+    if args.clone:
+        ref_audio, _ = librosa.load(str(args.clone), sr=SR)
+        ref_ltas = ltas(ref_audio)
+        if args.match_pitch:
+            probe = "Hola, esta es una prueba de voz para medir el tono medio."
+            sample, _ = kokoro.create(latam_phonemes(kokoro, probe), voice=args.voice, speed=1.0, is_phonemes=True)
+            base_shift = 12 * np.log2(median_f0(ref_audio, SR) / median_f0(sample, SR))
+            print(f"ajuste de tono base: {base_shift:+.2f} semitonos")
     OUT.mkdir(parents=True, exist_ok=True)
     timing = {}
 
@@ -220,7 +255,7 @@ def main():
         segments = parse_segments(line["text"])
 
         tempo, pause_scale = 1.0, 1.0
-        clips = synth_line(kokoro, args.voice, segments, preset, tempo)
+        clips = synth_line(kokoro, args.voice, segments, preset, tempo, base_shift)
         audio, bounds = assemble(clips, segments, pause_scale, preset.get("pause", 1.0))
         if len(audio) / SR > max_len:
             # First shorten the pauses, then speed the delivery up.
@@ -231,7 +266,7 @@ def main():
                 audio, bounds = assemble(clips, segments, pause_scale, preset.get("pause", 1.0))
             if len(audio) / SR > max_len:
                 tempo = min(args.max_tempo, (len(audio) / SR) / max_len * 1.03)
-                clips = synth_line(kokoro, args.voice, segments, preset, tempo)
+                clips = synth_line(kokoro, args.voice, segments, preset, tempo, base_shift)
                 audio, bounds = assemble(clips, segments, pause_scale, preset.get("pause", 1.0))
 
         if vc is not None:
@@ -241,6 +276,8 @@ def main():
             ratio = len(converted) / len(audio)
             bounds = [(int(a * ratio), int(b * ratio), g) for a, b, g in bounds]
             audio = converted.astype(np.float32)
+            if args.eq_match > 0:
+                audio = eq_to_reference(audio, ref_ltas, args.eq_match)
 
         audio = finish(audio, bounds)
         sf.write(OUT / f"{line['id']}.wav", audio, SR, subtype="PCM_16")
