@@ -233,9 +233,13 @@ kbd { font-family: var(--display); font-weight: 700; font-size: 0.82em; letter-s
 .no-hints .hints { display: none; }
 
 .icons { position: absolute; inset: 0; }
-.ricon { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; background: var(--ic); color: #05070b; font-family: var(--display); font-weight: 800; font-size: 20px; display: grid; place-items: center;
-  box-shadow: 0 0 0 3px rgba(5, 7, 11, 0.85), 0 6px 14px rgba(0, 0, 0, 0.5); transition: box-shadow 0.15s; will-change: transform; pointer-events: auto; }
-.ricon.open { box-shadow: 0 0 0 3px rgba(5, 7, 11, 0.85), 0 0 0 6px var(--green), 0 6px 14px rgba(0, 0, 0, 0.5); }
+.ricon { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; border-radius: 50%; color: var(--ic); display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #2a2f38, #0b0d11 70%); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 6px 14px rgba(0, 0, 0, 0.55); transition: box-shadow 0.15s; will-change: transform; pointer-events: auto; }
+.ricon .pad-glyph { width: 28px; height: 28px; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ic) 60%, transparent)); }
+.ricon small { position: absolute; right: -6px; bottom: -4px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 4px; background: var(--white); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 11px; line-height: 16px; text-align: center; }
+.ricon.open { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 0 0 5px var(--green), 0 6px 14px rgba(0, 0, 0, 0.55); }
+.pad-inline { display: inline-flex; vertical-align: -0.3em; }
+.pad-inline .pad-glyph { width: 1.4em; height: 1.4em; color: var(--pc); }
 .ricon.covered { opacity: 0.72; }
 
 .stamina { position: absolute; left: 50%; bottom: calc(72px + var(--safe-b)); width: 160px; height: 4px; transform: translateX(-50%); background: rgba(255, 255, 255, 0.12); opacity: 0; transition: opacity 0.3s; }

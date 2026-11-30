@@ -7,7 +7,17 @@ import { logoURL } from '../data/logo';
 import { clear, h, fmtClock } from './dom';
 
 export interface TouchButton { action: Action; label: string; tone?: 'blue' | 'yellow' | 'red' | 'white' | 'dark'; size?: 'lg' | 'md' | 'sm' }
-export interface ReceiverIcon { label: string; color: string; x: number; y: number; visible: boolean; action: Action; open: number }
+export type PadShape = 'cross' | 'circle' | 'square' | 'triangle';
+export interface ReceiverIcon { shape: PadShape; key: string; x: number; y: number; visible: boolean; action: Action; open: number }
+
+/** PlayStation-style face-button glyphs (drawn as SVG, original artwork). */
+export const PAD_SHAPES: Record<PadShape, { color: string; svg: string; name: string }> = {
+  cross: { color: '#7fb3ff', name: 'Equis', svg: '<path d="M7 7 L17 17 M17 7 L7 17" />' },
+  circle: { color: '#ff6b6b', name: 'Círculo', svg: '<circle cx="12" cy="12" r="5.6" />' },
+  square: { color: '#f29ad2', name: 'Cuadrado', svg: '<rect x="6.6" y="6.6" width="10.8" height="10.8" />' },
+  triangle: { color: '#3fe0b0', name: 'Triángulo', svg: '<path d="M12 5.8 L18.4 17 L5.6 17 Z" />' },
+};
+export const padGlyph = (shape: PadShape) => `<svg viewBox="0 0 24 24" class="pad-glyph" aria-label="${PAD_SHAPES[shape].name}" style="--pc:${PAD_SHAPES[shape].color}"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${PAD_SHAPES[shape].svg}</g></svg>`;
 
 export interface ScorebugData {
   home: Team; away: Team; homeScore: number; awayScore: number; quarter: number; clock: number; down: string; spot: string;
@@ -178,8 +188,9 @@ export class Hud {
       if (!ic || !ic.visible) { el.style.display = 'none'; return; }
       el.style.display = '';
       el.dataset.action = ic.action;
-      if (el.textContent !== ic.label) el.textContent = ic.label;
-      el.style.setProperty('--ic', ic.color);
+      const key = `${ic.shape}|${ic.key}`;
+      if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = padGlyph(ic.shape) + (ic.key ? `<small>${ic.key}</small>` : ''); }
+      el.style.setProperty('--ic', PAD_SHAPES[ic.shape].color);
       el.style.transform = `translate(${ic.x.toFixed(0)}px, ${ic.y.toFixed(0)}px)`;
       el.classList.toggle('open', ic.open > 2.5);
       el.classList.toggle('covered', ic.open < 1.2);

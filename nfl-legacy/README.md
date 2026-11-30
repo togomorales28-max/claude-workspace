@@ -50,12 +50,12 @@ separación de cuerpos, parábolas del balón— es más estable y barata hecha 
 
 | Acción | Teclado | Mando | Táctil |
 |---|---|---|---|
-| Mover | WASD / flechas | Stick izq. | Joystick (mitad izq.) |
-| Snap / placaje en plancha | Espacio | A | Botón |
-| Pase rápido a WR izq. / WR der. / TE / RB | 1 · 2 · 3 · 4 | A · B · X · Y | Tocar icono |
+| Mover | WASD / flechas | Stick izq. (mando PlayStation) | Joystick (mitad izq.) |
+| Snap / placaje en plancha | Espacio | ✕ | Botón |
+| Pase rápido a WR izq. / WR der. / TE / RB | 1 · 2 · 3 · 4 | ✕ · ○ · □ · △ | Tocar icono ✕ ○ □ △ |
 | Pase bombeado | Mantener 1-4 | Mantener | Mantener icono |
-| Stiff arm (con el balón) | F | Y | Botón |
-| Lanzarse por la yarda extra (con el balón) | Espacio | A | Botón |
+| Stiff arm (con el balón) | F | △ | Botón |
+| Lanzarse por la yarda extra (con el balón) | Espacio | ✕ | Botón |
 | Pestaña Pase / Carrera (play-call) | Q / E | — | Pestañas |
 | Sprint | Shift | RT | Botón |
 | Juke / Spin | Q / E | LB / RB | Botones |

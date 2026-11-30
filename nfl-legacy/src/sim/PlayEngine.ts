@@ -537,7 +537,7 @@ export class PlayEngine {
     const target = this.ball.carrier ?? this.qb;
     const n = norm(target.pos.x - d.pos.x, target.pos.z - d.pos.z);
     const strDiff = (d.a.strength * 0.6 + d.a.agility * 0.4) - b.a.strength;
-    let shed = 0.32 + strDiff * 0.012 + (b.downfieldBlock ? 0.9 : 0) + this.cpuEdge(d) * 2 - this.cpuEdge(b);
+    let shed = 0.24 + strDiff * 0.011 + (b.downfieldBlock ? 0.9 : 0) + this.cpuEdge(d) * 2 - this.cpuEdge(b);
     if (d.human) shed += 0.35;
     if (this.ball.carrier && dist(this.ball.carrier.pos, d.pos) < 2.5) shed += 0.6;
     if (this.rng.next() < clamp(shed, 0.08, 2.5) * dt) {
@@ -716,7 +716,7 @@ export class PlayEngine {
     const outOfBounds = Math.abs(b.p.z) > FIELD.halfWidth || Math.abs(b.p.x) > FIELD.endLine;
 
     if (d) {
-      let pInt = 0.07 + ((d.a.catching * 0.4 + d.a.coverage * 0.6) / 99) * 0.26 + this.cpuEdge(d) * 0.9;
+      let pInt = 0.04 + ((d.a.catching * 0.4 + d.a.coverage * 0.6) / 99) * 0.17 + this.cpuEdge(d) * 0.9;
       let pDef = 0.28 + d.a.coverage * 0.0035;
       if (d.human && this.time - this.swatT < 0.55) { pInt *= 1.8; pDef += 0.25; }
       if (r && off[0].d + 0.45 < def[0].d) { pInt *= 0.3; pDef *= 0.4; }
@@ -744,6 +744,9 @@ export class PlayEngine {
     if (!r) { this.incomplete(false); return; }
     let pc = 0.62 + (r.a.catching / 99) * 0.36 - off[0].d / this.catchRadius(r) * 0.12 + this.cpuEdge(r) * 0.8;
     if (d && def[0].d < 1.3) pc -= 0.26;
+    // long balls are harder to finish
+    const throwDist = this.passer ? dist(this.passer.pos, r.pos) : 0;
+    if (throwDist > 22) pc -= Math.min(0.2, (throwDist - 22) * 0.008);
     if (!b.lob && b.flightT < 0.5 && dist(this.passer?.pos ?? r.pos, r.pos) > 12) pc -= 0.05;
     if (this.rng.next() < clamp(pc, 0.25, 0.985)) {
       if (outOfBounds) { this.incomplete(false); return; }
@@ -797,7 +800,9 @@ export class PlayEngine {
 
   private attemptTackle(d: SimPlayer, c: SimPlayer, factor: number) {
     const elusive = c.a.strength * 0.45 + c.a.agility * 0.55;
-    let p = 0.7 + (d.a.tackling - elusive) * 0.011;
+    // a receiver who just caught it is easier to bring down than a back running downhill
+    const base = this.passCatcher === c ? 0.82 : c.slot === 'H' || c === this.qb ? 0.68 : 0.76;
+    let p = base + (d.a.tackling - elusive) * 0.01;
     if (c.juke > 0) p *= clamp(0.55 + (d.a.agility - c.a.agility) * 0.01, 0.3, 0.8);
     if (c.spin > 0) p *= 0.65;
     const inFront = ((d.pos.x - c.pos.x) * Math.sin(c.facing) + (d.pos.z - c.pos.z) * Math.cos(c.facing)) > 0;

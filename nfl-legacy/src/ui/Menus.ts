@@ -313,10 +313,10 @@ export class Menus {
     const s = this.screen('controls',
       h('header', { class: 'scr-head' }, this.backBtn(() => this.showMain()), h('h1', {}, 'CONTROLES')),
       h('div', { class: 'ctrl-grid' },
-        col('ATAQUE', [['ESPACIO', 'Snap'], ['1 · 2 · 3 · 4', 'Pase rápido a WR izq., WR der., TE, RB'], ['Mantener 1-4', 'Pase bombeado por encima de la defensa'], ['Q / E (menú)', 'Pestaña Pase / Carrera'], ['WASD', 'Mover QB / corredor'], ['SHIFT', 'Sprint (gasta resistencia)'], ['Q', 'Juke (esquiva lateral)'], ['E', 'Spin'], ['F', 'Stiff arm'], ['ESPACIO (con balón)', 'Lanzarse por la yarda extra'], ['X', 'Slide del QB']]),
+        col('ATAQUE', [['ESPACIO', 'Snap'], ['✕ ○ □ △  ó  1 2 3 4', 'Pase rápido a WR izq., WR der., TE, RB'], ['Mantener 1-4', 'Pase bombeado por encima de la defensa'], ['Q / E (menú)', 'Pestaña Pase / Carrera'], ['WASD', 'Mover QB / corredor'], ['SHIFT', 'Sprint (gasta resistencia)'], ['Q', 'Juke (esquiva lateral)'], ['E', 'Spin'], ['F', 'Stiff arm'], ['ESPACIO (con balón)', 'Lanzarse por la yarda extra'], ['X', 'Slide del QB']]),
         col('DEFENSA', [['TAB / C', 'Cambiar al defensor más cercano'], ['WASD', 'Mover'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Placaje en plancha'], ['F', 'Saltar / bloquear / interceptar (con balón: stiff arm)'], ['Sin input', 'Tu jugador sigue su asignación']]),
         col('GENERAL', [['V', 'Cambiar cámara'], ['T', 'Tiempo muerto'], ['R', 'Repetición tras la jugada'], ['ESC / P', 'Pausa'], ['1-8', 'Elegir jugada rápida']]),
-        col('MANDO / TÁCTIL', [['Stick', 'Mover'], ['A · B · X · Y', 'Receptores 1 · 2 · 3 · 4'], ['Y (con balón)', 'Stiff arm'], ['A', 'Snap / placaje'], ['B', 'Cambiar defensor'], ['LB / RB', 'Juke / Spin'], ['RT', 'Sprint'], ['Táctil', 'Joystick a la izquierda, botones contextuales a la derecha; toca el icono del receptor para lanzar']])));
+        col('MANDO (PLAYSTATION) / TÁCTIL', [['Stick izq.', 'Mover'], ['✕ ○ □ △', 'Pase a WR izq. · WR der. · TE · RB'], ['Mantener ✕○□△', 'Pase bombeado'], ['✕', 'Snap / placaje / lanzarse'], ['○', 'Cambiar defensor'], ['△', 'Bloquear pase · stiff arm'], ['□', 'Slide del QB'], ['L1 / R1', 'Juke / Spin'], ['R2', 'Sprint'], ['OPTIONS', 'Pausa'], ['Táctil', 'Joystick a la izquierda; toca ✕ ○ □ △ sobre el receptor para lanzar']])));
     this.cleanup = navList(s, { onBack: () => this.showMain() });
     (s.querySelector('.back-btn') as HTMLElement).focus({ preventScroll: true });
   }

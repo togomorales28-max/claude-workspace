@@ -58,7 +58,6 @@ interface KickState {
   resultT: number;
 }
 
-const SLOT_COLORS: Record<string, string> = { X: '#4da3ff', Z: '#ffd23f', Y: '#3ddc84', H: '#ff5d73' };
 const DIFF_NAMES = ['Rookie', 'Pro', 'All-Pro', 'Legend'];
 
 const TUTORIAL_TASKS = [
@@ -1095,9 +1094,10 @@ export class Match {
         const p = e.receivers[i];
         if (!p) return;
         const s = this.ctx.renderer.project(p.pos.x, 2.75, p.pos.z);
+        void slot;
         const est = e.estimateCatch(e.qb, p, false);
         const open = this.state === 'live' ? e.openness(est.point, est.t) : 3;
-        icons.push({ label: pad ? ['A', 'B', 'X', 'Y'][i] : String(i + 1), color: SLOT_COLORS[slot], x: s.x, y: s.y, visible: s.visible && p.active && !p.routeBlock, action: (['r1', 'r2', 'r3', 'r4'] as const)[i], open });
+        icons.push({ shape: (['cross', 'circle', 'square', 'triangle'] as const)[i], key: pad || this.hud.touch ? '' : String(i + 1), x: s.x, y: s.y, visible: s.visible && p.active && !p.routeBlock, action: (['r1', 'r2', 'r3', 'r4'] as const)[i], open });
       });
     }
     this.hud.icons(icons);
@@ -1115,7 +1115,7 @@ export class Match {
       if (u && e.carrier === u) {
         buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }, { action: 'juke', label: 'JUKE', tone: 'white' }, { action: 'spin', label: 'SPIN', tone: 'white' }, { action: 'stiff', label: 'STIFF', tone: 'yellow', size: 'sm' }, { action: 'primary', label: 'PLANCHA', tone: 'dark', size: 'sm' }];
         hints = [['WASD', 'Correr'], ['SHIFT', 'Sprint'], ['Q / E', 'Juke / Spin'], ['F', 'Stiff arm'], ['ESPACIO', 'Lanzarse (yarda extra)']];
-        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'dark', size: 'md' }]; hints = [['1 2 3 4', 'Pase rápido'], ['MANTÉN 1-4', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
+        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'dark', size: 'md' }]; hints = [['✕ ○ □ △ / 1-4', 'Pase rápido'], ['MANTÉN', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb && e.ballPhase === 'pocket') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }]; hints = [['', e.runner === e.qb ? 'Bootleg: corre con el QB' : 'Entregando al corredor…'], ['WASD', 'Mover'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb) { buttons.push({ action: 'slide', label: 'SLIDE', tone: 'yellow', size: 'sm' }); hints.push(['X', 'Slide']); }
       } else if (u && u.side === 'def' || (u && e.carrier && e.carrier.team !== u.team)) {
@@ -1213,10 +1213,10 @@ export class Match {
 function controlsCard() {
   const rows: [string, string][] = [
     ['WASD / Flechas', 'Mover jugador'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Snap · placaje en plancha · patear'],
-    ['1 · 2 · 3 · 4', 'Pase rápido (WR, WR, TE, RB)'], ['Mantener 1-4', 'Pase bombeado'], ['F (con el balón)', 'Stiff arm'], ['ESPACIO', 'Lanzarse hacia delante (con el balón)'], ['Q / E', 'Juke / Spin'], ['X', 'Slide del QB'],
+    ['✕ ○ □ △ / 1-4', 'Pase rápido (WR, WR, TE, RB)'], ['Mantener 1-4', 'Pase bombeado'], ['F (con el balón)', 'Stiff arm'], ['ESPACIO', 'Lanzarse hacia delante (con el balón)'], ['Q / E', 'Juke / Spin'], ['X', 'Slide del QB'],
     ['TAB / C', 'Cambiar defensor'], ['F', 'Bloquear / interceptar pase'], ['V', 'Cambiar cámara'], ['T', 'Tiempo muerto'], ['R', 'Repetición'],
   ];
   return h('div', { class: 'controls-card' }, h('div', { class: 'cc-title' }, 'CONTROLES · TECLADO'),
     ...rows.map(([k, v]) => h('div', { class: 'cc-row' }, h('kbd', {}, k), h('span', {}, v))),
-    h('div', { class: 'cc-pad' }, 'Mando: Stick = mover · A/B/X/Y = receptores · Y = stiff arm · A = snap/placaje · B = cambiar · LB/RB = juke/spin · RT = sprint · Y = bloqueo'));
+    h('div', { class: 'cc-pad' }, 'Mando PlayStation: stick = mover · ✕ ○ □ △ = receptores · ✕ = snap/placaje · ○ = cambiar · △ = bloqueo/stiff arm · L1/R1 = juke/spin · R2 = sprint'));
 }
