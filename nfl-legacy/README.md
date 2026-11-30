@@ -7,6 +7,12 @@ externos, así que no hay imágenes rotas ni activos con licencia de terceros.
 > Juego no oficial creado por fans. No está afiliado, patrocinado ni respaldado por la NFL.
 > Equipos, nombres, jugadores y logotipos son ficticios y originales.
 
+## Descargar y jugar
+
+Descarga **`descarga/NFL-LEGACY.html`** (1,2 MB) y ábrelo con doble clic en Chrome, Edge, Firefox o Safari.
+Es un único archivo con todo dentro: funciona sin internet y guarda tu progreso en ese navegador.
+Para regenerarlo: `npm run build:file`.
+
 ## Ejecutar
 
 ```bash

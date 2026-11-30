@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:file": "tsc --noEmit && VITE_TARGET=file vite build"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +22,7 @@
     "@types/three": "^0.170.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
+    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   },
   "type": "module",
