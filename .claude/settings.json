@@ -1,0 +1,41 @@
+{
+  "extraKnownMarketplaces": {
+    "riasistemas": {
+      "source": {
+        "source": "github",
+        "repo": "riasistemas/claude-plugins"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "instagram@riasistemas": true
+  },
+  "permissions": {
+    "allow": [
+      "mcp__plugin_instagram_instagram__get_account_status",
+      "mcp__plugin_instagram_instagram__list_dm_conversations",
+      "mcp__plugin_instagram_instagram__read_dm_conversation",
+      "mcp__plugin_instagram_instagram__list_recent_posts",
+      "mcp__plugin_instagram_instagram__list_post_comments"
+    ],
+    "ask": [
+      "mcp__plugin_instagram_instagram__send_dm_reply",
+      "mcp__plugin_instagram_instagram__reply_to_comment",
+      "mcp__plugin_instagram_instagram__send_private_reply",
+      "mcp__plugin_instagram_instagram__hide_comment"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__plugin_instagram_instagram__(send_dm_reply|reply_to_comment|send_private_reply|hide_comment)|mcp__.*[Ii]nstagram.*__(send|reply|hide|publish|post|create|delete|update).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"Instagram: esta accion envia, publica u oculta contenido. Revisa el texto y el destinatario y autoriza manualmente.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}

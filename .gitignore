@@ -1,0 +1,9 @@
+# Credenciales y secretos: nunca versionar
+.env
+.env.*
+*.pem
+*.key
+**/credentials*.json
+**/*token*
+.claude/settings.local.json
+.mcp-auth/
