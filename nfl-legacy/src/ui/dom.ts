@@ -25,6 +25,8 @@ export function fmtClock(sec: number) {
 export function navList(container: HTMLElement, opts: { cols?: number; onBack?: () => void } = {}) {
   const handler = (e: KeyboardEvent) => {
     if (!container.isConnected) { window.removeEventListener('keydown', handler); return; }
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return; // typing in a form field
     const items = Array.from(container.querySelectorAll<HTMLElement>('[data-nav]:not([disabled])'));
     if (!items.length) return;
     const i = Math.max(0, items.indexOf(document.activeElement as HTMLElement));

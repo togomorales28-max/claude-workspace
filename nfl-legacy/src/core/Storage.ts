@@ -11,6 +11,8 @@ export interface Settings {
   difficulty: number;
   quarterMinutes: number;
   hints: boolean;
+  /** Pass assist for the human QB (0..1). */
+  assist: number;
 }
 
 export interface GameRecord {
@@ -35,7 +37,7 @@ const KEY = 'nfl-legacy:save:v1';
 
 export const DEFAULT_SAVE: SaveData = {
   version: 1,
-  settings: { quality: 'auto', master: 0.8, sfx: 0.9, crowd: 0.7, camera: 'behind', difficulty: 1, quarterMinutes: 3, hints: true },
+  settings: { quality: 'auto', master: 0.8, sfx: 0.9, crowd: 0.7, camera: 'behind', difficulty: 1, quarterMinutes: 3, hints: true, assist: 1 },
   record: { played: 0, wins: 0, losses: 0, ties: 0, pointsFor: 0, pointsAgainst: 0, history: [] },
   practice: { fgLongest: 0, fgMade: 0, fgAttempts: 0, passCompletions: 0, passAttempts: 0, tutorialDone: false },
 };

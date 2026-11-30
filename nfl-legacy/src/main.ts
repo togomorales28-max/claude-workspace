@@ -10,7 +10,7 @@ import '@fontsource/barlow/latin-500.css';
 import '@fontsource/barlow/latin-600.css';
 import './styles.css';
 import { audio } from './core/Audio';
-import { Input } from './core/Input';
+import { Input, isTouchDevice } from './core/Input';
 import { save, resolveQuality } from './core/Storage';
 import type { Team, UniformKey } from './data/teams';
 import { Match, type ExitAction, type MatchConfig, type MatchResult } from './game/Match';
@@ -18,6 +18,7 @@ import { GameRenderer } from './render/GameRenderer';
 import type { PlayerView, WorldView } from './sim/types';
 import { starters } from './data/teams';
 import { Menus } from './ui/Menus';
+import { applyCustom } from './data/custom';
 
 class App {
   readonly renderer: GameRenderer;
@@ -77,19 +78,23 @@ class App {
 
   startMatch(cfg: MatchConfig) {
     this.lastCfg = cfg;
+    document.body.classList.add('in-match');
+    if (isTouchDevice()) void enterAppMode();
     this.match?.destroy();
     this.menus.hide();
     this.match = new Match({ renderer: this.renderer, input: this.input, root: this.ui, onExit: (r, action) => this.exitMatch(action, r) }, cfg);
   }
 
   private exitMatch(action: ExitAction, result: MatchResult | null) {
+    document.body.classList.remove('in-match');
     this.match?.destroy();
     this.match = null;
     this.input.clear();
     if (action === 'rematch' && this.lastCfg) { this.startMatch(this.lastCfg); return; }
     this.renderer.rig.setMode('orbit');
-    if (this.lastCfg?.season && action !== 'menu') { this.menus.seasonReturn(result); return; }
-    if (this.lastCfg?.season && result) this.menus.season.onMatchReturn(result);
+    const sc = this.lastCfg?.season;
+    if (sc && action !== 'menu') { if (sc.career) this.menus.careerReturn(result); else this.menus.seasonReturn(result); return; }
+    if (sc && result) { if (sc.career) this.menus.career.onMatchReturn(result); else this.menus.season.onMatchReturn(result); }
     const cfg = this.lastCfg;
     if (cfg) this.setPreview(cfg.home, cfg.away, cfg.homeUni, cfg.awayUni);
     this.menus.showMain();
@@ -114,13 +119,36 @@ class App {
   };
 }
 
+/** Fullscreen + landscape lock: makes the browser behave like an installed game. */
+async function enterAppMode() {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+    await o.lock?.('landscape');
+  } catch { /* not supported (iOS Safari) — the rotate hint covers it */ }
+}
+
+function appChrome() {
+  const fs = document.createElement('button');
+  fs.className = 'fs-btn';
+  fs.setAttribute('aria-label', 'Pantalla completa');
+  fs.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  fs.addEventListener('click', () => { if (document.fullscreenElement) void document.exitFullscreen(); else void enterAppMode(); });
+  const rotate = document.createElement('div');
+  rotate.className = 'rotate-hint';
+  rotate.innerHTML = '<div class="rh-phone"></div><b>Gira el teléfono</b><span>NFL LEGACY se juega en horizontal</span>';
+  document.body.append(fs, rotate);
+}
+
 async function boot() {
+  appChrome();
   try {
     await Promise.race([
       Promise.all([document.fonts.load('800 40px "Barlow Condensed"'), document.fonts.load('600 40px "Barlow Condensed"'), document.fonts.load('italic 800 40px "Barlow Condensed"')]),
       new Promise((r) => setTimeout(r, 1500)),
     ]);
   } catch { /* fonts are optional */ }
+  await applyCustom();
   const app = new App();
   (window as unknown as { __nfl: unknown }).__nfl = {
     app,

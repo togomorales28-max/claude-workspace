@@ -105,6 +105,18 @@ Los logotipos son dibujos originales del juego, no los oficiales.
   conferencia y el **SUPER BOWL** . Sin empates en playoffs.
 - La temporada se guarda automáticamente (localStorage) y se puede continuar desde el menú.
 
+### Modo Carrera
+
+Franquicia de varias temporadas: edad y salario por jugador, tope salarial ($255M), agencia libre
+(fichar / dar de baja respetando mínimos por posición), puntos de entrenamiento (+1 por partido,
++3 victoria, +5 victoria en playoffs, +10 título) para mejorar jugadores, y pretemporada con
+progresión por edad, retiros, 3 novatos del draft, renovación de salarios e historial año a año.
+
+### Editor
+
+Sube una imagen como logo de cualquier equipo (se usa en menús, marcador, césped y estadio) y edita
+nombre, apellido y número de cada jugador. Se guarda en el dispositivo.
+
 ### Playbook
 
 - **Carrera (8):** Inside Zone, Outside Zone, Power O, Counter, HB Toss, HB Draw, QB Sneak, QB Bootleg.

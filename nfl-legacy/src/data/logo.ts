@@ -1,5 +1,6 @@
 // Original procedural team logos, drawn with Canvas 2D. Used by menus (data URLs) and the 3D field (textures).
 import { luminance, type Team } from './teams';
+import { customLogoURL, customLogos, onCustomChange } from './custom';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -88,6 +89,12 @@ function emblemPath(ctx: Ctx, e: Team['emblem'], r: number) {
 
 /** Draws the logo centered at (cx, cy) fitting a square of `size`. */
 export function drawLogo(ctx: Ctx, team: Team, cx: number, cy: number, size: number, opts: { flat?: boolean } = {}) {
+  const custom = customLogos.get(team.id);
+  if (custom) {
+    const k = Math.min(size / custom.width, size / custom.height);
+    ctx.drawImage(custom, cx - (custom.width * k) / 2, cy - (custom.height * k) / 2, custom.width * k, custom.height * k);
+    return;
+  }
   const r = size * 0.46;
   ctx.save();
   ctx.translate(cx, cy);
@@ -118,6 +125,8 @@ export function drawLogo(ctx: Ctx, team: Team, cx: number, cy: number, size: num
 
 const cache = new Map<string, string>();
 export function logoURL(team: Team, px = 160): string {
+  const own = customLogoURL(team.id);
+  if (own) return own;
   const key = `${team.id}:${px}`;
   const hit = cache.get(key);
   if (hit) return hit;
@@ -130,3 +139,5 @@ export function logoURL(team: Team, px = 160): string {
   cache.set(key, url);
   return url;
 }
+
+onCustomChange((teamId) => { for (const k of [...cache.keys()]) if (k.startsWith(`${teamId}:`)) cache.delete(k); });

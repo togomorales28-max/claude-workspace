@@ -74,7 +74,7 @@ const TEMPLATE: Record<Position, number[]> = {
 const KEYS: (keyof Attributes)[] = ['speed', 'acceleration', 'strength', 'stamina', 'accuracy', 'throwPower', 'catching', 'agility', 'tackling', 'coverage'];
 
 // Which attributes matter for overall rating per position
-const OVR_WEIGHTS: Record<Position, Partial<Record<keyof Attributes, number>>> = {
+export const OVR_WEIGHTS: Record<Position, Partial<Record<keyof Attributes, number>>> = {
   QB: { accuracy: 4, throwPower: 3, agility: 1, speed: 1, stamina: 1 },
   RB: { speed: 3, acceleration: 2, agility: 3, strength: 1, catching: 1 },
   WR: { speed: 3, catching: 4, agility: 2, acceleration: 1 },
@@ -107,6 +107,13 @@ const ROSTER_PLAN: [Position, number, [number, number]][] = [
   ['QB', 2, [1, 19]], ['RB', 2, [20, 39]], ['WR', 4, [10, 19]], ['TE', 2, [80, 89]], ['OL', 6, [60, 79]],
   ['DL', 5, [90, 99]], ['LB', 4, [40, 59]], ['CB', 4, [20, 39]], ['FS', 1, [20, 49]], ['SS', 2, [20, 49]], ['K', 1, [1, 9]],
 ];
+
+/** Creates one player of a position around a quality level (used by free agency and the draft). */
+export function createPlayer(id: string, pos: Position, level: number, rng: Rng, number: number): Player {
+  const attrs = {} as Attributes;
+  TEMPLATE[pos].forEach((m, k) => { attrs[KEYS[k]] = Math.round(clamp(m + (level - 80) * 0.85 + rng.gauss() * 5, 30, 99)); });
+  return { id, first: rng.pick(FIRST), last: rng.pick(LAST), number, pos, attrs, ovr: computeOvr(pos, attrs) };
+}
 
 export function generateRoster(teamId: string, rating: number): Player[] {
   const rng = new Rng(hashString(teamId) ^ 0x5eed);

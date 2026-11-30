@@ -8,6 +8,8 @@ import type { TeamIdx } from '../sim/Rules';
 import { clear, h, navList } from './dom';
 import { openTeamPicker } from './teamPicker';
 import { SeasonUI } from './SeasonUI';
+import { Editor } from './Editor';
+import { CareerUI } from './CareerUI';
 import type { MatchResult } from '../game/Match';
 
 export interface MenuHost {
@@ -46,7 +48,27 @@ export class Menus {
       showMain: () => this.showMain(),
       preview: (home, away) => host.setPreviewTeams(home, away, 'home', 'away'),
     });
+    this.career = new CareerUI(this.el, {
+      startMatch: (cfg) => { this.hide(); host.startMatch(cfg); },
+      showMain: () => this.showMain(),
+      preview: (home, away) => host.setPreviewTeams(home, away, 'home', 'away'),
+    });
+    this.editor = new Editor(this.el, {
+      back: () => this.showMain(),
+      refresh: (t) => host.setPreviewTeams(t, teamById(t.id === this.sel.away ? this.sel.home : this.sel.away), 'home', 'away'),
+    });
     this.preview();
+  }
+
+  readonly editor: Editor;
+  readonly career: CareerUI;
+  careerReturn(result: MatchResult | null) { this.el.classList.remove('hidden'); this.career.onMatchReturn(result); }
+
+  private showEditor() {
+    this.screen('editor-pick');
+    const host = this.el.querySelector('.screen') as HTMLElement;
+    this.cleanup?.();
+    openTeamPicker(host, { title: 'EDITAR EQUIPO', current: this.sel.home, onPick: (t) => this.editor.open(t.id), onClose: () => this.showMain() });
   }
 
   readonly season: SeasonUI;
@@ -58,11 +80,13 @@ export class Menus {
     this.host.setPreviewTeams(teamById(this.sel.home), teamById(this.sel.away), this.sel.homeUni, this.sel.awayUni);
   }
 
-  hide() { this.cleanup?.(); this.cleanup = null; this.season.dispose(); clear(this.el); this.el.classList.add('hidden'); }
+  hide() { this.cleanup?.(); this.cleanup = null; this.season.dispose(); this.editor.dispose(); this.career.dispose(); clear(this.el); this.el.classList.add('hidden'); }
 
   private screen(cls: string, ...children: (Node | string)[]) {
     this.cleanup?.();
     this.season.dispose();
+    this.editor?.dispose();
+    this.career?.dispose();
     clear(this.el);
     this.el.classList.remove('hidden');
     const s = h('div', { class: `screen ${cls}` }, ...children);
@@ -78,10 +102,13 @@ export class Menus {
 
   // ------------------------------------------------------------------ main
   showMain() {
+    this.career.leave();
     const items: [string, string, () => void][] = [
-      ['QUICK MATCH', '32 equipos · partido completo 7 contra 7', () => this.showQuick()],
+      ['QUICK MATCH', '32 equipos · partido completo 11 contra 11', () => this.showQuick()],
       ['TEMPORADA', this.season.summary() ? `Continuar: ${this.season.summary()}` : 'Calendario, clasificación, playoffs y SUPER BOWL', () => this.showSeason()],
       ['PRÁCTICA', 'Pases, recepciones, defensa, field goals y tutorial', () => this.showPractice()],
+      ['MODO CARRERA', this.career.summary() ? `Continuar: ${this.career.summary()}` : 'Tu franquicia: fichajes, tope salarial, draft y varias temporadas', () => this.career.open()],
+      ['EDITOR', 'Sube logos y edita los nombres de los jugadores', () => this.showEditor()],
       ['RÉCORD', 'Tu historial y estadísticas', () => this.showRecord()],
       ['AJUSTES', 'Gráficos, sonido y cámara', () => this.showSettings()],
       ['CONTROLES', 'Teclado, mando y táctil', () => this.showControls()],
@@ -176,7 +203,7 @@ export class Menus {
       const start = h('button', { class: 'cta big', 'data-nav': true }, 'JUGAR PARTIDO');
       start.addEventListener('click', () => this.launchQuick());
       s.append(
-        h('header', { class: 'scr-head' }, this.backBtn(() => this.showMain()), h('h1', {}, 'QUICK MATCH'), h('div', { class: 'scr-sub' }, '7 contra 7 · 32 equipos · cuatro cuartos · reglas completas')),
+        h('header', { class: 'scr-head' }, this.backBtn(() => this.showMain()), h('h1', {}, 'QUICK MATCH'), h('div', { class: 'scr-sub' }, '11 contra 11 · 32 equipos · cuatro cuartos · reglas completas')),
         h('div', { class: 'matchup' }, panel('away'), h('div', { class: 'vs' }, 'VS'), panel('home')),
         h('div', { class: 'options' },
           h('div', { class: 'opt' }, h('label', {}, 'DIFICULTAD'), diff),
@@ -296,7 +323,8 @@ export class Menus {
             seg('quality', [['auto', 'AUTO'], ['low', 'BAJA'], ['medium', 'MEDIA'], ['high', 'ALTA']])),
           h('div', { class: 'opt' }, h('label', {}, 'CÁMARA POR DEFECTO'), seg('camera', [['behind', 'DETRÁS DEL QB'], ['broadcast', 'RETRANSMISIÓN']])),
           h('div', { class: 'opt' }, h('label', {}, 'SONIDO'), slider('master', 'General'), slider('sfx', 'Efectos'), slider('crowd', 'Público')),
-          h('div', { class: 'opt' }, h('label', {}, 'AYUDAS EN PANTALLA'), seg('hints', [[true, 'SÍ'], [false, 'NO']]))),
+          h('div', { class: 'opt' }, h('label', {}, 'AYUDAS EN PANTALLA'), seg('hints', [[true, 'SÍ'], [false, 'NO']])),
+          h('div', { class: 'opt' }, h('label', {}, 'ASISTENCIA DE PASE (precisión de tu QB)'), seg('assist', [[1, 'ALTA'], [0.6, 'MEDIA'], [0, 'SIN AYUDA']]))),
         h('p', { class: 'note' }, 'La calidad BAJA desactiva sombras y reduce el público y la resolución: recomendada para móviles y equipos modestos. El juego también reduce la resolución automáticamente si los FPS bajan.'));
       this.cleanup?.();
       this.cleanup = navList(s, { onBack: () => this.showMain() });

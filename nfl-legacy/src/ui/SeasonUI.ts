@@ -17,7 +17,22 @@ export interface SeasonHost {
   preview(home: Team, away: Team): void;
 }
 
-type Tab = 'week' | 'standings' | 'leaders' | 'teams' | 'playoffs';
+type Tab = string;
+
+/** Storage + extensions so the same hub drives both Season and Career modes. */
+export interface SeasonStore { load(): SeasonState | null; save(s: SeasonState | null): void }
+export interface SeasonExt {
+  title: string;
+  info(): string;
+  tabs: [string, string, (rerender: () => void) => HTMLElement][];
+  /** Called after every save (career: award training points). */
+  afterSave?(s: SeasonState): void;
+  /** Replaces "new season" when the season is over. */
+  nextSeason?(): void;
+  quit(): void;
+  setup(): void;
+}
+const DEFAULT_STORE: SeasonStore = { load: loadSeason, save: saveSeason };
 
 const DIFFS = ['Rookie', 'Pro', 'All-Pro', 'Legend'];
 const LENGTHS: [number, string, string][] = [[6, '6 SEMANAS', 'Temporada corta'], [10, '10 SEMANAS', 'Temporada media'], [17, '17 SEMANAS', 'Temporada completa']];
@@ -31,16 +46,17 @@ export class SeasonUI {
   private root: HTMLElement;
   private host: SeasonHost;
   private cleanup: (() => void) | null = null;
-  private s: SeasonState | null = loadSeason();
-  private tab: Tab = 'week';
+  private s: SeasonState | null;
+  tab: Tab = 'week';
   private viewWeek = 0;
   private pendingGame: string | null = null;
   private lastResult: string | null = null;
   private setup = { team: save.lastSetup?.home ?? 'dal', weeks: 10, difficulty: save.settings.difficulty, quarterMinutes: save.settings.quarterMinutes };
 
-  constructor(root: HTMLElement, host: SeasonHost) {
+  constructor(root: HTMLElement, host: SeasonHost, private store: SeasonStore = DEFAULT_STORE, private ext: SeasonExt | null = null) {
     this.root = root;
     this.host = host;
+    this.s = store.load();
     if (!TEAMS.some((t) => t.id === this.setup.team)) this.setup.team = 'dal';
   }
 
@@ -56,8 +72,9 @@ export class SeasonUI {
   }
 
   open() {
-    this.s = loadSeason();
+    this.s = this.store.load();
     if (this.s) { this.viewWeek = Math.min(currentWeekKey(this.s), this.s.phase === 'regular' ? this.s.week : currentWeekKey(this.s)); this.hub(); }
+    else if (this.ext) this.ext.setup();
     else this.showSetup();
   }
 
@@ -106,7 +123,7 @@ export class SeasonUI {
       start.addEventListener('click', () => {
         audio.unlock(); audio.ui('select');
         this.s = createSeason(this.setup.team, this.setup.weeks, this.setup.difficulty, this.setup.quarterMinutes);
-        saveSeason(this.s);
+        this.store.save(this.s);
         this.tab = 'week'; this.viewWeek = 0; this.lastResult = null;
         this.hub();
       });
@@ -128,7 +145,8 @@ export class SeasonUI {
   }
 
   // ------------------------------------------------------------------ hub
-  private hub() {
+  /** Renders the hub (public so Career mode can open it). */
+  hub() {
     const s = this.s!;
     const me = teamById(s.userTeam);
     const g = userGame(s);
@@ -140,14 +158,15 @@ export class SeasonUI {
     const divPos = st.filter((x) => x.conf === mine.conf && x.div === mine.div).indexOf(mine) + 1;
 
     const sc = this.screen('hub');
-    const quit = h('button', { class: 'ghost-btn danger small', 'data-nav': true }, 'Abandonar temporada');
+    const quit = h('button', { class: 'ghost-btn danger small', 'data-nav': true }, this.ext ? 'Abandonar carrera' : 'Abandonar temporada');
     quit.addEventListener('click', () => {
-      if (!confirm('¿Abandonar esta temporada? Se perderá el progreso.')) return;
-      saveSeason(null); this.s = null; this.showSetup();
+      if (!confirm(this.ext ? '¿Abandonar esta carrera? Se perderá todo el progreso.' : '¿Abandonar esta temporada? Se perderá el progreso.')) return;
+      if (this.ext) { this.ext.quit(); return; }
+      this.store.save(null); this.s = null; this.showSetup();
     });
     sc.append(h('header', { class: 'scr-head' }, this.backBtn(() => this.host.showMain()),
-      h('h1', {}, 'TEMPORADA'),
-      h('div', { class: 'hub-team', style: `--tc:${me.primary}` }, h('img', { src: logoURL(me, 64), alt: '' }), h('span', {}, h('b', {}, `${me.city} ${me.name}`), h('small', {}, `${record(s, me.id)} · ${divPos}º ${CONFERENCE_NAMES[me.conference]} ${me.division} · ${where}`))),
+      h('h1', {}, this.ext?.title ?? 'TEMPORADA'),
+      h('div', { class: 'hub-team', style: `--tc:${me.primary}` }, h('img', { src: logoURL(me, 64), alt: '' }), h('span', {}, h('b', {}, `${me.city} ${me.name}`), h('small', {}, `${record(s, me.id)} · ${divPos}º ${CONFERENCE_NAMES[me.conference]} ${me.division} · ${where}`), this.ext ? h('small', { class: 'hub-info' }, this.ext.info()) : '')),
       quit));
 
     // ---- next game / status card
@@ -159,8 +178,11 @@ export class SeasonUI {
     if (s.phase === 'done') {
       const champ = teamById(s.champion!);
       const mineWon = s.champion === s.userTeam;
-      const again = h('button', { class: 'cta', 'data-nav': true }, 'NUEVA TEMPORADA');
-      again.addEventListener('click', () => { saveSeason(null); this.s = null; this.showSetup(); });
+      const again = h('button', { class: 'cta', 'data-nav': true }, this.ext?.nextSeason ? 'SIGUIENTE TEMPORADA' : 'NUEVA TEMPORADA');
+      again.addEventListener('click', () => {
+        if (this.ext?.nextSeason) { this.ext.nextSeason(); this.s = this.store.load(); this.tab = this.ext.tabs[0]?.[0] ?? 'week'; this.viewWeek = 0; this.lastResult = null; this.hub(); return; }
+        this.store.save(null); this.s = null; this.showSetup();
+      });
       card.append(h('div', { class: `champ ${mineWon ? 'mine' : ''}`, style: `--tc:${champ.primary};--ts:${champ.secondary}` },
         h('div', { class: 'nc-kicker' }, mineWon ? '¡ERES CAMPEÓN!' : 'CAMPEÓN DEL SUPER BOWL'),
         h('img', { src: logoURL(champ, 180), alt: champ.name }),
@@ -197,7 +219,7 @@ export class SeasonUI {
     }
 
     // ---- tabs
-    const tabs: [Tab, string][] = [['week', 'RESULTADOS'], ['standings', 'CLASIFICACIÓN'], ['leaders', 'LÍDERES'], ['teams', 'EQUIPOS'], ['playoffs', 'PLAYOFFS']];
+    const tabs: [Tab, string][] = [['week', 'RESULTADOS'], ['standings', 'CLASIFICACIÓN'], ['leaders', 'LÍDERES'], ['teams', 'EQUIPOS'], ['playoffs', 'PLAYOFFS'], ...(this.ext?.tabs.map(([id, label]) => [id, label] as [Tab, string]) ?? [])];
     const tabBar = h('nav', { class: 'season-tabs' }, ...tabs.map(([id, label]) => {
       const b = h('button', { class: `st-tab ${this.tab === id ? 'on' : ''}`, 'data-nav': true }, label);
       b.addEventListener('click', () => { this.tab = id; audio.ui('move'); this.hub(); (this.root.querySelector('.st-tab.on') as HTMLElement | null)?.focus({ preventScroll: true }); });
@@ -210,6 +232,10 @@ export class SeasonUI {
       case 'leaders': body.append(this.leadersView()); break;
       case 'teams': body.append(this.teamsView()); break;
       case 'playoffs': body.append(this.playoffView()); break;
+      default: {
+        const ext = this.ext?.tabs.find(([id]) => id === this.tab);
+        if (ext) body.append(ext[2](() => this.hub()));
+      }
     }
     sc.append(h('div', { class: 'hub-grid' }, card, h('div', { class: 'hub-main' }, tabBar, body)));
     this.cleanup = navList(sc, { onBack: () => this.host.showMain() });
@@ -245,14 +271,14 @@ export class SeasonUI {
     this.host.startMatch({
       home: teamById(g.home), away: teamById(g.away), homeUni: 'home', awayUni: 'away',
       userTeam: g.home === s.userTeam ? 0 : 1, difficulty: s.difficulty, quarterSeconds: s.quarterMinutes * 60,
-      season: { gameId: g.id, playoff: !!g.round, label: label.charAt(0) + label.slice(1).toLowerCase() },
+      season: { gameId: g.id, playoff: !!g.round, label: label.charAt(0) + label.slice(1).toLowerCase(), career: !!this.ext },
     });
   }
 
   /** Called by the app when a season match ends (result null = abandoned without playing). */
   onMatchReturn(result: MatchResult | null) {
-    this.s = loadSeason();
-    if (!this.s) { this.showSetup(); return; }
+    this.s = this.store.load();
+    if (!this.s) { if (this.ext) this.ext.setup(); else this.showSetup(); return; }
     if (result && this.pendingGame) {
       const players = result.players.map(([id, l]) => [id, l as unknown as Record<string, number>] as [string, Record<string, number>]);
       recordUserGame(this.s, this.pendingGame, {
@@ -276,7 +302,8 @@ export class SeasonUI {
     else if (!includeUser && !silent) this.lastResult = null;
     this.viewWeek = wk;
     advance(s);
-    saveSeason(s);
+    this.store.save(s);
+    this.ext?.afterSave?.(s);
     save.settings.difficulty = s.difficulty; persist();
     if (!silent) this.hub();
   }

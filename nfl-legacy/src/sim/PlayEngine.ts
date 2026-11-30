@@ -23,6 +23,8 @@ export interface EngineSetup {
   difficulty: number; // 0 rookie .. 3 legend
   fatigue?: Map<string, number>;
   rng?: Rng;
+  /** 0 = no help, 1 = maximum help for the human quarterback's ball placement. */
+  passAssist?: number;
 }
 
 export interface ControlInput {
@@ -627,6 +629,8 @@ export class PlayEngine {
       if (pressure.veryClose) err *= 1.9; else if (pressure.close) err *= 1.35;
       if (qb.speed > 2.5) err *= 1.35;
       err *= 1 - this.cpuEdge(qb) * 2.2;
+      // pass assist for the human QB: tighter ball placement
+      if (qb.human) { err *= 1 - 0.65 * (this.setup.passAssist ?? 0.8); this.humanPass = true; }
       point = { x: point.x + this.rng.gauss() * err, z: point.z + this.rng.gauss() * err };
       if (d > s.maxDist) {
         const n = norm(point.x - qb.pos.x, point.z - qb.pos.z);
@@ -740,7 +744,11 @@ export class PlayEngine {
     }
   }
 
-  private catchRadius(p: SimPlayer) { return 0.9 + (Math.max(p.a.catching, p.side === 'def' ? p.a.coverage * 0.7 : 0) / 99) * 0.55; }
+  private catchRadius(p: SimPlayer) {
+    const base = 0.9 + (Math.max(p.a.catching, p.side === 'def' ? p.a.coverage * 0.7 : 0) / 99) * 0.55;
+    return base + (this.humanPass && p === this.ball.target ? 0.35 * (this.setup.passAssist ?? 0.8) : 0);
+  }
+  private humanPass = false;
 
   private tryCatch() {
     const b = this.ball;

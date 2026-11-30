@@ -29,7 +29,7 @@ export interface MatchConfig {
   quarterSeconds: number;
   drill?: Drill;
   /** Season game: results are recorded into the season; playoff games cannot end tied. */
-  season?: { gameId: string; playoff: boolean; label: string };
+  season?: { gameId: string; playoff: boolean; label: string; career?: boolean };
 }
 
 export interface MatchResult {
@@ -355,7 +355,7 @@ export class Match {
     this.engine = new PlayEngine({
       ballYL, ballZ, dir: this.rules.dir(off), offTeam: off, defTeam: def,
       off: this.starters[off].off, def: this.starters[def].def, play: this.offPlay, call: this.defCall,
-      humanTeam: this.user, humanRole: role, difficulty: this.cfg.difficulty, fatigue: this.fatigue, rng: this.rng,
+      humanTeam: this.user, humanRole: role, difficulty: this.cfg.difficulty, fatigue: this.fatigue, rng: this.rng, passAssist: save.settings.assist ?? 1,
     });
     this.lastCallLine = off === this.user ? `Defensa rival: ${this.defCall.name}` : `Ataque rival: ${this.offPlay.name}`;
     this.viewDir = off === this.user ? this.engine.dir : (-this.engine.dir as 1 | -1);
@@ -464,7 +464,8 @@ export class Match {
     if (throwIdx < 0 && this.queuedThrow && this.engine?.ballPhase === 'pocket') { throwIdx = this.queuedThrow.idx; lob = this.queuedThrow.lob; this.queuedThrow = null; }
     if (this.engine && this.engine.ballPhase !== 'snap' && this.engine.ballPhase !== 'pocket') this.queuedThrow = null;
     return {
-      move, sprint: inp.isDown('sprint'),
+      // touch: pushing the stick all the way is a sprint (no extra button needed)
+      move, sprint: inp.isDown('sprint') || (inp.lastDevice === 'touch' && Math.hypot(m.x, m.y) > 0.86),
       throwIdx, lob,
       juke: inp.pressed.has('juke'), spin: inp.pressed.has('spin'),
       slide: inp.pressed.has('slide'), stiff: inp.pressed.has('stiff'),
@@ -1134,16 +1135,16 @@ export class Match {
     } else if (live) {
       const u = e.user;
       if (u && e.carrier === u) {
-        buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }, { action: 'juke', label: 'JUKE', tone: 'white' }, { action: 'spin', label: 'SPIN', tone: 'white' }, { action: 'stiff', label: 'STIFF', tone: 'yellow', size: 'sm' }, { action: 'primary', label: 'PLANCHA', tone: 'dark', size: 'sm' }];
+        buttons = [{ action: 'juke', label: 'ESQUIVAR', tone: 'white', size: 'lg' }, { action: 'stiff', label: 'STIFF ARM', tone: 'yellow', size: 'md' }, { action: 'primary', label: 'LANZARSE', tone: 'dark', size: 'md' }];
         hints = [['WASD', 'Correr'], ['SHIFT', 'Sprint'], ['Q / E', 'Juke / Spin'], ['F', 'Stiff arm'], ['ESPACIO', 'Lanzarse (yarda extra)']];
-        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'dark', size: 'md' }]; hints = [['✕ ○ □ △ R1 / 1-5', 'Pase rápido'], ['MANTÉN', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
-        else if (u === e.qb && e.ballPhase === 'pocket') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }]; hints = [['', e.runner === e.qb ? 'Bootleg: corre con el QB' : 'Entregando al corredor…'], ['WASD', 'Mover'], ['SHIFT', 'Sprint']]; }
+        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = []; hints = [['✕ ○ □ △ R1 / 1-5', 'Pase rápido'], ['MANTÉN', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
+        else if (u === e.qb && e.ballPhase === 'pocket') { buttons = []; hints = [['', e.runner === e.qb ? 'Bootleg: corre con el QB' : 'Entregando al corredor…'], ['WASD', 'Mover'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb) { buttons.push({ action: 'slide', label: 'SLIDE', tone: 'yellow', size: 'sm' }); hints.push(['X', 'Slide']); }
       } else if (u && u.side === 'def' || (u && e.carrier && e.carrier.team !== u.team)) {
-        buttons = [{ action: 'primary', label: 'PLACAR', tone: 'red', size: 'lg' }, { action: 'sprint', label: 'SPRINT', tone: 'blue' }, { action: 'swat', label: 'BLOQUEO', tone: 'white' }, { action: 'switch', label: 'CAMBIAR', tone: 'dark', size: 'sm' }];
+        buttons = [{ action: 'primary', label: 'PLACAR', tone: 'red', size: 'lg' }, { action: 'switch', label: 'CAMBIAR', tone: 'white', size: 'md' }, { action: 'swat', label: 'BLOQUEAR PASE', tone: 'dark', size: 'md' }];
         hints = [['WASD', 'Mover'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Placaje'], ['F', 'Bloquear pase'], ['TAB', 'Cambiar']];
       } else if (u) {
-        buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }];
+        buttons = [];
         hints = u === e.runner && e.ballPhase === 'pocket' ? [['', 'Recibe el balón y busca el hueco'], ['WASD', 'Dirigir al corredor'], ['SHIFT', 'Sprint']] : [['WASD', 'Ajustar ruta'], ['SHIFT', 'Sprint']];
       }
     } else if (this.state === 'post' || this.state === 'replay') {
