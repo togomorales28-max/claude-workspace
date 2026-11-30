@@ -1,0 +1,945 @@
+// Runs a single live play: snap, routes, blocking, passing, catches, tackles, fumbles, scoring.
+// Pure simulation: consumes world-space control input, produces events, a view snapshot and a PlayReport.
+import { FIELD, Rng, angleOf, clamp, dist, norm, type V2 } from '../core/math';
+import type { Player } from '../data/teams';
+import { DEF_SLOTS, OFF_SLOTS, type DefCall, type OffPlay } from '../data/plays';
+import type { PlayOutcome, TeamIdx } from './Rules';
+import { SimPlayer, type BallView, type Desire, type EngineEvent, type EngineEventType, type PlayerView, type WorldView } from './types';
+import { applyVelocity, integrateBall, launchVelocity, separate, steer, GRAVITY } from './Physics';
+import { carrierThink, defenseThink, offenseThink, qbThink } from './AI';
+
+export interface EngineSetup {
+  ballYL: number;
+  ballZ: number;
+  dir: 1 | -1;
+  offTeam: TeamIdx;
+  defTeam: TeamIdx;
+  off: Player[]; // QB, C, X, Z, H
+  def: Player[]; // DL, LB, CB1, CB2, S (may be empty for drills)
+  play: OffPlay;
+  call: DefCall;
+  humanTeam: TeamIdx | null;
+  humanRole: 'auto' | 'wr';
+  difficulty: number; // 0 rookie .. 3 legend
+  fatigue?: Map<string, number>;
+  rng?: Rng;
+}
+
+export interface ControlInput {
+  move: V2; // world space, magnitude 0..1
+  sprint: boolean;
+  throwIdx: number; // -1 none
+  lob: boolean;
+  juke: boolean;
+  spin: boolean;
+  slide: boolean;
+  dive: boolean;
+  swat: boolean;
+  switchP: boolean;
+}
+
+export const EMPTY_INPUT: ControlInput = { move: { x: 0, z: 0 }, sprint: false, throwIdx: -1, lob: false, juke: false, spin: false, slide: false, dive: false, swat: false, switchP: false };
+
+export interface PlayReport {
+  outcome: PlayOutcome;
+  playType: 'pass' | 'run' | 'sack' | 'scramble';
+  passerId?: string;
+  targetId?: string;
+  receiverId?: string;
+  rusherId?: string;
+  intercepterId?: string;
+  attempted: boolean;
+  completed: boolean;
+  interception: boolean;
+  fumbleLost: boolean;
+  sack: boolean;
+  tacklerIds: string[];
+  /** Net yards for the original offense (0 on turnover). */
+  gain: number;
+  /** Yards gained by whoever ended up carrying (returns included). */
+  carrierYards: number;
+  big: boolean;
+  dpiCandidate: boolean;
+  holdCandidate: boolean;
+  deflected: boolean;
+  throwAway: boolean;
+}
+
+type BallMode = 'spot' | 'snap' | 'pitch' | 'held' | 'air' | 'loose' | 'dead';
+export type BallPhase = 'presnap' | 'snap' | 'pocket' | 'air' | 'run' | 'loose' | 'dead';
+
+interface Ball {
+  mode: BallMode;
+  p: { x: number; y: number; z: number };
+  v: { x: number; y: number; z: number };
+  from: { x: number; y: number; z: number };
+  carrier: SimPlayer | null;
+  target: SimPlayer | null;
+  catchPoint: V2 | null;
+  flightT: number;
+  t: number;
+  lob: boolean;
+  spin: number;
+  throwAway: boolean;
+  resolved: boolean;
+}
+
+const CPU_EDGE = [-0.12, 0, 0.07, 0.14];
+
+export class PlayEngine {
+  readonly setup: EngineSetup;
+  readonly dt = 1 / 60;
+  readonly rng: Rng;
+  readonly dir: 1 | -1;
+  readonly losX: number;
+  readonly ballZ: number;
+  readonly startYL: number;
+  readonly offTeam: TeamIdx;
+  readonly defTeam: TeamIdx;
+  readonly play: OffPlay;
+  readonly call: DefCall;
+  readonly difficulty: number;
+  readonly players: SimPlayer[] = [];
+  readonly offense: SimPlayer[] = [];
+  readonly defense: SimPlayer[] = [];
+  readonly receivers: SimPlayer[] = [];
+  readonly qb: SimPlayer;
+
+  phase: 'presnap' | 'live' | 'dead' = 'presnap';
+  ballPhase: BallPhase = 'presnap';
+  time = 0;
+  deadT = 0;
+  runPhaseT: number | null = null;
+  throwT = 1e9;
+  turnover = false;
+  events: EngineEvent[] = [];
+  report: PlayReport | null = null;
+  frames: WorldView[] = [];
+  ball: Ball;
+  user: SimPlayer | null = null;
+  defUser: SimPlayer | null = null;
+  swatT = -9;
+  private frameTick = 0;
+  private tacklers = new Set<string>();
+  private sacked = false;
+  private passer: SimPlayer | null = null;
+  private passTarget: SimPlayer | null = null;
+  private passCatcher: SimPlayer | null = null;
+  private intercepter: SimPlayer | null = null;
+  private fumbleBy: SimPlayer | null = null;
+  private fumbleT = 0;
+  private everEngaged = false;
+  private dpi = false;
+  private deflected = false;
+  private scrambled = false;
+  private handedOff = false;
+  private catchSpots = new Map<SimPlayer, number>();
+
+  constructor(setup: EngineSetup) {
+    this.setup = setup;
+    this.rng = setup.rng ?? new Rng();
+    this.dir = setup.dir;
+    this.startYL = setup.ballYL;
+    this.losX = (setup.ballYL - 50) * setup.dir;
+    this.ballZ = setup.ballZ;
+    this.offTeam = setup.offTeam;
+    this.defTeam = setup.defTeam;
+    this.play = setup.play;
+    this.call = setup.call;
+    this.difficulty = setup.difficulty;
+    const W = FIELD.halfWidth - 1.2;
+    const place = (dx: number, dl: number): V2 => ({ x: this.losX + dx * this.dir, z: clamp(this.ballZ + dl * this.dir, -W, W) });
+
+    // Offense
+    OFF_SLOTS.forEach((slot, i) => {
+      const info = setup.off[i];
+      const f = setup.play.formation[slot];
+      const start = place(f[0], f[1]);
+      const stance = slot === 'QB' ? 'qb' : slot === 'C' ? 'line' : 'skill';
+      const p = new SimPlayer(info, setup.offTeam, 'off', slot, start, angleOf(this.dir, 0), stance);
+      const r = slot === 'H' && setup.play.type === 'run' && setup.play.runPath
+        ? { pts: setup.play.runPath, end: 'continue' as const, rel: 'ball' as const }
+        : setup.play.routes[slot] ? { ...setup.play.routes[slot]!, rel: 'self' as const } : null;
+      if (r) {
+        p.route = r.pts.map(([dx, dl]) => (r.rel === 'ball'
+          ? place(dx, dl)
+          : { x: start.x + dx * this.dir, z: clamp(start.z + dl * this.dir, -W, W) }));
+        p.routeEnd = r.end;
+        p.routeBlock = 'block' in r && !!r.block;
+      }
+      p.fatigue = setup.fatigue?.get(info.id) ?? 0;
+      p.react = this.reactFor(p);
+      this.players.push(p); this.offense.push(p);
+      if (slot === 'X' || slot === 'Z' || slot === 'H') this.receivers.push(p);
+    });
+    this.qb = this.offense[0];
+
+    // Defense
+    setup.def.forEach((info, i) => {
+      const slot = DEF_SLOTS[i];
+      const a = setup.call.assign[slot];
+      const al = setup.call.align[slot];
+      let spot = place(al[0], al[1]);
+      if (a.kind === 'man') {
+        const r = this.slot(a.target);
+        if (r) spot = { x: this.losX + this.dir * Math.max(al[0], r.slot === 'H' ? 4 : al[0]), z: r.pos.z + (r.slot === 'H' ? 0 : -Math.sign(r.pos.z) * 0.6) };
+      }
+      const stance = slot === 'DL' ? 'line' : 'def';
+      const d = new SimPlayer(info, setup.defTeam, 'def', slot, spot, angleOf(-this.dir, 0), stance);
+      d.assign = a;
+      d.fatigue = setup.fatigue?.get(info.id) ?? 0;
+      d.react = this.reactFor(d);
+      this.players.push(d); this.defense.push(d);
+    });
+
+    const c = this.slot('C')!;
+    this.ball = {
+      mode: 'spot', p: { x: c.pos.x + this.dir * 0.55, y: 0.15, z: c.pos.z }, v: { x: 0, y: 0, z: 0 }, from: { x: 0, y: 0, z: 0 },
+      carrier: null, target: null, catchPoint: null, flightT: 0, t: 0, lob: false, spin: 0, throwAway: false, resolved: false,
+    };
+
+    if (setup.humanTeam === setup.defTeam && this.defense.length) {
+      this.defUser = this.defense.find((d) => d.slot === 'LB') ?? this.defense[0];
+    }
+    this.refreshUser();
+  }
+
+  // ------------------------------------------------------------ helpers used by AI
+  slot(name: string) { return this.players.find((p) => p.slot === name && p.side === (OFF_SLOTS.includes(name as never) ? 'off' : 'def')); }
+  get carrier() { return this.ball.carrier; }
+  teamDir(team: TeamIdx): 1 | -1 { return (team === this.offTeam ? this.dir : -this.dir) as 1 | -1; }
+  isHumanTeam(p: SimPlayer) { return this.setup.humanTeam !== null && p.team === this.setup.humanTeam; }
+  /** Positive values make CPU players better, negative make them worse (relative to human team). */
+  cpuEdge(p: SimPlayer) {
+    if (this.setup.humanTeam === null) return 0;
+    const e = CPU_EDGE[this.difficulty] ?? 0;
+    return this.isHumanTeam(p) ? -e * 0.5 : e;
+  }
+  private reactFor(p: SimPlayer) {
+    const awareness = p.side === 'def' ? p.a.coverage * 0.7 + p.a.tackling * 0.3 : p.a.agility;
+    return clamp(0.44 - awareness * 0.0028 - this.cpuEdge(p) * 0.6, 0.07, 0.5);
+  }
+  nearestOpponent(p: SimPlayer) {
+    let best: SimPlayer | null = null, bd = 1e9;
+    for (const o of this.players) {
+      if (o.team === p.team || o.down) continue;
+      const d = dist(o.pos, p.pos);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+  pressureOn(qb: SimPlayer) {
+    let from: SimPlayer | null = null, bd = 1e9;
+    for (const d of this.defense) {
+      if (!d.active || d.engaged) continue;
+      const dd = dist(d.pos, qb.pos);
+      if (dd < bd) { bd = dd; from = d; }
+    }
+    return { from, close: bd < 3.2, veryClose: bd < 1.8, distance: bd };
+  }
+  engage(blocker: SimPlayer, d: SimPlayer, downfield: boolean) {
+    if (blocker.engaged || d.engaged || d.shedCD > 0 || !d.active || !blocker.active) return;
+    if (this.carrier === d || this.carrier === blocker) return;
+    blocker.engaged = d; d.engaged = blocker;
+    blocker.engageT = d.engageT = 0;
+    blocker.downfieldBlock = d.downfieldBlock = downfield;
+    this.everEngaged = true;
+  }
+  private release(a: SimPlayer) {
+    const b = a.engaged;
+    a.engaged = null;
+    if (b) b.engaged = null;
+  }
+  doJuke(p: SimPlayer, side: number) {
+    if (p.jukeCD > 0 || p.spinCD > 0 || !p.active) return;
+    const n = p.speed > 0.5 ? norm(p.vel.x, p.vel.z) : { x: Math.sin(p.facing), z: Math.cos(p.facing) };
+    const perp = { x: -n.z * side, z: n.x * side };
+    const k = 2.2 + p.a.agility * 0.018;
+    p.vel.x = p.vel.x * 0.7 + perp.x * k;
+    p.vel.z = p.vel.z * 0.7 + perp.z * k;
+    p.juke = 0.3; p.jukeCD = 1.1; p.spinCD = Math.max(p.spinCD, 0.6);
+    this.emit('juke', p);
+  }
+  doSpin(p: SimPlayer) {
+    if (p.spinCD > 0 || p.jukeCD > 0 || !p.active) return;
+    p.spin = 0.45; p.spinCD = 1.5; p.jukeCD = Math.max(p.jukeCD, 0.6);
+    p.vel.x *= 0.85; p.vel.z *= 0.85;
+    this.emit('spin', p);
+  }
+  private emit(type: EngineEventType, p?: SimPlayer, x?: number, z?: number) {
+    this.events.push({ type, id: p?.info.id, x: x ?? p?.pos.x, z: z ?? p?.pos.z });
+  }
+
+  /** Predicts where a receiver will be in t seconds (route-aware for AI receivers). */
+  predict(r: SimPlayer, t: number): V2 {
+    if (r.human || this.ball.carrier === r || r.routeBlock) return { x: r.pos.x + r.vel.x * t, z: r.pos.z + r.vel.z * t };
+    let pos = { x: r.pos.x, z: r.pos.z };
+    let rem = Math.max(r.speed, r.maxSpeed * 0.9) * t;
+    let idx = r.routeIdx;
+    let lastDir = r.lastRouteDir;
+    while (rem > 0 && idx < r.route.length) {
+      const tgt = r.route[idx];
+      const d = dist(pos, tgt);
+      if (d >= rem) { const n = norm(tgt.x - pos.x, tgt.z - pos.z); pos = { x: pos.x + n.x * rem, z: pos.z + n.z * rem }; rem = 0; lastDir = n; }
+      else { if (d > 0.01) lastDir = norm(tgt.x - pos.x, tgt.z - pos.z); pos = { ...tgt }; rem -= d; idx++; }
+    }
+    if (rem > 0 && r.routeEnd === 'continue') pos = { x: pos.x + lastDir.x * rem, z: pos.z + lastDir.z * rem };
+    return pos;
+  }
+
+  private throwSpeeds(qb: SimPlayer) {
+    const bullet = 17 + qb.a.throwPower * 0.09;
+    return { bullet, lob: bullet * 0.6, maxDist: 38 + qb.a.throwPower * 0.27 };
+  }
+
+  estimateCatch(qb: SimPlayer, r: SimPlayer, lob: boolean) {
+    const s = this.throwSpeeds(qb);
+    let t = 0.8, point = this.predict(r, t);
+    for (let i = 0; i < 4; i++) {
+      const d = dist(qb.pos, point);
+      t = lob ? d / s.lob + 0.4 : d / s.bullet + 0.1;
+      point = this.predict(r, t + 0.12);
+    }
+    return { point, t };
+  }
+
+  openness(point: V2, t: number) {
+    let best = 1e9;
+    for (const d of this.defense) {
+      if (!d.active) continue;
+      const k = Math.min(t, 1.2) * 0.65;
+      const pd = { x: d.pos.x + d.vel.x * k, z: d.pos.z + d.vel.z * k };
+      best = Math.min(best, dist(pd, point));
+    }
+    return best;
+  }
+
+  // ------------------------------------------------------------ control
+  snap() {
+    if (this.phase !== 'presnap') return;
+    this.phase = 'live';
+    this.ballPhase = 'snap';
+    const qb = this.qb;
+    this.ball.mode = 'snap';
+    this.ball.from = { ...this.ball.p };
+    this.ball.t = 0;
+    this.ball.flightT = clamp(dist(qb.pos, this.ball.p) / 16, 0.18, 0.45);
+    for (const p of this.players) p.anim = 'run';
+    this.emit('snap', this.slot('C'));
+  }
+
+  switchDefender() {
+    if (this.setup.humanTeam === null) return;
+    const team = this.setup.humanTeam;
+    const pool = this.players.filter((p) => p.team === team && !p.down && p !== this.ball.carrier);
+    if (!pool.length) return;
+    if (this.phase === 'presnap') {
+      const i = pool.indexOf(this.defUser ?? pool[0]);
+      this.defUser = pool[(i + 1) % pool.length];
+    } else {
+      const bp = this.ball.mode === 'air' && this.ball.catchPoint ? this.ball.catchPoint : { x: this.ball.p.x, z: this.ball.p.z };
+      pool.sort((a, b) => dist(a.pos, bp) - dist(b.pos, bp));
+      this.defUser = pool[0] === this.defUser && pool[1] ? pool[1] : pool[0];
+    }
+    this.refreshUser();
+  }
+
+  private refreshUser() {
+    const ht = this.setup.humanTeam;
+    for (const p of this.players) p.human = false;
+    this.user = null;
+    if (ht === null) return;
+    const c = this.ball.carrier;
+    if (c && c.team === ht && !(this.setup.humanRole === 'wr' && c === this.qb && this.ballPhase === 'pocket')) {
+      this.user = c;
+    } else if (ht === this.offTeam && !this.turnover) {
+      if (this.setup.humanRole === 'wr') this.user = this.ball.mode === 'air' && this.ball.target?.team === ht ? this.ball.target : this.slot('X') ?? null;
+      else if (this.ball.mode === 'air' && this.ball.target && this.ball.target.team === ht) this.user = this.ball.target;
+      else if (this.ball.mode === 'pitch') this.user = this.slot('H') ?? null;
+      else this.user = this.qb;
+    } else {
+      const team = this.players.filter((p) => p.team === ht);
+      if (!this.defUser || this.defUser.team !== ht) {
+        const bp = { x: this.ball.p.x, z: this.ball.p.z };
+        this.defUser = team.sort((a, b) => dist(a.pos, bp) - dist(b.pos, bp))[0] ?? null;
+      }
+      this.user = this.defUser;
+    }
+    if (this.user) this.user.human = true;
+  }
+
+  // ------------------------------------------------------------ main step
+  step(inp: ControlInput) {
+    const dt = this.dt;
+    if (this.phase === 'presnap') { this.recordFrame(); return; }
+    if (this.phase === 'dead') { this.stepDead(dt); return; }
+    this.time += dt;
+
+    for (const p of this.players) {
+      p.carrying = this.ball.carrier === p && this.ball.mode === 'held' && !(p === this.qb && this.ballPhase === 'pocket');
+      p.history.push({ x: p.pos.x, z: p.pos.z });
+      if (p.history.length > 45) p.history.shift();
+      p.tackleCD = Math.max(0, p.tackleCD - dt);
+      p.shedCD = Math.max(0, p.shedCD - dt);
+      p.jukeCD = Math.max(0, p.jukeCD - dt);
+      p.spinCD = Math.max(0, p.spinCD - dt);
+      p.juke = Math.max(0, p.juke - dt);
+      p.spin = Math.max(0, p.spin - dt);
+      if (p.stun > 0) { p.stun -= dt; if (p.stun <= 0 && p.down) { p.down = false; p.downT = 0; } }
+      if (p.down) p.downT += dt;
+    }
+
+    if (inp.switchP) this.switchDefender();
+    this.refreshUser();
+    const u = this.user;
+
+    // --- human abilities
+    if (u && u.active) {
+      if (inp.juke && this.ball.carrier === u) this.doJuke(u, this.lateralSide(u, inp.move));
+      if (inp.spin && this.ball.carrier === u) this.doSpin(u);
+      if (inp.slide && this.ball.carrier === u && u === this.qb) { u.slide = true; this.emit('slide', u); this.endWithCarrier('down'); return; }
+      if (inp.dive && this.ball.carrier !== u && this.ball.carrier && this.ball.carrier.team !== u.team && u.dive <= 0) {
+        u.dive = 0.42;
+        const c = this.ball.carrier;
+        u.facing = angleOf(c.pos.x - u.pos.x, c.pos.z - u.pos.z);
+      }
+      if (inp.swat) this.swatT = this.time;
+      if (inp.throwIdx >= 0 && u === this.qb && this.ball.carrier === u) {
+        const r = this.receivers[inp.throwIdx];
+        if (r) this.startThrow(u, r, inp.lob);
+      }
+    }
+
+    // --- QB AI (CPU QB, or human playing receiver)
+    const qb = this.qb;
+    let qbDesire: Desire | null = null;
+    if (this.ball.carrier === qb && this.ballPhase === 'pocket' && (!qb.human)) {
+      const dec = qbThink(this, qb);
+      qbDesire = dec.desire;
+      if (qb.throwT < 0) {
+        if (dec.throwTo) this.startThrow(qb, dec.throwTo, !!dec.lob);
+        else if (dec.throwAway) this.startThrow(qb, null, false);
+        else if (dec.scramble) { this.scrambled = true; }
+      }
+      if (this.scrambled) qbDesire = carrierThink(this, qb);
+    }
+
+    // --- run play: handoff / pitch
+    if (this.play.type === 'run' && !this.handedOff && this.ball.carrier === qb && this.ballPhase === 'pocket') {
+      const h = this.slot('H')!;
+      const toss = this.play.id === 'toss';
+      if ((toss && this.time > 0.6) || (!toss && (dist(h.pos, qb.pos) < 1.5 || this.time > 1.3))) this.pitchTo(h, toss);
+    }
+
+    // --- throw animation release
+    if (qb.throwT >= 0) {
+      qb.throwT += dt;
+      if (qb.throwT >= 0.16 && this.ball.carrier === qb && this.pendingThrow) {
+        const { target, lob } = this.pendingThrow;
+        this.pendingThrow = null;
+        this.launchPass(qb, target, lob);
+      }
+      if (qb.throwT > 0.45) qb.throwT = -1;
+    }
+
+    // --- movement
+    for (const p of this.players) {
+      if (p.down) { applyVelocity(p, 0, 0, dt); continue; }
+      if (p.stun > 0) { applyVelocity(p, p.vel.x * 0.3, p.vel.z * 0.3, dt); continue; }
+      if (p.dive > 0) {
+        p.dive -= dt;
+        const sp = p.maxSpeed * 1.25;
+        applyVelocity(p, Math.sin(p.facing) * sp, Math.cos(p.facing) * sp, dt, p.facing);
+        if (p.dive <= 0 && this.phase === 'live') { p.down = true; p.stun = 0.8; }
+        continue;
+      }
+      if (p.engaged) { this.stepEngagement(p, dt); continue; }
+      let d: Desire | null;
+      if (p.human && p === u) d = this.humanDesire(p, inp);
+      else if (p === qb && this.ball.carrier === qb && this.ballPhase === 'pocket' && !qb.human) d = qbDesire;
+      else d = p.side === 'off' ? offenseThink(this, p) : defenseThink(this, p);
+      const face = p.side === 'def' && this.ballPhase === 'pocket' && p.speed < 2 ? angleOf(this.qb.pos.x - p.pos.x, this.qb.pos.z - p.pos.z) : undefined;
+      steer(p, d, dt, p === qb && this.ballPhase === 'pocket' && p.speed < 3 ? angleOf(this.dir, 0) : face);
+      if (p.human && p === u) this.updateStamina(p, inp, dt);
+    }
+    separate(this.players);
+
+    this.stepBall(dt);
+    if (this.phase === 'live') this.checkPlay();
+    if (this.phase === 'live' && this.time > 30) this.endWithCarrier('down');
+    this.updateAnims(dt);
+    this.recordFrame();
+  }
+
+  private pendingThrow: { target: SimPlayer | null; lob: boolean } | null = null;
+
+  private startThrow(qb: SimPlayer, target: SimPlayer | null, lob: boolean) {
+    if (qb.throwT >= 0 || this.ballPhase !== 'pocket' || qb.down || qb.engaged) return;
+    if ((qb.pos.x - this.losX) * this.dir > 0.3) return; // no forward passes past the line
+    qb.throwT = 0;
+    this.pendingThrow = { target, lob };
+  }
+
+  private lateralSide(p: SimPlayer, move: V2) {
+    const f = { x: Math.sin(p.facing), z: Math.cos(p.facing) };
+    const cross = f.x * move.z - f.z * move.x;
+    if (Math.abs(cross) < 0.15) return this.rng.chance(0.5) ? 1 : -1;
+    return cross > 0 ? 1 : -1;
+  }
+
+  private humanDesire(p: SimPlayer, inp: ControlInput): Desire | null {
+    const m = Math.hypot(inp.move.x, inp.move.z);
+    if (m < 0.12) {
+      if (this.ball.carrier === p || p === this.qb) return { x: p.pos.x, z: p.pos.z, speed: 0 };
+      return p.side === 'off' ? offenseThink(this, p) : defenseThink(this, p);
+    }
+    const sprint = inp.sprint && p.stamina > 0.12;
+    const speed = Math.min(1, m) * (sprint ? 1.05 : 0.86);
+    return { x: p.pos.x + (inp.move.x / m) * 4, z: p.pos.z + (inp.move.z / m) * 4, speed };
+  }
+
+  private updateStamina(p: SimPlayer, inp: ControlInput, dt: number) {
+    if (inp.sprint && Math.hypot(inp.move.x, inp.move.z) > 0.2) p.stamina = Math.max(0, p.stamina - dt * (0.16 - p.a.stamina * 0.0009));
+    else p.stamina = Math.min(1, p.stamina + dt * 0.12);
+  }
+
+  private stepEngagement(p: SimPlayer, dt: number) {
+    const o = p.engaged!;
+    if (o.down || p.down || dist(o.pos, p.pos) > 1.7 || this.ball.carrier === p || this.ball.carrier === o) { this.release(p); return; }
+    p.engageT += dt;
+    // The pair is resolved once per step, from the defender's (non-blocking team) side.
+    if (p.team === this.blockingTeam()) return;
+    const d = p, b = o;
+    const target = this.ball.carrier ?? this.qb;
+    const n = norm(target.pos.x - d.pos.x, target.pos.z - d.pos.z);
+    const strDiff = (d.a.strength * 0.6 + d.a.agility * 0.4) - b.a.strength;
+    let shed = 0.32 + strDiff * 0.012 + (b.downfieldBlock ? 0.9 : 0) + this.cpuEdge(d) * 2 - this.cpuEdge(b);
+    if (d.human) shed += 0.35;
+    if (this.ball.carrier && dist(this.ball.carrier.pos, d.pos) < 2.5) shed += 0.6;
+    if (this.rng.next() < clamp(shed, 0.08, 2.5) * dt) {
+      this.release(d);
+      d.shedCD = 0.9;
+      b.stun = 0.25;
+      this.emit('shed', d);
+      return;
+    }
+    const drive = clamp(0.55 + strDiff * 0.035, -0.6, 2.2);
+    applyVelocity(d, n.x * drive, n.z * drive, dt, angleOf(n.x, n.z));
+    b.pos.x = d.pos.x + n.x * 0.78;
+    b.pos.z = d.pos.z + n.z * 0.78;
+    b.vel.x = d.vel.x; b.vel.z = d.vel.z;
+    b.facing = angleOf(-n.x, -n.z);
+  }
+
+  private blockingTeam(): TeamIdx { return this.ball.carrier ? this.ball.carrier.team : this.offTeam; }
+
+  private pitchTo(h: SimPlayer, toss: boolean) {
+    this.handedOff = true;
+    const b = this.ball;
+    b.mode = 'pitch';
+    b.carrier = null;
+    b.target = h;
+    b.from = { ...b.p };
+    b.t = 0;
+    b.flightT = toss ? 0.42 : 0.12;
+    const lead = this.predict(h, b.flightT);
+    b.catchPoint = lead;
+    this.emit('handoff', h);
+  }
+
+  private launchPass(qb: SimPlayer, target: SimPlayer | null, lob: boolean) {
+    const b = this.ball;
+    const s = this.throwSpeeds(qb);
+    const from = { x: qb.pos.x + Math.sin(qb.facing) * 0.3, y: 2.05, z: qb.pos.z + Math.cos(qb.facing) * 0.3 };
+    let point: V2, t: number;
+    if (target) {
+      const est = this.estimateCatch(qb, target, lob);
+      point = est.point; t = est.t;
+      const d = dist(qb.pos, point);
+      const pressure = this.pressureOn(qb);
+      let err = ((110 - qb.a.accuracy) / 100) * (0.8 + d * 0.09);
+      if (pressure.veryClose) err *= 1.9; else if (pressure.close) err *= 1.35;
+      if (qb.speed > 2.5) err *= 1.35;
+      if (lob) err *= 0.85;
+      err *= 1 - this.cpuEdge(qb) * 2.2;
+      point = { x: point.x + this.rng.gauss() * err, z: point.z + this.rng.gauss() * err };
+      if (d > s.maxDist) {
+        const n = norm(point.x - qb.pos.x, point.z - qb.pos.z);
+        point = { x: qb.pos.x + n.x * s.maxDist, z: qb.pos.z + n.z * s.maxDist };
+        t = lob ? s.maxDist / s.lob + 0.4 : s.maxDist / s.bullet + 0.1;
+      }
+    } else {
+      const side = Math.sign(qb.pos.z || 1);
+      point = { x: qb.pos.x + this.dir * 10, z: side * (FIELD.halfWidth + 5) };
+      t = 1.1;
+      b.throwAway = true;
+    }
+    const to = { x: point.x, y: 1.35, z: point.z };
+    b.mode = 'air';
+    b.carrier = null;
+    b.target = target;
+    b.catchPoint = point;
+    b.from = from;
+    b.p = { ...from };
+    b.v = launchVelocity(from, to, t);
+    b.flightT = t;
+    b.t = 0;
+    b.lob = lob;
+    b.resolved = false;
+    this.ballPhase = 'air';
+    this.throwT = this.time;
+    this.passer = qb;
+    this.passTarget = target;
+    this.emit('throw', qb);
+  }
+
+  private stepBall(dt: number) {
+    const b = this.ball;
+    b.spin += dt * (b.mode === 'air' ? 28 : 0);
+    switch (b.mode) {
+      case 'snap':
+      case 'pitch': {
+        b.t += dt;
+        const tgt = b.mode === 'snap' ? this.qb : b.target!;
+        const k = clamp(b.t / b.flightT, 0, 1);
+        const end = { x: tgt.pos.x, y: 1.35, z: tgt.pos.z };
+        b.p.x = b.from.x + (end.x - b.from.x) * k;
+        b.p.z = b.from.z + (end.z - b.from.z) * k;
+        b.p.y = b.from.y + (end.y - b.from.y) * k + Math.sin(k * Math.PI) * 0.5;
+        if (k >= 1) {
+          b.mode = 'held';
+          b.carrier = tgt;
+          b.target = null;
+          if (this.ballPhase === 'snap') this.ballPhase = 'pocket';
+          else { this.ballPhase = 'run'; this.runPhaseT = this.time; }
+          this.refreshUser();
+        }
+        break;
+      }
+      case 'held': {
+        const c = b.carrier!;
+        const f = c.facing;
+        const preThrow = c === this.qb && this.ballPhase === 'pocket';
+        if (preThrow) {
+          b.p.x = c.pos.x + Math.sin(f) * 0.32; b.p.z = c.pos.z + Math.cos(f) * 0.32; b.p.y = c.throwT >= 0 ? 2.0 : 1.45;
+        } else {
+          b.p.x = c.pos.x - Math.cos(f) * 0.26 + Math.sin(f) * 0.12; b.p.z = c.pos.z + Math.sin(f) * 0.26 + Math.cos(f) * 0.12; b.p.y = c.down ? 0.35 : 1.2;
+        }
+        // QB crossing the line becomes a runner
+        if (c === this.qb && this.ballPhase === 'pocket' && (c.pos.x - this.losX) * this.dir > 0.4) {
+          this.ballPhase = 'run'; this.runPhaseT = this.time; this.scrambled = true;
+        }
+        break;
+      }
+      case 'air': {
+        b.t += dt;
+        integrateBall(b, dt);
+        if (!b.resolved && b.v.y < 0 && b.p.y < 2.7 && b.t > b.flightT * 0.6) this.tryCatch();
+        if (this.ball.mode === 'air' && b.p.y <= 0.15) {
+          b.resolved = true;
+          this.incomplete(false);
+        }
+        break;
+      }
+      case 'loose': {
+        integrateBall(b, dt, true);
+        if (Math.abs(b.p.z) > FIELD.halfWidth) {
+          const owner = this.fumbleBy!;
+          this.finish(owner.team, b.p.x, clamp(b.p.z, -FIELD.halfWidth, FIELD.halfWidth), 'oob');
+          return;
+        }
+        if (this.time - this.fumbleT > 0.35 && b.p.y < 1.2) {
+          let best: SimPlayer | null = null, bd = 1.05;
+          for (const p of this.players) {
+            if (!p.active) continue;
+            const d = Math.hypot(p.pos.x - b.p.x, p.pos.z - b.p.z);
+            if (d < bd) { bd = d; best = p; }
+          }
+          if (best && this.rng.next() < 0.3 + best.a.agility * 0.004) {
+            b.mode = 'held'; b.carrier = best;
+            if (best.team !== this.offTeam) this.turnover = true;
+            this.emit('recover', best);
+            this.finish(best.team, best.pos.x, best.pos.z, 'down', best);
+          }
+        }
+        break;
+      }
+      case 'dead':
+        integrateBall(b, dt, true);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private catchRadius(p: SimPlayer) { return 0.9 + (Math.max(p.a.catching, p.side === 'def' ? p.a.coverage * 0.7 : 0) / 99) * 0.55; }
+
+  private tryCatch() {
+    const b = this.ball;
+    const off: { p: SimPlayer; d: number }[] = [], def: { p: SimPlayer; d: number }[] = [];
+    for (const p of this.players) {
+      if (!p.active || p === this.passer) continue;
+      const d = Math.hypot(p.pos.x - b.p.x, p.pos.z - b.p.z);
+      if (d > this.catchRadius(p)) continue;
+      (p.team === this.offTeam ? off : def).push({ p, d });
+    }
+    if (!off.length && !def.length) return;
+    const closeEnough = [...off, ...def].some((c) => c.d < this.catchRadius(c.p) * 0.8) || b.p.y < 1.15;
+    if (!closeEnough) return;
+    b.resolved = true;
+    off.sort((a, c) => a.d - c.d); def.sort((a, c) => a.d - c.d);
+    const r = off[0]?.p ?? null;
+    const d = def[0]?.p ?? null;
+    const outOfBounds = Math.abs(b.p.z) > FIELD.halfWidth || Math.abs(b.p.x) > FIELD.endLine;
+
+    if (d) {
+      let pInt = 0.07 + ((d.a.catching * 0.4 + d.a.coverage * 0.6) / 99) * 0.26 + this.cpuEdge(d) * 0.9;
+      let pDef = 0.28 + d.a.coverage * 0.0035;
+      if (d.human && this.time - this.swatT < 0.55) { pInt *= 1.8; pDef += 0.25; }
+      if (r && off[0].d + 0.45 < def[0].d) { pInt *= 0.3; pDef *= 0.4; }
+      if (b.lob) pInt *= 1.25;
+      const roll = this.rng.next();
+      if (roll < pInt && !outOfBounds) {
+        this.intercepter = d;
+        this.turnover = true;
+        b.mode = 'held'; b.carrier = d; b.target = null;
+        this.ballPhase = 'run'; this.runPhaseT = this.time;
+        d.vel.x *= 0.6; d.vel.z *= 0.6;
+        this.catchSpots.set(d, d.pos.x);
+        this.emit('int', d);
+        this.refreshUser();
+        return;
+      }
+      if (roll < pInt + pDef) {
+        this.deflected = true;
+        b.v = { x: b.v.x * 0.3 + this.rng.gauss() * 3, y: 3 + this.rng.next() * 2, z: b.v.z * 0.3 + this.rng.gauss() * 3 };
+        this.emit('deflect', d);
+        this.incomplete(true);
+        return;
+      }
+    }
+    if (!r) { this.incomplete(false); return; }
+    let pc = 0.62 + (r.a.catching / 99) * 0.36 - off[0].d / this.catchRadius(r) * 0.12 + this.cpuEdge(r) * 0.8;
+    if (d && def[0].d < 1.3) pc -= 0.18;
+    if (!b.lob && b.flightT < 0.5 && dist(this.passer?.pos ?? r.pos, r.pos) > 12) pc -= 0.05;
+    if (this.rng.next() < clamp(pc, 0.25, 0.985)) {
+      if (outOfBounds) { this.incomplete(false); return; }
+      b.mode = 'held'; b.carrier = r; b.target = null;
+      this.passCatcher = r;
+      this.ballPhase = 'run'; this.runPhaseT = this.time;
+      r.vel.x *= 0.85; r.vel.z *= 0.85;
+      this.catchSpots.set(r, r.pos.x);
+      this.emit('catch', r);
+      this.refreshUser();
+      return;
+    }
+    this.emit('drop', r);
+    if (d && def[0].d < 0.8 && this.rng.chance(0.18)) this.dpi = true;
+    this.incomplete(true);
+  }
+
+  private incomplete(keepFlying: boolean) {
+    const b = this.ball;
+    b.mode = 'dead';
+    if (!keepFlying) b.v = { x: b.v.x * 0.3, y: 2, z: b.v.z * 0.3 };
+    this.emit('incomplete');
+    this.report = this.buildReport({ kind: 'incomplete', possessor: this.offTeam, spot: this.startYL, ballZ: this.ballZ, clockStops: true });
+    this.phase = 'dead';
+    this.ballPhase = 'dead';
+    this.deadT = 0;
+  }
+
+  private checkPlay() {
+    const c = this.ball.carrier;
+    if (!c || this.ball.mode !== 'held') return;
+    const tdir = this.teamDir(c.team);
+    const yl = c.pos.x * tdir + 50;
+    if (yl >= 100 && Math.abs(c.pos.z) <= FIELD.halfWidth) { this.finish(c.team, c.pos.x, c.pos.z, 'td', c); return; }
+    if (Math.abs(c.pos.z) > FIELD.halfWidth || Math.abs(c.pos.x) > FIELD.endLine) {
+      this.emit('oob', c);
+      this.finish(c.team, c.pos.x, clamp(c.pos.z, -FIELD.halfWidth, FIELD.halfWidth), 'oob', c);
+      return;
+    }
+    // Tackles
+    for (const d of this.players) {
+      if (d.team === c.team || !d.active || d.tackleCD > 0) continue;
+      const dd = dist(d.pos, c.pos);
+      const reach = d.dive > 0 ? 1.9 : 1.25;
+      if (dd > reach) continue;
+      if (d.engaged) { if (dd < 0.85) { this.release(d); this.attemptTackle(d, c, 0.45); } continue; }
+      this.attemptTackle(d, c, d.dive > 0 ? 1.2 : d.human ? 0.9 : 1);
+      if (this.phase !== 'live' || this.ball.carrier !== c) return;
+    }
+  }
+
+  private attemptTackle(d: SimPlayer, c: SimPlayer, factor: number) {
+    const elusive = c.a.strength * 0.45 + c.a.agility * 0.55;
+    let p = 0.7 + (d.a.tackling - elusive) * 0.011;
+    if (c.juke > 0) p *= clamp(0.55 + (d.a.agility - c.a.agility) * 0.01, 0.3, 0.8);
+    if (c.spin > 0) p *= 0.65;
+    // hit from behind: the carrier can't see it coming
+    const fromBehind = ((d.pos.x - c.pos.x) * Math.sin(c.facing) + (d.pos.z - c.pos.z) * Math.cos(c.facing)) < 0;
+    if (fromBehind) p += 0.1;
+    for (const o of this.players) if (o !== d && o.team === d.team && o.active && dist(o.pos, c.pos) < 2.2) p += 0.15;
+    const sack = c === this.qb && this.ballPhase === 'pocket';
+    if (sack) p += 0.25;
+    p += this.cpuEdge(d) * 1.5;
+    if (d.human) p += 0.05;
+    p = clamp(p * factor, 0.08, 0.97);
+    d.tackleCD = 1.0;
+    if (this.rng.next() < p) {
+      this.tacklers.add(d.info.id);
+      c.down = true; c.downT = 0; c.stun = 99;
+      d.down = true; d.downT = 0; d.stun = 99; d.dive = 0;
+      let pf = 0.012 + Math.max(0, d.a.strength - c.a.strength) * 0.0005 + (sack ? 0.03 : 0) + this.cpuEdge(d) * 0.05;
+      if (c.slot === 'QB' && !sack) pf *= 0.6;
+      if (this.rng.next() < pf) {
+        this.fumbleBy = c;
+        this.fumbleT = this.time;
+        const b = this.ball;
+        b.mode = 'loose'; b.carrier = null;
+        b.p = { x: c.pos.x, y: 1.0, z: c.pos.z };
+        b.v = { x: c.vel.x * 0.5 + this.rng.gauss() * 3, y: 3, z: c.vel.z * 0.5 + this.rng.gauss() * 3 };
+        this.ballPhase = 'loose';
+        this.emit('fumble', c);
+        if (sack) this.sacked = true;
+        return;
+      }
+      if (sack) { this.sacked = true; this.emit('sack', d); }
+      else this.emit('tackle', d);
+      this.finish(c.team, c.pos.x, c.pos.z, 'down', c);
+    } else {
+      d.down = true; d.downT = 0; d.stun = 0.9; d.dive = 0;
+      c.vel.x *= 0.6; c.vel.z *= 0.6;
+      this.emit('broken', c);
+    }
+  }
+
+  private endWithCarrier(kind: 'down' | 'oob') {
+    const c = this.ball.carrier;
+    if (c) this.finish(c.team, c.pos.x, c.pos.z, kind, c);
+    else this.incomplete(false);
+  }
+
+  private finish(team: TeamIdx, x: number, z: number, kind: 'down' | 'oob' | 'td', carrier?: SimPlayer) {
+    if (this.phase !== 'live') return;
+    const tdir = this.teamDir(team);
+    const yl = x * tdir + 50;
+    if (team !== this.offTeam) this.turnover = true;
+    let outcome: PlayOutcome;
+    if (kind === 'td') {
+      outcome = { kind: 'td', possessor: team, spot: 100, ballZ: 0, clockStops: true };
+      this.emit('td', carrier);
+      if (carrier) carrier.celebrate = true;
+    } else if (yl <= 0) {
+      const safety = team === this.offTeam && !this.turnover;
+      outcome = { kind: safety ? 'safety' : 'touchback', possessor: team, spot: 0, ballZ: 0, clockStops: true };
+      this.emit(safety ? 'safety' : 'touchback', carrier);
+    } else {
+      outcome = { kind: kind === 'oob' ? 'oob' : 'down', possessor: team, spot: clamp(yl, 0.5, 99.5), ballZ: z, clockStops: kind === 'oob' || this.turnover };
+    }
+    if (carrier && this.ball.carrier !== carrier) this.ball.carrier = carrier;
+    this.report = this.buildReport(outcome);
+    this.phase = 'dead';
+    this.ballPhase = 'dead';
+    this.deadT = 0;
+  }
+
+  private buildReport(outcome: PlayOutcome): PlayReport {
+    const c = this.ball.carrier;
+    const turnover = outcome.possessor !== this.offTeam;
+    const gain = turnover ? 0 : outcome.kind === 'incomplete' ? 0 : outcome.kind === 'td' ? 100 - this.startYL : outcome.kind === 'safety' ? -this.startYL : outcome.spot - this.startYL;
+    const attempted = !!this.passer;
+    const completed = !!this.passCatcher;
+    const playType: PlayReport['playType'] = this.sacked ? 'sack' : attempted ? 'pass' : this.scrambled ? 'scramble' : 'run';
+    const rusher = !attempted && !this.sacked ? (c && c.team === this.offTeam ? c : this.fumbleBy) : null;
+    let carrierYards = 0;
+    if (c) {
+      const startX = this.catchSpots.get(c) ?? this.losX;
+      carrierYards = (c.pos.x - startX) * this.teamDir(c.team);
+    }
+    return {
+      outcome, playType, attempted, completed, gain, carrierYards,
+      passerId: this.passer?.info.id,
+      targetId: this.passTarget?.info.id,
+      receiverId: this.passCatcher?.info.id,
+      rusherId: rusher?.info.id,
+      intercepterId: this.intercepter?.info.id,
+      interception: !!this.intercepter,
+      fumbleLost: !!this.fumbleBy && turnover && !this.intercepter,
+      sack: this.sacked,
+      tacklerIds: [...this.tacklers],
+      big: outcome.kind === 'td' || turnover || Math.abs(gain) >= 20 || this.sacked,
+      dpiCandidate: this.dpi,
+      holdCandidate: this.everEngaged && gain > 3,
+      deflected: this.deflected,
+      throwAway: this.ball.throwAway,
+    };
+  }
+
+
+  private stepDead(dt: number) {
+    this.deadT += dt;
+    const b = this.ball;
+    if (b.mode === 'dead' || b.mode === 'loose') integrateBall(b, dt, true);
+    else if (b.carrier) { b.p.x = b.carrier.pos.x; b.p.z = b.carrier.pos.z; b.p.y = b.carrier.down ? 0.35 : 1.2; }
+    for (const p of this.players) {
+      if (p.down) { p.downT += dt; applyVelocity(p, 0, 0, dt); continue; }
+      if (p.celebrate) { applyVelocity(p, p.vel.x * 0.6, p.vel.z * 0.6, dt); continue; }
+      applyVelocity(p, p.vel.x * 0.85, p.vel.z * 0.85, dt);
+    }
+    this.updateAnims(dt);
+    if (this.deadT < 1.2) this.recordFrame();
+  }
+
+  private updateAnims(dt: number) {
+    for (const p of this.players) {
+      const prev = p.anim;
+      let a: typeof p.anim;
+      if (this.phase === 'presnap') a = 'stance';
+      else if (p.slide) a = 'slide';
+      else if (p.down) a = 'down';
+      else if (p.celebrate) a = 'celebrate';
+      else if (p.dive > 0) a = 'dive';
+      else if (p.engaged) a = 'block';
+      else if (p.throwT >= 0) a = 'throw';
+      else if (p.spin > 0) a = 'spin';
+      else if (p.juke > 0) a = 'juke';
+      else if (this.ball.mode === 'air' && this.ball.target === p && Math.hypot(this.ball.p.x - p.pos.x, this.ball.p.z - p.pos.z) < 4) a = 'catch';
+      else a = p.speed > 0.4 ? 'run' : 'idle';
+      if (a !== prev) { p.anim = a; p.animT = 0; } else p.animT += dt;
+    }
+  }
+
+  // ------------------------------------------------------------ views
+  view(): WorldView {
+    const players: PlayerView[] = this.players.map((p) => ({
+      id: p.info.id, team: p.team, x: p.pos.x, z: p.pos.z, facing: p.facing, speed: p.speed, anim: p.anim, animT: p.animT,
+      hasBall: this.ball.carrier === p && this.ball.mode === 'held', stance: p.stance, human: p.human && this.phase !== 'dead',
+      number: p.info.number, pos: p.info.pos,
+    }));
+    const b = this.ball;
+    const vx = b.mode === 'air' || b.mode === 'dead' || b.mode === 'loose' ? b.v.x : Math.sin(b.carrier?.facing ?? 0);
+    const vz = b.mode === 'air' || b.mode === 'dead' || b.mode === 'loose' ? b.v.z : Math.cos(b.carrier?.facing ?? 0);
+    const ball: BallView = {
+      x: b.p.x, y: b.p.y, z: b.p.z, visible: true, spin: b.spin,
+      yaw: angleOf(vx, vz),
+      pitch: b.mode === 'air' ? -Math.atan2(b.v.y, Math.hypot(b.v.x, b.v.z)) : b.mode === 'spot' ? 0 : 0.2,
+    };
+    return { players, ball };
+  }
+
+  private recordFrame() {
+    if (this.phase === 'presnap') return;
+    if (this.frameTick++ % 2 === 0 && this.frames.length < 1500) this.frames.push(this.view());
+  }
+
+  /** Remaining time of flight for the current pass (for UI landing marker). */
+  get passLanding() {
+    const b = this.ball;
+    if (b.mode !== 'air' || !b.catchPoint || b.throwAway) return null;
+    return { point: b.catchPoint, remaining: Math.max(0, b.flightT - b.t) };
+  }
+
+  get gravity() { return GRAVITY; }
+}

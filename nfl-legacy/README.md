@@ -1,0 +1,80 @@
+# NFL LEGACY — American Football Experience
+
+Videojuego de fútbol americano en 3D para navegador (PC, móvil y tablet). Todo es
+procedural: modelos, estadio, logotipos, sonido. No hay archivos de arte ni de audio
+externos, así que no hay imágenes rotas ni activos con licencia de terceros.
+
+> Juego no oficial creado por fans. No está afiliado, patrocinado ni respaldado por la NFL.
+> Equipos, nombres, jugadores y logotipos son ficticios y originales.
+
+## Ejecutar
+
+```bash
+npm install
+npm run dev        # servidor de desarrollo
+npm run build      # typecheck + build de producción en dist/
+npm run preview    # sirve dist/
+npm test           # tests de reglas y simulación (vitest)
+```
+
+## Arquitectura
+
+```
+src/
+  core/      math (vectores, RNG determinista), Input (teclado/mando/táctil),
+             Audio (Web Audio procedural), Storage (localStorage)
+  data/      teams (8 equipos y plantillas con atributos), logo (logos en Canvas),
+             plays (playbook 5v5: formaciones, rutas, coberturas)
+  sim/       Rules (downs, marcador, reloj, cuartos, prórroga, penalizaciones)
+             PlayEngine (una jugada en vivo: snap, rutas, bloqueos, pases,
+             recepciones, intercepciones, tackles, fumbles, TD, safety)
+             Physics (cinemática, colisiones, vuelo del balón), AI (ataque,
+             defensa, QB, corredor, play-calling), Kick (FG/XP/punt con postes reales)
+  render/    GameRenderer (Three.js, calidad adaptativa), Stadium (campo, gradas,
+             público instanciado con shader, torres de luz, marcadores gigantes),
+             PlayerModel (jugador articulado con animación procedural), CameraRig
+  game/      Match (máquina de estados del partido y prácticas), Stats
+  ui/        Menus, Hud (scorebug, banners, controles táctiles), playArt (SVG de jugadas)
+```
+
+Separación de sistemas: `sim/` no importa nada de Three.js ni del DOM (se testea en
+Node). El renderizado consume instantáneas `WorldView` (en vivo o de la repetición).
+La UI es DOM sin framework para no competir con el bucle de juego.
+
+Decisiones de tecnología: Three.js + TypeScript + Vite. Se descartó React para los menús
+(el juego es un bucle a 60 Hz y el HUD se actualiza por frame; DOM directo es más ligero)
+y un motor físico genérico (la física de fútbol americano —aceleración limitada,
+separación de cuerpos, parábolas del balón— es más estable y barata hecha a medida).
+
+## Controles
+
+| Acción | Teclado | Mando | Táctil |
+|---|---|---|---|
+| Mover | WASD / flechas | Stick izq. | Joystick (mitad izq.) |
+| Snap / placaje en plancha | Espacio | A | Botón |
+| Pase rápido a receptor 1/2/3 | 1 · 2 · 3 | A · B · X | Tocar icono |
+| Pase bombeado | Mantener 1-3 | Mantener | Mantener icono |
+| Sprint | Shift | RT | Botón |
+| Juke / Spin | Q / E | LB / RB | Botones |
+| Slide del QB | X | X | Botón |
+| Cambiar defensor | Tab / C | B | Botón |
+| Bloquear / interceptar | F | Y | Botón |
+| Cámara · Tiempo muerto · Repetición · Pausa | V · T · R · Esc | Back · — · — · Start | Botones |
+
+## Estado por fases
+
+| Fase | Estado |
+|---|---|
+| 1. Arquitectura | ✅ |
+| 2. Estadio 3D y campo | ✅ Medidas reales (120×53⅓ yd, hashes NFL, postes 18'6"), gradas, público animado, torres de luz, marcadores gigantes |
+| 3. Jugadores 3D y animación | ✅ Carrera, stances, lanzamiento, recepción, bloqueo, caída, plancha, juke, spin, slide, patada, celebración |
+| 4. Pases, recepciones, tackles | ✅ Pase rápido/bombeado con precisión por atributos y presión, intercepciones, desvíos, drops, tackles rotos, fumbles |
+| 5. Reglas, marcador y reloj | ✅ Downs, TD 6, XP 1, conversión 2, FG 3, safety 2, touchback, punts, 4º down, tiempos muertos, prórroga muerte súbita, penalizaciones (offside, false start, holding, interferencia, delay of game) |
+| 6. IA | ✅ Play-calling por situación, man/zone/blitz/spy, rush y bloqueos, lectura de receptores del QB, ángulos de persecución, adaptación a tus tendencias (All-Pro/Legend) |
+| 7. Modos de juego | 🟡 Quick Match y Práctica (5 ejercicios) completos. **Season y Franchise pendientes** |
+| 8. Menús, sonido, efectos | ✅ |
+| 9. Optimización PC/móvil | ✅ Calidad auto/baja/media/alta, resolución dinámica, controles táctiles |
+| 10. Pruebas | 🟡 Tests unitarios + partido completo jugado por bot en navegador; falta pasada en dispositivos reales |
+
+Formato actual: **5 contra 5** (QB, C, 2 WR, RB vs DL, LB, 2 CB, S). El playbook y las
+plantillas (33 jugadores por equipo) ya están preparados para ampliar a 7v7 y 11v11.

@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { Rng } from '../core/math';
+import { TEAMS, starters5 } from '../data/teams';
+import { DEF_CALLS, OFF_PLAYS } from '../data/plays';
+import { EMPTY_INPUT, PlayEngine, type PlayReport } from './PlayEngine';
+
+function runPlay(seed: number, playIdx: number, callIdx: number, ballYL = 30): PlayReport {
+  const rng = new Rng(seed);
+  const a = starters5(TEAMS[0]), b = starters5(TEAMS[1]);
+  const e = new PlayEngine({
+    ballYL, ballZ: 0, dir: seed % 2 ? 1 : -1, offTeam: 0, defTeam: 1, off: a.off, def: b.def,
+    play: OFF_PLAYS[playIdx], call: DEF_CALLS[callIdx], humanTeam: null, humanRole: 'auto', difficulty: 1, rng,
+  });
+  e.snap();
+  let steps = 0;
+  while (e.phase === 'live' && steps < 60 * 40) { e.step(EMPTY_INPUT); steps++; }
+  expect(e.phase).toBe('dead');
+  expect(e.report).not.toBeNull();
+  return e.report!;
+}
+
+describe('PlayEngine (CPU vs CPU)', () => {
+  it('every play/coverage combination resolves to a sane outcome', () => {
+    const tally = { att: 0, comp: 0, int: 0, sacks: 0, passYds: 0, runs: 0, runYds: 0, td: 0, fum: 0, plays: 0 };
+    let seed = 1;
+    for (let rep = 0; rep < 6; rep++) for (let i = 0; i < OFF_PLAYS.length; i++) for (let j = 0; j < DEF_CALLS.length; j++) {
+      const r = runPlay(seed++, i, j);
+      tally.plays++;
+      expect(['down', 'oob', 'incomplete', 'td', 'safety', 'touchback']).toContain(r.outcome.kind);
+      expect(r.outcome.spot).toBeGreaterThanOrEqual(0);
+      expect(r.outcome.spot).toBeLessThanOrEqual(100);
+      if (r.attempted) { tally.att++; if (r.completed) { tally.comp++; tally.passYds += r.gain; } }
+      if (r.interception) tally.int++;
+      if (r.sack) tally.sacks++;
+      if (r.fumbleLost) tally.fum++;
+      if (r.playType === 'run') { tally.runs++; tally.runYds += r.gain; }
+      if (r.outcome.kind === 'td') tally.td++;
+    }
+    console.log(JSON.stringify({ ...tally, compPct: (tally.comp / tally.att).toFixed(2), ypc: (tally.passYds / Math.max(1, tally.comp)).toFixed(1), ypr: (tally.runYds / Math.max(1, tally.runs)).toFixed(1) }));
+    expect(tally.att).toBeGreaterThan(0);
+    expect(tally.comp).toBeGreaterThan(0);
+    expect(tally.runs).toBeGreaterThan(0);
+  });
+
+  it('records replay frames', () => {
+    const rng = new Rng(7);
+    const a = starters5(TEAMS[2]), b = starters5(TEAMS[3]);
+    const e = new PlayEngine({ ballYL: 25, ballZ: 2, dir: 1, offTeam: 1, defTeam: 0, off: a.off, def: b.def, play: OFF_PLAYS[0], call: DEF_CALLS[0], humanTeam: 1, humanRole: 'auto', difficulty: 2, rng });
+    expect(e.user?.slot).toBe('QB');
+    e.snap();
+    for (let i = 0; i < 120 && e.phase === 'live'; i++) e.step({ ...EMPTY_INPUT, throwIdx: i === 70 ? 0 : -1 });
+    expect(e.frames.length).toBeGreaterThan(10);
+  });
+});
