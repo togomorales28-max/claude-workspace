@@ -37,6 +37,8 @@ export class SimPlayer {
   readonly side: Side;
   readonly slot: string;
   pos: V2;
+  /** Pre-snap spot. */
+  home: V2;
   vel: V2 = { x: 0, z: 0 };
   facing: number;
   anim: AnimState = 'stance';
@@ -51,6 +53,8 @@ export class SimPlayer {
   lastRouteDir: V2 = { x: 1, z: 0 };
 
   engaged: SimPlayer | null = null;
+  /** Pass-protection assignment made at the snap. */
+  blockTarget: SimPlayer | null = null;
   engageT = 0;
   shedCD = 0;
   downfieldBlock = false;
@@ -83,6 +87,7 @@ export class SimPlayer {
     this.side = side;
     this.slot = slot;
     this.pos = pos;
+    this.home = { x: pos.x, z: pos.z };
     this.facing = facing;
     this.stance = stance;
   }

@@ -58,7 +58,7 @@ separación de cuerpos, parábolas del balón— es más estable y barata hecha 
 |---|---|---|---|
 | Mover | WASD / flechas | Stick izq. (mando PlayStation) | Joystick (mitad izq.) |
 | Snap / placaje en plancha | Espacio | ✕ | Botón |
-| Pase rápido a WR izq. / WR der. / TE / RB | 1 · 2 · 3 · 4 | ✕ · ○ · □ · △ | Tocar icono ✕ ○ □ △ |
+| Pase rápido a WR izq. / WR der. / Slot / TE / RB | 1 · 2 · 3 · 4 · 5 | ✕ · ○ · □ · △ · R1 | Mando fijo ✕ ○ □ △ R1 |
 | Pase bombeado | Mantener 1-4 | Mantener | Mantener icono |
 | Stiff arm (con el balón) | F | △ | Botón |
 | Lanzarse por la yarda extra (con el balón) | Espacio | ✕ | Botón |
@@ -85,16 +85,15 @@ separación de cuerpos, parábolas del balón— es más estable y barata hecha 
 | 9. Optimización PC/móvil | ✅ Calidad auto/baja/media/alta, resolución dinámica, controles táctiles |
 | 10. Pruebas | 🟡 Tests unitarios + partido completo jugado por bot en navegador; falta pasada en dispositivos reales |
 
-Formato actual: **7 contra 7**. Ataque: QB, centro, guard, 2 receptores abiertos (X, Z),
-tight end (Y) y corredor (H). Defensa: 2 DL, 2 LB, 2 CB y un safety. Cada equipo tiene
-33 jugadores en plantilla, así que el siguiente paso es el 11v11.
+Formato: **11 contra 11**. Ataque (personal 11): QB, 5 linieros (LT, LG, C, RG, RT),
+3 receptores (X, Z, slot), tight end y corredor. Defensa 4-3: 2 DE, 2 DT, 3 LB, 2 CB, FS y SS.
+Protección de pase por asignación (cada liniero toma a su rusher, los sobrantes hacen doble bloqueo,
+el RB/TE recoge blitzes) y bloqueo de carrera en el snap.
 
 ### Equipos
 
-32 equipos en las 32 ciudades de la liga, en 2 conferencias y 8 divisiones (Este, Norte,
-Sur y Oeste). Los apodos y logotipos son **originales** (por ejemplo Dallas Wranglers,
-Green Bay Northmen o Kansas City Stampede), porque los nombres y logos oficiales son marcas
-registradas. Todos están en `src/data/teams.ts` (tabla `LEAGUE`) y se pueden renombrar ahí.
+Los 32 equipos con sus nombres reales, en AFC y NFC con sus 4 divisiones (uso personal, juego no oficial).
+Los logotipos son dibujos originales del juego, no los oficiales.
 
 ### Modo Season
 
@@ -103,12 +102,12 @@ registradas. Todos están en `src/data/teams.ts` (tabla `LEAGUE`) y se pueden re
 - Resultados por semana, clasificación por conferencia y división (con puestos de playoffs en vivo),
   líderes individuales, estadísticas por equipo.
 - Playoffs con 7 equipos por conferencia (el nº 1 descansa en Wild Card), ronda divisional, finales de
-  conferencia y el **LEGACY BOWL** (nombre original; "Super Bowl" es marca registrada). Sin empates en playoffs.
+  conferencia y el **SUPER BOWL** . Sin empates en playoffs.
 - La temporada se guarda automáticamente (localStorage) y se puede continuar desde el menú.
 
 ### Playbook
 
-- **Pase (7):** Quick Slants, Curl Flat, TE Seam, Four Verticals, Post Corner, Mesh Wheel, PA Deep Shot.
-- **Carrera (6):** Inside Zone, Power O, Counter, HB Toss, HB Draw, QB Bootleg. En las
+- **Carrera (8):** Inside Zone, Outside Zone, Power O, Counter, HB Toss, HB Draw, QB Sneak, QB Bootleg.
+- **Pase (8):** Quick Slants, Curl Flat, TE Seam, Four Verticals, Post Corner, Mesh Wheel, PA Deep Shot, Smash. En las
   carreras controlas al corredor desde el snap: el QB entrega solo y tú buscas el hueco.
-- **Defensa (7):** Cover 1, Cover 3, Cover 2 Invert, Zero Blitz, Fire Zone, Run Stop, Prevent.
+- **Defensa (7):** Cover 3, Cover 1, Cover 2, Cover 0 Blitz, Fire Zone, Run Stop, Prevent.

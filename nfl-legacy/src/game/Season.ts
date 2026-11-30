@@ -4,7 +4,7 @@ import { Rng, clamp } from '../core/math';
 import { TEAMS, starters, teamById, teamRatings, type Conference, type Division, type Team } from '../data/teams';
 
 export type Round = 'WC' | 'DIV' | 'CONF' | 'FINAL';
-export const ROUND_NAMES: Record<Round, string> = { WC: 'Wild Card', DIV: 'Ronda divisional', CONF: 'Final de conferencia', FINAL: 'LEGACY BOWL' };
+export const ROUND_NAMES: Record<Round, string> = { WC: 'Wild Card', DIV: 'Ronda divisional', CONF: 'Final de conferencia', FINAL: 'SUPER BOWL' };
 
 export interface SeasonGame {
   id: string;
@@ -188,20 +188,20 @@ export function simulateGame(homeId: string, awayId: string, rng: Rng, playoff: 
       if (rng.chance(0.18)) sacks++;
     }
     const st = starters(off), ds = starters(def);
-    const [qb, , , wr1, wr2, te, rb] = st.off;
-    const split = [0.36, 0.27, 0.2, 0.17];
-    const recTDs = [0, 0, 0, 0];
-    for (let i = 0; i < passTD; i++) recTDs[rng.chance(0.36) ? 0 : rng.chance(0.42) ? 1 : rng.chance(0.55) ? 2 : 3]++;
+    const qb = st.off[0], wr1 = st.off[6], wr2 = st.off[7], wr3 = st.off[8], te = st.off[9], rb = st.off[10];
+    const split = [0.3, 0.24, 0.16, 0.16, 0.14]; // X, Z, slot, TE, RB
+    const recTDs = [0, 0, 0, 0, 0];
+    for (let i = 0; i < passTD; i++) { let r = rng.next(), k = 0; while (k < 4 && r > split[k]) { r -= split[k]; k++; } recTDs[k]++; }
     const qbRush = Math.round(rushYds * 0.12);
     lines.push({ id: qb.id, team: off.id, line: { passComp: comp, passAtt: att, passYds, passTD, passInt: ints, rushAtt: rng.int(1, 4), rushYds: qbRush } });
-    lines.push({ id: rb.id, team: off.id, line: { rushAtt: Math.round(rushAtt * 0.85), rushYds: rushYds - qbRush, rushTD, rec: Math.round(comp * split[3]), recYds: Math.round(passYds * split[3]), recTD: recTDs[3] } });
-    [wr1, wr2, te].forEach((p, i) => lines.push({ id: p.id, team: off.id, line: { rec: Math.round(comp * split[i]), recYds: Math.round(passYds * split[i]), recTD: recTDs[i] } }));
+    lines.push({ id: rb.id, team: off.id, line: { rushAtt: Math.round(rushAtt * 0.85), rushYds: rushYds - qbRush, rushTD, rec: Math.round(comp * split[4]), recYds: Math.round(passYds * split[4]), recTD: recTDs[4] } });
+    [wr1, wr2, wr3, te].forEach((p, i) => lines.push({ id: p.id, team: off.id, line: { rec: Math.round(comp * split[i]), recYds: Math.round(passYds * split[i]), recTD: recTDs[i] } }));
     // the opposing defense
     const tackles = rushAtt + comp;
-    const w = [0.12, 0.12, 0.2, 0.18, 0.13, 0.12, 0.13];
-    ds.def.forEach((p, i) => lines.push({ id: p.id, team: def.id, line: { tackles: Math.round(tackles * w[i] * rng.range(0.7, 1.3)), sacks: i < 3 && rng.chance(0.35) ? Math.min(sacks, 1) : 0, defInt: 0 } }));
+    const w = [0.06, 0.07, 0.07, 0.06, 0.13, 0.16, 0.12, 0.07, 0.07, 0.09, 0.1];
+    ds.def.forEach((p, i) => lines.push({ id: p.id, team: def.id, line: { tackles: Math.round(tackles * w[i] * rng.range(0.7, 1.3)), sacks: i < 4 && rng.chance(0.3) ? Math.min(sacks, 1) : 0, defInt: 0 } }));
     for (let i = 0; i < ints; i++) {
-      const p = ds.def[rng.pick([2, 3, 4, 5, 6, 6])];
+      const p = ds.def[rng.pick([4, 5, 6, 7, 8, 9, 9, 10])];
       lines.push({ id: p.id, team: def.id, line: { defInt: 1 } });
     }
     return { pts, yds, to };

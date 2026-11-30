@@ -2,7 +2,7 @@
 // plus CPU play-calling. Decisions are returned as Desires (target point + speed) for the physics layer.
 import { FIELD, clamp, dist, norm, type V2 } from '../core/math';
 import type { DefCall, OffPlay } from '../data/plays';
-import { DEF_CALLS, OFF_PLAYS } from '../data/plays';
+import { DEF_CALLS, LINE_SLOTS, OFF_PLAYS, type OffSlot } from '../data/plays';
 import type { Desire, SimPlayer } from './types';
 import type { PlayEngine } from './PlayEngine';
 import type { Rng } from '../core/math';
@@ -106,7 +106,7 @@ function runRoute(e: PlayEngine, p: SimPlayer): Desire {
   return { x: p.pos.x + ld.x * 8, z, speed: 0.96 };
 }
 
-const isLine = (p: SimPlayer) => p.slot === 'C' || p.slot === 'G';
+const isLine = (p: SimPlayer) => LINE_SLOTS.includes(p.slot as OffSlot);
 
 /** True if another blocker is closer to rusher r than p is (so p should look elsewhere). */
 function claimedBy(e: PlayEngine, r: SimPlayer, p: SimPlayer) {
@@ -121,21 +121,41 @@ function rushers(e: PlayEngine) {
 function passBlock(e: PlayEngine, p: SimPlayer): Desire {
   if (p.engaged) return stop(p);
   const qb = e.qb;
-  const threats = rushers(e).filter((r) => !r.engaged && r.shedCD <= 0);
-  if (!threats.length) return toward(p, { x: e.losX - e.dir * 1.5, z: qb.pos.z }, 0.5);
-  // pick up the most dangerous rusher I can reach, not one a teammate is already sliding to
-  const score = (r: SimPlayer) => dist(p.pos, r.pos) + dist(r.pos, qb.pos) * 0.35 + (claimedBy(e, r, p) ? 6 : 0);
-  threats.sort((a, b) => score(a) - score(b));
-  const r = threats[0];
+  // 1) my assigned rusher (set at the snap by the protection call)
+  let r: SimPlayer | null = p.blockTarget && p.blockTarget.active ? p.blockTarget : null;
+  // 2) otherwise the most dangerous free rusher nobody is handling
+  if (!r || (r.engaged && r.engaged !== p && dist(p.pos, r.pos) > 2.5)) {
+    const threats = rushers(e).filter((x) => !x.engaged && x.shedCD <= 0);
+    const score = (x: SimPlayer) => dist(p.pos, x.pos) + dist(x.pos, qb.pos) * 0.35 + (claimedBy(e, x, p) ? 6 : 0);
+    threats.sort((a, b) => score(a) - score(b));
+    if (threats[0] && dist(threats[0].pos, p.pos) < 7) r = threats[0];
+  }
+  // set point: kick-slide back to form the pocket
+  const home = p.home;
+  const setPoint = { x: home.x - e.dir * 1.6, z: home.z * 0.9 + qb.pos.z * 0.1 };
+  if (!r) return toward(p, setPoint, 0.6);
+  if (r.engaged && r.engaged !== p) {
+    // double team: shoulder to shoulder with the teammate already on him
+    const n = norm(qb.pos.x - r.pos.x, qb.pos.z - r.pos.z);
+    const side = Math.sign((p.pos.z - r.pos.z) || 1);
+    return toward(p, { x: r.pos.x + n.x * 0.8, z: r.pos.z + n.z * 0.8 + side * 0.7 }, 0.8);
+  }
   const n = norm(qb.pos.x - r.pos.x, qb.pos.z - r.pos.z);
-  // get in the rusher's lane, leading his motion
-  const spot = { x: r.pos.x + n.x * 0.9 + r.vel.x * 0.2, z: r.pos.z + n.z * 0.9 + r.vel.z * 0.2 };
+  // stay between the rusher and the QB, never deeper than the pocket floor
+  let spot = { x: r.pos.x + n.x * 0.95 + r.vel.x * 0.15, z: r.pos.z + n.z * 0.95 + r.vel.z * 0.15 };
+  if ((spot.x - qb.pos.x) * e.dir < 1.2) spot = { x: qb.pos.x + e.dir * 1.2, z: spot.z };
   if (dist(p.pos, r.pos) < 1.3) e.engage(p, r, false);
   return toward(p, spot, 1);
 }
 
 function runBlock(e: PlayEngine, p: SimPlayer): Desire {
   if (p.engaged) return stop(p);
+  // first job at the snap: fire out on the man across (drive block)
+  const t = p.blockTarget;
+  if (t && t.active && !t.engaged && t.shedCD <= 0 && e.time < 1.6 && dist(p.pos, t.pos) < 4) {
+    if (dist(p.pos, t.pos) < 1.3) e.engage(p, t, false);
+    return toward(p, { x: t.pos.x - e.dir * 0.6, z: t.pos.z }, 1);
+  }
   const c = e.carrier ?? e.runner ?? e.qb;
   if (!c) return stop(p);
   return blockFor(e, p, c);
@@ -170,22 +190,35 @@ export function carrierThink(e: PlayEngine, p: SimPlayer): Desire {
   // Still following a designed run path?
   if (p === e.runner && p.routeIdx < p.route.length && !e.turnover) {
     const t = p.route[p.routeIdx];
-    if (dist(p.pos, t) < 1) p.routeIdx++;
+    // read the blocking: if the designed hole is clogged (or he's been stood up), bounce and find daylight
+    const sinceBall = e.runPhaseT === null ? 0 : e.time - e.runPhaseT;
+    const n = norm(t.x - p.pos.x, t.z - p.pos.z);
+    const ahead = { x: p.pos.x + n.x * 1.4, z: p.pos.z + n.z * 1.4 };
+    const clogged = e.carrier === p && e.players.some((o) => o !== p && !o.down && dist(o.pos, ahead) < 1.0 && (o.team !== p.team || o.engaged));
+    if ((clogged && sinceBall > 0.15) || (e.carrier === p && sinceBall > 0.5 && p.speed < 2.2)) p.routeIdx = p.route.length;
+    else if (dist(p.pos, t) < 1) p.routeIdx++;
     else return { x: t.x, z: t.z, speed: 1 };
   }
   const sp = p.maxSpeed;
   let best = { x: p.pos.x + td * 5, z: p.pos.z }, bestS = -1e9;
-  for (let k = -4; k <= 4; k++) {
-    const ang = (k / 4) * 1.35;
+  for (let k = -6; k <= 6; k++) {
+    const ang = (k / 6) * 1.45;
     const dx = Math.cos(ang) * td, dz = Math.sin(ang);
-    const look = sp * 0.85;
+    const look = Math.min(sp * 0.85, 6);
     const px = p.pos.x + dx * look, pz = p.pos.z + dz * look;
+    const mx = p.pos.x + dx * 1.6, mz = p.pos.z + dz * 1.6; // the first step must be open too
     let s = dx * td * 1.2;
-    for (const d of opp) {
-      if (!d.active || d.engaged) continue;
+    for (const d of e.players) {
+      if (d === p || d.down) continue;
+      const foe = d.team !== p.team;
+      if (!foe && !d.engaged) continue; // free teammates are not obstacles
+      const w = foe && !d.engaged ? 0.09 : 0.05; // engaged pairs are a wall, free defenders are worse
       const dd = Math.hypot(d.pos.x - px, d.pos.z - pz);
-      if (dd < 5) s -= (5 - dd) * (5 - dd) * 0.09;
+      if (dd < 5) s -= (5 - dd) * (5 - dd) * w;
+      const dn = Math.hypot(d.pos.x - mx, d.pos.z - mz);
+      if (dn < 1.3) s -= (1.3 - dn) * 2.2;
     }
+    void opp;
     if (Math.abs(pz) > FIELD.halfWidth - 1) s -= 3;
     if (s > bestS) { bestS = s; best = { x: p.pos.x + dx * 6, z: pz }; }
   }
@@ -220,8 +253,11 @@ export function qbThink(e: PlayEngine, qb: SimPlayer): QbDecision {
   const dropX = e.losX - e.dir * (5 + 1.5 + drop * 1.6);
   if (e.play.type === 'run') {
     if (e.runner === qb) return { desire: carrierThink(e, qb) };
-    const back = -e.play.formation.QB[0] + (e.play.runDelay ? 0.8 : 0.6);
-    return { desire: { x: e.losX - e.dir * back, z: qb.pos.z, speed: 0.4 } };
+    const underCenter = e.play.formation.QB[0] > -2;
+    const back = -e.play.formation.QB[0] + (e.play.runDelay ? 0.8 : underCenter ? 1.8 : 0.6);
+    const h = e.runner;
+    const z = h && underCenter ? qb.home.z + Math.sign(h.route[0] ? h.route[0].z - qb.home.z : 0) * 0.6 : qb.pos.z;
+    return { desire: { x: e.losX - e.dir * back, z, speed: underCenter ? 0.8 : 0.4 } };
   }
 
   const pressure = e.pressureOn(qb);
@@ -238,7 +274,7 @@ export function qbThink(e: PlayEngine, qb: SimPlayer): QbDecision {
   let need = clamp(3.2 - elapsed * 0.9, 1.1, 3.2) * (1.15 - skill * 0.3);
   if (pressure.close) need *= 0.55;
 
-  const options = e.receivers.filter((r) => r.active && !r.routeBlock);
+  const options = e.receivers.filter((r) => r.active && !r.routeBlock && r.route.length > 0 && !r.engaged);
   // practice: CPU QB looks for the human receiver first
   const human = options.find((r) => r.human);
   let best: SimPlayer | null = null, bestScore = -1e9, bestSep = 0;
@@ -292,7 +328,7 @@ export function defenseThink(e: PlayEngine, d: SimPlayer): Desire | null {
   }
 
   // Play-action: second-level defenders bite on the fake
-  if (e.play.playAction && e.time < 0.85 && (d.slot.startsWith('LB') || d.slot === 'S')) {
+  if (e.play.playAction && e.time < 0.85 && (d.slot.startsWith('LB') || d.slot === 'SS')) {
     return toward(d, { x: e.losX + e.dir * 2, z: e.ballZ }, 0.7);
   }
 

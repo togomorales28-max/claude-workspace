@@ -45,8 +45,11 @@ describe('PlayEngine (CPU vs CPU)', () => {
   it('records replay frames', () => {
     const rng = new Rng(7);
     const a = starters(TEAMS[2]), b = starters(TEAMS[3]);
-    const e = new PlayEngine({ ballYL: 25, ballZ: 2, dir: 1, offTeam: 1, defTeam: 0, off: a.off, def: b.def, play: OFF_PLAYS[0], call: DEF_CALLS[0], humanTeam: 1, humanRole: 'auto', difficulty: 2, rng });
+    const e = new PlayEngine({ ballYL: 25, ballZ: 2, dir: 1, offTeam: 1, defTeam: 0, off: a.off, def: b.def, play: OFF_PLAYS.find((p) => p.id === 'slants')!, call: DEF_CALLS[0], humanTeam: 1, humanRole: 'auto', difficulty: 2, rng });
     expect(e.user?.slot).toBe('QB');
+    const run = new PlayEngine({ ballYL: 25, ballZ: 0, dir: 1, offTeam: 1, defTeam: 0, off: a.off, def: b.def, play: OFF_PLAYS.find((p) => p.id === 'zone')!, call: DEF_CALLS[0], humanTeam: 1, humanRole: 'auto', difficulty: 2, rng });
+    expect(run.user?.slot).toBe('H'); // on designed runs you drive the running back
+    expect(run.players.length).toBe(22);
     e.snap();
     for (let i = 0; i < 120 && e.phase === 'live'; i++) e.step({ ...EMPTY_INPUT, throwIdx: i === 70 ? 0 : -1 });
     expect(e.frames.length).toBeGreaterThan(10);

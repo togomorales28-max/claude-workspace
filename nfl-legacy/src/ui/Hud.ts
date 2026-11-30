@@ -7,7 +7,7 @@ import { logoURL } from '../data/logo';
 import { clear, h, fmtClock } from './dom';
 
 export interface TouchButton { action: Action; label: string; tone?: 'blue' | 'yellow' | 'red' | 'white' | 'dark'; size?: 'lg' | 'md' | 'sm' }
-export type PadShape = 'cross' | 'circle' | 'square' | 'triangle';
+export type PadShape = 'cross' | 'circle' | 'square' | 'triangle' | 'r1';
 export interface ReceiverIcon { shape: PadShape; key: string; x: number; y: number; visible: boolean; action: Action; open: number }
 
 /** PlayStation-style face-button glyphs (drawn as SVG, original artwork). */
@@ -16,8 +16,9 @@ export const PAD_SHAPES: Record<PadShape, { color: string; svg: string; name: st
   circle: { color: '#ff6b6b', name: 'Círculo', svg: '<circle cx="12" cy="12" r="5.6" />' },
   square: { color: '#f29ad2', name: 'Cuadrado', svg: '<rect x="6.6" y="6.6" width="10.8" height="10.8" />' },
   triangle: { color: '#3fe0b0', name: 'Triángulo', svg: '<path d="M12 5.8 L18.4 17 L5.6 17 Z" />' },
+  r1: { color: '#e7ecf3', name: 'R1', svg: '' },
 };
-export const padGlyph = (shape: PadShape) => `<svg viewBox="0 0 24 24" class="pad-glyph" aria-label="${PAD_SHAPES[shape].name}" style="--pc:${PAD_SHAPES[shape].color}"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${PAD_SHAPES[shape].svg}</g></svg>`;
+export const padGlyph = (shape: Exclude<PadShape, 'r1'> | PadShape) => `<svg viewBox="0 0 24 24" class="pad-glyph" aria-label="${PAD_SHAPES[shape].name}" style="--pc:${PAD_SHAPES[shape].color}"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${PAD_SHAPES[shape].svg}</g></svg>`;
 
 export interface ScorebugData {
   home: Team; away: Team; homeScore: number; awayScore: number; quarter: number; clock: number; down: string; spot: string;
@@ -106,20 +107,70 @@ export class Hud {
     zone.addEventListener('pointercancel', end);
   }
 
+  private touchEls = new Map<string, HTMLElement>();
+
+  /** Context buttons. Existing buttons are kept (never recreated under a finger); removed ones are released first. */
   setTouchButtons(buttons: TouchButton[]) {
     if (!this.touch) return;
     const key = buttons.map((b) => b.action + b.label).join('|');
     if (key === this.touchKey) return;
     this.touchKey = key;
-    clear(this.btnWrap);
-    for (const b of buttons) {
-      const el = h('button', { class: `tbtn ${b.tone ?? 'dark'} ${b.size ?? 'md'}` }, b.label);
-      const up = () => { el.classList.remove('down'); this.input.virtualUp(b.action); };
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('down'); this.input.virtualDown(b.action); });
-      el.addEventListener('pointerup', up);
-      el.addEventListener('pointercancel', up);
-      el.addEventListener('lostpointercapture', up);
-      this.btnWrap.append(el);
+    const wanted = new Set(buttons.map((b) => `${b.action}:${b.label}`));
+    for (const [k, el] of this.touchEls) {
+      if (wanted.has(k)) continue;
+      if (el.classList.contains('down')) this.input.virtualUp(el.dataset.action as Action);
+      el.remove();
+      this.touchEls.delete(k);
+    }
+    buttons.forEach((b) => {
+      const k = `${b.action}:${b.label}`;
+      let el = this.touchEls.get(k);
+      if (!el) {
+        el = h('button', { class: `tbtn ${b.tone ?? 'dark'} ${b.size ?? 'md'}`, 'data-action': b.action }, b.label);
+        const btn = el;
+        const up = () => { if (!btn.classList.contains('down')) return; btn.classList.remove('down'); this.input.virtualUp(b.action); };
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch { /* ignore */ } btn.classList.add('down'); this.input.virtualDown(b.action); });
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointercancel', up);
+        this.touchEls.set(k, btn);
+      }
+      this.btnWrap.append(el); // (re)orders without recreating
+    });
+  }
+
+  // ---------------------------------------------------------------- fixed pass pad (✕ ○ □ △ R1)
+  private padEl: HTMLElement | null = null;
+  private padBtns = new Map<Action, HTMLElement>();
+
+  passPad(items: { action: Action; shape: PadShape; label: string; open: number; enabled: boolean }[] | null) {
+    if (!this.padEl) {
+      this.padEl = h('div', { class: 'pass-pad hidden' });
+      this.root.append(this.padEl);
+    }
+    const pad = this.padEl;
+    pad.classList.toggle('hidden', !items);
+    this.root.classList.toggle('pad-on', !!items);
+    if (!items) {
+      for (const [a, b] of this.padBtns) if (b.classList.contains('down')) { b.classList.remove('down'); this.input.virtualUp(a); }
+      return;
+    }
+    for (const it of items) {
+      let b = this.padBtns.get(it.action);
+      if (!b) {
+        b = h('button', { class: `pp-btn pp-${it.shape}`, 'aria-label': PAD_SHAPES[it.shape].name, style: `--ic:${PAD_SHAPES[it.shape].color}` });
+        b.innerHTML = (it.shape === 'r1' ? '<b class="pp-r1">R1</b>' : padGlyph(it.shape as Exclude<PadShape, 'r1'>)) + '<small></small>';
+        const btn = b, action = it.action;
+        const up = () => { if (!btn.classList.contains('down')) return; btn.classList.remove('down'); this.input.virtualUp(action); };
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch { /* ignore */ } btn.classList.add('down'); this.input.virtualDown(action); });
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointercancel', up);
+        pad.append(btn);
+        this.padBtns.set(it.action, b);
+      }
+      const small = b.querySelector('small')!;
+      if (small.textContent !== it.label) small.textContent = it.label;
+      b.classList.toggle('open', it.enabled && it.open > 2.5);
+      b.classList.toggle('off', !it.enabled);
     }
   }
 
@@ -174,12 +225,7 @@ export class Hud {
   icons(list: ReceiverIcon[]) {
     while (this.iconEls.length < list.length) {
       const i = this.iconEls.length;
-      const el = h('button', { class: 'ricon' });
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); const a = el.dataset.action as Action; if (a) this.input.virtualDown(a); });
-      const up = () => { const a = el.dataset.action as Action; if (a) this.input.virtualUp(a); };
-      el.addEventListener('pointerup', up);
-      el.addEventListener('pointercancel', up);
-      el.addEventListener('pointerleave', up);
+      const el = h('div', { class: 'ricon' });
       this.iconLayer.append(el);
       this.iconEls[i] = el;
     }
@@ -189,7 +235,7 @@ export class Hud {
       el.style.display = '';
       el.dataset.action = ic.action;
       const key = `${ic.shape}|${ic.key}`;
-      if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = padGlyph(ic.shape) + (ic.key ? `<small>${ic.key}</small>` : ''); }
+      if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = (ic.shape === 'r1' ? '<b class="pp-r1">R1</b>' : padGlyph(ic.shape)) + (ic.key ? `<small>${ic.key}</small>` : ''); }
       el.style.setProperty('--ic', PAD_SHAPES[ic.shape].color);
       el.style.transform = `translate(${ic.x.toFixed(0)}px, ${ic.y.toFixed(0)}px)`;
       el.classList.toggle('open', ic.open > 2.5);

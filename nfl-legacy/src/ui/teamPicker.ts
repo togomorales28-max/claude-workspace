@@ -31,7 +31,7 @@ export function openTeamPicker(host: HTMLElement, o: PickerOptions) {
   const back = h('button', { class: 'back-btn', 'data-nav': true }, h('span', { class: 'chev' }), 'VOLVER');
   back.addEventListener('click', () => { audio.ui('back'); close(); o.onClose(); });
   const layer = h('div', { class: 'team-grid' },
-    h('header', { class: 'scr-head' }, back, h('h1', {}, o.title), h('div', { class: 'scr-sub' }, 'Las 32 ciudades de la liga · nombres y logotipos originales')),
+    h('header', { class: 'scr-head' }, back, h('h1', {}, o.title), h('div', { class: 'scr-sub' }, 'Los 32 equipos · AFC y NFC')),
     ...confs);
   host.append(layer);
   cleanup = navList(layer, { cols: 1, onBack: () => { close(); o.onClose(); } });

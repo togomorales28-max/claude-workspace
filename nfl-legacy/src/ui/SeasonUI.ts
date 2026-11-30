@@ -112,7 +112,7 @@ export class SeasonUI {
       });
       sc.append(
         h('header', { class: 'scr-head' }, this.backBtn(() => this.host.showMain()), h('h1', {}, 'NUEVA TEMPORADA'),
-          h('div', { class: 'scr-sub' }, '32 equipos · calendario completo · playoffs con 7 equipos por conferencia · LEGACY BOWL')),
+          h('div', { class: 'scr-sub' }, '32 equipos · calendario completo · playoffs con 7 equipos por conferencia · SUPER BOWL')),
         h('div', { class: 'ss-grid' },
           pick,
           h('div', { class: 'ss-opts' },
@@ -147,7 +147,7 @@ export class SeasonUI {
     });
     sc.append(h('header', { class: 'scr-head' }, this.backBtn(() => this.host.showMain()),
       h('h1', {}, 'TEMPORADA'),
-      h('div', { class: 'hub-team', style: `--tc:${me.primary}` }, h('img', { src: logoURL(me, 64), alt: '' }), h('span', {}, h('b', {}, `${me.city} ${me.name}`), h('small', {}, `${record(s, me.id)} · ${divPos}º ${CONFERENCE_NAMES[me.conference].replace('Conferencia ', 'Conf. ')} ${me.division} · ${where}`))),
+      h('div', { class: 'hub-team', style: `--tc:${me.primary}` }, h('img', { src: logoURL(me, 64), alt: '' }), h('span', {}, h('b', {}, `${me.city} ${me.name}`), h('small', {}, `${record(s, me.id)} · ${divPos}º ${CONFERENCE_NAMES[me.conference]} ${me.division} · ${where}`))),
       quit));
 
     // ---- next game / status card
@@ -162,7 +162,7 @@ export class SeasonUI {
       const again = h('button', { class: 'cta', 'data-nav': true }, 'NUEVA TEMPORADA');
       again.addEventListener('click', () => { saveSeason(null); this.s = null; this.showSetup(); });
       card.append(h('div', { class: `champ ${mineWon ? 'mine' : ''}`, style: `--tc:${champ.primary};--ts:${champ.secondary}` },
-        h('div', { class: 'nc-kicker' }, mineWon ? '¡ERES CAMPEÓN!' : 'CAMPEÓN DEL LEGACY BOWL'),
+        h('div', { class: 'nc-kicker' }, mineWon ? '¡ERES CAMPEÓN!' : 'CAMPEÓN DEL SUPER BOWL'),
         h('img', { src: logoURL(champ, 180), alt: champ.name }),
         h('div', { class: 'champ-name' }, `${champ.city} ${champ.name}`),
         h('div', { class: 'nc-actions' }, again)));
@@ -183,7 +183,7 @@ export class SeasonUI {
     } else {
       const alive = userAlive(s);
       const bye = s.phase === 'playoffs' && alive;
-      const msg = bye ? 'Tu equipo descansa esta ronda (1er cabeza de serie).' : s.phase === 'playoffs' ? 'Tu equipo quedó fuera. Sigue los playoffs hasta el LEGACY BOWL.' : 'Sin partido esta semana.';
+      const msg = bye ? 'Tu equipo descansa esta ronda (1er cabeza de serie).' : s.phase === 'playoffs' ? 'Tu equipo quedó fuera. Sigue los playoffs hasta el SUPER BOWL.' : 'Sin partido esta semana.';
       const sim = h('button', { class: 'cta', 'data-nav': true }, s.phase === 'playoffs' ? 'SIMULAR RONDA' : 'SIMULAR SEMANA');
       sim.addEventListener('click', () => { audio.ui('select'); this.finishWeek(false); });
       const simAll = h('button', { class: 'ghost-btn', 'data-nav': true }, 'SIMULAR HASTA EL FINAL');

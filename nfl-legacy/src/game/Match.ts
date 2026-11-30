@@ -6,7 +6,7 @@ import type { Input } from '../core/Input';
 import { save, persist } from '../core/Storage';
 import type { Team, UniformKey } from '../data/teams';
 import { fullName, playerName, starters } from '../data/teams';
-import { DEF_CALLS, OFF_PLAYS, RECEIVER_SLOTS, type DefCall, type OffPlay } from '../data/plays';
+import { DEF_CALLS, OFF_PLAYS, RECEIVER_LABELS, RECEIVER_SLOTS, type DefCall, type OffPlay } from '../data/plays';
 import { logoURL } from '../data/logo';
 import { cpuDefenseCall, cpuFourthDown, cpuOffensePlay, type Situation } from '../sim/AI';
 import { EMPTY_INPUT, PlayEngine, type ControlInput, type PlayReport } from '../sim/PlayEngine';
@@ -66,6 +66,8 @@ interface KickState {
 }
 
 const DIFF_NAMES = ['Rookie', 'Pro', 'All-Pro', 'Legend'];
+const PAD_ORDER = ['cross', 'circle', 'square', 'triangle', 'r1'] as const;
+const THROW_ORDER = ['r1', 'r2', 'r3', 'r4', 'r5'] as const;
 
 const TUTORIAL_TASKS = [
   { id: 'snap', text: 'Saca el balón (snap) con ESPACIO' },
@@ -270,7 +272,9 @@ export class Match {
     this.showPlaycall(userOff);
   }
 
-  private pcTab: 'pass' | 'run' = 'pass';
+  private pcTab: 'pass' | 'run' = 'run';
+  private snapAt = Infinity;
+  private queuedThrow: { idx: number; lob: boolean } | null = null;
 
   private showPlaycall(offense: boolean) {
     const sitText = this.conversion !== null ? 'CONVERSIÓN DE 2 PUNTOS' : `${this.rules.downText()} · ${this.spotLabel()}${this.practice ? '' : ` · Q${Math.min(this.rules.quarter, 5) === 5 ? 'OT' : this.rules.quarter} ${fmtClock(this.rules.clock)}`}`;
@@ -289,8 +293,9 @@ export class Match {
       grid.append(card);
     });
     const setTab = (t: 'pass' | 'run') => { if (t === this.pcTab) return; this.pcTab = t; audio.ui('move'); this.showPlaycall(offense); };
-    const tabs = offense ? h('div', { class: 'pc-tabs' }, ...(['pass', 'run'] as const).map((t) => {
-      const b = h('button', { class: `pc-tab ${this.pcTab === t ? 'on' : ''}` }, h('kbd', {}, t === 'pass' ? 'Q' : 'E'), t === 'pass' ? 'PASE' : 'CARRERA');
+    const tabs = offense ? h('div', { class: 'pc-tabs' }, ...(['run', 'pass'] as const).map((t) => {
+      const n = OFF_PLAYS.filter((p) => p.type === t).length;
+      const b = h('button', { class: `pc-tab ${this.pcTab === t ? 'on' : ''}` }, this.hud.touch ? '' : h('kbd', {}, t === 'pass' ? 'E' : 'Q'), `${t === 'pass' ? 'PASE' : 'CARRERA'} (${n})`);
       b.addEventListener('click', () => setTab(t));
       return b;
     })) : '';
@@ -307,7 +312,7 @@ export class Match {
     this.navCleanup = navList(grid, { cols: window.innerWidth > 900 ? 4 : 2 });
     const keyPick = (e: KeyboardEvent) => {
       if (this.state !== 'playcall' || !panel.isConnected) { window.removeEventListener('keydown', keyPick); return; }
-      if (offense && (e.code === 'KeyQ' || e.code === 'KeyE')) { window.removeEventListener('keydown', keyPick); setTab(e.code === 'KeyQ' ? 'pass' : 'run'); return; }
+      if (offense && (e.code === 'KeyQ' || e.code === 'KeyE')) { window.removeEventListener('keydown', keyPick); setTab(e.code === 'KeyQ' ? 'run' : 'pass'); return; }
       const n = Number(e.key);
       if (n >= 1 && n <= entries.length) { e.preventDefault(); window.removeEventListener('keydown', keyPick); this.pickPlay(offense, entries[n - 1].i); }
     };
@@ -315,7 +320,7 @@ export class Match {
     (grid.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
     this.hud.setTouchButtons([]);
     this.hud.hints(offense
-      ? [[`1-${entries.length}`, 'Elegir jugada'], ['Q / E', 'Pase / Carrera'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto']]
+      ? [[`1-${entries.length}`, 'Elegir jugada'], ['Q / E', 'Carrera / Pase'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto']]
       : [[`1-${entries.length}`, 'Elegir cobertura'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto'], ['ESC', 'Pausa']]);
   }
 
@@ -388,6 +393,8 @@ export class Match {
       if (e.offTeam === this.cpu && this.rng.next() < 0.01) { this.flag('FALSE START', 'Ataque rival · -5 yardas', -5); return; }
     }
     e.snap();
+    this.snapAt = performance.now() / 1000;
+    this.queuedThrow = null;
     this.tutorialTick('snap');
     if (!this.practice && this.conversion === null) this.rules.clockRunning = true;
     this.playClock = null;
@@ -448,9 +455,14 @@ export class Match {
     const move: V2 = { x: right.x * m.x + fwd.x * m.y, z: right.z * m.x + fwd.z * m.y };
     let throwIdx = -1, lob = false;
     for (const rel of inp.released) {
-      const idx = ['r1', 'r2', 'r3', 'r4'].indexOf(rel.action);
-      if (idx >= 0 && rel.pressedAt >= this.qbBallAt - 0.02) { throwIdx = idx; lob = rel.held > 0.24; }
+      const idx = (THROW_ORDER as readonly string[]).indexOf(rel.action);
+      if (idx < 0 || rel.pressedAt < this.snapAt - 0.05) continue;
+      // released before the QB even had the ball: keep it and throw as soon as he does
+      if (this.engine && this.engine.ballPhase === 'snap') this.queuedThrow = { idx, lob: rel.held > 0.24 };
+      else { throwIdx = idx; lob = rel.held > 0.24; }
     }
+    if (throwIdx < 0 && this.queuedThrow && this.engine?.ballPhase === 'pocket') { throwIdx = this.queuedThrow.idx; lob = this.queuedThrow.lob; this.queuedThrow = null; }
+    if (this.engine && this.engine.ballPhase !== 'snap' && this.engine.ballPhase !== 'pocket') this.queuedThrow = null;
     return {
       move, sprint: inp.isDown('sprint'),
       throwIdx, lob,
@@ -739,15 +751,10 @@ export class Match {
       ({ id: p.id, team: t, x, z, facing, speed: 0, anim, animT: 0, hasBall: false, stance, human: false, number: p.number, pos: p.pos });
     const f = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
     const players: PlayerView[] = [
-      mk(off[1], team, los - dir * 0.7, 0, f, 'line'),
-      mk(off[2], team, los - dir * 0.7, -1.6, f, 'line'),
-      mk(off[5], team, los - dir * 0.7, 1.6, f, 'line'),
-      mk(off[3], team, los - dir * 0.7, -3.2, f, 'line'),
-      mk(off[4], team, los - dir * 0.7, 3.2, f, 'line'),
-      mk(off[6], team, los - dir * 1.4, 4.6, f, 'line'),
+      ...off.slice(1, 10).map((p, i) => mk(p, team, los - dir * (i < 7 ? 0.7 : 1.4), [0, -1.3, 1.3, -2.6, 2.6, -3.9, 3.9, -5.2, 5.2][i], f, 'line')),
       mk(off[0], team, spotX, 0.6, f, 'line'),
       mk(k, team, spotX - dir * 2.4, -1.4, f, 'skill', 'idle'),
-      ...def.map((p, i) => mk(p, other(team), los + dir * 1.1, (i - 3) * 1.5, -f, 'line')),
+      ...def.map((p, i) => mk(p, other(team), los + dir * (i < 8 ? 1.1 : 6), i < 8 ? (i - 3.5) * 1.4 : (i - 9) * 8, -f, i < 8 ? 'line' : 'def')),
     ];
     return { players, ball: { x: spotX, y: 0.25, z: 0, visible: true, spin: 0, yaw: f, pitch: -0.9 } };
   }
@@ -756,7 +763,7 @@ export class Match {
     const k = this.kickSt!;
     const inp = this.ctx.input;
     k.t += dt;
-    const kicker = k.view.players[7];
+    const kicker = k.view.players[10];
     if (k.phase === 'power') {
       k.power = 1 - Math.abs(((k.t * 0.75) % 2) - 1);
       this.hud.kickMeter('power', k.power, k.acc, k.ideal);
@@ -1101,16 +1108,19 @@ export class Match {
       ((this.state === 'presnap') || (this.state === 'live' && e.ballPhase === 'pocket' && e.carrier === e.qb));
     if (e && showIcons) {
       const pad = this.ctx.input.lastDevice === 'gamepad';
+      const padItems: Parameters<Hud['passPad']>[0] = [];
       RECEIVER_SLOTS.forEach((slot, i) => {
-        const p = e.receivers[i];
+        const p = e.receivers.find((r) => r.slot === slot);
         if (!p) return;
         const s = this.ctx.renderer.project(p.pos.x, 2.75, p.pos.z);
-        void slot;
         const est = e.estimateCatch(e.qb, p, false);
         const open = this.state === 'live' ? e.openness(est.point, est.t) : 3;
-        icons.push({ shape: (['cross', 'circle', 'square', 'triangle'] as const)[i], key: pad || this.hud.touch ? '' : String(i + 1), x: s.x, y: s.y, visible: s.visible && p.active && !p.routeBlock, action: (['r1', 'r2', 'r3', 'r4'] as const)[i], open });
+        const target = p.active && !p.routeBlock && p.route.length > 0;
+        icons.push({ shape: PAD_ORDER[i], key: pad || this.hud.touch ? '' : String(i + 1), x: s.x, y: s.y, visible: s.visible && target, action: THROW_ORDER[i], open });
+        padItems!.push({ action: THROW_ORDER[i], shape: PAD_ORDER[i], label: RECEIVER_LABELS[slot], open, enabled: target && this.state === 'live' });
       });
-    }
+      this.hud.passPad(padItems);
+    } else this.hud.passPad(null);
     this.hud.icons(icons);
 
     // context controls
@@ -1126,7 +1136,7 @@ export class Match {
       if (u && e.carrier === u) {
         buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }, { action: 'juke', label: 'JUKE', tone: 'white' }, { action: 'spin', label: 'SPIN', tone: 'white' }, { action: 'stiff', label: 'STIFF', tone: 'yellow', size: 'sm' }, { action: 'primary', label: 'PLANCHA', tone: 'dark', size: 'sm' }];
         hints = [['WASD', 'Correr'], ['SHIFT', 'Sprint'], ['Q / E', 'Juke / Spin'], ['F', 'Stiff arm'], ['ESPACIO', 'Lanzarse (yarda extra)']];
-        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'dark', size: 'md' }]; hints = [['✕ ○ □ △ / 1-4', 'Pase rápido'], ['MANTÉN', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
+        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'dark', size: 'md' }]; hints = [['✕ ○ □ △ R1 / 1-5', 'Pase rápido'], ['MANTÉN', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb && e.ballPhase === 'pocket') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }]; hints = [['', e.runner === e.qb ? 'Bootleg: corre con el QB' : 'Entregando al corredor…'], ['WASD', 'Mover'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb) { buttons.push({ action: 'slide', label: 'SLIDE', tone: 'yellow', size: 'sm' }); hints.push(['X', 'Slide']); }
       } else if (u && u.side === 'def' || (u && e.carrier && e.carrier.team !== u.team)) {
@@ -1209,7 +1219,7 @@ export class Match {
     const dir = this.rules.dir(team);
     const los = this.rules.losX;
     const players: PlayerView[] = [];
-    const add = (t: TeamIdx, list: typeof this.starters[0]['off'], x: number, f: number) => list.forEach((p, i) => players.push({ id: p.id, team: t, x: x + (i % 2) * 1.2 * Math.sign(x - los || 1), z: (i - 3) * 1.5 + this.rules.ballZ, facing: f, speed: 0, anim: 'idle', animT: this.time, hasBall: false, stance: 'skill', human: false, number: p.number, pos: p.pos }));
+    const add = (t: TeamIdx, list: typeof this.starters[0]['off'], x: number, f: number) => list.forEach((p, i) => players.push({ id: p.id, team: t, x: x + (i % 2) * 1.2 * Math.sign(x - los || 1), z: (i - 5) * 1.3 + this.rules.ballZ, facing: f, speed: 0, anim: 'idle', animT: this.time, hasBall: false, stance: 'skill', human: false, number: p.number, pos: p.pos }));
     add(team, this.starters[team].off, los - dir * 6, dir > 0 ? -Math.PI / 2 : Math.PI / 2);
     add(other(team), this.starters[other(team)].def, los + dir * 7, dir > 0 ? Math.PI / 2 : -Math.PI / 2);
     return { players, ball: { x: los, y: 0.15, z: this.rules.ballZ, visible: true, spin: 0, yaw: 0, pitch: 0 } };

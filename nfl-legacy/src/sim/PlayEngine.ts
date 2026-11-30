@@ -189,7 +189,7 @@ export class PlayEngine {
         const inside = r && (r.slot === 'H' || r.slot === 'Y');
         if (r) spot = { x: this.losX + this.dir * Math.max(al[0], inside ? 4 : al[0]), z: r.pos.z + (inside ? 0 : -Math.sign(r.pos.z) * 0.6) };
       }
-      const stance = slot.startsWith('DL') ? 'line' : 'def';
+      const stance = slot.startsWith('D') ? 'line' : 'def';
       const d = new SimPlayer(info, setup.defTeam, 'def', slot, spot, angleOf(-this.dir, 0), stance);
       d.assign = a;
       d.fatigue = setup.fatigue?.get(info.id) ?? 0;
@@ -204,7 +204,7 @@ export class PlayEngine {
     };
 
     if (setup.humanTeam === setup.defTeam && this.defense.length) {
-      this.defUser = this.defense.find((d) => d.slot === 'LB1') ?? this.defense[0];
+      this.defUser = this.defense.find((d) => d.slot === 'LB2') ?? this.defense[0];
     }
     this.refreshUser();
   }
@@ -284,15 +284,24 @@ export class PlayEngine {
   predict(r: SimPlayer, t: number): V2 {
     if (r.human || this.ball.carrier === r || r.routeBlock) return { x: r.pos.x + r.vel.x * t, z: r.pos.z + r.vel.z * t };
     let pos = { x: r.pos.x, z: r.pos.z };
-    let rem = Math.max(r.speed, r.maxSpeed * 0.9) * t;
+    // average speed over the flight (accelerating from the current speed), minus time lost at each cut
+    const vmax = r.maxSpeed * 0.95;
+    const tAcc = Math.max(0, (vmax - r.speed) / r.accel);
+    const travel = t <= tAcc ? r.speed * t + 0.5 * r.accel * t * t : r.speed * tAcc + 0.5 * r.accel * tAcc * tAcc + vmax * (t - tAcc);
+    let rem = travel;
     let idx = r.routeIdx;
     let lastDir = r.lastRouteDir;
     while (rem > 0 && idx < r.route.length) {
       const tgt = r.route[idx];
       const d = dist(pos, tgt);
       if (d >= rem) { const n = norm(tgt.x - pos.x, tgt.z - pos.z); pos = { x: pos.x + n.x * rem, z: pos.z + n.z * rem }; rem = 0; lastDir = n; }
-      else { if (d > 0.01) lastDir = norm(tgt.x - pos.x, tgt.z - pos.z); pos = { ...tgt }; rem -= d; idx++; }
+      else {
+        if (d > 0.01) lastDir = norm(tgt.x - pos.x, tgt.z - pos.z);
+        pos = { ...tgt }; rem -= d; idx++;
+        if (idx < r.route.length) rem -= vmax * 0.12; // speed lost in the cut
+      }
     }
+    rem = Math.max(0, rem);
     if (rem > 0 && r.routeEnd === 'continue') pos = { x: pos.x + lastDir.x * rem, z: pos.z + lastDir.z * rem };
     return pos;
   }
@@ -335,7 +344,36 @@ export class PlayEngine {
     this.ball.t = 0;
     this.ball.flightT = clamp(dist(qb.pos, this.ball.p) / 16, 0.18, 0.45);
     for (const p of this.players) p.anim = 'run';
+    this.assignProtection();
     this.emit('snap', this.slot('C'));
+  }
+
+  /** Slide protection: each lineman takes the rusher across from him; spare linemen double, the back picks up blitzers. */
+  private assignProtection() {
+    const lat = (p: SimPlayer) => p.pos.z * this.dir;
+    const rushers = this.defense.filter((d) => d.assign?.kind === 'rush').sort((a, b) => Math.abs(lat(a) - lat(this.qb)) - Math.abs(lat(b) - lat(this.qb)));
+    const line = this.offense.filter((o) => LINE_SLOTS.includes(o.slot as never));
+    const extra = this.play.type === 'pass' ? this.offense.filter((o) => (o.slot === 'H' || o.slot === 'Y') && !o.route.length) : [];
+    if (this.play.type === 'run') rushers.push(...this.defense.filter((d) => d.slot.startsWith('LB') && !rushers.includes(d)));
+    const free = [...line];
+    for (const r of rushers) {
+      const pool = free.length ? free : extra.filter((x) => !x.blockTarget);
+      if (!pool.length) break;
+      pool.sort((a, b) => Math.abs(lat(a) - lat(r)) - Math.abs(lat(b) - lat(r)));
+      const b = pool[0];
+      if (Math.abs(lat(b) - lat(r)) > 7 && free.length) continue;
+      b.blockTarget = r;
+      free.splice(free.indexOf(b), 1);
+    }
+    // spare linemen help on the nearest rusher (double team)
+    for (const b of free) {
+      const r = [...rushers].sort((a, c) => Math.abs(lat(a) - lat(b)) - Math.abs(lat(c) - lat(b)))[0];
+      if (r) b.blockTarget = r;
+    }
+    for (const x of extra) if (!x.blockTarget) {
+      const unblocked = rushers.find((r) => !this.offense.some((o) => o.blockTarget === r));
+      x.blockTarget = unblocked ?? null;
+    }
   }
 
   switchDefender() {
@@ -536,8 +574,12 @@ export class PlayEngine {
     const d = p, b = o;
     const target = this.ball.carrier ?? this.qb;
     const n = norm(target.pos.x - d.pos.x, target.pos.z - d.pos.z);
-    const strDiff = (d.a.strength * 0.6 + d.a.agility * 0.4) - b.a.strength;
-    let shed = 0.24 + strDiff * 0.011 + (b.downfieldBlock ? 0.9 : 0) + this.cpuEdge(d) * 2 - this.cpuEdge(b);
+    const strDiff = (d.a.strength * 0.5 + d.a.agility * 0.3 + d.a.acceleration * 0.2) - b.a.strength;
+    const passPro = !b.downfieldBlock && (this.ballPhase === 'pocket' || this.ballPhase === 'snap') && this.play.type === 'pass';
+    let shed = (passPro ? 0.2 : 0.3) + strDiff * 0.01 + (b.downfieldBlock ? 0.9 : 0) + this.cpuEdge(d) * 1.5 - this.cpuEdge(b);
+    // a second blocker on the same man (double team)
+    const help = this.offense.some((o) => o !== b && o.active && !o.engaged && o.blockTarget === d && dist(o.pos, d.pos) < 1.5);
+    if (help) shed *= 0.3;
     if (d.human) shed += 0.35;
     if (this.ball.carrier && dist(this.ball.carrier.pos, d.pos) < 2.5) shed += 0.6;
     if (this.rng.next() < clamp(shed, 0.08, 2.5) * dt) {
@@ -547,7 +589,7 @@ export class PlayEngine {
       this.emit('shed', d);
       return;
     }
-    const drive = clamp(0.55 + strDiff * 0.035, -0.6, 2.2);
+    const drive = passPro ? clamp(0.3 + strDiff * 0.02, -0.4, 1.0) * (help ? 0.3 : 1) : clamp(0.55 + strDiff * 0.035, -0.6, 2.2);
     applyVelocity(d, n.x * drive, n.z * drive, dt, angleOf(n.x, n.z));
     b.pos.x = d.pos.x + n.x * 0.78;
     b.pos.z = d.pos.z + n.z * 0.78;
@@ -633,7 +675,10 @@ export class PlayEngine {
           b.mode = 'held';
           b.carrier = tgt;
           b.target = null;
-          if (this.ballPhase === 'snap') this.ballPhase = 'pocket';
+          if (this.ballPhase === 'snap') {
+            this.ballPhase = this.runner === this.qb ? 'run' : 'pocket';
+            if (this.runner === this.qb) this.runPhaseT = this.time + (this.play.id === 'qbkeep' ? 0.7 : 0);
+          }
           else { this.ballPhase = 'run'; this.runPhaseT = this.time; }
           this.refreshUser();
         }
@@ -717,7 +762,7 @@ export class PlayEngine {
 
     if (d) {
       let pInt = 0.04 + ((d.a.catching * 0.4 + d.a.coverage * 0.6) / 99) * 0.17 + this.cpuEdge(d) * 0.9;
-      let pDef = 0.28 + d.a.coverage * 0.0035;
+      let pDef = (0.12 + d.a.coverage * 0.0028) * clamp(1.4 - def[0].d / this.catchRadius(d), 0.3, 1);
       if (d.human && this.time - this.swatT < 0.55) { pInt *= 1.8; pDef += 0.25; }
       if (r && off[0].d + 0.45 < def[0].d) { pInt *= 0.3; pDef *= 0.4; }
       if (b.lob) pInt *= 1.25;
@@ -811,7 +856,7 @@ export class PlayEngine {
     const fromBehind = ((d.pos.x - c.pos.x) * Math.sin(c.facing) + (d.pos.z - c.pos.z) * Math.cos(c.facing)) < 0;
     if (fromBehind) p += 0.1;
     for (const o of this.players) if (o !== d && o.team === d.team && o.active && dist(o.pos, c.pos) < 2.2) p += 0.15;
-    const sack = c === this.qb && this.ballPhase === 'pocket';
+    const sack = c === this.qb && this.ballPhase === 'pocket' && this.play.type === 'pass';
     if (sack) p += 0.25;
     p += this.cpuEdge(d) * 1.5;
     if (d.human) p += 0.05;
@@ -837,7 +882,12 @@ export class PlayEngine {
       }
       if (sack) { this.sacked = true; this.emit('sack', d); }
       else this.emit('tackle', d);
-      this.finish(c.team, c.pos.x, c.pos.z, 'down', c);
+      // forward progress: a carrier moving downfield falls forward (more with strength, less when hit head-on)
+      const td = this.teamDir(c.team);
+      const fwdSpeed = c.vel.x * td;
+      const headOn = ((d.pos.x - c.pos.x) * td) > 0;
+      const fall = sack ? 0 : clamp(fwdSpeed * 0.12 + (c.a.strength - d.a.strength) * 0.01 + (headOn ? -0.2 : 0.4), 0, 1.4);
+      this.finish(c.team, c.pos.x + td * fall, c.pos.z, 'down', c);
     } else {
       d.down = true; d.downT = 0; d.stun = c.stiff > 0 ? 1.3 : 0.9; d.dive = 0;
       c.vel.x *= c.stiff > 0 ? 0.8 : 0.6; c.vel.z *= c.stiff > 0 ? 0.8 : 0.6;

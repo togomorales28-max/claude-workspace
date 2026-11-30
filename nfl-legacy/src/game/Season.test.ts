@@ -33,7 +33,7 @@ describe('Season', () => {
     for (let i = 0; i < 50; i++) { const o = simulateGame('kc', 'sf', rng, true); expect(o.homeScore).not.toBe(o.awayScore); }
   });
 
-  it('runs a full season through the LEGACY BOWL', () => {
+  it('runs a full season through the SUPER BOWL', () => {
     const s = createSeason('dal', 6, 1, 3, 42);
     expect(userGame(s)).not.toBeNull();
     let guard = 0;

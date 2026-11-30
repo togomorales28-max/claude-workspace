@@ -37,7 +37,7 @@ export type Emblem = 'wave' | 'star' | 'claw' | 'anvil' | 'bolt' | 'peak' | 'cro
 export type LogoShape = 'shield' | 'circle' | 'hex' | 'diamond';
 export type Conference = 'AC' | 'NC';
 export type Division = 'Este' | 'Norte' | 'Sur' | 'Oeste';
-export const CONFERENCE_NAMES: Record<Conference, string> = { AC: 'Conferencia Americana', NC: 'Conferencia Nacional' };
+export const CONFERENCE_NAMES: Record<Conference, string> = { AC: 'AFC', NC: 'NFC' };
 
 export interface Team {
   id: string;
@@ -136,54 +136,54 @@ type Row = [string, string, string, string, string, string, string, Emblem, Logo
 const LEAGUE: Record<Conference, Record<Division, Row[]>> = {
   AC: {
     Este: [
-      ['buf', 'Buffalo', 'Blizzard', 'BUF', '#00338d', '#c8102e', '#001a45', 'bolt', 'shield', 85, 0.62, 0.6],
-      ['mia', 'Miami', 'Barracudas', 'MIA', '#008e97', '#fc4c02', '#004c52', 'fang', 'circle', 83, 0.62, 0.55],
-      ['ne', 'New England', 'Ironsides', 'NEI', '#002244', '#b0b7bc', '#000f22', 'anchor', 'shield', 80, 0.52, 0.5],
-      ['nyk', 'New York', 'Knights', 'NYK', '#125740', '#e9edf0', '#0a2e22', 'crown', 'shield', 79, 0.5, 0.55],
+      ['buf', 'Buffalo', 'Bills', 'BUF', '#00338d', '#c8102e', '#001a45', 'bolt', 'shield', 85, 0.62, 0.6],
+      ['mia', 'Miami', 'Dolphins', 'MIA', '#008e97', '#fc4c02', '#004c52', 'fang', 'circle', 83, 0.62, 0.55],
+      ['ne', 'New England', 'Patriots', 'NE', '#002244', '#b0b7bc', '#000f22', 'anchor', 'shield', 80, 0.52, 0.5],
+      ['nyk', 'New York', 'Jets', 'NYJ', '#125740', '#e9edf0', '#0a2e22', 'crown', 'shield', 79, 0.5, 0.55],
     ],
     Norte: [
-      ['bal', 'Baltimore', 'Nightwings', 'BAL', '#241773', '#9e7c0c', '#120b3a', 'claw', 'hex', 87, 0.48, 0.75],
-      ['cin', 'Cincinnati', 'Riverkings', 'CIN', '#fb4f14', '#101820', '#7a2408', 'crown', 'diamond', 84, 0.66, 0.55],
-      ['cle', 'Cleveland', 'Wolves', 'CLE', '#311d00', '#ff3c00', '#1a1000', 'claw', 'hex', 80, 0.45, 0.7],
-      ['pit', 'Pittsburgh', 'Forge', 'PIT', '#17181b', '#ffb612', '#050506', 'anvil', 'shield', 85, 0.45, 0.8],
+      ['bal', 'Baltimore', 'Ravens', 'BAL', '#241773', '#9e7c0c', '#120b3a', 'claw', 'hex', 87, 0.48, 0.75],
+      ['cin', 'Cincinnati', 'Bengals', 'CIN', '#fb4f14', '#101820', '#7a2408', 'crown', 'diamond', 84, 0.66, 0.55],
+      ['cle', 'Cleveland', 'Browns', 'CLE', '#311d00', '#ff3c00', '#1a1000', 'claw', 'hex', 80, 0.45, 0.7],
+      ['pit', 'Pittsburgh', 'Steelers', 'PIT', '#17181b', '#ffb612', '#050506', 'anvil', 'shield', 85, 0.45, 0.8],
     ],
     Sur: [
-      ['hou', 'Houston', 'Gushers', 'HOU', '#03202f', '#a71930', '#011018', 'flame', 'circle', 82, 0.56, 0.6],
-      ['ind', 'Indianapolis', 'Thunderbolts', 'IND', '#002c5f', '#a2aaad', '#00162f', 'bolt', 'circle', 80, 0.5, 0.5],
-      ['jax', 'Jacksonville', 'Stingrays', 'JAX', '#006778', '#d7a22a', '#00333c', 'wave', 'diamond', 77, 0.58, 0.55],
-      ['ten', 'Tennessee', 'Pioneers', 'TEN', '#0c2340', '#4b92db', '#06122a', 'star', 'shield', 78, 0.42, 0.6],
+      ['hou', 'Houston', 'Texans', 'HOU', '#03202f', '#a71930', '#011018', 'flame', 'circle', 82, 0.56, 0.6],
+      ['ind', 'Indianapolis', 'Colts', 'IND', '#002c5f', '#a2aaad', '#00162f', 'bolt', 'circle', 80, 0.5, 0.5],
+      ['jax', 'Jacksonville', 'Jaguars', 'JAX', '#006778', '#d7a22a', '#00333c', 'wave', 'diamond', 77, 0.58, 0.55],
+      ['ten', 'Tennessee', 'Titans', 'TEN', '#0c2340', '#4b92db', '#06122a', 'star', 'shield', 78, 0.42, 0.6],
     ],
     Oeste: [
-      ['den', 'Denver', 'Peaks', 'DEN', '#fb4f14', '#002244', '#7a2408', 'peak', 'hex', 82, 0.5, 0.6],
-      ['kc', 'Kansas City', 'Stampede', 'KCS', '#e31837', '#ffb81c', '#6d0b1a', 'star', 'circle', 90, 0.62, 0.6],
-      ['lv', 'Las Vegas', 'Outlaws', 'LVO', '#1b1c1e', '#a5acaf', '#050505', 'fang', 'shield', 78, 0.55, 0.75],
-      ['las', 'Los Angeles', 'Surge', 'LAS', '#0080c6', '#ffc20e', '#00406a', 'bolt', 'diamond', 83, 0.66, 0.5],
+      ['den', 'Denver', 'Broncos', 'DEN', '#fb4f14', '#002244', '#7a2408', 'peak', 'hex', 82, 0.5, 0.6],
+      ['kc', 'Kansas City', 'Chiefs', 'KC', '#e31837', '#ffb81c', '#6d0b1a', 'star', 'circle', 90, 0.62, 0.6],
+      ['lv', 'Las Vegas', 'Raiders', 'LV', '#1b1c1e', '#a5acaf', '#050505', 'fang', 'shield', 78, 0.55, 0.75],
+      ['las', 'Los Angeles', 'Chargers', 'LAC', '#0080c6', '#ffc20e', '#00406a', 'bolt', 'diamond', 83, 0.66, 0.5],
     ],
   },
   NC: {
     Este: [
-      ['dal', 'Dallas', 'Wranglers', 'DAL', '#041e42', '#869397', '#020f21', 'star', 'circle', 85, 0.55, 0.6],
-      ['nye', 'New York', 'Empire', 'NYE', '#0b2265', '#a71930', '#061132', 'letter', 'shield', 79, 0.5, 0.55],
-      ['phi', 'Philadelphia', 'Founders', 'PHI', '#004c54', '#a5acaf', '#00262a', 'letter', 'hex', 88, 0.52, 0.7],
-      ['was', 'Washington', 'Sentinels', 'WAS', '#5a1414', '#ffb612', '#2d0a0a', 'crown', 'circle', 81, 0.55, 0.55],
+      ['dal', 'Dallas', 'Cowboys', 'DAL', '#041e42', '#869397', '#020f21', 'star', 'circle', 85, 0.55, 0.6],
+      ['nye', 'New York', 'Giants', 'NYG', '#0b2265', '#a71930', '#061132', 'letter', 'shield', 79, 0.5, 0.55],
+      ['phi', 'Philadelphia', 'Eagles', 'PHI', '#004c54', '#a5acaf', '#00262a', 'letter', 'hex', 88, 0.52, 0.7],
+      ['was', 'Washington', 'Commanders', 'WAS', '#5a1414', '#ffb612', '#2d0a0a', 'crown', 'circle', 81, 0.55, 0.55],
     ],
     Norte: [
-      ['chi', 'Chicago', 'Monsters', 'CHI', '#0b162a', '#c83803', '#050b15', 'letter', 'circle', 79, 0.45, 0.7],
-      ['det', 'Detroit', 'Gears', 'DET', '#0076b6', '#b0b7bc', '#003b5b', 'gear', 'circle', 87, 0.6, 0.75],
-      ['gb', 'Green Bay', 'Northmen', 'GBN', '#203731', '#ffb612', '#101b18', 'letter', 'diamond', 86, 0.6, 0.55],
-      ['min', 'Minnesota', 'Lumberjacks', 'MIN', '#4f2683', '#ffc62f', '#271341', 'peak', 'shield', 84, 0.62, 0.6],
+      ['chi', 'Chicago', 'Bears', 'CHI', '#0b162a', '#c83803', '#050b15', 'letter', 'circle', 79, 0.45, 0.7],
+      ['det', 'Detroit', 'Lions', 'DET', '#0076b6', '#b0b7bc', '#003b5b', 'gear', 'circle', 87, 0.6, 0.75],
+      ['gb', 'Green Bay', 'Packers', 'GB', '#203731', '#ffb612', '#101b18', 'letter', 'diamond', 86, 0.6, 0.55],
+      ['min', 'Minnesota', 'Vikings', 'MIN', '#4f2683', '#ffc62f', '#271341', 'peak', 'shield', 84, 0.62, 0.6],
     ],
     Sur: [
-      ['atl', 'Atlanta', 'Firebirds', 'ATL', '#a71930', '#101010', '#530c18', 'flame', 'shield', 79, 0.58, 0.55],
-      ['car', 'Carolina', 'Copperheads', 'CAR', '#0085ca', '#101820', '#004265', 'fang', 'hex', 76, 0.5, 0.6],
-      ['no', 'New Orleans', 'Krewe', 'NOK', '#d3bc8d', '#101820', '#6a5e46', 'crown', 'diamond', 81, 0.6, 0.55],
-      ['tb', 'Tampa Bay', 'Corsairs', 'TBC', '#d50a0a', '#34302b', '#6a0505', 'anchor', 'shield', 82, 0.62, 0.6],
+      ['atl', 'Atlanta', 'Falcons', 'ATL', '#a71930', '#101010', '#530c18', 'flame', 'shield', 79, 0.58, 0.55],
+      ['car', 'Carolina', 'Panthers', 'CAR', '#0085ca', '#101820', '#004265', 'fang', 'hex', 76, 0.5, 0.6],
+      ['no', 'New Orleans', 'Saints', 'NO', '#d3bc8d', '#101820', '#6a5e46', 'crown', 'diamond', 81, 0.6, 0.55],
+      ['tb', 'Tampa Bay', 'Buccaneers', 'TB', '#d50a0a', '#34302b', '#6a0505', 'anchor', 'shield', 82, 0.62, 0.6],
     ],
     Oeste: [
-      ['ari', 'Arizona', 'Vipers', 'ARI', '#97233f', '#ffb612', '#4b111f', 'fang', 'diamond', 77, 0.55, 0.75],
-      ['lak', 'Los Angeles', 'Comets', 'LAK', '#003594', '#ffd100', '#001a4a', 'star', 'circle', 84, 0.6, 0.55],
-      ['sf', 'San Francisco', 'Fog', 'SFF', '#aa0000', '#b3995d', '#550000', 'wave', 'circle', 89, 0.55, 0.6],
-      ['sea', 'Seattle', 'Tide', 'SEA', '#002244', '#69be28', '#00112a', 'wave', 'hex', 83, 0.55, 0.6],
+      ['ari', 'Arizona', 'Cardinals', 'ARI', '#97233f', '#ffb612', '#4b111f', 'fang', 'diamond', 77, 0.55, 0.75],
+      ['lak', 'Los Angeles', 'Rams', 'LAR', '#003594', '#ffd100', '#001a4a', 'star', 'circle', 84, 0.6, 0.55],
+      ['sf', 'San Francisco', '49ers', 'SF', '#aa0000', '#b3995d', '#550000', 'wave', 'circle', 89, 0.55, 0.6],
+      ['sea', 'Seattle', 'Seahawks', 'SEA', '#002244', '#69be28', '#00112a', 'wave', 'hex', 83, 0.55, 0.6],
     ],
   },
 };
@@ -233,12 +233,12 @@ export function teamRatings(team: Team) {
   return { off, def, ovr: Math.round((off + def) / 2) };
 }
 
-/** Starters for the 7-on-7 format. Offense: QB, C, G, X, Z, Y(TE), H(RB). Defense: DL1, DL2, LB1, LB2, CB1, CB2, S. */
+/** Starters for 11-on-11. Offense: QB, LT, LG, C, RG, RT, X, Z, W(slot), Y(TE), H(RB). Defense: DE, DT, DT, DE, LB×3, CB×2, FS, SS. */
 export function starters(team: Team) {
   const wr = depth(team, 'WR'), cb = depth(team, 'CB'), ol = depth(team, 'OL'), dl = depth(team, 'DL'), lb = depth(team, 'LB');
   return {
-    off: [depth(team, 'QB')[0], ol[0], ol[1], wr[0], wr[1], depth(team, 'TE')[0], depth(team, 'RB')[0]],
-    def: [dl[0], dl[1], lb[0], lb[1], cb[0], cb[1], depth(team, 'FS')[0]],
+    off: [depth(team, 'QB')[0], ol[1], ol[3], ol[0], ol[4], ol[2], wr[0], wr[1], wr[2], depth(team, 'TE')[0], depth(team, 'RB')[0]],
+    def: [dl[0], dl[2], dl[3], dl[1], lb[1], lb[0], lb[2], cb[0], cb[1], depth(team, 'FS')[0], depth(team, 'SS')[0]],
     k: depth(team, 'K')[0],
   };
 }

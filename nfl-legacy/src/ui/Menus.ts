@@ -80,7 +80,7 @@ export class Menus {
   showMain() {
     const items: [string, string, () => void][] = [
       ['QUICK MATCH', '32 equipos · partido completo 7 contra 7', () => this.showQuick()],
-      ['TEMPORADA', this.season.summary() ? `Continuar: ${this.season.summary()}` : 'Calendario, clasificación, playoffs y LEGACY BOWL', () => this.showSeason()],
+      ['TEMPORADA', this.season.summary() ? `Continuar: ${this.season.summary()}` : 'Calendario, clasificación, playoffs y SUPER BOWL', () => this.showSeason()],
       ['PRÁCTICA', 'Pases, recepciones, defensa, field goals y tutorial', () => this.showPractice()],
       ['RÉCORD', 'Tu historial y estadísticas', () => this.showRecord()],
       ['AJUSTES', 'Gráficos, sonido y cámara', () => this.showSettings()],
@@ -113,7 +113,7 @@ export class Menus {
     const s = this.screen('main',
       h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, 'NFL'), h('div', { class: 'brand-word' }, 'LEGACY'), h('div', { class: 'brand-tag' }, 'AMERICAN FOOTBALL EXPERIENCE')),
       list, card,
-      h('footer', { class: 'legal' }, 'Juego no oficial creado por fans. No afiliado, patrocinado ni respaldado por la NFL. Equipos, nombres y logotipos son ficticios y originales.'));
+      h('footer', { class: 'legal' }, 'Juego no oficial creado por fans, solo para uso personal. No afiliado, patrocinado ni respaldado por la NFL. Los nombres de equipos son marcas de sus propietarios; los logotipos del juego son dibujos originales.'));
     this.cleanup = navList(s.querySelector('.main-list') as HTMLElement);
     (list.firstElementChild as HTMLElement).focus({ preventScroll: true });
   }
