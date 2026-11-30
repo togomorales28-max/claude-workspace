@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { router } from './app/router';
+import { initPwa } from './lib/pwa';
 import './styles/index.css';
+
+initPwa();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -12,9 +15,3 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// PWA: instalable y con arranque rápido. Solo en producción para no cachear el servidor de desarrollo.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  });
-}

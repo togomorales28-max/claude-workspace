@@ -3,5 +3,8 @@
   "short_name": "Burger Steak",
   "description": "Pide en línea en Burger Steak, Nogales, Sonora.",
   "theme_color": "#c8102e",
-  "background_color": "#faf8f5"
+  "background_color": "#faf8f5",
+  "panel_name": "Panel Burger Steak",
+  "panel_short_name": "Panel BS",
+  "panel_description": "Pedidos, pagos y menú de Burger Steak."
 }

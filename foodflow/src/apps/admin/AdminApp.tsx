@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { env } from '@/lib/env';
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { Store } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -19,7 +20,34 @@ import { CouponsPage } from './CouponsPage';
 import { TeamPage } from './TeamPage';
 import { SharePage } from './SharePage';
 
+/** En iPhone/iPad "Agregar a inicio" toma el ícono y el nombre de estas etiquetas. */
+function usePanelHomeScreen() {
+  useEffect(() => {
+    const set = (sel: string, attr: string, value: string, make: () => HTMLElement) => {
+      let el = document.head.querySelector<HTMLElement>(sel);
+      if (!el) {
+        el = make();
+        document.head.appendChild(el);
+      }
+      const prev = el.getAttribute(attr);
+      el.setAttribute(attr, value);
+      return () => { if (prev !== null) el!.setAttribute(attr, prev); };
+    };
+    const undo = [
+      set('link[rel="apple-touch-icon"]', 'href', '/icons/panel-apple-touch-icon.png', () => Object.assign(document.createElement('link'), { rel: 'apple-touch-icon' })),
+      set('meta[name="apple-mobile-web-app-title"]', 'content', env.appName === 'FoodFlow' ? 'FoodFlow' : `Panel ${env.appName}`, () => {
+        const m = document.createElement('meta');
+        m.name = 'apple-mobile-web-app-title';
+        return m;
+      }),
+      set('link[rel="manifest"]', 'href', '/manifest.webmanifest', () => Object.assign(document.createElement('link'), { rel: 'manifest' })),
+    ];
+    return () => undo.forEach((u) => u());
+  }, []);
+}
+
 export function AdminApp() {
+  usePanelHomeScreen();
   if (!isSupabaseConfigured) return <BuildStatus area="Panel del restaurante" phase="Configuración" />;
   return (
     <div data-theme-root className="theme-admin min-h-dvh bg-canvas text-ink">

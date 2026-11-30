@@ -32,7 +32,7 @@ function singleRestaurantBrand(mode: string): Plugin {
       const out = r(`./${envs.VITE_OUT_DIR || 'dist'}`);
       cpSync(dir, `${out}/icons`, { recursive: true, filter: (f) => !f.endsWith('.json') });
       const manifest = JSON.parse(readFileSync(`${out}/manifest.webmanifest`, 'utf8'));
-      Object.assign(manifest, { name: `${brand.name} · Panel`, short_name: brand.short_name, description: brand.description, theme_color: brand.theme_color });
+      Object.assign(manifest, { name: brand.panel_name ?? `${brand.name} · Panel`, short_name: brand.panel_short_name ?? brand.short_name, description: brand.panel_description ?? brand.description, theme_color: brand.theme_color });
       writeFileSync(`${out}/manifest.webmanifest`, JSON.stringify(manifest, null, 2));
     },
   };

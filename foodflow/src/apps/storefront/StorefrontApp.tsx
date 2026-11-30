@@ -31,15 +31,19 @@ export function StorefrontApp() {
     if (isSupabaseConfigured) load();
   }, [load]);
 
-  // El menú cambia desde el panel: se recarga al volver a la pestaña.
+  // Precios, fotos, agotados y horario cambian desde el panel: la tienda se
+  // actualiza sola cada 30 s y al volver a la pestaña (sin perder el carrito).
   useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === 'visible' && state.kind === 'ready') {
-        loadStore(slug).then((data) => setState({ kind: 'ready', data })).catch(() => {});
-      }
+    if (state.kind !== 'ready') return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') loadStore(slug).then((data) => setState({ kind: 'ready', data })).catch(() => {});
     };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    const id = window.setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [slug, state.kind]);
 
   useStorePwa(state.kind === 'ready' ? state.data.restaurant : null);
