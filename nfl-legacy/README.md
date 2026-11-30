@@ -74,7 +74,7 @@ separación de cuerpos, parábolas del balón— es más estable y barata hecha 
 | 4. Pases, recepciones, tackles | ✅ Pase rápido/bombeado con precisión por atributos y presión, intercepciones, desvíos, drops, tackles rotos, fumbles |
 | 5. Reglas, marcador y reloj | ✅ Downs, TD 6, XP 1, conversión 2, FG 3, safety 2, touchback, punts, 4º down, tiempos muertos, prórroga muerte súbita, penalizaciones (offside, false start, holding, interferencia, delay of game) |
 | 6. IA | ✅ Play-calling por situación, man/zone/blitz/spy, rush y bloqueos, lectura de receptores del QB, ángulos de persecución, adaptación a tus tendencias (All-Pro/Legend) |
-| 7. Modos de juego | 🟡 Quick Match (32 equipos) y Práctica (5 ejercicios) completos. **Season y Franchise pendientes** |
+| 7. Modos de juego | 🟡 Quick Match, **Season** y Práctica completos. **Franchise pendiente** |
 | 8. Menús, sonido, efectos | ✅ |
 | 9. Optimización PC/móvil | ✅ Calidad auto/baja/media/alta, resolución dinámica, controles táctiles |
 | 10. Pruebas | 🟡 Tests unitarios + partido completo jugado por bot en navegador; falta pasada en dispositivos reales |
@@ -89,6 +89,16 @@ tight end (Y) y corredor (H). Defensa: 2 DL, 2 LB, 2 CB y un safety. Cada equipo
 Sur y Oeste). Los apodos y logotipos son **originales** (por ejemplo Dallas Wranglers,
 Green Bay Northmen o Kansas City Stampede), porque los nombres y logos oficiales son marcas
 registradas. Todos están en `src/data/teams.ts` (tabla `LEAGUE`) y se pueden renombrar ahí.
+
+### Modo Season
+
+- Eliges franquicia y duración (6, 10 o 17 semanas). Cada semana juegan los 32 equipos; sin rivales repetidos.
+- Tus partidos los juegas (o los simulas). Los de la CPU se simulan al instante con un modelo por drives.
+- Resultados por semana, clasificación por conferencia y división (con puestos de playoffs en vivo),
+  líderes individuales, estadísticas por equipo.
+- Playoffs con 7 equipos por conferencia (el nº 1 descansa en Wild Card), ronda divisional, finales de
+  conferencia y el **LEGACY BOWL** (nombre original; "Super Bowl" es marca registrada). Sin empates en playoffs.
+- La temporada se guarda automáticamente (localStorage) y se puede continuar desde el menú.
 
 ### Playbook
 

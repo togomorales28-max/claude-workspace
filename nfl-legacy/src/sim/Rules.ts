@@ -21,7 +21,7 @@ export type NextAction = 'play' | 'pat' | 'kickoff' | 'gameOver';
 
 export interface RuleUpdate { events: RuleEvent[]; next: NextAction; scorer?: TeamIdx }
 
-export interface RulesConfig { quarterSeconds: number; overtime: boolean; openingReceiver: TeamIdx }
+export interface RulesConfig { quarterSeconds: number; overtime: boolean; openingReceiver: TeamIdx; noTies?: boolean }
 
 export const ordinal = (n: number) => ['1st', '2nd', '3rd', '4th'][n - 1] ?? `${n}th`;
 
@@ -216,8 +216,8 @@ export class GameRules {
       return 'half';
     }
     if (this.quarter === 4 || this.quarter >= 5) {
-      if (this.quarter === 4 && this.cfg.overtime && this.score[0] === this.score[1]) {
-        this.quarter = 5;
+      if ((this.quarter === 4 && this.cfg.overtime || this.quarter >= 5 && this.cfg.noTies) && this.score[0] === this.score[1]) {
+        this.quarter++;
         this.clock = this.cfg.quarterSeconds;
         this.timeouts = [2, 2];
         return 'overtime';

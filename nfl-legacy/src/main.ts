@@ -13,7 +13,7 @@ import { audio } from './core/Audio';
 import { Input } from './core/Input';
 import { save, resolveQuality } from './core/Storage';
 import type { Team, UniformKey } from './data/teams';
-import { Match, type MatchConfig } from './game/Match';
+import { Match, type ExitAction, type MatchConfig, type MatchResult } from './game/Match';
 import { GameRenderer } from './render/GameRenderer';
 import type { PlayerView, WorldView } from './sim/types';
 import { starters } from './data/teams';
@@ -79,15 +79,17 @@ class App {
     this.lastCfg = cfg;
     this.match?.destroy();
     this.menus.hide();
-    this.match = new Match({ renderer: this.renderer, input: this.input, root: this.ui, onExit: (_r, action) => this.exitMatch(action) }, cfg);
+    this.match = new Match({ renderer: this.renderer, input: this.input, root: this.ui, onExit: (r, action) => this.exitMatch(action, r) }, cfg);
   }
 
-  private exitMatch(action: 'menu' | 'rematch') {
+  private exitMatch(action: ExitAction, result: MatchResult | null) {
     this.match?.destroy();
     this.match = null;
     this.input.clear();
     if (action === 'rematch' && this.lastCfg) { this.startMatch(this.lastCfg); return; }
     this.renderer.rig.setMode('orbit');
+    if (this.lastCfg?.season && action !== 'menu') { this.menus.seasonReturn(result); return; }
+    if (this.lastCfg?.season && result) this.menus.season.onMatchReturn(result);
     const cfg = this.lastCfg;
     if (cfg) this.setPreview(cfg.home, cfg.away, cfg.homeUni, cfg.awayUni);
     this.menus.showMain();

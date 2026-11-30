@@ -1,11 +1,14 @@
 // Front-end screens: cinematic main menu, Quick Match setup, Practice, Records, Settings, Controls.
 import { audio } from '../core/Audio';
 import { save, persist, resolveQuality, type Settings } from '../core/Storage';
-import { CONFERENCE_NAMES, DEFAULT_AWAY, DEFAULT_HOME, TEAMS, teamById, teamRatings, type Conference, type Division, type Team, type UniformKey } from '../data/teams';
+import { CONFERENCE_NAMES, DEFAULT_AWAY, DEFAULT_HOME, TEAMS, teamById, teamRatings, type Team, type UniformKey } from '../data/teams';
 import { logoURL } from '../data/logo';
 import type { Drill, MatchConfig } from '../game/Match';
 import type { TeamIdx } from '../sim/Rules';
 import { clear, h, navList } from './dom';
+import { openTeamPicker } from './teamPicker';
+import { SeasonUI } from './SeasonUI';
+import type { MatchResult } from '../game/Match';
 
 export interface MenuHost {
   startMatch(cfg: MatchConfig): void;
@@ -38,17 +41,28 @@ export class Menus {
     this.host = host;
     this.el = h('div', { class: 'menus' });
     root.append(this.el);
+    this.season = new SeasonUI(this.el, {
+      startMatch: (cfg) => { this.hide(); host.startMatch(cfg); },
+      showMain: () => this.showMain(),
+      preview: (home, away) => host.setPreviewTeams(home, away, 'home', 'away'),
+    });
     this.preview();
   }
+
+  readonly season: SeasonUI;
+
+  showSeason() { this.season.open(); }
+  seasonReturn(result: MatchResult | null) { this.el.classList.remove('hidden'); this.season.onMatchReturn(result); }
 
   private preview() {
     this.host.setPreviewTeams(teamById(this.sel.home), teamById(this.sel.away), this.sel.homeUni, this.sel.awayUni);
   }
 
-  hide() { this.cleanup?.(); this.cleanup = null; clear(this.el); this.el.classList.add('hidden'); }
+  hide() { this.cleanup?.(); this.cleanup = null; this.season.dispose(); clear(this.el); this.el.classList.add('hidden'); }
 
   private screen(cls: string, ...children: (Node | string)[]) {
     this.cleanup?.();
+    this.season.dispose();
     clear(this.el);
     this.el.classList.remove('hidden');
     const s = h('div', { class: `screen ${cls}` }, ...children);
@@ -66,6 +80,7 @@ export class Menus {
   showMain() {
     const items: [string, string, () => void][] = [
       ['QUICK MATCH', '32 equipos · partido completo 7 contra 7', () => this.showQuick()],
+      ['TEMPORADA', this.season.summary() ? `Continuar: ${this.season.summary()}` : 'Calendario, clasificación, playoffs y LEGACY BOWL', () => this.showSeason()],
       ['PRÁCTICA', 'Pases, recepciones, defensa, field goals y tutorial', () => this.showPractice()],
       ['RÉCORD', 'Tu historial y estadísticas', () => this.showRecord()],
       ['AJUSTES', 'Gráficos, sonido y cámara', () => this.showSettings()],
@@ -174,32 +189,15 @@ export class Menus {
     (s.querySelector('.cta') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
-  /** Full-screen picker with the 32 teams grouped by conference and division. */
   private teamGrid(host: HTMLElement, side: 'home' | 'away', done: () => void) {
-    const otherId = this.sel[side === 'home' ? 'away' : 'home'];
-    const close = () => { layer.remove(); this.cleanup?.(); this.cleanup = navList(host, { onBack: () => this.showMain() }); done(); };
-    const confs = (['AC', 'NC'] as Conference[]).map((c) => h('div', { class: 'tg-conf' },
-      h('h2', {}, CONFERENCE_NAMES[c]),
-      h('div', { class: 'tg-divs' }, ...(['Este', 'Norte', 'Sur', 'Oeste'] as Division[]).map((d) => h('div', { class: 'tg-div' },
-        h('h3', {}, d.toUpperCase()),
-        ...TEAMS.filter((t) => t.conference === c && t.division === d).map((t) => {
-          const taken = t.id === otherId;
-          const b = h('button', { class: `tg-team ${this.sel[side] === t.id ? 'on' : ''}`, 'data-nav': true, disabled: taken, style: `--tc:${t.primary};--ts:${t.secondary}` },
-            h('img', { src: logoURL(t, 72), alt: '' }),
-            h('span', {}, h('small', {}, t.city), h('b', {}, t.name)),
-            h('i', {}, String(teamRatings(t).ovr)));
-          b.addEventListener('click', () => { this.sel[side] = t.id; audio.ui('select'); this.preview(); close(); });
-          return b;
-        }))))));
-    const back = h('button', { class: 'back-btn', 'data-nav': true }, h('span', { class: 'chev' }), 'VOLVER');
-    back.addEventListener('click', () => { audio.ui('back'); close(); });
-    const layer = h('div', { class: 'team-grid' },
-      h('header', { class: 'scr-head' }, back, h('h1', {}, side === 'home' ? 'EQUIPO LOCAL' : 'EQUIPO VISITANTE'), h('div', { class: 'scr-sub' }, 'Las 32 ciudades de la liga · nombres y logotipos originales')),
-      ...confs);
-    host.append(layer);
     this.cleanup?.();
-    this.cleanup = navList(layer, { cols: 1, onBack: close });
-    ((layer.querySelector('.tg-team.on') ?? layer.querySelector('.tg-team:not([disabled])')) as HTMLElement | null)?.focus({ preventScroll: true });
+    const restore = () => { this.cleanup = navList(host, { onBack: () => this.showMain() }); done(); };
+    openTeamPicker(host, {
+      title: side === 'home' ? 'EQUIPO LOCAL' : 'EQUIPO VISITANTE',
+      current: this.sel[side], disabled: this.sel[side === 'home' ? 'away' : 'home'],
+      onPick: (t) => { this.sel[side] = t.id; this.preview(); restore(); },
+      onClose: restore,
+    });
   }
 
   private launchQuick() {

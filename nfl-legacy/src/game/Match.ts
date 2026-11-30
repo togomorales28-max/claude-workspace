@@ -18,7 +18,7 @@ import type { CamTarget } from '../render/CameraRig';
 import { Hud, type ReceiverIcon, type TouchButton } from '../ui/Hud';
 import { h, fmtClock, navList } from '../ui/dom';
 import { defenseSVG, offenseSVG } from '../ui/playArt';
-import { GameStats } from './Stats';
+import { GameStats, type PlayerLine, type TeamLine } from './Stats';
 
 export type Drill = 'offense' | 'defense' | 'receiving' | 'fieldgoal' | 'tutorial';
 
@@ -28,15 +28,22 @@ export interface MatchConfig {
   difficulty: number;
   quarterSeconds: number;
   drill?: Drill;
+  /** Season game: results are recorded into the season; playoff games cannot end tied. */
+  season?: { gameId: string; playoff: boolean; label: string };
 }
 
-export interface MatchResult { home: Team; away: Team; homeScore: number; awayScore: number; userTeam: TeamIdx; difficulty: number }
+export interface MatchResult {
+  home: Team; away: Team; homeScore: number; awayScore: number; userTeam: TeamIdx; difficulty: number; ot: boolean;
+  players: [string, PlayerLine][];
+  teams: [TeamLine, TeamLine];
+}
+export type ExitAction = 'menu' | 'rematch' | 'season';
 
 export interface MatchContext {
   renderer: GameRenderer;
   input: Input;
   root: HTMLElement;
-  onExit: (result: MatchResult | null, action: 'menu' | 'rematch') => void;
+  onExit: (result: MatchResult | null, action: ExitAction) => void;
 }
 
 type State = 'intro' | 'kickoff' | 'playcall' | 'presnap' | 'live' | 'post' | 'replay' | 'choice' | 'kick' | 'break' | 'final';
@@ -124,7 +131,7 @@ export class Match {
     this.starters = [starters(cfg.home), starters(cfg.away)];
     this.teams.forEach((t, i) => t.roster.forEach((p) => this.stats.register(p, i as TeamIdx)));
     const opening = this.rng.chance(0.5) ? 0 : 1;
-    this.rules = new GameRules({ quarterSeconds: cfg.quarterSeconds, overtime: true, openingReceiver: opening as TeamIdx });
+    this.rules = new GameRules({ quarterSeconds: cfg.quarterSeconds, overtime: true, openingReceiver: opening as TeamIdx, noTies: cfg.season?.playoff });
     this.camMode = save.settings.camera;
     this.hud = new Hud(ctx.root, ctx.input);
     ctx.renderer.setTeams(cfg.home, cfg.homeUni, cfg.away, cfg.awayUni);
@@ -167,7 +174,7 @@ export class Match {
     switch (s) {
       case 'intro': {
         r.rig.setMode('orbit');
-        this.hud.banner(`${this.cfg.away.abbr}  @  ${this.cfg.home.abbr}`, `${fullName(this.cfg.away)} visita a ${fullName(this.cfg.home)} · ${DIFF_NAMES[this.cfg.difficulty]}`, 'white', 3000);
+        this.hud.banner(`${this.cfg.away.abbr}  @  ${this.cfg.home.abbr}`, `${this.cfg.season ? `${this.cfg.season.label} · ` : ''}${fullName(this.cfg.away)} visita a ${fullName(this.cfg.home)} · ${DIFF_NAMES[this.cfg.difficulty]}`, 'white', 3000);
         this.hud.hints([['ESPACIO', 'Continuar']]);
         this.hud.setTouchButtons([{ action: 'primary', label: 'CONTINUAR', tone: 'blue', size: 'lg' }]);
         break;
@@ -923,15 +930,19 @@ export class Match {
     rec.history = rec.history.slice(0, 20);
     persist();
     if (userScore > oppScore) this.ctx.renderer.stadium.celebrate(this.teams[this.user].secondary);
-    const result: MatchResult = { home: this.cfg.home, away: this.cfg.away, homeScore: hs, awayScore: as, userTeam: this.user, difficulty: this.cfg.difficulty };
-    const again = h('button', { class: 'cta', 'data-nav': true }, 'REVANCHA');
+    const result: MatchResult = {
+      home: this.cfg.home, away: this.cfg.away, homeScore: hs, awayScore: as, userTeam: this.user, difficulty: this.cfg.difficulty, ot: this.rules.quarter >= 5,
+      players: [...this.stats.players.entries()], teams: this.stats.teams,
+    };
+    const season = !!this.cfg.season;
+    const again = h('button', { class: 'cta', 'data-nav': true }, season ? 'CONTINUAR TEMPORADA' : 'REVANCHA');
     const menu = h('button', { class: 'ghost-btn', 'data-nav': true }, 'MENÚ PRINCIPAL');
-    again.addEventListener('click', () => { audio.ui('select'); this.ctx.onExit(result, 'rematch'); });
+    again.addEventListener('click', () => { audio.ui('select'); this.ctx.onExit(result, season ? 'season' : 'rematch'); });
     menu.addEventListener('click', () => { audio.ui('back'); this.ctx.onExit(result, 'menu'); });
     const panel = h('div', { class: 'summary final' },
       h('div', { class: `sm-kicker ${outcome === 'VICTORIA' ? 'win' : outcome === 'DERROTA' ? 'loss' : ''}` }, `FINAL${this.rules.quarter >= 5 ? ' · PRÓRROGA' : ''} · ${outcome}`),
       this.scoreHeader(), this.statsTable(), this.leadersBlock(),
-      h('div', { class: 'sm-actions' }, again, menu));
+      h('div', { class: 'sm-actions' }, again, season ? '' : menu));
     this.hud.overlay(panel, 'center');
     this.navCleanup?.(); this.navCleanup = navList(panel);
     again.focus({ preventScroll: true });
@@ -947,10 +958,10 @@ export class Match {
     audio.ui('back');
     const resume = h('button', { class: 'cta', 'data-nav': true }, 'CONTINUAR');
     const cam = h('button', { class: 'ghost-btn', 'data-nav': true }, `Cámara: ${this.camMode === 'behind' ? 'Detrás del QB' : 'Retransmisión'}`);
-    const quit = h('button', { class: 'ghost-btn danger', 'data-nav': true }, this.practice ? 'Salir de la práctica' : 'Abandonar partido');
+    const quit = h('button', { class: 'ghost-btn danger', 'data-nav': true }, this.practice ? 'Salir de la práctica' : this.cfg.season ? 'Volver a la temporada (sin jugar)' : 'Abandonar partido');
     resume.addEventListener('click', () => this.resume());
     cam.addEventListener('click', () => { this.toggleCamera(); cam.textContent = `Cámara: ${this.camMode === 'behind' ? 'Detrás del QB' : 'Retransmisión'}`; });
-    quit.addEventListener('click', () => { audio.ui('back'); this.ctx.onExit(null, 'menu'); });
+    quit.addEventListener('click', () => { audio.ui('back'); this.ctx.onExit(null, this.cfg.season ? 'season' : 'menu'); });
     const panel = h('div', { class: 'pause' },
       h('div', { class: 'sm-kicker' }, 'PAUSA'),
       this.practice ? h('div', { class: 'pause-sub' }, this.drillSummary()) : this.scoreHeader(),
