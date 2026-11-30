@@ -1,0 +1,34 @@
+{
+  "extraKnownMarketplaces": {
+    "riasistemas": {
+      "source": {
+        "source": "github",
+        "repo": "riasistemas/claude-plugins"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "instagram@riasistemas": true
+  },
+  "permissions": {
+    "ask": [
+      "mcp__plugin_instagram_instagram__send_dm_reply",
+      "mcp__plugin_instagram_instagram__reply_to_comment",
+      "mcp__plugin_instagram_instagram__send_private_reply",
+      "mcp__plugin_instagram_instagram__hide_comment"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*[Ii]nstagram.*__(send|reply|hide|unhide|publish|post|create|delete|update|edit|upload|schedule|set).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/instagram-confirm.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
