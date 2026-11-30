@@ -8,7 +8,7 @@ import './styles/index.css';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <RouterProvider router={router} />
-    <Toaster position={window.matchMedia('(min-width: 1024px)').matches ? 'bottom-right' : 'top-center'} richColors closeButton />
+    <Toaster position={window.matchMedia('(min-width: 1024px)').matches ? 'bottom-left' : 'top-center'} richColors closeButton />
   </StrictMode>,
 );
 

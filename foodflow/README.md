@@ -1,26 +1,67 @@
 # FoodFlow
 
-Plataforma SaaS de CraftCode para que los restaurantes reciban pedidos desde el celular de sus clientes, cobren por transferencia bancaria y gestionen todo en un panel en tiempo real.
+Plataforma SaaS de CraftCode para que los restaurantes reciban pedidos desde el celular de sus clientes, cobren por transferencia bancaria (SPEI) y operen todo desde un panel en tiempo real. Los clientes **no instalan nada**: abren un enlace o escanean un QR desde iPhone o Android.
 
-- Tienda del restaurante: `/r/:slug` (demo: `/r/burger-steak`)
-- Panel del restaurante: `/admin`
-- Panel CraftCode (superadmin): `/platform`
+| Área | Ruta | Para quién |
+| --- | --- | --- |
+| Tienda | `/r/:slug` (ej. `/r/burger-steak`) | Clientes del restaurante |
+| Panel del restaurante | `/admin` | Dueño, administradores y empleados |
+| Panel CraftCode | `/platform` | Superadministrador |
 
 Arquitectura, seguridad y flujo de pago: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Estado
+## Qué incluye
 
-| Fase | Estado |
+**Tienda (cliente)**
+- Portada, logo, horario con estado abierto o cerrado, contacto por WhatsApp o teléfono y ubicación en Google Maps.
+- Menú por categorías, buscador, "Lo más pedido" y productos agotados.
+- Personalización: tamaños, sabores, salsas, extras con costo, ingredientes que se pueden quitar e indicaciones.
+- Carrito persistente, promociones "3 por $X", cupones, recoger o domicilio y pedido mínimo.
+- Pago por transferencia: CLABE, monto y concepto con botón de copiar, y subida del comprobante.
+- Seguimiento del pedido en tiempo real, con contacto al restaurante.
+- Instalable como app con el nombre y el logo del restaurante (PWA).
+
+**Panel del restaurante**
+- Pedidos en tiempo real con aviso sonoro y vibración.
+- Tablero por estado y filtros por fecha, estado y número.
+- Revisión de comprobantes: confirmar, rechazar con motivo o registrar un reembolso. La clave de rastreo no se puede repetir.
+- Estados: Recibido → Aceptado → Preparando → Listo → En camino → Entregado, o Cancelado. No deja preparar sin pago confirmado.
+- Aviso al cliente por WhatsApp con un mensaje ya escrito.
+- Resumen: pedidos, ventas cobradas, pendientes, por cobrar, ticket promedio, más vendidos y ventas por día.
+- Menú: productos, fotos, precios, opciones, promociones, agotados, visibilidad, orden y categorías.
+- Ajustes: datos, logo, portada, color, recoger o domicilio, costos, horario y cuenta bancaria (CLABE validada).
+- Cupones, equipo con roles, y Compartir: enlace, QR y textos para WhatsApp, Facebook y Google Maps.
+
+**Panel CraftCode**
+- Estadísticas de la plataforma.
+- Alta de restaurantes con su dueño; editar, suspender o activar; plan y suscripción.
+- Planes con límites (productos, usuarios y pedidos al mes) y usuarios con cambio de contraseña.
+
+## Producción (ya configurada)
+
+| Recurso | Valor |
 | --- | --- |
-| 1. Arquitectura y estructura | ✅ |
-| 4. Base de datos, seguridad y backend de Supabase | ✅ (adelantada) |
-| 2. Diseño visual y tienda | Pendiente |
-| 3. Menú, carrito y pedidos (interfaz) | Pendiente |
-| 5. Panel y pedidos en tiempo real | Pendiente |
-| 6. Pago por transferencia (interfaz) | Backend listo |
-| 7. Panel superadministrador | Backend listo |
-| 8. Seguridad, pruebas y optimización | En curso |
-| 9. Producción y documentación | Pendiente |
+| Proyecto Supabase | `foodflow` · ref `mlahhzjtstfiuxhyobhr` · región `us-west-1` |
+| Base de datos | Migraciones 1–6 aplicadas, más los datos de Burger Steak |
+| Edge Functions | `create-order`, `payment-proof`, `manage-users` |
+| Variables públicas | `foodflow/.env.production` (URL y clave publicable; seguras en el navegador) |
+
+### Pasos que debe hacer el dueño de la cuenta
+
+1. **Desactivar el registro público:** Supabase → Authentication → Sign In / Providers → desactiva *Allow new users to sign up*. Las cuentas las crea CraftCode.
+2. **Crear tu cuenta de superadministrador:**
+   - En Supabase → Authentication → Users → *Add user*, captura tu correo y contraseña y marca *Auto confirm*.
+   - Después, en SQL Editor, ejecuta:
+     ```sql
+     update public.profiles set platform_role = 'superadmin'
+     where id = (select id from auth.users where email = 'TU_CORREO');
+     ```
+3. **Publicar el sitio en Vercel:**
+   - Importa el repositorio y usa `foodflow` como *Root Directory*. Vercel detecta Vite y usa `vercel.json`.
+   - Opcional: la variable `VITE_PUBLIC_SITE_URL` con tu dominio, para los enlaces y el QR.
+4. **Ajustar Auth a tu dominio:** Supabase → Authentication → URL Configuration → *Site URL* = tu dominio (por ejemplo, `https://foodflow.mx`), y agrega `https://foodflow.mx/admin/restablecer` en *Redirect URLs*.
+5. **Restringir el origen de las funciones (recomendado):** Edge Functions → Secrets → `ALLOWED_ORIGINS=https://tu-dominio`.
+6. **Dar de alta al dueño de Burger Steak:** en `/platform` → Usuarios, o desde su restaurante en Equipo. Él captura su CLABE real en Ajustes → Cuenta para transferencias; hoy tiene una cuenta de demostración que no existe.
 
 ## Desarrollo local
 
@@ -29,66 +70,56 @@ Requisitos: Node 22 y Docker.
 ```bash
 cd foodflow
 npm install
-npm run db:start            # Supabase local (Postgres, Auth, Storage, Realtime)
-npm run db:reset            # aplica migraciones + datos de demostración
-npm run functions:serve     # Edge Functions en http://127.0.0.1:54321/functions/v1
-cp .env.example .env.local  # VITE_SUPABASE_URL=http://127.0.0.1:54321 y la PUBLISHABLE_KEY de `npx supabase status`
+npm run db:start            # Supabase local
+npm run db:reset            # migraciones + Burger Steak
+npm run functions:serve     # Edge Functions
+cp .env.example .env.local  # VITE_SUPABASE_URL=http://127.0.0.1:54321 y la clave de `npx supabase status`
 npm run dev                 # http://localhost:5173
 ```
 
-Crear usuarios (la URL y la service role salen de `npx supabase status`):
+Para crear usuarios, toma la URL y la service role de `npx supabase status`, o de Project Settings → API en producción:
 
 ```bash
-export SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SERVICE_ROLE_KEY=…
+export SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=…
 npm run user:create -- --email tu@correo.com --password '…' --name "Tu nombre" --superadmin
-npm run user:create -- --email dueno@burgersteak.com --password '…' --restaurant burger-steak --role owner
+npm run user:create -- --email dueno@restaurante.com --password '…' --restaurant burger-steak --role owner
 ```
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Typecheck + build de producción en `dist/` |
-| `npm test` | Pruebas unitarias del dominio |
-| `npm run test:db` | Pruebas de integración contra Supabase local (pedidos, RLS, roles, Storage) |
-| `npm run lint` | ESLint |
 | `npm run check` | Typecheck + lint + pruebas unitarias + build |
+| `npm test` | 69 pruebas del motor de precios, horarios, estados y pagos |
+| `npm run test:db` | 49 pruebas contra Supabase local: pedidos, RLS entre restaurantes, roles, Storage y cuentas |
+| `npm run e2e` | Flujo completo en iPhone y Android (Playwright): cliente pide → panel confirma pago → cliente ve el avance |
 
-## Publicar en Supabase (producción)
+## Publicar cambios de base de datos y funciones
 
-1. Crea un proyecto en [supabase.com](https://supabase.com) (región sugerida: `us-east-1`).
-2. Enlaza y aplica el esquema:
-   ```bash
-   npx supabase login
-   npx supabase link --project-ref <ref-del-proyecto>
-   npx supabase db push                         # migraciones
-   psql "<connection string>" -f supabase/seed.sql   # opcional: planes + demo
-   ```
-   Si no usas el seed, crea al menos los planes desde el panel CraftCode o con SQL.
-3. Funciones y ajustes:
-   ```bash
-   npx supabase functions deploy create-order --no-verify-jwt
-   npx supabase functions deploy payment-proof --no-verify-jwt
-   npx supabase secrets set ALLOWED_ORIGINS=https://tu-dominio.com
-   ```
-4. En el dashboard → **Authentication → Sign In / Providers**:
-   - desactiva **Allow new users to sign up**, porque las cuentas las crea CraftCode;
-   - en **URL Configuration**, pon tu dominio como Site URL.
-5. Crea tu usuario superadmin con `npm run user:create` usando la URL del proyecto y la **service role** (Project Settings → API). Nunca pongas la service role en Vercel ni en `.env.local`.
-6. En Vercel: directorio raíz `foodflow`, variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable) y `VITE_PUBLIC_SITE_URL`.
+```bash
+npx supabase login
+npx supabase link --project-ref mlahhzjtstfiuxhyobhr
+npx supabase db push            # solo migraciones nuevas
+npx supabase functions deploy create-order --no-verify-jwt
+npx supabase functions deploy payment-proof --no-verify-jwt
+npx supabase functions deploy manage-users --no-verify-jwt
+```
 
-## Variables de entorno
+> Las migraciones 1–6 se aplicaron con la integración de Supabase (no con la CLI). Antes del primer `db push`, ejecuta `npx supabase migration repair --status applied 20261128000001 20261128000002 20261128000003 20261128000004 20261129000005 20261130000006` para que la CLI no intente aplicarlas de nuevo.
 
-- `foodflow/.env.example`: valores **públicos** del navegador (`VITE_*`).
-- `foodflow/supabase/functions/.env.example`: ajustes del servidor. La service role la inyecta Supabase; nunca lleva prefijo `VITE_` ni se sube al repositorio.
+## Nuevo restaurante
+
+1. En `/platform` → Restaurantes → **Registrar**: nombre, URL, plan y dueño.
+2. El dueño entra a `/admin` y carga logo, menú con fotos, horario y CLABE.
+3. En **Compartir** descarga su QR y copia el texto para su WhatsApp Business.
 
 ## Nota: entornos con proxy TLS
 
-Si `functions serve` falla con `invalid peer certificate` (el contenedor no confía en el certificado de un proxy corporativo), sirve las funciones con Deno y apunta las pruebas a ellas:
+Si `functions serve` falla con `invalid peer certificate`, sirve cada función con Deno y apunta las pruebas a ellas:
 
 ```bash
 cd supabase/functions
 SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SERVICE_ROLE_KEY=… DENO_SERVE_ADDRESS=tcp:127.0.0.1:8101 \
-  npx deno@2 run --allow-net --allow-env --allow-read create-order/index.ts
-# (igual con payment-proof en el puerto 8102)
-FF_FUNCTION_URLS="create-order=http://127.0.0.1:8101,payment-proof=http://127.0.0.1:8102" npm run test:db
+  npx deno@2 run --allow-net --allow-env --allow-read create-order/index.ts   # 8102 payment-proof, 8103 manage-users
+FF_FUNCTION_URLS="create-order=http://127.0.0.1:8101,payment-proof=http://127.0.0.1:8102,manage-users=http://127.0.0.1:8103" npm run test:db
 ```
+
+En el navegador, `VITE_FUNCTIONS_URL` apunta a otro host de funciones.

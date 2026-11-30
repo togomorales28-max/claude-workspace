@@ -32,7 +32,7 @@ jobs:
           deno-version: v2.x
       - name: Edge Functions compilan en Deno
         working-directory: foodflow/supabase/functions
-        run: deno check _shared/domain/index.ts create-order/index.ts payment-proof/index.ts
+        run: deno check _shared/domain/index.ts create-order/index.ts payment-proof/index.ts manage-users/index.ts
 
   database:
     runs-on: ubuntu-latest
@@ -57,8 +57,18 @@ jobs:
             [ "$code" = "400" ] && break
             sleep 2
           done
-      - name: Pruebas de integración (pedidos, RLS, roles, Storage)
+      - name: Pruebas de integración (pedidos, RLS, roles, Storage, cuentas)
         run: npm run test:db
+      - name: Preparar prueba de punta a punta
+        run: |
+          eval "$(npx supabase status -o env | sed 's/^/export SB_/')"
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\n' "$SB_API_URL" "$SB_ANON_KEY" > .env.local
+          SUPABASE_URL="$SB_API_URL" SUPABASE_SERVICE_ROLE_KEY="$SB_SERVICE_ROLE_KEY" npm run user:create -- \
+            --email dueno@burgersteak.local --password local-dev-12345 --restaurant burger-steak --role owner
+          psql "$SB_DB_URL" -c "delete from restaurant_hours; insert into restaurant_hours (restaurant_id, weekday, opens_at, closes_at) select id, d, '00:00', '00:00' from restaurants, generate_series(0,6) d;"
+          npx playwright install --with-deps chromium
+      - name: Prueba de punta a punta (iPhone y Android)
+        run: npm run e2e
       - name: Registro de funciones
         if: failure()
         run: cat functions.log

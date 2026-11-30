@@ -48,7 +48,9 @@ export function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useDocumentMeta(`Finalizar pedido · ${restaurant.name}`, { themeColor: restaurant.brand_color });
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const quote = useOrderQuote(fulfillment, coupon);
   const quoteNoCoupon = useOrderQuote(fulfillment, null);

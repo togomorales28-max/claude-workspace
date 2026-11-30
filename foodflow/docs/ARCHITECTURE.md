@@ -35,10 +35,12 @@ foodflow/
 │     ├─ _shared/domain/   lógica de negocio pura, compartida navegador ↔ servidor
 │     ├─ _shared/*.ts      utilidades HTTP, cliente admin, carga de menú
 │     ├─ create-order/     crea pedidos (precios del servidor)
-│     └─ payment-proof/    recibe comprobantes de transferencia
+│     ├─ payment-proof/    recibe comprobantes de transferencia
+│     └─ manage-users/     altas de equipo y restaurantes (API de administración de Auth)
 ├─ scripts/create-user.mjs alta de usuarios (superadmin, dueño, admin, empleado)
 ├─ tests/domain/           pruebas unitarias (Vitest)
-└─ tests/integration/      pruebas contra Supabase local: pedidos, RLS, roles
+├─ tests/integration/      pruebas contra Supabase local: pedidos, RLS, roles, cuentas
+└─ tests/e2e/              flujo completo en iPhone y Android (Playwright)
 ```
 
 ### Lógica de dominio compartida
@@ -124,7 +126,22 @@ Tablas (`public`): `profiles`, `plans`, `subscriptions`, `restaurants`, `restaur
   - `payment-proofs`: privado; solo lectura para el equipo del restaurante.
 - Auth: sin registro público. Las cuentas se crean con `npm run user:create` (service role).
 
-Funciones RPC disponibles para el panel: `update_order_status`, `review_payment`, `set_product_availability`, `restaurant_stats`, `platform_stats`. Para el público: `get_order_tracking`.
+Funciones RPC:
+- Panel: `update_order_status`, `review_payment`, `set_product_availability`, `save_product_options` (transaccional), `reorder_items`, `set_restaurant_hours`, `restaurant_stats`, `restaurant_daily_sales`, `restaurant_members`, `my_role`.
+- CraftCode: `platform_stats`, `platform_users`, `is_platform_admin`.
+- Público: `get_order_tracking` (por token), `check_coupon` (solo el código escrito).
+
+Promociones "N por $X": `products.promo_quantity/promo_price`. El motor suma todas las líneas del mismo producto (aunque lleven indicaciones distintas) y reparte el descuento en enteros; `order_items.promo_discount` lo guarda y el `check` de la tabla exige `line_total = unit_price × quantity − promo_discount`.
+
+Cuentas: no hay registro público. `manage-users` valida el token de quien llama y su rol:
+- el dueño agrega cualquier rol;
+- un administrador solo agrega empleados;
+- solo CraftCode crea restaurantes o cambia contraseñas.
+
+PWA:
+- El panel usa `manifest.webmanifest`.
+- La tienda genera su propio manifiesto con el nombre, el color y el logo del restaurante.
+- El `sw.js` guarda en caché los archivos con hash y las fotos, y nunca las respuestas de Supabase.
 
 Realtime: `orders` y `payments` están en la publicación `supabase_realtime`. Cada usuario solo recibe los eventos que RLS le deja leer.
 

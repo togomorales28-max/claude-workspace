@@ -12,6 +12,8 @@
   },
   "include": [
     "tests/integration",
-    "supabase/functions/_shared/domain"
+    "tests/e2e",
+    "supabase/functions/_shared/domain",
+    "playwright.config.ts"
   ]
 }
