@@ -94,8 +94,18 @@ export function RestaurantProvider({ restaurant: initial, role, children }: { re
         }
         bumpOrders();
       })
-      .subscribe();
+      // Al (re)conectar se recargan los pedidos: si la señal se cayó un momento, no se pierde ninguno.
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') bumpOrders();
+      });
+
+    // Respaldo: revisión cada 30 s y al volver a la pestaña (tabletas que se suspenden).
+    const poll = window.setInterval(() => document.visibilityState === 'visible' && bumpOrders(), 30000);
+    const onVisible = () => document.visibilityState === 'visible' && bumpOrders();
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
+      window.clearInterval(poll);
+      document.removeEventListener('visibilitychange', onVisible);
       void db.removeChannel(channel);
     };
   }, [restaurant.id, navigate, bumpOrders]);

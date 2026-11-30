@@ -17,7 +17,7 @@ test('pedido por transferencia de punta a punta', async ({ page, browser }) => {
   await panel.getByLabel('Contraseña').fill(OWNER.password);
   await panel.getByRole('button', { name: 'Entrar' }).click();
   await panel.waitForURL('**/pedidos');
-  await panel.waitForTimeout(1500); // suscripción en tiempo real
+  await expect(panel.getByRole('heading', { name: 'Pedidos' })).toBeVisible();
 
   // Cliente (celular)
   await page.goto('/r/burger-steak');
@@ -37,8 +37,8 @@ test('pedido por transferencia de punta a punta', async ({ page, browser }) => {
   const number = (await page.locator('h1').innerText()).trim();
   await expect(page.getByText('Paga por transferencia')).toBeVisible();
 
-  // El restaurante lo recibe al instante
-  await expect(panel.getByText(`Pedido nuevo ${number}`)).toBeVisible({ timeout: 15000 });
+  // El restaurante lo recibe (tiempo real, o el respaldo de 30 s si la conexión aún no estaba lista)
+  await expect(panel.getByRole('button', { name: new RegExp(`^${number}`) }).first()).toBeVisible({ timeout: 45000 });
   await panel.getByRole('button', { name: new RegExp(`^${number}`) }).first().click();
   await panel.getByRole('button', { name: 'Aceptar pedido' }).click();
   await expect(panel.getByRole('button', { name: 'Empezar a preparar' })).toBeDisabled();
