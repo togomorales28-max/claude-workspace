@@ -13,3 +13,4 @@ playwright-report
 supabase/functions/deno.lock
 supabase/functions/.local
 test-results
+entregables

@@ -1,0 +1,7 @@
+# Para importar el repositorio en Netlify: Base directory = foodflow
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
