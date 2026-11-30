@@ -79,23 +79,16 @@ export async function saveProduct(restaurantId: string, id: string | null, d: Pr
     productId = data.id as string;
   }
 
-  // Opciones: se reemplazan completas. Los pedidos anteriores conservan su copia de nombres y precios.
-  const { error: delErr } = await db.from('product_options').delete().eq('product_id', productId!);
-  if (delErr) throw delErr;
-  for (const [gi, g] of d.options.entries()) {
-    const { data: opt, error } = await db
-      .from('product_options')
-      .insert({ restaurant_id: restaurantId, product_id: productId, name: g.name.trim(), kind: g.kind, min_select: g.min_select, max_select: g.max_select, sort_order: gi })
-      .select('id')
-      .single();
-    if (error) throw error;
-    if (g.values.length) {
-      const { error: vErr } = await db.from('product_option_values').insert(
-        g.values.map((v, vi) => ({ restaurant_id: restaurantId, option_id: opt.id, name: v.name.trim(), price_delta: v.price_delta, is_default: v.is_default, is_available: v.is_available, sort_order: vi })),
-      );
-      if (vErr) throw vErr;
-    }
-  }
+  // Opciones: se reemplazan completas en una sola transacción (save_product_options).
+  // Los pedidos anteriores conservan su copia de nombres y precios.
+  const { error: optErr } = await db.rpc('save_product_options', {
+    p_product_id: productId,
+    p_options: d.options.map((g) => ({
+      name: g.name.trim(), kind: g.kind, min_select: g.min_select, max_select: g.max_select,
+      values: g.values.map((v) => ({ name: v.name.trim(), price_delta: v.price_delta, is_default: v.is_default, is_available: v.is_available })),
+    })),
+  });
+  if (optErr) throw optErr;
   return productId!;
 }
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { admin, anon, callFunction, defaults, demoId, openAllDay, product, randomPhone, userClient } from './setup';
+import { admin, anon, callFunction, defaults, demoId, env, fnUrl, openAllDay, product, randomPhone, userClient } from './setup';
 
 let ridA: string;
 let ridB: string;
@@ -203,5 +203,45 @@ describe('estadísticas y superadmin', () => {
     const { data: me } = await ownerB.auth.getUser();
     const { error } = await ownerB.from('restaurant_users').delete().eq('restaurant_id', ridB).eq('user_id', me.user!.id);
     expect(error?.hint).toBe('LAST_OWNER');
+  });
+});
+
+describe('manage-users (cuentas)', () => {
+  const call = async (db: SupabaseClient, body: unknown) => {
+    const { data } = await db.auth.getSession();
+    const res = await fetch(fnUrl('manage-users'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: env.ANON_KEY, Authorization: `Bearer ${data.session!.access_token}` },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: (await res.json()) as Record<string, any> };
+  };
+
+  it('el dueño agrega un empleado con cuenta nueva', async () => {
+    const r = await call(ownerB, { action: 'add_member', restaurant_id: ridB, email: `emp-${randomUUID().slice(0, 6)}@test.foodflow.local`, full_name: 'Empleado Nuevo', password: 'clave-segura-123', role: 'staff' });
+    expect(r.status).toBe(200);
+    expect(r.body.created).toBe(true);
+    testUsers.push(r.body.user_id);
+  });
+  it('un empleado no puede agregar gente', async () => {
+    const r = await call(staffA, { action: 'add_member', restaurant_id: ridA, email: 'x@test.foodflow.local', full_name: 'Intruso', password: 'clave-segura-123', role: 'admin' });
+    expect(r.status).toBe(403);
+  });
+  it('el dueño de B no puede agregar gente a A', async () => {
+    const r = await call(ownerB, { action: 'add_member', restaurant_id: ridA, email: 'y@test.foodflow.local', full_name: 'Intruso', password: 'clave-segura-123', role: 'staff' });
+    expect(r.status).toBe(403);
+  });
+  it('solo CraftCode registra restaurantes', async () => {
+    const body = { action: 'create_restaurant', name: 'Nuevo', slug: `nuevo-${randomUUID().slice(0, 6)}`, plan_id: 'basico', owner: { email: `due-${randomUUID().slice(0, 6)}@test.foodflow.local`, full_name: 'Dueña', password: 'clave-segura-123' } };
+    expect((await call(ownerA, body)).status).toBe(403);
+    const r = await call(superadmin, body);
+    expect(r.status).toBe(201);
+    await admin.from('restaurants').delete().eq('id', r.body.restaurant_id);
+    const { data } = await admin.from('profiles').select('id').eq('full_name', 'Dueña');
+    for (const u of data ?? []) testUsers.push(u.id);
+  });
+  it('rechaza peticiones sin sesión', async () => {
+    const res = await fetch(fnUrl('manage-users'), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: env.ANON_KEY }, body: '{}' });
+    expect(res.status).toBe(401);
   });
 });

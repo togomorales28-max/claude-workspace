@@ -136,6 +136,7 @@ export function MenuAdminPage() {
 
       {menu && editing && (
         <ProductEditor
+          key={editing.product?.id ?? 'new'}
           product={editing.product}
           categoryId={editing.categoryId}
           categories={menu.categories}

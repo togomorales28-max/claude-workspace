@@ -33,6 +33,7 @@ export function OrderPage() {
   }, [token]);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     void refresh();
   }, [refresh]);
 

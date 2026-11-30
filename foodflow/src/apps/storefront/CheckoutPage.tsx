@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Bike, Landmark, Store } from 'lucide-react';
 import { toast } from 'sonner';
@@ -48,6 +48,7 @@ export function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useDocumentMeta(`Finalizar pedido · ${restaurant.name}`, { themeColor: restaurant.brand_color });
+  useEffect(() => window.scrollTo(0, 0), []);
 
   const quote = useOrderQuote(fulfillment, coupon);
   const quoteNoCoupon = useOrderQuote(fulfillment, null);
