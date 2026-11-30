@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { env } from '@/lib/env';
 import type { StoreRestaurant } from './data';
 
 /**
@@ -10,14 +11,15 @@ export function useStorePwa(restaurant: StoreRestaurant | null) {
   useEffect(() => {
     if (!restaurant) return;
     const origin = window.location.origin;
+    const single = env.singleRestaurant === restaurant.slug;
     const icon = restaurant.logo_url ? new URL(restaurant.logo_url, origin).href : `${origin}/icons/icon-512.png`;
     const manifest = {
       name: restaurant.name,
       short_name: restaurant.name.slice(0, 12),
       description: restaurant.description ?? `Pide en línea en ${restaurant.name}`,
-      start_url: `${origin}/r/${restaurant.slug}`,
-      scope: `${origin}/r/${restaurant.slug}`,
-      id: `/r/${restaurant.slug}`,
+      start_url: single ? `${origin}/` : `${origin}/r/${restaurant.slug}`,
+      scope: single ? `${origin}/` : `${origin}/r/${restaurant.slug}`,
+      id: single ? '/' : `/r/${restaurant.slug}`,
       display: 'standalone',
       background_color: '#faf8f5',
       theme_color: restaurant.brand_color,

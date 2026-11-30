@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { errorMessage } from '@/lib/api';
+import { env } from '@/lib/env';
 import { useAuth } from '@/lib/auth';
 import { getSupabase } from '@/lib/supabase';
 import { useDocumentMeta } from '@/lib/useDocumentMeta';
@@ -41,12 +42,12 @@ export function LoginPage({ area }: { area: string }) {
     <main className="grid min-h-dvh place-items-center bg-canvas px-4 py-10">
       <form onSubmit={submit} className="w-full max-w-sm" noValidate>
         <div className="flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="" className="size-8" />
-          <span className="text-lg font-semibold tracking-tight">FoodFlow</span>
+          <img src={env.singleRestaurant ? '/icons/icon-192.png' : '/favicon.svg'} alt="" className="size-8 rounded-lg object-contain" />
+          <span className="text-lg font-semibold tracking-tight">{env.appName}</span>
         </div>
         <h1 className="mt-8 text-2xl font-semibold tracking-tight">{mode === 'login' ? area : 'Recuperar contraseña'}</h1>
         <p className="mt-1 text-sm text-ink-2">
-          {mode === 'login' ? 'Entra con el correo que te dio de alta CraftCode.' : mode === 'reset' ? 'Te enviaremos un enlace para crear una nueva contraseña.' : ''}
+          {mode === 'login' ? (env.singleRestaurant ? 'Entra con tu correo y contraseña.' : 'Entra con el correo que te dio de alta CraftCode.') : mode === 'reset' ? 'Te enviaremos un enlace para crear una nueva contraseña.' : ''}
         </p>
 
         {mode === 'sent' ? (

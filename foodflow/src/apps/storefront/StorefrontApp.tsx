@@ -3,7 +3,7 @@ import { Link, Route, Routes, useParams } from 'react-router-dom';
 import { Skeleton } from '@/components/ui';
 import { ErrorState } from '@/components/ui/Controls';
 import { errorMessage } from '@/lib/api';
-import { isSupabaseConfigured } from '@/lib/env';
+import { env, isSupabaseConfigured } from '@/lib/env';
 import { BuildStatus } from '@/components/BuildStatus';
 import { loadStore, StoreNotFound, type StoreData } from './data';
 import { CartProvider } from './cart';
@@ -16,7 +16,8 @@ import { useStorePwa } from './pwa';
 type State = { kind: 'loading' } | { kind: 'ready'; data: StoreData } | { kind: 'missing' } | { kind: 'error'; message: string };
 
 export function StorefrontApp() {
-  const { slug = '' } = useParams();
+  const params = useParams();
+  const slug = env.singleRestaurant || params.slug || '';
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   const load = useCallback(() => {

@@ -6,6 +6,7 @@ import { formatMoney } from '@shared/money.ts';
 import { cn } from '@/lib/cn';
 import { readJSON } from '@/lib/storage';
 import { useDocumentMeta } from '@/lib/useDocumentMeta';
+import { env } from '@/lib/env';
 import { Sheet } from '@/components/ui';
 import type { StoreProduct } from './data';
 import { useCart } from './cart';
@@ -228,9 +229,11 @@ export function MenuPage() {
         </>
       )}
 
-      <footer className="px-4 pt-12 text-center text-xs text-ink-3">
-        Pedidos en línea con <Link to="/" className="font-medium underline-offset-4 hover:underline">FoodFlow</Link>
-      </footer>
+      {!env.singleRestaurant && (
+        <footer className="px-4 pt-12 text-center text-xs text-ink-3">
+          Pedidos en línea con <Link to="/" className="font-medium underline-offset-4 hover:underline">FoodFlow</Link>
+        </footer>
+      )}
 
       {/* Carrito flotante */}
       {count > 0 && (
