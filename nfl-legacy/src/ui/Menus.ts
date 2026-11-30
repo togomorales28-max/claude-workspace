@@ -1,7 +1,7 @@
 // Front-end screens: cinematic main menu, Quick Match setup, Practice, Records, Settings, Controls.
 import { audio } from '../core/Audio';
 import { save, persist, resolveQuality, type Settings } from '../core/Storage';
-import { TEAMS, teamById, teamRatings, type Team, type UniformKey } from '../data/teams';
+import { CONFERENCE_NAMES, DEFAULT_AWAY, DEFAULT_HOME, TEAMS, teamById, teamRatings, type Conference, type Division, type Team, type UniformKey } from '../data/teams';
 import { logoURL } from '../data/logo';
 import type { Drill, MatchConfig } from '../game/Match';
 import type { TeamIdx } from '../sim/Rules';
@@ -20,14 +20,15 @@ const DIFFS = [
   { name: 'Legend', desc: 'Sin piedad' },
 ];
 const QUARTERS = [2, 3, 5, 8];
+const validTeam = (id: string | undefined, fallback: string) => (id && TEAMS.some((t) => t.id === id) ? id : fallback);
 
 export class Menus {
   private el: HTMLElement;
   private cleanup: (() => void) | null = null;
   private host: MenuHost;
   private sel = {
-    home: save.lastSetup?.home ?? 'krakens',
-    away: save.lastSetup?.away ?? 'forge',
+    home: validTeam(save.lastSetup?.home, DEFAULT_HOME),
+    away: validTeam(save.lastSetup?.away, DEFAULT_AWAY),
     homeUni: (save.lastSetup?.homeUni ?? 'home') as UniformKey,
     awayUni: (save.lastSetup?.awayUni ?? 'away') as UniformKey,
     userSide: (save.lastSetup?.userSide ?? 'home') as 'home' | 'away',
@@ -64,7 +65,7 @@ export class Menus {
   // ------------------------------------------------------------------ main
   showMain() {
     const items: [string, string, () => void][] = [
-      ['QUICK MATCH', 'Partido completo 5 contra 5', () => this.showQuick()],
+      ['QUICK MATCH', '32 equipos · partido completo 7 contra 7', () => this.showQuick()],
       ['PRÁCTICA', 'Pases, recepciones, defensa, field goals y tutorial', () => this.showPractice()],
       ['RÉCORD', 'Tu historial y estadísticas', () => this.showRecord()],
       ['AJUSTES', 'Gráficos, sonido y cámara', () => this.showSettings()],
@@ -125,6 +126,8 @@ export class Menus {
         const next = h('button', { class: 'arrow', 'data-nav': true, 'data-focus': `${side}-next`, 'aria-label': 'Equipo siguiente' }, '›');
         prev.addEventListener('click', () => step(-1));
         next.addEventListener('click', () => step(1));
+        const logoBtn = h('button', { class: 'tp-logo-btn', 'data-nav': true, title: 'Ver los 32 equipos' }, h('img', { class: 'tp-logo', src: logoURL(team, 220), alt: team.name }), h('span', {}, 'ELEGIR EQUIPO'));
+        logoBtn.addEventListener('click', () => { audio.ui('select'); this.teamGrid(s, side, render); });
         const you = this.sel.userSide === side;
         const youBtn = h('button', { class: `you-toggle ${you ? 'on' : ''}`, 'data-nav': true }, you ? 'TÚ CONTROLAS' : 'CONTROLAR ESTE EQUIPO');
         youBtn.addEventListener('click', () => { this.sel.userSide = side; audio.ui('select'); render(); });
@@ -138,7 +141,8 @@ export class Menus {
         const bar = (label: string, v: number) => h('div', { class: 'rbar' }, h('span', {}, label), h('i', { style: `--v:${(v - 50) * 2}%` }), h('b', {}, String(v)));
         return h('section', { class: `team-panel ${side} ${you ? 'is-you' : ''}`, style: `--tc:${team.primary};--ts:${team.secondary};--td:${team.dark}` },
           h('div', { class: 'tp-side' }, side === 'home' ? 'LOCAL' : 'VISITANTE'),
-          h('div', { class: 'tp-pick' }, prev, h('img', { class: 'tp-logo', src: logoURL(team, 220), alt: team.name }), next),
+          h('div', { class: 'tp-pick' }, prev, logoBtn, next),
+          h('div', { class: 'tp-div' }, `${CONFERENCE_NAMES[team.conference]} · ${team.division}`),
           h('div', { class: 'tp-city' }, team.city),
           h('div', { class: 'tp-name' }, team.name),
           h('div', { class: 'tp-bars' }, bar('OVR', r.ovr), bar('ATQ', r.off), bar('DEF', r.def)),
@@ -157,7 +161,7 @@ export class Menus {
       const start = h('button', { class: 'cta big', 'data-nav': true }, 'JUGAR PARTIDO');
       start.addEventListener('click', () => this.launchQuick());
       s.append(
-        h('header', { class: 'scr-head' }, this.backBtn(() => this.showMain()), h('h1', {}, 'QUICK MATCH'), h('div', { class: 'scr-sub' }, '5 contra 5 · cuatro cuartos · reglas completas')),
+        h('header', { class: 'scr-head' }, this.backBtn(() => this.showMain()), h('h1', {}, 'QUICK MATCH'), h('div', { class: 'scr-sub' }, '7 contra 7 · 32 equipos · cuatro cuartos · reglas completas')),
         h('div', { class: 'matchup' }, panel('away'), h('div', { class: 'vs' }, 'VS'), panel('home')),
         h('div', { class: 'options' },
           h('div', { class: 'opt' }, h('label', {}, 'DIFICULTAD'), diff),
@@ -168,6 +172,34 @@ export class Menus {
     };
     render();
     (s.querySelector('.cta') as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+
+  /** Full-screen picker with the 32 teams grouped by conference and division. */
+  private teamGrid(host: HTMLElement, side: 'home' | 'away', done: () => void) {
+    const otherId = this.sel[side === 'home' ? 'away' : 'home'];
+    const close = () => { layer.remove(); this.cleanup?.(); this.cleanup = navList(host, { onBack: () => this.showMain() }); done(); };
+    const confs = (['AC', 'NC'] as Conference[]).map((c) => h('div', { class: 'tg-conf' },
+      h('h2', {}, CONFERENCE_NAMES[c]),
+      h('div', { class: 'tg-divs' }, ...(['Este', 'Norte', 'Sur', 'Oeste'] as Division[]).map((d) => h('div', { class: 'tg-div' },
+        h('h3', {}, d.toUpperCase()),
+        ...TEAMS.filter((t) => t.conference === c && t.division === d).map((t) => {
+          const taken = t.id === otherId;
+          const b = h('button', { class: `tg-team ${this.sel[side] === t.id ? 'on' : ''}`, 'data-nav': true, disabled: taken, style: `--tc:${t.primary};--ts:${t.secondary}` },
+            h('img', { src: logoURL(t, 72), alt: '' }),
+            h('span', {}, h('small', {}, t.city), h('b', {}, t.name)),
+            h('i', {}, String(teamRatings(t).ovr)));
+          b.addEventListener('click', () => { this.sel[side] = t.id; audio.ui('select'); this.preview(); close(); });
+          return b;
+        }))))));
+    const back = h('button', { class: 'back-btn', 'data-nav': true }, h('span', { class: 'chev' }), 'VOLVER');
+    back.addEventListener('click', () => { audio.ui('back'); close(); });
+    const layer = h('div', { class: 'team-grid' },
+      h('header', { class: 'scr-head' }, back, h('h1', {}, side === 'home' ? 'EQUIPO LOCAL' : 'EQUIPO VISITANTE'), h('div', { class: 'scr-sub' }, 'Las 32 ciudades de la liga · nombres y logotipos originales')),
+      ...confs);
+    host.append(layer);
+    this.cleanup?.();
+    this.cleanup = navList(layer, { cols: 1, onBack: close });
+    ((layer.querySelector('.tg-team.on') ?? layer.querySelector('.tg-team:not([disabled])')) as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   private launchQuick() {
@@ -281,10 +313,10 @@ export class Menus {
     const s = this.screen('controls',
       h('header', { class: 'scr-head' }, this.backBtn(() => this.showMain()), h('h1', {}, 'CONTROLES')),
       h('div', { class: 'ctrl-grid' },
-        col('ATAQUE', [['ESPACIO', 'Snap'], ['1 · 2 · 3', 'Pase rápido (bala) al receptor'], ['Mantener 1-3', 'Pase bombeado por encima de la defensa'], ['WASD', 'Mover QB / corredor'], ['SHIFT', 'Sprint (gasta resistencia)'], ['Q', 'Juke (esquiva lateral)'], ['E', 'Spin'], ['X', 'Slide del QB']]),
-        col('DEFENSA', [['TAB / C', 'Cambiar al defensor más cercano'], ['WASD', 'Mover'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Placaje en plancha'], ['F', 'Saltar / bloquear / interceptar'], ['Sin input', 'Tu jugador sigue su asignación']]),
+        col('ATAQUE', [['ESPACIO', 'Snap'], ['1 · 2 · 3 · 4', 'Pase rápido a WR izq., WR der., TE, RB'], ['Mantener 1-4', 'Pase bombeado por encima de la defensa'], ['Q / E (menú)', 'Pestaña Pase / Carrera'], ['WASD', 'Mover QB / corredor'], ['SHIFT', 'Sprint (gasta resistencia)'], ['Q', 'Juke (esquiva lateral)'], ['E', 'Spin'], ['F', 'Stiff arm'], ['ESPACIO (con balón)', 'Lanzarse por la yarda extra'], ['X', 'Slide del QB']]),
+        col('DEFENSA', [['TAB / C', 'Cambiar al defensor más cercano'], ['WASD', 'Mover'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Placaje en plancha'], ['F', 'Saltar / bloquear / interceptar (con balón: stiff arm)'], ['Sin input', 'Tu jugador sigue su asignación']]),
         col('GENERAL', [['V', 'Cambiar cámara'], ['T', 'Tiempo muerto'], ['R', 'Repetición tras la jugada'], ['ESC / P', 'Pausa'], ['1-8', 'Elegir jugada rápida']]),
-        col('MANDO / TÁCTIL', [['Stick', 'Mover'], ['A · B · X', 'Receptores 1 · 2 · 3'], ['A', 'Snap / placaje'], ['B', 'Cambiar defensor'], ['LB / RB', 'Juke / Spin'], ['RT', 'Sprint'], ['Táctil', 'Joystick a la izquierda, botones contextuales a la derecha; toca el icono del receptor para lanzar']])));
+        col('MANDO / TÁCTIL', [['Stick', 'Mover'], ['A · B · X · Y', 'Receptores 1 · 2 · 3 · 4'], ['Y (con balón)', 'Stiff arm'], ['A', 'Snap / placaje'], ['B', 'Cambiar defensor'], ['LB / RB', 'Juke / Spin'], ['RT', 'Sprint'], ['Táctil', 'Joystick a la izquierda, botones contextuales a la derecha; toca el icono del receptor para lanzar']])));
     this.cleanup = navList(s, { onBack: () => this.showMain() });
     (s.querySelector('.back-btn') as HTMLElement).focus({ preventScroll: true });
   }

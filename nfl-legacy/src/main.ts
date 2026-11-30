@@ -16,7 +16,7 @@ import type { Team, UniformKey } from './data/teams';
 import { Match, type MatchConfig } from './game/Match';
 import { GameRenderer } from './render/GameRenderer';
 import type { PlayerView, WorldView } from './sim/types';
-import { starters5 } from './data/teams';
+import { starters } from './data/teams';
 import { Menus } from './ui/Menus';
 
 class App {
@@ -64,10 +64,10 @@ class App {
     this.renderer.setTeams(home, hu, away, au);
     const players: PlayerView[] = [];
     const lineup = (team: Team, idx: 0 | 1) => {
-      const s = starters5(team);
+      const s = starters(team);
       [...s.off].forEach((p, i) => {
         const side = idx === 0 ? -1 : 1;
-        players.push({ id: p.id, team: idx, x: side * (3 + (i % 2) * 1.6), z: (i - 2) * 2.1, facing: side < 0 ? Math.PI / 2 : -Math.PI / 2, speed: 0, anim: i === 0 ? 'idle' : 'stance', animT: 0, hasBall: false, stance: i === 1 ? 'line' : 'def', human: false, number: p.number, pos: p.pos });
+        players.push({ id: p.id, team: idx, x: side * (3 + (i % 2) * 1.6), z: (i - 3) * 1.8, facing: side < 0 ? Math.PI / 2 : -Math.PI / 2, speed: 0, anim: i === 0 ? 'idle' : 'stance', animT: 0, hasBall: false, stance: i === 1 ? 'line' : 'def', human: false, number: p.number, pos: p.pos });
       });
     };
     lineup(home, 0); lineup(away, 1);

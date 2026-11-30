@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../core/math';
-import { TEAMS, starters5 } from '../data/teams';
+import { TEAMS, starters } from '../data/teams';
 import { DEF_CALLS, OFF_PLAYS } from '../data/plays';
 import { EMPTY_INPUT, PlayEngine, type PlayReport } from './PlayEngine';
 
 function runPlay(seed: number, playIdx: number, callIdx: number, ballYL = 30): PlayReport {
   const rng = new Rng(seed);
-  const a = starters5(TEAMS[0]), b = starters5(TEAMS[1]);
+  const a = starters(TEAMS[0]), b = starters(TEAMS[1]);
   const e = new PlayEngine({
     ballYL, ballZ: 0, dir: seed % 2 ? 1 : -1, offTeam: 0, defTeam: 1, off: a.off, def: b.def,
     play: OFF_PLAYS[playIdx], call: DEF_CALLS[callIdx], humanTeam: null, humanRole: 'auto', difficulty: 1, rng,
@@ -44,7 +44,7 @@ describe('PlayEngine (CPU vs CPU)', () => {
 
   it('records replay frames', () => {
     const rng = new Rng(7);
-    const a = starters5(TEAMS[2]), b = starters5(TEAMS[3]);
+    const a = starters(TEAMS[2]), b = starters(TEAMS[3]);
     const e = new PlayEngine({ ballYL: 25, ballZ: 2, dir: 1, offTeam: 1, defTeam: 0, off: a.off, def: b.def, play: OFF_PLAYS[0], call: DEF_CALLS[0], humanTeam: 1, humanRole: 'auto', difficulty: 2, rng });
     expect(e.user?.slot).toBe('QB');
     e.snap();

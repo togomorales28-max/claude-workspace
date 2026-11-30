@@ -4,7 +4,7 @@ import type { Assignment, Route } from '../data/plays';
 import type { TeamIdx } from './Rules';
 
 export type AnimState =
-  | 'idle' | 'stance' | 'run' | 'block' | 'throw' | 'catch' | 'down' | 'dive' | 'celebrate' | 'juke' | 'spin' | 'kick' | 'slide';
+  | 'idle' | 'stance' | 'run' | 'block' | 'throw' | 'catch' | 'down' | 'dive' | 'celebrate' | 'juke' | 'spin' | 'kick' | 'slide' | 'stiff';
 export type StanceKind = 'qb' | 'line' | 'skill' | 'def';
 
 export interface PlayerView {
@@ -64,6 +64,8 @@ export class SimPlayer {
   jukeCD = 0;
   spin = 0;
   spinCD = 0;
+  stiff = 0;
+  stiffCD = 0;
   throwT = -1;
   celebrate = false;
   slide = false;
@@ -102,6 +104,6 @@ export class SimPlayer {
 
 export type EngineEventType =
   | 'snap' | 'throw' | 'catch' | 'drop' | 'deflect' | 'int' | 'tackle' | 'broken' | 'sack' | 'fumble' | 'recover' | 'td'
-  | 'oob' | 'handoff' | 'juke' | 'spin' | 'incomplete' | 'slide' | 'safety' | 'touchback' | 'shed';
+  | 'oob' | 'handoff' | 'juke' | 'spin' | 'stiff' | 'dive' | 'incomplete' | 'slide' | 'safety' | 'touchback' | 'shed';
 
 export interface EngineEvent { type: EngineEventType; id?: string; x?: number; z?: number }

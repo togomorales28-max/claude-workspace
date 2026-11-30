@@ -151,7 +151,7 @@ export class PlayerModel {
         else { lean = 0.5; bodyY = 0.88; lL = -0.5; lR = 0.2; kL = 0.9; kR = 0.5; aL = -0.3; aR = 0.3; eL = -0.6; eR = -0.6; }
         break;
       }
-      case 'run': case 'catch': case 'juke': case 'spin': case 'idle': {
+      case 'run': case 'catch': case 'juke': case 'spin': case 'idle': case 'stiff': {
         const amp = Math.min(1, sp / 7.5);
         this.phase += dt * (3.2 + sp * 1.15);
         const s = Math.sin(this.phase), c = Math.cos(this.phase);
@@ -164,6 +164,7 @@ export class PlayerModel {
         if (v.anim === 'catch') { aL = aR = -2.5; eL = eR = -0.25; aLz = 0.25; aRz = -0.25; }
         if (v.anim === 'juke') roll = Math.sin(Math.min(1, t / 0.3) * Math.PI) * 0.45;
         if (v.anim === 'spin') spin = Math.min(1, t / 0.45) * Math.PI * 2;
+        if (v.anim === 'stiff') { aL = -1.55; eL = 0; aLz = 0.05; lean += 0.12; }
         break;
       }
       case 'block': {
@@ -214,6 +215,7 @@ export class PlayerModel {
     if (v.hasBall && v.anim !== 'throw' && v.anim !== 'celebrate' && v.anim !== 'down') {
       if (v.pos === 'QB' && sp < 4 && v.anim !== 'juke' && v.anim !== 'spin') { aL = aR = -1.0; eL = eR = -1.1; aLz = -0.25; aRz = 0.25; }
       else { aR = -0.35; eR = -1.9; aRz = 0.2; }
+      if (v.anim === 'stiff') { aL = -1.55; eL = 0; }
     }
 
     // falling / lying blend

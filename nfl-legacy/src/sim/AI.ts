@@ -43,22 +43,29 @@ export function offenseThink(e: PlayEngine, p: SimPlayer): Desire | null {
 
   if (e.ballPhase === 'air') {
     if (e.ball.target === p && e.ball.catchPoint) return toward(p, e.ball.catchPoint, 1);
-    if (p.slot === 'C') return passBlock(e, p);
+    if (isLine(p)) return passBlock(e, p);
     if (p.slot === 'QB') return stop(p);
+    if (!p.route.length) return passBlock(e, p);
     return runRoute(e, p);
   }
 
   if (e.ballPhase === 'run' && c && c.team === p.team) {
     if (p.slot === 'QB' && e.play.type === 'run') return stop(p);
-    if (p.routeBlock || p.slot === 'C' || e.time > (e.runPhaseT ?? 0) + 0.4) return blockFor(e, p, c);
+    if (p.routeBlock || isLine(p) || !p.route.length || e.time > (e.runPhaseT ?? 0) + 0.4) return blockFor(e, p, c);
     return runRoute(e, p);
   }
 
   // pocket / snap
-  if (p.slot === 'C') return e.play.type === 'run' ? runBlock(e, p) : passBlock(e, p);
+  if (isLine(p)) return e.play.type === 'run' ? runBlock(e, p) : passBlock(e, p);
   if (p.slot === 'QB') return null; // handled by qbThink
-  if (p.slot === 'H' && (e.play.type === 'run' || (e.play.playAction && e.time < 0.9))) return meshPath(e, p);
-  if (p.slot === 'H' && !p.route.length) return passBlock(e, p);
+  if (p === e.runner) {
+    // draw: sell pass protection first
+    if (e.time < (e.play.runDelay ?? 0)) return { x: p.pos.x - e.dir * 0.3, z: p.pos.z, speed: 0.3 };
+    return runRoute(e, p);
+  }
+  if (p.slot === 'H' && e.play.playAction && e.time < 0.9) return runRoute(e, p);
+  if (!p.route.length) return passBlock(e, p);
+  if (p.routeBlock && e.play.type === 'run') return runBlock(e, p);
   return runRoute(e, p);
 }
 
@@ -99,9 +106,12 @@ function runRoute(e: PlayEngine, p: SimPlayer): Desire {
   return { x: p.pos.x + ld.x * 8, z, speed: 0.96 };
 }
 
-function meshPath(e: PlayEngine, p: SimPlayer): Desire {
-  // Running back follows his run path (also used for play-action fakes)
-  return runRoute(e, p);
+const isLine = (p: SimPlayer) => p.slot === 'C' || p.slot === 'G';
+
+/** True if another blocker is closer to rusher r than p is (so p should look elsewhere). */
+function claimedBy(e: PlayEngine, r: SimPlayer, p: SimPlayer) {
+  const mine = dist(p.pos, r.pos);
+  return e.offense.some((o) => o !== p && o.active && !o.engaged && (isLine(o) || o.routeBlock || (!o.route.length && o.slot !== 'QB' && o !== e.runner)) && dist(o.pos, r.pos) < mine - 0.3);
 }
 
 function rushers(e: PlayEngine) {
@@ -113,17 +123,20 @@ function passBlock(e: PlayEngine, p: SimPlayer): Desire {
   const qb = e.qb;
   const threats = rushers(e).filter((r) => !r.engaged && r.shedCD <= 0);
   if (!threats.length) return toward(p, { x: e.losX - e.dir * 1.5, z: qb.pos.z }, 0.5);
-  threats.sort((a, b) => dist(a.pos, qb.pos) - dist(b.pos, qb.pos));
+  // pick up the most dangerous rusher I can reach, not one a teammate is already sliding to
+  const score = (r: SimPlayer) => dist(p.pos, r.pos) + dist(r.pos, qb.pos) * 0.35 + (claimedBy(e, r, p) ? 6 : 0);
+  threats.sort((a, b) => score(a) - score(b));
   const r = threats[0];
   const n = norm(qb.pos.x - r.pos.x, qb.pos.z - r.pos.z);
-  const spot = { x: r.pos.x + n.x * 0.8, z: r.pos.z + n.z * 0.8 };
-  if (dist(p.pos, r.pos) < 0.95) e.engage(p, r, false);
-  return toward(p, spot, 0.9);
+  // get in the rusher's lane, leading his motion
+  const spot = { x: r.pos.x + n.x * 0.9 + r.vel.x * 0.2, z: r.pos.z + n.z * 0.9 + r.vel.z * 0.2 };
+  if (dist(p.pos, r.pos) < 1.3) e.engage(p, r, false);
+  return toward(p, spot, 1);
 }
 
 function runBlock(e: PlayEngine, p: SimPlayer): Desire {
   if (p.engaged) return stop(p);
-  const c = e.carrier ?? e.slot('H');
+  const c = e.carrier ?? e.runner ?? e.qb;
   if (!c) return stop(p);
   return blockFor(e, p, c);
 }
@@ -136,7 +149,7 @@ export function blockFor(e: PlayEngine, p: SimPlayer, c: SimPlayer): Desire {
     if (!d.active || d.shedCD > 0 || (d.engaged && d.engaged !== p)) continue;
     const dc = dist(d.pos, c.pos);
     if (dc > 14) continue;
-    const s = dc + dist(d.pos, p.pos) * 0.6;
+    const s = dc * 0.6 + dist(d.pos, p.pos) + (claimedBy(e, d, p) ? 5 : 0);
     if (s < bs) { bs = s; best = d; }
   }
   if (!best) {
@@ -145,7 +158,7 @@ export function blockFor(e: PlayEngine, p: SimPlayer, c: SimPlayer): Desire {
     return toward(p, { x: c.pos.x + td * 4, z: c.pos.z + (p.pos.z > c.pos.z ? 1.5 : -1.5) }, 0.9);
   }
   const n = norm(c.pos.x - best.pos.x, c.pos.z - best.pos.z);
-  if (dist(p.pos, best.pos) < 0.95) e.engage(p, best, true);
+  if (dist(p.pos, best.pos) < 1.15) e.engage(p, best, !isLine(p));
   return toward(p, { x: best.pos.x + n.x * 0.7, z: best.pos.z + n.z * 0.7 }, 1);
 }
 
@@ -155,7 +168,7 @@ export function carrierThink(e: PlayEngine, p: SimPlayer): Desire {
   const td = e.teamDir(p.team);
   const opp = p.team === e.offTeam ? e.defense : e.offense;
   // Still following a designed run path?
-  if (p.slot === 'H' && p.side === 'off' && e.play.type === 'run' && p.routeIdx < p.route.length && !e.turnover) {
+  if (p === e.runner && p.routeIdx < p.route.length && !e.turnover) {
     const t = p.route[p.routeIdx];
     if (dist(p.pos, t) < 1) p.routeIdx++;
     else return { x: t.x, z: t.z, speed: 1 };
@@ -187,7 +200,8 @@ export function carrierThink(e: PlayEngine, p: SimPlayer): Desire {
         const chance = clamp(0.25 + (p.a.agility - 70) * 0.012 + e.cpuEdge(p) * 3, 0.05, 0.7);
         // one decision per approach: either a move or nothing for a while
         if (e.rng.next() < chance) {
-          if (e.rng.chance(0.75)) e.doJuke(p, dx * Math.cos(p.facing) - dz * Math.sin(p.facing) > 0 ? -1 : 1);
+          if (p.a.strength > 72 && e.rng.chance(0.4)) e.doStiff(p);
+          else if (e.rng.chance(0.75)) e.doJuke(p, dx * Math.cos(p.facing) - dz * Math.sin(p.facing) > 0 ? -1 : 1);
           else e.doSpin(p);
         } else { p.jukeCD = 0.8; p.spinCD = 0.8; }
       }
@@ -204,7 +218,11 @@ export function qbThink(e: PlayEngine, qb: SimPlayer): QbDecision {
   const t = e.time;
   const drop = e.play.drop;
   const dropX = e.losX - e.dir * (5 + 1.5 + drop * 1.6);
-  if (e.play.type === 'run') return { desire: { x: dropX, z: qb.pos.z, speed: 0.35 } };
+  if (e.play.type === 'run') {
+    if (e.runner === qb) return { desire: carrierThink(e, qb) };
+    const back = -e.play.formation.QB[0] + (e.play.runDelay ? 0.8 : 0.6);
+    return { desire: { x: e.losX - e.dir * back, z: qb.pos.z, speed: 0.4 } };
+  }
 
   const pressure = e.pressureOn(qb);
   const readStart = 0.75 + drop * 0.35 + (e.play.playAction ? 0.4 : 0);
@@ -263,7 +281,7 @@ export function defenseThink(e: PlayEngine, d: SimPlayer): Desire | null {
     return toward(d, target.pos, 1);
   }
 
-  const reacted = e.runPhaseT !== null && e.time >= e.runPhaseT + d.react;
+  const reacted = e.runPhaseT !== null && e.time >= e.runPhaseT + d.react * (e.throwT < e.runPhaseT ? 0.4 : 1);
   if (e.ballPhase === 'run' && c && (reacted || d.assign?.kind === 'rush' || dist(d.pos, c.pos) < 4)) {
     return toward(d, interceptPoint(d, c), 1.06);
   }
@@ -274,7 +292,7 @@ export function defenseThink(e: PlayEngine, d: SimPlayer): Desire | null {
   }
 
   // Play-action: second-level defenders bite on the fake
-  if (e.play.playAction && e.time < 0.85 && (d.slot === 'LB' || d.slot === 'S')) {
+  if (e.play.playAction && e.time < 0.85 && (d.slot.startsWith('LB') || d.slot === 'S')) {
     return toward(d, { x: e.losX + e.dir * 2, z: e.ballZ }, 0.7);
   }
 
@@ -294,7 +312,8 @@ export function defenseThink(e: PlayEngine, d: SimPlayer): Desire | null {
     case 'man': {
       const r = e.slot(a.target);
       if (!r) return stop(d);
-      if (r.routeBlock || (r.slot === 'H' && !r.route.length && e.play.type === 'pass')) {
+      if (r.routeBlock || !r.route.length || (e.play.type === 'run' && r === e.runner && e.ballPhase !== 'run')) {
+        if (r === e.runner) return toward(d, { x: e.losX + e.dir * 3.5, z: r.pos.z }, 0.8);
         // man is blocking: help in the short middle / spy the QB
         return toward(d, { x: e.losX + e.dir * 5, z: e.qb.pos.z * 0.5 }, 0.7);
       }
@@ -356,10 +375,10 @@ export function cpuOffensePlay(s: Situation, passBias: number, rng: Rng): OffPla
 
 /** Defensive play-calling. `userPassRate` lets harder CPUs adapt to the human's tendencies. */
 export function cpuDefenseCall(s: Situation, rng: Rng, difficulty: number, userPassRate: number | null): DefCall {
-  const w: Record<string, number> = { cover1: 2, cover3: 2, cover2: 2, blitz: 1, runstop: 1, prevent: 0.2 };
+  const w: Record<string, number> = { cover1: 2, cover3: 2, cover2: 2, blitz: 1, firezone: 1.2, runstop: 1, prevent: 0.2 };
   if (s.toGo <= 3) { w.runstop += 2; w.blitz += 1; }
   if (s.toGo >= 9) { w.cover3 += 1.5; w.cover2 += 1; }
-  if (s.down === 3 && s.toGo > 5) w.blitz += 1.2;
+  if (s.down === 3 && s.toGo > 5) { w.blitz += 1.2; w.firezone += 1; }
   if (s.quarter >= 4 && s.scoreDiff > 0 && s.secondsLeft < 90) w.prevent += 4;
   if (difficulty >= 2 && userPassRate !== null) {
     const k = difficulty === 3 ? 4 : 2.5;

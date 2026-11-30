@@ -158,7 +158,7 @@ export class Hud {
     this.hintEl.dataset.k = key;
     clear(this.hintEl);
     if (this.touch) return;
-    for (const [k, label] of items) this.hintEl.append(h('span', {}, h('kbd', {}, k), label));
+    for (const [k, label] of items) this.hintEl.append(h('span', {}, k ? h('kbd', {}, k) : '', label));
   }
 
   icons(list: ReceiverIcon[]) {

@@ -5,7 +5,7 @@ import { audio } from '../core/Audio';
 import type { Input } from '../core/Input';
 import { save, persist } from '../core/Storage';
 import type { Team, UniformKey } from '../data/teams';
-import { fullName, playerName, starters5 } from '../data/teams';
+import { fullName, playerName, starters } from '../data/teams';
 import { DEF_CALLS, OFF_PLAYS, RECEIVER_SLOTS, type DefCall, type OffPlay } from '../data/plays';
 import { logoURL } from '../data/logo';
 import { cpuDefenseCall, cpuFourthDown, cpuOffensePlay, type Situation } from '../sim/AI';
@@ -58,7 +58,7 @@ interface KickState {
   resultT: number;
 }
 
-const SLOT_COLORS: Record<string, string> = { X: '#4da3ff', Z: '#ffd23f', H: '#ff5d73' };
+const SLOT_COLORS: Record<string, string> = { X: '#4da3ff', Z: '#ffd23f', Y: '#3ddc84', H: '#ff5d73' };
 const DIFF_NAMES = ['Rookie', 'Pro', 'All-Pro', 'Legend'];
 
 const TUTORIAL_TASKS = [
@@ -80,7 +80,7 @@ export class Match {
   private rules: GameRules;
   private rng = new Rng();
   private teams: [Team, Team];
-  private starters: [ReturnType<typeof starters5>, ReturnType<typeof starters5>];
+  private starters: [ReturnType<typeof starters>, ReturnType<typeof starters>];
   private stats = new GameStats();
   private engine: PlayEngine | null = null;
   private state: State = 'intro';
@@ -122,7 +122,7 @@ export class Match {
     this.cfg = cfg;
     this.drill = cfg.drill;
     this.teams = [cfg.home, cfg.away];
-    this.starters = [starters5(cfg.home), starters5(cfg.away)];
+    this.starters = [starters(cfg.home), starters(cfg.away)];
     this.teams.forEach((t, i) => t.roster.forEach((p) => this.stats.register(p, i as TeamIdx)));
     const opening = this.rng.chance(0.5) ? 0 : 1;
     this.rules = new GameRules({ quarterSeconds: cfg.quarterSeconds, overtime: true, openingReceiver: opening as TeamIdx });
@@ -264,24 +264,36 @@ export class Match {
     this.showPlaycall(userOff);
   }
 
+  private pcTab: 'pass' | 'run' = 'pass';
+
   private showPlaycall(offense: boolean) {
-    const list = offense ? OFF_PLAYS : DEF_CALLS;
     const sitText = this.conversion !== null ? 'CONVERSIÓN DE 2 PUNTOS' : `${this.rules.downText()} · ${this.spotLabel()}${this.practice ? '' : ` · Q${Math.min(this.rules.quarter, 5) === 5 ? 'OT' : this.rules.quarter} ${fmtClock(this.rules.clock)}`}`;
+    // offensive plays are split in PASE / CARRERA tabs; cards keep their global index
+    const entries: { p: OffPlay | DefCall; i: number }[] = offense
+      ? OFF_PLAYS.map((p, i) => ({ p, i })).filter((x) => (x.p as OffPlay).type === this.pcTab)
+      : DEF_CALLS.map((p, i) => ({ p, i }));
     const grid = h('div', { class: 'pc-grid' });
-    list.forEach((p, i) => {
+    entries.forEach(({ p, i }, n) => {
       const card = h('button', { class: 'pc-card', 'data-nav': true, html: `
-        <div class="pc-top"><span class="pc-tag">${p.tag}</span><span class="pc-key">${i + 1}</span></div>
+        <div class="pc-top"><span class="pc-tag">${p.tag}</span><span class="pc-key">${n + 1}</span></div>
         ${offense ? offenseSVG(p as OffPlay) : defenseSVG(p as DefCall)}
         <div class="pc-name">${p.name}</div><div class="pc-desc">${p.desc}</div>` });
       card.addEventListener('click', () => this.pickPlay(offense, i));
       card.addEventListener('mouseenter', () => card.focus({ preventScroll: true }));
       grid.append(card);
     });
+    const setTab = (t: 'pass' | 'run') => { if (t === this.pcTab) return; this.pcTab = t; audio.ui('move'); this.showPlaycall(offense); };
+    const tabs = offense ? h('div', { class: 'pc-tabs' }, ...(['pass', 'run'] as const).map((t) => {
+      const b = h('button', { class: `pc-tab ${this.pcTab === t ? 'on' : ''}` }, h('kbd', {}, t === 'pass' ? 'Q' : 'E'), t === 'pass' ? 'PASE' : 'CARRERA');
+      b.addEventListener('click', () => setTab(t));
+      return b;
+    })) : '';
     const toBtn = h('button', { class: 'ghost-btn', 'data-nav': true }, `Tiempo muerto (${this.rules.timeouts[this.user]})`);
     toBtn.addEventListener('click', () => this.userTimeout());
     const panel = h('div', { class: 'playcall' },
       h('div', { class: 'pc-head' },
         h('div', {}, h('div', { class: 'pc-kicker' }, offense ? 'ATAQUE · ELIGE TU JUGADA' : 'DEFENSA · ELIGE TU COBERTURA'), h('div', { class: 'pc-sit' }, sitText)),
+        tabs,
         h('div', { class: 'pc-actions' }, !this.practice ? toBtn : '', this.lastCallLine ? h('span', { class: 'pc-last' }, this.lastCallLine) : '')),
       grid);
     this.hud.overlay(panel, 'bottom');
@@ -289,13 +301,16 @@ export class Match {
     this.navCleanup = navList(grid, { cols: window.innerWidth > 900 ? 4 : 2 });
     const keyPick = (e: KeyboardEvent) => {
       if (this.state !== 'playcall' || !panel.isConnected) { window.removeEventListener('keydown', keyPick); return; }
+      if (offense && (e.code === 'KeyQ' || e.code === 'KeyE')) { window.removeEventListener('keydown', keyPick); setTab(e.code === 'KeyQ' ? 'pass' : 'run'); return; }
       const n = Number(e.key);
-      if (n >= 1 && n <= list.length) { e.preventDefault(); window.removeEventListener('keydown', keyPick); this.pickPlay(offense, n - 1); }
+      if (n >= 1 && n <= entries.length) { e.preventDefault(); window.removeEventListener('keydown', keyPick); this.pickPlay(offense, entries[n - 1].i); }
     };
     window.addEventListener('keydown', keyPick);
     (grid.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
     this.hud.setTouchButtons([]);
-    this.hud.hints([['1-8', 'Elegir jugada'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto'], ['ESC', 'Pausa']]);
+    this.hud.hints(offense
+      ? [[`1-${entries.length}`, 'Elegir jugada'], ['Q / E', 'Pase / Carrera'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto']]
+      : [[`1-${entries.length}`, 'Elegir cobertura'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto'], ['ESC', 'Pausa']]);
   }
 
   private pickPlay(offense: boolean, idx: number) {
@@ -427,14 +442,14 @@ export class Match {
     const move: V2 = { x: right.x * m.x + fwd.x * m.y, z: right.z * m.x + fwd.z * m.y };
     let throwIdx = -1, lob = false;
     for (const rel of inp.released) {
-      const idx = ['r1', 'r2', 'r3'].indexOf(rel.action);
+      const idx = ['r1', 'r2', 'r3', 'r4'].indexOf(rel.action);
       if (idx >= 0 && rel.pressedAt >= this.qbBallAt - 0.02) { throwIdx = idx; lob = rel.held > 0.24; }
     }
     return {
       move, sprint: inp.isDown('sprint'),
       throwIdx, lob,
       juke: inp.pressed.has('juke'), spin: inp.pressed.has('spin'),
-      slide: inp.pressed.has('slide'),
+      slide: inp.pressed.has('slide'), stiff: inp.pressed.has('stiff'),
       dive: inp.pressed.has('primary'), swat: inp.pressed.has('swat'), switchP: inp.pressed.has('switch'),
     };
   }
@@ -466,6 +481,8 @@ export class Match {
       switch (ev.type) {
         case 'throw': audio.throwWhoosh(); break;
         case 'catch': audio.pop(); audio.roar(0.3); if (p && p.team === this.user) this.tutorialTick('catch'); break;
+        case 'stiff': if (p?.human) this.hud.toast('STIFF ARM'); break;
+        case 'dive': audio.hit(0.4); break;
         case 'drop': this.hud.toast('¡Se le cayó!'); break;
         case 'deflect': audio.pop(); this.hud.toast('¡PASE DESVIADO!'); audio.roar(0.4); break;
         case 'int': audio.sting(false); audio.roar(1); r.rig.bump(0.3); this.hud.banner('¡INTERCEPCIÓN!', p ? `${playerName(p.info)} · ${this.teams[p.team].name}` : '', 'red', 1800); break;
@@ -718,11 +735,13 @@ export class Match {
     const players: PlayerView[] = [
       mk(off[1], team, los - dir * 0.7, 0, f, 'line'),
       mk(off[2], team, los - dir * 0.7, -1.6, f, 'line'),
-      mk(off[3], team, los - dir * 0.7, 1.6, f, 'line'),
-      mk(off[4], team, los - dir * 1.2, 3, f, 'line'),
+      mk(off[5], team, los - dir * 0.7, 1.6, f, 'line'),
+      mk(off[3], team, los - dir * 0.7, -3.2, f, 'line'),
+      mk(off[4], team, los - dir * 0.7, 3.2, f, 'line'),
+      mk(off[6], team, los - dir * 1.4, 4.6, f, 'line'),
       mk(off[0], team, spotX, 0.6, f, 'line'),
       mk(k, team, spotX - dir * 2.4, -1.4, f, 'skill', 'idle'),
-      ...def.map((p, i) => mk(p, other(team), los + dir * 1.1, (i - 2) * 1.5, -f, 'line')),
+      ...def.map((p, i) => mk(p, other(team), los + dir * 1.1, (i - 3) * 1.5, -f, 'line')),
     ];
     return { players, ball: { x: spotX, y: 0.25, z: 0, visible: true, spin: 0, yaw: f, pitch: -0.9 } };
   }
@@ -731,7 +750,7 @@ export class Match {
     const k = this.kickSt!;
     const inp = this.ctx.input;
     k.t += dt;
-    const kicker = k.view.players[5];
+    const kicker = k.view.players[7];
     if (k.phase === 'power') {
       k.power = 1 - Math.abs(((k.t * 0.75) % 2) - 1);
       this.hud.kickMeter('power', k.power, k.acc, k.ideal);
@@ -1078,7 +1097,7 @@ export class Match {
         const s = this.ctx.renderer.project(p.pos.x, 2.75, p.pos.z);
         const est = e.estimateCatch(e.qb, p, false);
         const open = this.state === 'live' ? e.openness(est.point, est.t) : 3;
-        icons.push({ label: pad ? ['A', 'B', 'X'][i] : String(i + 1), color: SLOT_COLORS[slot], x: s.x, y: s.y, visible: s.visible && p.active, action: (['r1', 'r2', 'r3'] as const)[i], open });
+        icons.push({ label: pad ? ['A', 'B', 'X', 'Y'][i] : String(i + 1), color: SLOT_COLORS[slot], x: s.x, y: s.y, visible: s.visible && p.active && !p.routeBlock, action: (['r1', 'r2', 'r3', 'r4'] as const)[i], open });
       });
     }
     this.hud.icons(icons);
@@ -1094,16 +1113,17 @@ export class Match {
     } else if (live) {
       const u = e.user;
       if (u && e.carrier === u) {
-        buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }, { action: 'juke', label: 'JUKE', tone: 'white' }, { action: 'spin', label: 'SPIN', tone: 'white' }];
-        hints = [['WASD', 'Correr'], ['SHIFT', 'Sprint'], ['Q', 'Juke'], ['E', 'Spin']];
-        if (u === e.qb && e.ballPhase === 'pocket') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'dark', size: 'md' }]; hints = [['1 2 3', 'Pase rápido'], ['MANTÉN 1-3', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
+        buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }, { action: 'juke', label: 'JUKE', tone: 'white' }, { action: 'spin', label: 'SPIN', tone: 'white' }, { action: 'stiff', label: 'STIFF', tone: 'yellow', size: 'sm' }, { action: 'primary', label: 'PLANCHA', tone: 'dark', size: 'sm' }];
+        hints = [['WASD', 'Correr'], ['SHIFT', 'Sprint'], ['Q / E', 'Juke / Spin'], ['F', 'Stiff arm'], ['ESPACIO', 'Lanzarse (yarda extra)']];
+        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'dark', size: 'md' }]; hints = [['1 2 3 4', 'Pase rápido'], ['MANTÉN 1-4', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
+        else if (u === e.qb && e.ballPhase === 'pocket') { buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }]; hints = [['', e.runner === e.qb ? 'Bootleg: corre con el QB' : 'Entregando al corredor…'], ['WASD', 'Mover'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb) { buttons.push({ action: 'slide', label: 'SLIDE', tone: 'yellow', size: 'sm' }); hints.push(['X', 'Slide']); }
       } else if (u && u.side === 'def' || (u && e.carrier && e.carrier.team !== u.team)) {
         buttons = [{ action: 'primary', label: 'PLACAR', tone: 'red', size: 'lg' }, { action: 'sprint', label: 'SPRINT', tone: 'blue' }, { action: 'swat', label: 'BLOQUEO', tone: 'white' }, { action: 'switch', label: 'CAMBIAR', tone: 'dark', size: 'sm' }];
         hints = [['WASD', 'Mover'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Placaje'], ['F', 'Bloquear pase'], ['TAB', 'Cambiar']];
       } else if (u) {
         buttons = [{ action: 'sprint', label: 'SPRINT', tone: 'blue', size: 'lg' }];
-        hints = [['WASD', 'Ajustar ruta'], ['SHIFT', 'Sprint']];
+        hints = u === e.runner && e.ballPhase === 'pocket' ? [['', 'Recibe el balón y busca el hueco'], ['WASD', 'Dirigir al corredor'], ['SHIFT', 'Sprint']] : [['WASD', 'Ajustar ruta'], ['SHIFT', 'Sprint']];
       }
     } else if (this.state === 'post' || this.state === 'replay') {
       buttons = [{ action: 'primary', label: 'SEGUIR', tone: 'blue', size: 'md' }];
@@ -1178,7 +1198,7 @@ export class Match {
     const dir = this.rules.dir(team);
     const los = this.rules.losX;
     const players: PlayerView[] = [];
-    const add = (t: TeamIdx, list: typeof this.starters[0]['off'], x: number, f: number) => list.forEach((p, i) => players.push({ id: p.id, team: t, x: x + (i % 2) * 1.2 * Math.sign(x - los || 1), z: (i - 2) * 1.6 + this.rules.ballZ, facing: f, speed: 0, anim: 'idle', animT: this.time, hasBall: false, stance: 'skill', human: false, number: p.number, pos: p.pos }));
+    const add = (t: TeamIdx, list: typeof this.starters[0]['off'], x: number, f: number) => list.forEach((p, i) => players.push({ id: p.id, team: t, x: x + (i % 2) * 1.2 * Math.sign(x - los || 1), z: (i - 3) * 1.5 + this.rules.ballZ, facing: f, speed: 0, anim: 'idle', animT: this.time, hasBall: false, stance: 'skill', human: false, number: p.number, pos: p.pos }));
     add(team, this.starters[team].off, los - dir * 6, dir > 0 ? -Math.PI / 2 : Math.PI / 2);
     add(other(team), this.starters[other(team)].def, los + dir * 7, dir > 0 ? Math.PI / 2 : -Math.PI / 2);
     return { players, ball: { x: los, y: 0.15, z: this.rules.ballZ, visible: true, spin: 0, yaw: 0, pitch: 0 } };
@@ -1193,10 +1213,10 @@ export class Match {
 function controlsCard() {
   const rows: [string, string][] = [
     ['WASD / Flechas', 'Mover jugador'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Snap · placaje en plancha · patear'],
-    ['1 · 2 · 3', 'Pase rápido al receptor'], ['Mantener 1-3', 'Pase bombeado'], ['Q / E', 'Juke / Spin'], ['X', 'Slide del QB'],
+    ['1 · 2 · 3 · 4', 'Pase rápido (WR, WR, TE, RB)'], ['Mantener 1-4', 'Pase bombeado'], ['F (con el balón)', 'Stiff arm'], ['ESPACIO', 'Lanzarse hacia delante (con el balón)'], ['Q / E', 'Juke / Spin'], ['X', 'Slide del QB'],
     ['TAB / C', 'Cambiar defensor'], ['F', 'Bloquear / interceptar pase'], ['V', 'Cambiar cámara'], ['T', 'Tiempo muerto'], ['R', 'Repetición'],
   ];
   return h('div', { class: 'controls-card' }, h('div', { class: 'cc-title' }, 'CONTROLES · TECLADO'),
     ...rows.map(([k, v]) => h('div', { class: 'cc-row' }, h('kbd', {}, k), h('span', {}, v))),
-    h('div', { class: 'cc-pad' }, 'Mando: Stick = mover · A/B/X = receptores · A = snap/placaje · B = cambiar · LB/RB = juke/spin · RT = sprint · Y = bloqueo'));
+    h('div', { class: 'cc-pad' }, 'Mando: Stick = mover · A/B/X/Y = receptores · Y = stiff arm · A = snap/placaje · B = cambiar · LB/RB = juke/spin · RT = sprint · Y = bloqueo'));
 }

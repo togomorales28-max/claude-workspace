@@ -52,8 +52,11 @@ separación de cuerpos, parábolas del balón— es más estable y barata hecha 
 |---|---|---|---|
 | Mover | WASD / flechas | Stick izq. | Joystick (mitad izq.) |
 | Snap / placaje en plancha | Espacio | A | Botón |
-| Pase rápido a receptor 1/2/3 | 1 · 2 · 3 | A · B · X | Tocar icono |
-| Pase bombeado | Mantener 1-3 | Mantener | Mantener icono |
+| Pase rápido a WR izq. / WR der. / TE / RB | 1 · 2 · 3 · 4 | A · B · X · Y | Tocar icono |
+| Pase bombeado | Mantener 1-4 | Mantener | Mantener icono |
+| Stiff arm (con el balón) | F | Y | Botón |
+| Lanzarse por la yarda extra (con el balón) | Espacio | A | Botón |
+| Pestaña Pase / Carrera (play-call) | Q / E | — | Pestañas |
 | Sprint | Shift | RT | Botón |
 | Juke / Spin | Q / E | LB / RB | Botones |
 | Slide del QB | X | X | Botón |
@@ -71,10 +74,25 @@ separación de cuerpos, parábolas del balón— es más estable y barata hecha 
 | 4. Pases, recepciones, tackles | ✅ Pase rápido/bombeado con precisión por atributos y presión, intercepciones, desvíos, drops, tackles rotos, fumbles |
 | 5. Reglas, marcador y reloj | ✅ Downs, TD 6, XP 1, conversión 2, FG 3, safety 2, touchback, punts, 4º down, tiempos muertos, prórroga muerte súbita, penalizaciones (offside, false start, holding, interferencia, delay of game) |
 | 6. IA | ✅ Play-calling por situación, man/zone/blitz/spy, rush y bloqueos, lectura de receptores del QB, ángulos de persecución, adaptación a tus tendencias (All-Pro/Legend) |
-| 7. Modos de juego | 🟡 Quick Match y Práctica (5 ejercicios) completos. **Season y Franchise pendientes** |
+| 7. Modos de juego | 🟡 Quick Match (32 equipos) y Práctica (5 ejercicios) completos. **Season y Franchise pendientes** |
 | 8. Menús, sonido, efectos | ✅ |
 | 9. Optimización PC/móvil | ✅ Calidad auto/baja/media/alta, resolución dinámica, controles táctiles |
 | 10. Pruebas | 🟡 Tests unitarios + partido completo jugado por bot en navegador; falta pasada en dispositivos reales |
 
-Formato actual: **5 contra 5** (QB, C, 2 WR, RB vs DL, LB, 2 CB, S). El playbook y las
-plantillas (33 jugadores por equipo) ya están preparados para ampliar a 7v7 y 11v11.
+Formato actual: **7 contra 7**. Ataque: QB, centro, guard, 2 receptores abiertos (X, Z),
+tight end (Y) y corredor (H). Defensa: 2 DL, 2 LB, 2 CB y un safety. Cada equipo tiene
+33 jugadores en plantilla, así que el siguiente paso es el 11v11.
+
+### Equipos
+
+32 equipos en las 32 ciudades de la liga, en 2 conferencias y 8 divisiones (Este, Norte,
+Sur y Oeste). Los apodos y logotipos son **originales** (por ejemplo Dallas Wranglers,
+Green Bay Northmen o Kansas City Stampede), porque los nombres y logos oficiales son marcas
+registradas. Todos están en `src/data/teams.ts` (tabla `LEAGUE`) y se pueden renombrar ahí.
+
+### Playbook
+
+- **Pase (7):** Quick Slants, Curl Flat, TE Seam, Four Verticals, Post Corner, Mesh Wheel, PA Deep Shot.
+- **Carrera (6):** Inside Zone, Power O, Counter, HB Toss, HB Draw, QB Bootleg. En las
+  carreras controlas al corredor desde el snap: el QB entrega solo y tú buscas el hueco.
+- **Defensa (7):** Cover 1, Cover 3, Cover 2 Invert, Zero Blitz, Fire Zone, Run Stop, Prevent.

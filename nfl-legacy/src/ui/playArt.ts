@@ -6,7 +6,7 @@ const W = 100, H = 76;
 const X = (lat: number) => 50 + lat * 2.4;
 const Y = (down: number) => 54 - down * 1.55;
 
-const COLORS: Record<string, string> = { X: '#4da3ff', Z: '#ffd23f', H: '#ff5d73', QB: '#ffffff', C: '#9aa4b2' };
+const COLORS: Record<string, string> = { X: '#4da3ff', Z: '#ffd23f', Y: '#3ddc84', H: '#ff5d73', QB: '#ffffff', C: '#9aa4b2', G: '#9aa4b2' };
 
 export function offenseSVG(p: OffPlay): string {
   const parts: string[] = [];
@@ -14,7 +14,7 @@ export function offenseSVG(p: OffPlay): string {
   for (const s of OFF_SLOTS) {
     const [dx, dl] = p.formation[s];
     const x0 = X(dl), y0 = Y(dx);
-    const route = s === 'H' && p.type === 'run' && p.runPath ? p.runPath.map(([a, b]) => [a, b] as Pt) : p.routes[s]?.pts.map(([a, b]) => [dx + a, dl + b] as Pt);
+    const route = s === (p.runner ?? 'H') && p.type === 'run' && p.runPath ? p.runPath.map(([a, b]) => [a, b] as Pt) : p.routes[s]?.pts.map(([a, b]) => [dx + a, dl + b] as Pt);
     if (route && route.length) {
       const pts = [[x0, y0], ...route.map(([a, b]) => [X(b), Y(a)])];
       const d = pts.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ');
@@ -29,14 +29,14 @@ export function offenseSVG(p: OffPlay): string {
         parts.push(`<path d="M${ax} ${ay} L${ax + Math.cos(a1) * 3} ${ay + Math.sin(a1) * 3} L${ax + Math.cos(a2) * 3} ${ay + Math.sin(a2) * 3}Z" fill="${col}"/>`);
       }
     }
-    parts.push(s === 'C'
+    parts.push(s === 'C' || s === 'G'
       ? `<rect x="${x0 - 2.2}" y="${y0 - 2.2}" width="4.4" height="4.4" fill="#0b0f16" stroke="${COLORS[s]}" stroke-width="1"/>`
       : `<circle cx="${x0}" cy="${y0}" r="2.4" fill="#0b0f16" stroke="${COLORS[s]}" stroke-width="1.2"/>`);
   }
   return `<svg viewBox="0 0 ${W} ${H}" class="play-art" aria-hidden="true">${parts.join('')}</svg>`;
 }
 
-const DEF_BASE: Record<string, Pt> = { X: [0, -14], Z: [0, 13], H: [-4, 2] };
+const DEF_BASE: Record<string, Pt> = { X: [0, -14], Z: [0, 13], Y: [0, 3], H: [-5, -1.8] };
 
 export function defenseSVG(c: DefCall): string {
   const parts: string[] = [];

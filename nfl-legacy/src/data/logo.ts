@@ -1,5 +1,5 @@
 // Original procedural team logos, drawn with Canvas 2D. Used by menus (data URLs) and the 3D field (textures).
-import type { Team } from './teams';
+import { luminance, type Team } from './teams';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -53,6 +53,33 @@ function emblemPath(ctx: Ctx, e: Team['emblem'], r: number) {
     case 'crown':
       ctx.moveTo(-r * 0.56, r * 0.36); ctx.lineTo(-r * 0.62, -r * 0.38); ctx.lineTo(-r * 0.28, -r * 0.05); ctx.lineTo(0, -r * 0.5);
       ctx.lineTo(r * 0.28, -r * 0.05); ctx.lineTo(r * 0.62, -r * 0.38); ctx.lineTo(r * 0.56, r * 0.36); ctx.closePath(); break;
+    case 'flame':
+      ctx.moveTo(0, r * 0.62);
+      ctx.bezierCurveTo(-r * 0.5, r * 0.55, -r * 0.5, 0, -r * 0.18, -r * 0.3);
+      ctx.bezierCurveTo(-r * 0.2, -r * 0.05, -r * 0.05, 0, 0, r * 0.05);
+      ctx.bezierCurveTo(0, -r * 0.3, r * 0.1, -r * 0.5, r * 0.05, -r * 0.7);
+      ctx.bezierCurveTo(r * 0.45, -r * 0.35, r * 0.55, r * 0.5, 0, r * 0.62);
+      ctx.closePath(); break;
+    case 'anchor':
+      ctx.moveTo(-r * 0.06, -r * 0.42); ctx.lineTo(r * 0.06, -r * 0.42); ctx.lineTo(r * 0.06, -r * 0.3); ctx.lineTo(r * 0.3, -r * 0.3);
+      ctx.lineTo(r * 0.3, -r * 0.18); ctx.lineTo(r * 0.06, -r * 0.18); ctx.lineTo(r * 0.06, r * 0.45);
+      ctx.quadraticCurveTo(r * 0.38, r * 0.4, r * 0.48, r * 0.12); ctx.lineTo(r * 0.6, r * 0.2); ctx.lineTo(r * 0.5, r * 0.02); ctx.lineTo(r * 0.36, r * 0.12);
+      ctx.lineTo(r * 0.42, r * 0.16); ctx.quadraticCurveTo(r * 0.3, r * 0.56, 0, r * 0.6); ctx.quadraticCurveTo(-r * 0.3, r * 0.56, -r * 0.42, r * 0.16);
+      ctx.lineTo(-r * 0.36, r * 0.12); ctx.lineTo(-r * 0.5, r * 0.02); ctx.lineTo(-r * 0.6, r * 0.2); ctx.lineTo(-r * 0.48, r * 0.12);
+      ctx.quadraticCurveTo(-r * 0.38, r * 0.4, -r * 0.06, r * 0.45); ctx.lineTo(-r * 0.06, -r * 0.18); ctx.lineTo(-r * 0.3, -r * 0.18);
+      ctx.lineTo(-r * 0.3, -r * 0.3); ctx.lineTo(-r * 0.06, -r * 0.3); ctx.closePath();
+      ctx.moveTo(r * 0.12, -r * 0.55); ctx.arc(0, -r * 0.55, r * 0.12, 0, Math.PI * 2);
+      break;
+    case 'gear':
+      for (let i = 0; i < 16; i++) {
+        const a0 = (i * Math.PI) / 8, rr = i % 2 ? r * 0.44 : r * 0.58;
+        ctx.lineTo(Math.cos(a0 - 0.18) * rr, Math.sin(a0 - 0.18) * rr);
+        ctx.lineTo(Math.cos(a0 + 0.18) * rr, Math.sin(a0 + 0.18) * rr);
+      }
+      ctx.closePath();
+      ctx.moveTo(r * 0.2, 0); ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2, true);
+      break;
+    case 'letter': break;
     case 'fang':
       ctx.moveTo(-r * 0.5, -r * 0.45); ctx.lineTo(-r * 0.14, -r * 0.45); ctx.lineTo(-r * 0.3, r * 0.6); ctx.closePath();
       ctx.moveTo(r * 0.5, -r * 0.45); ctx.lineTo(r * 0.14, -r * 0.45); ctx.lineTo(r * 0.3, r * 0.6); ctx.closePath(); break;
@@ -74,10 +101,18 @@ export function drawLogo(ctx: Ctx, team: Team, cx: number, cy: number, size: num
   ctx.lineWidth = r * 0.09; ctx.strokeStyle = team.secondary; ctx.stroke();
   shapePath(ctx, team.shape, r * 0.82);
   ctx.lineWidth = r * 0.025; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.stroke();
-  emblemPath(ctx, team.emblem, r);
-  const strokeEmblem = team.emblem === 'wave';
-  if (strokeEmblem) { ctx.lineWidth = r * 0.11; ctx.lineCap = 'round'; ctx.strokeStyle = team.secondary; ctx.stroke(); }
-  else { ctx.fillStyle = team.secondary === '#141414' ? '#f1e7d8' : team.secondary; ctx.fill(); }
+  const ink = luminance(team.secondary) < 0.06 ? '#f1e7d8' : team.secondary;
+  if (team.emblem === 'letter') {
+    ctx.font = `italic 800 ${Math.round(r * 1.25)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = r * 0.07; ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.strokeText(team.name[0], 0, r * 0.06);
+    ctx.fillStyle = ink; ctx.fillText(team.name[0], 0, r * 0.06);
+  } else {
+    emblemPath(ctx, team.emblem, r);
+    if (team.emblem === 'wave') { ctx.lineWidth = r * 0.11; ctx.lineCap = 'round'; ctx.strokeStyle = ink; ctx.stroke(); }
+    else { ctx.fillStyle = ink; ctx.fill('evenodd'); }
+  }
   ctx.restore();
 }
 

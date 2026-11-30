@@ -33,8 +33,11 @@ export interface Player {
 export interface Uniform { label: string; jersey: string; pants: string; helmet: string; numbers: string; trim: string }
 export type UniformKey = 'home' | 'away' | 'alt';
 
-export type Emblem = 'wave' | 'star' | 'claw' | 'anvil' | 'bolt' | 'peak' | 'crown' | 'fang';
+export type Emblem = 'wave' | 'star' | 'claw' | 'anvil' | 'bolt' | 'peak' | 'crown' | 'fang' | 'flame' | 'anchor' | 'gear' | 'letter';
 export type LogoShape = 'shield' | 'circle' | 'hex' | 'diamond';
+export type Conference = 'AC' | 'NC';
+export type Division = 'Este' | 'Norte' | 'Sur' | 'Oeste';
+export const CONFERENCE_NAMES: Record<Conference, string> = { AC: 'Conferencia Americana', NC: 'Conferencia Nacional' };
 
 export interface Team {
   id: string;
@@ -47,6 +50,8 @@ export interface Team {
   emblem: Emblem;
   shape: LogoShape;
   rating: number;
+  conference: Conference;
+  division: Division;
   style: { passBias: number; aggression: number };
   uniforms: Record<UniformKey, Uniform>;
   roster: Player[];
@@ -124,27 +129,88 @@ export function generateRoster(teamId: string, rating: number): Player[] {
   return roster;
 }
 
-interface TeamSeed { id: string; city: string; name: string; abbr: string; primary: string; secondary: string; dark: string; emblem: Emblem; shape: LogoShape; rating: number; passBias: number; aggression: number }
+interface TeamSeed { id: string; city: string; name: string; abbr: string; primary: string; secondary: string; dark: string; emblem: Emblem; shape: LogoShape; rating: number; passBias: number; aggression: number; conference: Conference; division: Division }
 
-const SEEDS: TeamSeed[] = [
-  { id: 'krakens', city: 'Harbor City', name: 'Krakens', abbr: 'HCK', primary: '#0e2a52', secondary: '#16c6a8', dark: '#071629', emblem: 'wave', shape: 'shield', rating: 86, passBias: 0.62, aggression: 0.5 },
-  { id: 'outlaws', city: 'Red Mesa', name: 'Outlaws', abbr: 'RMO', primary: '#a8142c', secondary: '#e9c27d', dark: '#4a0812', emblem: 'star', shape: 'circle', rating: 83, passBias: 0.5, aggression: 0.7 },
-  { id: 'wolves', city: 'Northgate', name: 'Wolves', abbr: 'NGW', primary: '#30394a', secondary: '#8fd3ff', dark: '#151a24', emblem: 'claw', shape: 'hex', rating: 81, passBias: 0.45, aggression: 0.6 },
-  { id: 'forge', city: 'Steel Valley', name: 'Forge', abbr: 'SVF', primary: '#17181b', secondary: '#ff6a13', dark: '#050506', emblem: 'anvil', shape: 'shield', rating: 84, passBias: 0.4, aggression: 0.8 },
-  { id: 'storm', city: 'Bayou', name: 'Storm', abbr: 'BYS', primary: '#41207a', secondary: '#f2c14e', dark: '#1d0c3a', emblem: 'bolt', shape: 'diamond', rating: 80, passBias: 0.66, aggression: 0.55 },
-  { id: 'peaks', city: 'Summit Ridge', name: 'Peaks', abbr: 'SRP', primary: '#0f4d2e', secondary: '#f4f6f5', dark: '#06291a', emblem: 'peak', shape: 'hex', rating: 78, passBias: 0.48, aggression: 0.45 },
-  { id: 'sentinels', city: 'Capital', name: 'Sentinels', abbr: 'CAP', primary: '#1d4ed8', secondary: '#c3cad6', dark: '#0b2161', emblem: 'crown', shape: 'circle', rating: 88, passBias: 0.58, aggression: 0.5 },
-  { id: 'vipers', city: 'Desert', name: 'Vipers', abbr: 'DSV', primary: '#b5562b', secondary: '#141414', dark: '#5a2510', emblem: 'fang', shape: 'diamond', rating: 76, passBias: 0.55, aggression: 0.75 },
-];
+// The 32 markets of the professional league, with ORIGINAL nicknames and logos (not the trademarked ones).
+type Row = [string, string, string, string, string, string, string, Emblem, LogoShape, number, number, number];
+const LEAGUE: Record<Conference, Record<Division, Row[]>> = {
+  AC: {
+    Este: [
+      ['buf', 'Buffalo', 'Blizzard', 'BUF', '#00338d', '#c8102e', '#001a45', 'bolt', 'shield', 85, 0.62, 0.6],
+      ['mia', 'Miami', 'Barracudas', 'MIA', '#008e97', '#fc4c02', '#004c52', 'fang', 'circle', 83, 0.62, 0.55],
+      ['ne', 'New England', 'Ironsides', 'NEI', '#002244', '#b0b7bc', '#000f22', 'anchor', 'shield', 80, 0.52, 0.5],
+      ['nyk', 'New York', 'Knights', 'NYK', '#125740', '#e9edf0', '#0a2e22', 'crown', 'shield', 79, 0.5, 0.55],
+    ],
+    Norte: [
+      ['bal', 'Baltimore', 'Nightwings', 'BAL', '#241773', '#9e7c0c', '#120b3a', 'claw', 'hex', 87, 0.48, 0.75],
+      ['cin', 'Cincinnati', 'Riverkings', 'CIN', '#fb4f14', '#101820', '#7a2408', 'crown', 'diamond', 84, 0.66, 0.55],
+      ['cle', 'Cleveland', 'Wolves', 'CLE', '#311d00', '#ff3c00', '#1a1000', 'claw', 'hex', 80, 0.45, 0.7],
+      ['pit', 'Pittsburgh', 'Forge', 'PIT', '#17181b', '#ffb612', '#050506', 'anvil', 'shield', 85, 0.45, 0.8],
+    ],
+    Sur: [
+      ['hou', 'Houston', 'Gushers', 'HOU', '#03202f', '#a71930', '#011018', 'flame', 'circle', 82, 0.56, 0.6],
+      ['ind', 'Indianapolis', 'Thunderbolts', 'IND', '#002c5f', '#a2aaad', '#00162f', 'bolt', 'circle', 80, 0.5, 0.5],
+      ['jax', 'Jacksonville', 'Stingrays', 'JAX', '#006778', '#d7a22a', '#00333c', 'wave', 'diamond', 77, 0.58, 0.55],
+      ['ten', 'Tennessee', 'Pioneers', 'TEN', '#0c2340', '#4b92db', '#06122a', 'star', 'shield', 78, 0.42, 0.6],
+    ],
+    Oeste: [
+      ['den', 'Denver', 'Peaks', 'DEN', '#fb4f14', '#002244', '#7a2408', 'peak', 'hex', 82, 0.5, 0.6],
+      ['kc', 'Kansas City', 'Stampede', 'KCS', '#e31837', '#ffb81c', '#6d0b1a', 'star', 'circle', 90, 0.62, 0.6],
+      ['lv', 'Las Vegas', 'Outlaws', 'LVO', '#1b1c1e', '#a5acaf', '#050505', 'fang', 'shield', 78, 0.55, 0.75],
+      ['las', 'Los Angeles', 'Surge', 'LAS', '#0080c6', '#ffc20e', '#00406a', 'bolt', 'diamond', 83, 0.66, 0.5],
+    ],
+  },
+  NC: {
+    Este: [
+      ['dal', 'Dallas', 'Wranglers', 'DAL', '#041e42', '#869397', '#020f21', 'star', 'circle', 85, 0.55, 0.6],
+      ['nye', 'New York', 'Empire', 'NYE', '#0b2265', '#a71930', '#061132', 'letter', 'shield', 79, 0.5, 0.55],
+      ['phi', 'Philadelphia', 'Founders', 'PHI', '#004c54', '#a5acaf', '#00262a', 'letter', 'hex', 88, 0.52, 0.7],
+      ['was', 'Washington', 'Sentinels', 'WAS', '#5a1414', '#ffb612', '#2d0a0a', 'crown', 'circle', 81, 0.55, 0.55],
+    ],
+    Norte: [
+      ['chi', 'Chicago', 'Monsters', 'CHI', '#0b162a', '#c83803', '#050b15', 'letter', 'circle', 79, 0.45, 0.7],
+      ['det', 'Detroit', 'Gears', 'DET', '#0076b6', '#b0b7bc', '#003b5b', 'gear', 'circle', 87, 0.6, 0.75],
+      ['gb', 'Green Bay', 'Northmen', 'GBN', '#203731', '#ffb612', '#101b18', 'letter', 'diamond', 86, 0.6, 0.55],
+      ['min', 'Minnesota', 'Lumberjacks', 'MIN', '#4f2683', '#ffc62f', '#271341', 'peak', 'shield', 84, 0.62, 0.6],
+    ],
+    Sur: [
+      ['atl', 'Atlanta', 'Firebirds', 'ATL', '#a71930', '#101010', '#530c18', 'flame', 'shield', 79, 0.58, 0.55],
+      ['car', 'Carolina', 'Copperheads', 'CAR', '#0085ca', '#101820', '#004265', 'fang', 'hex', 76, 0.5, 0.6],
+      ['no', 'New Orleans', 'Krewe', 'NOK', '#d3bc8d', '#101820', '#6a5e46', 'crown', 'diamond', 81, 0.6, 0.55],
+      ['tb', 'Tampa Bay', 'Corsairs', 'TBC', '#d50a0a', '#34302b', '#6a0505', 'anchor', 'shield', 82, 0.62, 0.6],
+    ],
+    Oeste: [
+      ['ari', 'Arizona', 'Vipers', 'ARI', '#97233f', '#ffb612', '#4b111f', 'fang', 'diamond', 77, 0.55, 0.75],
+      ['lak', 'Los Angeles', 'Comets', 'LAK', '#003594', '#ffd100', '#001a4a', 'star', 'circle', 84, 0.6, 0.55],
+      ['sf', 'San Francisco', 'Fog', 'SFF', '#aa0000', '#b3995d', '#550000', 'wave', 'circle', 89, 0.55, 0.6],
+      ['sea', 'Seattle', 'Tide', 'SEA', '#002244', '#69be28', '#00112a', 'wave', 'hex', 83, 0.55, 0.6],
+    ],
+  },
+};
+
+const SEEDS: TeamSeed[] = (Object.keys(LEAGUE) as Conference[]).flatMap((conference) =>
+  (Object.keys(LEAGUE[conference]) as Division[]).flatMap((division) =>
+    LEAGUE[conference][division].map(([id, city, name, abbr, primary, secondary, dark, emblem, shape, rating, passBias, aggression]) =>
+      ({ id, city, name, abbr, primary, secondary, dark, emblem, shape, rating, passBias, aggression, conference, division }))));
+
+/** Relative luminance 0..1 of a #rrggbb color. */
+export function luminance(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+const onColor = (bg: string, a: string, b = '#ffffff') => (Math.abs(luminance(bg) - luminance(a)) > 0.25 ? a : luminance(bg) > 0.45 ? '#101317' : b);
 
 function buildTeam(s: TeamSeed): Team {
+  const lightSecondary = luminance(s.secondary) < 0.06 ? '#e9e4dc' : s.secondary;
   return {
     id: s.id, city: s.city, name: s.name, abbr: s.abbr, primary: s.primary, secondary: s.secondary, dark: s.dark,
-    emblem: s.emblem, shape: s.shape, rating: s.rating, style: { passBias: s.passBias, aggression: s.aggression },
+    emblem: s.emblem, shape: s.shape, rating: s.rating, conference: s.conference, division: s.division,
+    style: { passBias: s.passBias, aggression: s.aggression },
     uniforms: {
-      home: { label: 'Local', jersey: s.primary, pants: s.secondary === '#141414' ? '#e9e4dc' : s.secondary, helmet: s.primary, numbers: '#ffffff', trim: s.secondary },
-      away: { label: 'Visitante', jersey: '#f3f4f6', pants: s.primary, helmet: s.primary, numbers: s.primary, trim: s.secondary },
-      alt: { label: 'Alterno', jersey: s.dark, pants: s.dark, helmet: s.dark, numbers: s.secondary, trim: s.secondary },
+      home: { label: 'Local', jersey: s.primary, pants: lightSecondary, helmet: s.primary, numbers: onColor(s.primary, '#ffffff'), trim: s.secondary },
+      away: { label: 'Visitante', jersey: '#f3f4f6', pants: s.primary, helmet: s.primary, numbers: onColor('#f3f4f6', s.primary, s.dark), trim: s.secondary },
+      alt: { label: 'Alterno', jersey: s.dark, pants: s.dark, helmet: s.dark, numbers: onColor(s.dark, lightSecondary), trim: lightSecondary },
     },
     roster: generateRoster(s.id, s.rating),
   };
@@ -152,6 +218,8 @@ function buildTeam(s: TeamSeed): Team {
 
 export const TEAMS: Team[] = SEEDS.map(buildTeam);
 export const teamById = (id: string) => TEAMS.find((t) => t.id === id) ?? TEAMS[0];
+export const DEFAULT_HOME = 'dal';
+export const DEFAULT_AWAY = 'phi';
 export const fullName = (t: Team) => `${t.city} ${t.name}`;
 
 export function depth(team: Team, pos: Position): Player[] {
@@ -165,13 +233,12 @@ export function teamRatings(team: Team) {
   return { off, def, ovr: Math.round((off + def) / 2) };
 }
 
-/** Starters for the 5-on-5 format. Offense: QB, C, X, Z, H. Defense: DL, LB, CB1, CB2, S. */
-export function starters5(team: Team) {
-  const wr = depth(team, 'WR');
-  const cb = depth(team, 'CB');
+/** Starters for the 7-on-7 format. Offense: QB, C, G, X, Z, Y(TE), H(RB). Defense: DL1, DL2, LB1, LB2, CB1, CB2, S. */
+export function starters(team: Team) {
+  const wr = depth(team, 'WR'), cb = depth(team, 'CB'), ol = depth(team, 'OL'), dl = depth(team, 'DL'), lb = depth(team, 'LB');
   return {
-    off: [depth(team, 'QB')[0], depth(team, 'OL')[0], wr[0], wr[1], depth(team, 'RB')[0]],
-    def: [depth(team, 'DL')[0], depth(team, 'LB')[0], cb[0], cb[1], depth(team, 'FS')[0]],
+    off: [depth(team, 'QB')[0], ol[0], ol[1], wr[0], wr[1], depth(team, 'TE')[0], depth(team, 'RB')[0]],
+    def: [dl[0], dl[1], lb[0], lb[1], cb[0], cb[1], depth(team, 'FS')[0]],
     k: depth(team, 'K')[0],
   };
 }

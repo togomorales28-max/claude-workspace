@@ -1,23 +1,23 @@
 // Unified input: keyboard, gamepad and on-screen touch controls mapped to game actions.
 
 export type Action =
-  | 'primary' | 'r1' | 'r2' | 'r3' | 'juke' | 'spin' | 'slide' | 'swat' | 'switch' | 'sprint'
+  | 'primary' | 'r1' | 'r2' | 'r3' | 'r4' | 'stiff' | 'juke' | 'spin' | 'slide' | 'swat' | 'switch' | 'sprint'
   | 'camera' | 'pause' | 'timeout' | 'replay';
 
-export const THROW_ACTIONS: Action[] = ['r1', 'r2', 'r3'];
+export const THROW_ACTIONS: Action[] = ['r1', 'r2', 'r3', 'r4'];
 
 const KEYMAP: Record<string, Action[]> = {
   Space: ['primary'],
-  Digit1: ['r1'], Digit2: ['r2'], Digit3: ['r3'], KeyJ: ['r1'], KeyK: ['r2'], KeyL: ['r3'],
-  Numpad1: ['r1'], Numpad2: ['r2'], Numpad3: ['r3'],
-  KeyQ: ['juke'], KeyE: ['spin'], KeyX: ['slide'], KeyF: ['swat'], Tab: ['switch'], KeyC: ['switch'],
+  Digit1: ['r1'], Digit2: ['r2'], Digit3: ['r3'], Digit4: ['r4'], KeyJ: ['r1'], KeyK: ['r2'], KeyL: ['r3'], Semicolon: ['r4'],
+  Numpad1: ['r1'], Numpad2: ['r2'], Numpad3: ['r3'], Numpad4: ['r4'],
+  KeyQ: ['juke'], KeyE: ['spin'], KeyX: ['slide'], KeyF: ['swat', 'stiff'], Tab: ['switch'], KeyC: ['switch'],
   ShiftLeft: ['sprint'], ShiftRight: ['sprint'], KeyV: ['camera'], Escape: ['pause'], KeyP: ['pause'],
   KeyT: ['timeout'], KeyR: ['replay'],
 };
 
 // Standard gamepad layout
 const PADMAP: Record<number, Action[]> = {
-  0: ['primary', 'r1'], 1: ['r2', 'switch'], 2: ['r3', 'slide'], 3: ['swat'], 4: ['juke'], 5: ['spin'], 6: ['sprint'], 7: ['sprint'],
+  0: ['primary', 'r1'], 1: ['r2', 'switch'], 2: ['r3', 'slide'], 3: ['swat', 'r4', 'stiff'], 4: ['juke'], 5: ['spin'], 6: ['sprint'], 7: ['sprint'],
   8: ['camera'], 9: ['pause'],
 };
 
