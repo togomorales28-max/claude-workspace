@@ -151,7 +151,7 @@ export class PlayerModel {
         else { lean = 0.5; bodyY = 0.88; lL = -0.5; lR = 0.2; kL = 0.9; kR = 0.5; aL = -0.3; aR = 0.3; eL = -0.6; eR = -0.6; }
         break;
       }
-      case 'run': case 'catch': case 'juke': case 'spin': case 'idle': case 'stiff': {
+      case 'run': case 'catch': case 'juke': case 'spin': case 'idle': case 'stiff': case 'truck': case 'hurdle': {
         const amp = Math.min(1, sp / 7.5);
         this.phase += dt * (3.2 + sp * 1.15);
         const s = Math.sin(this.phase), c = Math.cos(this.phase);
@@ -165,6 +165,8 @@ export class PlayerModel {
         if (v.anim === 'juke') roll = Math.sin(Math.min(1, t / 0.3) * Math.PI) * 0.45;
         if (v.anim === 'spin') spin = Math.min(1, t / 0.45) * Math.PI * 2;
         if (v.anim === 'stiff') { aL = -1.55; eL = 0; aLz = 0.05; lean += 0.12; }
+        if (v.anim === 'truck') { lean = 0.75; aL = -0.6; eL = -1.6; bodyY -= 0.08; }
+        if (v.anim === 'hurdle') { const j = Math.sin(Math.min(1, t / 0.55) * Math.PI); bodyY += j * 0.75; lL = -1.3 * j; lR = 0.6 * j; kL = 0.4; kR = 1.6 * j; lean = 0.35; }
         break;
       }
       case 'block': {

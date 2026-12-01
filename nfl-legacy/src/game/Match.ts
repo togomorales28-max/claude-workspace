@@ -6,7 +6,7 @@ import type { Input } from '../core/Input';
 import { save, persist } from '../core/Storage';
 import type { Team, UniformKey } from '../data/teams';
 import { fullName, playerName, starters } from '../data/teams';
-import { DEF_CALLS, OFF_PLAYS, RECEIVER_LABELS, RECEIVER_SLOTS, type DefCall, type OffPlay } from '../data/plays';
+import { DEF_CALLS, FORMATIONS, OFF_PLAYS, RECEIVER_LABELS, RECEIVER_SLOTS, formationOf, suggestPlays, type DefCall, type OffPlay } from '../data/plays';
 import { logoURL } from '../data/logo';
 import { cpuDefenseCall, cpuFourthDown, cpuOffensePlay, type Situation } from '../sim/AI';
 import { EMPTY_INPUT, PlayEngine, type ControlInput, type PlayReport } from '../sim/PlayEngine';
@@ -15,7 +15,7 @@ import { KickFlight, idealPower } from '../sim/Kick';
 import type { PlayerView, WorldView } from '../sim/types';
 import type { GameRenderer } from '../render/GameRenderer';
 import type { CamTarget } from '../render/CameraRig';
-import { Hud, type ReceiverIcon, type TouchButton } from '../ui/Hud';
+import { Hud, PAD_SHAPES, padGlyph, type ReceiverIcon, type TouchButton } from '../ui/Hud';
 import { h, fmtClock, navList } from '../ui/dom';
 import { defenseSVG, offenseSVG } from '../ui/playArt';
 import { GameStats, type PlayerLine, type TeamLine } from './Stats';
@@ -252,6 +252,8 @@ export class Match {
 
   private toPlaycall() {
     if (this.destroyed) return;
+    this.ctx.renderer.setPlayArt(null);
+    this.presnapMenu = false;
     this.engine = null;
     this.kickSt = null;
     if (!this.practice) {
@@ -272,47 +274,54 @@ export class Match {
     this.showPlaycall(userOff);
   }
 
-  private pcTab: 'pass' | 'run' = 'run';
+  private pcTab = 'sug';
   private snapAt = Infinity;
   private queuedThrow: { idx: number; lob: boolean } | null = null;
 
   private showPlaycall(offense: boolean) {
     const sitText = this.conversion !== null ? 'CONVERSIÓN DE 2 PUNTOS' : `${this.rules.downText()} · ${this.spotLabel()}${this.practice ? '' : ` · Q${Math.min(this.rules.quarter, 5) === 5 ? 'OT' : this.rules.quarter} ${fmtClock(this.rules.clock)}`}`;
-    // offensive plays are split in PASE / CARRERA tabs; cards keep their global index
+    // Madden-style: pick a formation (or the suggested plays), then the play
+    const suggested = this.conversion !== null ? suggestPlays(3, 2, 98) : suggestPlays(this.rules.down, this.rules.toGo, this.rules.ballOn);
+    const filters: { id: string; label: string }[] = [{ id: 'sug', label: '★ SUGERIDAS' }, ...FORMATIONS.map((f) => ({ id: f.id, label: f.name.toUpperCase() }))];
+    if (!filters.some((f) => f.id === this.pcTab)) this.pcTab = 'sug';
     const entries: { p: OffPlay | DefCall; i: number }[] = offense
-      ? OFF_PLAYS.map((p, i) => ({ p, i })).filter((x) => (x.p as OffPlay).type === this.pcTab)
+      ? OFF_PLAYS.map((p, i) => ({ p, i })).filter((x) => (this.pcTab === 'sug' ? suggested.includes(x.p.id) : formationOf(x.p as OffPlay) === this.pcTab))
       : DEF_CALLS.map((p, i) => ({ p, i }));
+    if (offense && this.pcTab === 'sug') entries.sort((a, b) => suggested.indexOf(a.p.id) - suggested.indexOf(b.p.id));
     const grid = h('div', { class: 'pc-grid' });
     entries.forEach(({ p, i }, n) => {
-      const card = h('button', { class: 'pc-card', 'data-nav': true, html: `
-        <div class="pc-top"><span class="pc-tag">${p.tag}</span><span class="pc-key">${n + 1}</span></div>
+      const card = h('button', { class: `pc-card ${offense && this.pcTab === 'sug' && n === 0 ? 'top-pick' : ''}`, 'data-nav': true, html: `
+        <div class="pc-top"><span class="pc-tag">${offense && this.pcTab === 'sug' ? `${(p as OffPlay).type === 'run' ? 'CARRERA' : 'PASE'} · ${FORMATIONS.find((f) => f.id === formationOf(p as OffPlay))!.name}` : p.tag}</span><span class="pc-key">${n + 1}</span></div>
         ${offense ? offenseSVG(p as OffPlay) : defenseSVG(p as DefCall)}
         <div class="pc-name">${p.name}</div><div class="pc-desc">${p.desc}</div>` });
       card.addEventListener('click', () => this.pickPlay(offense, i));
       card.addEventListener('mouseenter', () => card.focus({ preventScroll: true }));
       grid.append(card);
     });
-    const setTab = (t: 'pass' | 'run') => { if (t === this.pcTab) return; this.pcTab = t; audio.ui('move'); this.showPlaycall(offense); };
-    const tabs = offense ? h('div', { class: 'pc-tabs' }, ...(['run', 'pass'] as const).map((t) => {
-      const n = OFF_PLAYS.filter((p) => p.type === t).length;
-      const b = h('button', { class: `pc-tab ${this.pcTab === t ? 'on' : ''}` }, this.hud.touch ? '' : h('kbd', {}, t === 'pass' ? 'E' : 'Q'), `${t === 'pass' ? 'PASE' : 'CARRERA'} (${n})`);
-      b.addEventListener('click', () => setTab(t));
+    const setTab = (t: string) => { if (t === this.pcTab) return; this.pcTab = t; audio.ui('move'); this.showPlaycall(offense); };
+    const tabs = offense ? h('div', { class: 'pc-tabs' }, this.hud.touch ? '' : h('kbd', {}, 'Q'), ...filters.map((f) => {
+      const b = h('button', { class: `pc-tab ${this.pcTab === f.id ? 'on' : ''}` }, f.label);
+      b.addEventListener('click', () => setTab(f.id));
       return b;
-    })) : '';
+    }), this.hud.touch ? '' : h('kbd', {}, 'E')) : '';
     const toBtn = h('button', { class: 'ghost-btn', 'data-nav': true }, `Tiempo muerto (${this.rules.timeouts[this.user]})`);
     toBtn.addEventListener('click', () => this.userTimeout());
     const panel = h('div', { class: 'playcall' },
       h('div', { class: 'pc-head' },
-        h('div', {}, h('div', { class: 'pc-kicker' }, offense ? 'ATAQUE · ELIGE TU JUGADA' : 'DEFENSA · ELIGE TU COBERTURA'), h('div', { class: 'pc-sit' }, sitText)),
-        tabs,
+        h('div', {}, h('div', { class: 'pc-kicker' }, offense ? 'ATAQUE · FORMACIÓN Y JUGADA' : 'DEFENSA · ELIGE TU COBERTURA'), h('div', { class: 'pc-sit' }, sitText)),
         h('div', { class: 'pc-actions' }, !this.practice ? toBtn : '', this.lastCallLine ? h('span', { class: 'pc-last' }, this.lastCallLine) : '')),
-      grid);
+      tabs, grid);
     this.hud.overlay(panel, 'bottom');
     this.navCleanup?.();
     this.navCleanup = navList(grid, { cols: window.innerWidth > 900 ? 4 : 2 });
     const keyPick = (e: KeyboardEvent) => {
       if (this.state !== 'playcall' || !panel.isConnected) { window.removeEventListener('keydown', keyPick); return; }
-      if (offense && (e.code === 'KeyQ' || e.code === 'KeyE')) { window.removeEventListener('keydown', keyPick); setTab(e.code === 'KeyQ' ? 'run' : 'pass'); return; }
+      if (offense && (e.code === 'KeyQ' || e.code === 'KeyE')) {
+        window.removeEventListener('keydown', keyPick);
+        const i = filters.findIndex((f) => f.id === this.pcTab);
+        setTab(filters[(i + (e.code === 'KeyE' ? 1 : filters.length - 1)) % filters.length].id);
+        return;
+      }
       const n = Number(e.key);
       if (n >= 1 && n <= entries.length) { e.preventDefault(); window.removeEventListener('keydown', keyPick); this.pickPlay(offense, entries[n - 1].i); }
     };
@@ -320,7 +329,7 @@ export class Match {
     (grid.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
     this.hud.setTouchButtons([]);
     this.hud.hints(offense
-      ? [[`1-${entries.length}`, 'Elegir jugada'], ['Q / E', 'Carrera / Pase'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto']]
+      ? [[`1-${entries.length}`, 'Elegir jugada'], ['Q / E', 'Cambiar formación'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto']]
       : [[`1-${entries.length}`, 'Elegir cobertura'], ['↑↓←→', 'Navegar'], ['T', 'Tiempo muerto'], ['ESC', 'Pausa']]);
   }
 
@@ -368,17 +377,99 @@ export class Match {
     r.stadium.setMarkers(this.engine.losX, this.conversion !== null || this.rules.goalToGo ? null : fdX);
     audio.setHype(0.55);
     if (this.drill === 'tutorial') this.renderTutorial();
+    this.updatePlayArt();
   }
 
   private updatePresnap() {
     const e = this.engine!;
     const inp = this.ctx.input;
     e.step(EMPTY_INPUT);
+    if (this.presnapMenu) return; // audible / hot route / adjustment menu open
     if (inp.pressed.has('switch') && e.defUser) { e.switchDefender(); this.tutorialTick('switch'); }
     const userOff = e.offTeam === this.user && this.drill !== 'receiving';
     if (userOff) {
+      if (inp.pressed.has('audible')) { this.audibleMenu(); return; }
+      if (inp.pressed.has('hotroute') && e.play.type === 'pass') { this.hotRouteMenu(); return; }
       if (inp.pressed.has('primary') && this.stateT > 0.25) this.doSnap();
-    } else if (this.stateT >= this.cpuSnapAt || (inp.pressed.has('primary') && this.stateT > 0.5)) this.doSnap();
+    } else {
+      if (inp.pressed.has('audible') || inp.pressed.has('hotroute')) { this.defenseAdjustMenu(); return; }
+      if (this.stateT >= this.cpuSnapAt || (inp.pressed.has('primary') && this.stateT > 0.5)) this.doSnap();
+    }
+  }
+
+  // ---------------------------------------------------------------- pre-snap menus (audibles, hot routes, adjustments)
+  private presnapMenu = false;
+
+  private quickMenu(title: string, sub: string, options: { label: string; desc: string; icon?: string; fn: () => void }[], back?: () => void) {
+    this.presnapMenu = true;
+    const wrap = h('div', { class: 'choice quick' }, h('div', { class: 'ch-title' }, title), h('div', { class: 'ch-sub' }, sub));
+    const row = h('div', { class: 'ch-row' });
+    const close = () => { this.presnapMenu = false; this.hud.overlay(null); this.navCleanup?.(); this.navCleanup = null; this.ctx.input.clear(); this.cpuSnapAt = Math.max(this.cpuSnapAt, this.stateT + 1.2); };
+    options.forEach((o, i) => {
+      const b = h('button', { class: 'ch-btn', 'data-nav': true, html: `<span class="ch-k">${i + 1}</span>${o.icon ?? ''}<strong>${o.label}</strong><small>${o.desc}</small>` });
+      b.addEventListener('click', () => { audio.ui('select'); close(); o.fn(); });
+      row.append(b);
+    });
+    const cancel = h('button', { class: 'ghost-btn', 'data-nav': true }, back ? '‹ Volver' : 'Cancelar');
+    cancel.addEventListener('click', () => { audio.ui('back'); close(); back?.(); });
+    wrap.append(row, h('div', { class: 'sm-actions' }, cancel));
+    this.hud.overlay(wrap, 'center');
+    this.navCleanup?.();
+    this.navCleanup = navList(wrap, { cols: Math.min(options.length, 4), onBack: () => { close(); back?.(); } });
+    const keyPick = (ev: KeyboardEvent) => {
+      if (!this.presnapMenu || !wrap.isConnected) { window.removeEventListener('keydown', keyPick); return; }
+      const n = Number(ev.key);
+      if (n >= 1 && n <= options.length) { ev.preventDefault(); window.removeEventListener('keydown', keyPick); (row.children[n - 1] as HTMLElement).click(); }
+    };
+    window.addEventListener('keydown', keyPick);
+    (row.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
+    this.hud.setTouchButtons([]);
+  }
+
+  private audibleMenu() {
+    const e = this.engine!;
+    const f = formationOf(e.play);
+    const same = OFF_PLAYS.filter((p) => formationOf(p) === f && p.id !== e.play.id);
+    this.quickMenu('AUDIBLE', `Cambia la jugada sin salir de ${FORMATIONS.find((x) => x.id === f)!.name}`, same.map((p) => ({
+      label: p.name, desc: `${p.type === 'run' ? 'Carrera' : 'Pase'} · ${p.tag}`,
+      fn: () => { this.offPlay = p; this.userCalls++; if (p.type === 'pass') this.userPass++; const t = this.stateT; this.beginPresnap(); this.stateT = t; this.hud.toast(`AUDIBLE: ${p.name}`); },
+    })));
+  }
+
+  private hotRouteMenu() {
+    const e = this.engine!;
+    const targets = RECEIVER_SLOTS.map((slot, i) => ({ slot, i, p: e.receivers.find((r) => r.slot === slot) })).filter((x) => x.p);
+    this.quickMenu('HOT ROUTE', 'Elige el receptor', targets.map(({ slot, i }) => ({
+      label: slot === 'W' && formationOf(e.play) === 'iform' ? 'FB' : RECEIVER_LABELS[slot], desc: ['Abierto izq.', 'Abierto der.', 'Slot', 'Tight end', 'Corredor'][i], icon: `<span class="ch-pad" style="--ic:${PAD_SHAPES[PAD_ORDER[i]].color}">${PAD_ORDER[i] === 'r1' ? 'R1' : padGlyph(PAD_ORDER[i])}</span>`,
+      fn: () => {
+        const routes: [Parameters<PlayEngine['setHotRoute']>[1], string, string][] = [['go', 'GO', 'Vertical profundo'], ['slant', 'SLANT', 'Corte rápido hacia dentro'], ['out', 'OUT', 'Hacia la banda a 8 yd'], ['in', 'IN / DIG', 'Hacia el centro a 10 yd'], ['curl', 'CURL', 'Para y vuelve a 9 yd'], ['flat', 'FLAT', 'Salida rápida al lateral'], ['block', 'BLOQUEAR', 'Se queda a proteger']];
+        this.quickMenu(`HOT ROUTE · ${RECEIVER_LABELS[slot]}`, 'Nueva ruta', routes.map(([k, label, desc]) => ({ label, desc, fn: () => { e.setHotRoute(slot, k); this.updatePlayArt(); this.hud.toast(`HOT ROUTE: ${label}`); } })), () => this.hotRouteMenu());
+      },
+    })));
+  }
+
+  private defenseAdjustMenu() {
+    const e = this.engine!;
+    this.quickMenu('AJUSTES DEFENSIVOS', 'Antes del snap', [
+      { label: 'CAMBIAR COBERTURA', desc: 'Audible defensivo', fn: () => this.quickMenu('AUDIBLE DEFENSIVO', 'Nueva cobertura', DEF_CALLS.filter((c) => c.id !== e.call.id).map((c) => ({ label: c.name, desc: c.tag, fn: () => { this.defCall = c; const t = this.stateT; this.beginPresnap(); this.stateT = t; this.hud.toast(`AUDIBLE: ${c.name}`); } })), () => this.defenseAdjustMenu()) },
+      { label: 'BLITZ DEL MIKE', desc: 'El LB central va a por el QB', fn: () => { e.adjustDefense('blitz'); this.hud.toast('BLITZ DEL MIKE'); } },
+      { label: 'PRESS', desc: 'Cornerbacks pegados a los receptores', fn: () => { e.adjustDefense('press'); this.hud.toast('PRESS'); } },
+    ]);
+  }
+
+  /** Draws the user's routes on the grass before the snap. */
+  private updatePlayArt() {
+    const e = this.engine;
+    const r = this.ctx.renderer;
+    if (!e || this.state !== 'presnap' || e.offTeam !== this.user) { r.setPlayArt(null); return; }
+    const lines: { pts: { x: number; z: number }[]; color: string; block?: boolean }[] = [];
+    RECEIVER_SLOTS.forEach((slot, i) => {
+      const p = e.receivers.find((x) => x.slot === slot);
+      if (!p || !p.route.length) return;
+      lines.push({ pts: [p.home, ...p.route], color: p === e.runner ? '#ffd23f' : PAD_SHAPES[PAD_ORDER[i]].color, block: p.routeBlock });
+    });
+    if (e.runner === e.qb) lines.push({ pts: [e.qb.home, ...e.qb.route], color: '#ffd23f' });
+    r.setPlayArt(lines);
   }
 
   private doSnap() {
@@ -393,6 +484,7 @@ export class Match {
       if (e.offTeam === this.cpu && this.rng.next() < 0.01) { this.flag('FALSE START', 'Ataque rival · -5 yardas', -5); return; }
     }
     e.snap();
+    this.ctx.renderer.setPlayArt(null);
     this.snapAt = performance.now() / 1000;
     this.queuedThrow = null;
     this.tutorialTick('snap');
@@ -469,6 +561,8 @@ export class Match {
       throwIdx, lob,
       juke: inp.pressed.has('juke'), spin: inp.pressed.has('spin'),
       slide: inp.pressed.has('slide'), stiff: inp.pressed.has('stiff'),
+      truck: inp.pressed.has('truck'), hurdle: inp.pressed.has('hurdle'), protect: inp.isDown('protect'),
+      hitstick: inp.pressed.has('hitstick'), strip: inp.pressed.has('strip'),
       dive: inp.pressed.has('primary'), swat: inp.pressed.has('swat'), switchP: inp.pressed.has('switch'),
     };
   }
@@ -501,6 +595,10 @@ export class Match {
         case 'throw': audio.throwWhoosh(); break;
         case 'catch': audio.pop(); audio.roar(0.3); if (p && p.team === this.user) this.tutorialTick('catch'); break;
         case 'stiff': if (p?.human) this.hud.toast('STIFF ARM'); break;
+        case 'truck': if (p?.human) this.hud.toast('TRUCK'); break;
+        case 'hurdle': if (p?.human) this.hud.toast('HURDLE'); break;
+        case 'hitstick': audio.hit(1.5); r.rig.bump(0.6); audio.roar(0.7); this.hud.toast('¡HIT STICK!'); break;
+        case 'strip': this.hud.toast('¡BALÓN ARRANCADO!'); break;
         case 'dive': audio.hit(0.4); break;
         case 'drop': this.hud.toast('¡Se le cayó!'); break;
         case 'deflect': audio.pop(); this.hud.toast('¡PASE DESVIADO!'); audio.roar(0.4); break;
@@ -1118,7 +1216,7 @@ export class Match {
         const open = this.state === 'live' ? e.openness(est.point, est.t) : 3;
         const target = p.active && !p.routeBlock && p.route.length > 0;
         icons.push({ shape: PAD_ORDER[i], key: pad || this.hud.touch ? '' : String(i + 1), x: s.x, y: s.y, visible: s.visible && target, action: THROW_ORDER[i], open });
-        padItems!.push({ action: THROW_ORDER[i], shape: PAD_ORDER[i], label: RECEIVER_LABELS[slot], open, enabled: target && this.state === 'live' });
+        padItems!.push({ action: THROW_ORDER[i], shape: PAD_ORDER[i], label: slot === 'W' && formationOf(e.play) === 'iform' ? 'FB' : RECEIVER_LABELS[slot], open, enabled: target && this.state === 'live' });
       });
       this.hud.passPad(padItems);
     } else this.hud.passPad(null);
@@ -1130,22 +1228,22 @@ export class Match {
     let hints: [string, string][] = [];
     if (this.state === 'presnap' && e) {
       const userOff = e.offTeam === this.user && this.drill !== 'receiving';
-      if (userOff) { buttons = [{ action: 'primary', label: 'SNAP', tone: 'blue', size: 'lg' }, { action: 'timeout', label: 'T.M.', tone: 'dark', size: 'sm' }, { action: 'camera', label: 'CÁM', tone: 'dark', size: 'sm' }]; hints = [['ESPACIO', 'Snap'], ['V', 'Cámara'], ['T', 'Tiempo muerto'], ['ESC', 'Pausa']]; }
-      else { buttons = [{ action: 'primary', label: 'LISTO', tone: 'blue', size: 'lg' }, { action: 'switch', label: 'CAMBIAR', tone: 'white', size: 'md' }, { action: 'camera', label: 'CÁM', tone: 'dark', size: 'sm' }]; hints = [['TAB', 'Cambiar jugador'], ['ESPACIO', 'Listo'], ['V', 'Cámara']]; }
+      if (userOff) { buttons = [{ action: 'primary', label: 'SNAP', tone: 'blue', size: 'lg' }, { action: 'audible', label: 'AUDIBLE', tone: 'white', size: 'md' }, ...(e.play.type === 'pass' ? [{ action: 'hotroute' as const, label: 'HOT ROUTE', tone: 'yellow' as const, size: 'md' as const }] : []), { action: 'timeout', label: 'T.M.', tone: 'dark', size: 'sm' }]; hints = [['ESPACIO', 'Snap'], ['Z', 'Audible'], ...(e.play.type === 'pass' ? [['X', 'Hot route'] as [string, string]] : []), ['V', 'Cámara'], ['T', 'Tiempo muerto']]; }
+      else { buttons = [{ action: 'primary', label: 'LISTO', tone: 'blue', size: 'lg' }, { action: 'audible', label: 'AJUSTES', tone: 'yellow', size: 'md' }, { action: 'switch', label: 'CAMBIAR', tone: 'white', size: 'md' }]; hints = [['TAB', 'Cambiar jugador'], ['Z', 'Ajustes / audible'], ['ESPACIO', 'Listo'], ['V', 'Cámara']]; }
     } else if (live) {
       const u = e.user;
       if (u && e.carrier === u) {
-        buttons = [{ action: 'juke', label: 'ESQUIVAR', tone: 'white', size: 'lg' }, { action: 'stiff', label: 'STIFF ARM', tone: 'yellow', size: 'md' }, { action: 'primary', label: 'LANZARSE', tone: 'dark', size: 'md' }];
-        hints = [['WASD', 'Correr'], ['SHIFT', 'Sprint'], ['Q / E', 'Juke / Spin'], ['F', 'Stiff arm'], ['ESPACIO', 'Lanzarse (yarda extra)']];
+        buttons = [{ action: 'juke', label: 'ESQUIVAR', tone: 'white', size: 'lg' }, { action: 'truck', label: 'TRUCK', tone: 'red', size: 'md' }, { action: 'hurdle', label: 'SALTAR', tone: 'blue', size: 'md' }, { action: 'stiff', label: 'STIFF ARM', tone: 'yellow', size: 'md' }];
+        hints = [['WASD', 'Correr'], ['SHIFT', 'Sprint'], ['Q / E', 'Juke / Spin'], ['G', 'Truck'], ['Z', 'Hurdle'], ['F', 'Stiff arm'], ['C (mantener)', 'Proteger balón'], ['ESPACIO', 'Lanzarse']];
         if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = []; hints = [['✕ ○ □ △ R1 / 1-5', 'Pase rápido'], ['MANTÉN', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb && e.ballPhase === 'pocket') { buttons = []; hints = [['', e.runner === e.qb ? 'Bootleg: corre con el QB' : 'Entregando al corredor…'], ['WASD', 'Mover'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb) { buttons.push({ action: 'slide', label: 'SLIDE', tone: 'yellow', size: 'sm' }); hints.push(['X', 'Slide']); }
       } else if (u && u.side === 'def' || (u && e.carrier && e.carrier.team !== u.team)) {
-        buttons = [{ action: 'primary', label: 'PLACAR', tone: 'red', size: 'lg' }, { action: 'switch', label: 'CAMBIAR', tone: 'white', size: 'md' }, { action: 'swat', label: 'BLOQUEAR PASE', tone: 'dark', size: 'md' }];
-        hints = [['WASD', 'Mover'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Placaje'], ['F', 'Bloquear pase'], ['TAB', 'Cambiar']];
+        buttons = e.ball.mode === 'air' ? [{ action: 'swat', label: 'SALTAR', tone: 'blue', size: 'lg' }, { action: 'primary', label: 'PLACAR', tone: 'red', size: 'md' }, { action: 'switch', label: 'CAMBIAR', tone: 'dark', size: 'md' }] : [{ action: 'primary', label: 'PLACAR', tone: 'red', size: 'lg' }, { action: 'hitstick', label: 'GOLPE', tone: 'yellow', size: 'md' }, { action: 'strip', label: 'ARRANCAR', tone: 'white', size: 'md' }, { action: 'switch', label: 'CAMBIAR', tone: 'dark', size: 'md' }];
+        hints = [['WASD', 'Mover'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Placaje'], ['R', 'Hit stick'], ['X', 'Arrancar balón'], ['F', 'Saltar / interceptar'], ['TAB', 'Cambiar']];
       } else if (u) {
-        buttons = [];
-        hints = u === e.runner && e.ballPhase === 'pocket' ? [['', 'Recibe el balón y busca el hueco'], ['WASD', 'Dirigir al corredor'], ['SHIFT', 'Sprint']] : [['WASD', 'Ajustar ruta'], ['SHIFT', 'Sprint']];
+        buttons = e.ball.mode === 'air' && e.ball.target === u ? [{ action: 'primary', label: 'ATRAPAR', tone: 'blue', size: 'lg' }] : [];
+        hints = u === e.runner && e.ballPhase === 'pocket' ? [['', 'Recibe el balón y busca el hueco'], ['WASD', 'Dirigir al corredor'], ['SHIFT', 'Sprint']] : [['WASD', 'Ajustar ruta'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Saltar a atrapar']];
       }
     } else if (this.state === 'post' || this.state === 'replay') {
       buttons = [{ action: 'primary', label: 'SEGUIR', tone: 'blue', size: 'md' }];

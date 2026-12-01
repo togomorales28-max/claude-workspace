@@ -28,7 +28,7 @@ export interface SeasonExt {
   /** Called after every save (career: award training points). */
   afterSave?(s: SeasonState): void;
   /** Replaces "new season" when the season is over. */
-  nextSeason?(): void;
+  nextSeason?(): void | 'handled';
   quit(): void;
   setup(): void;
 }
@@ -178,9 +178,9 @@ export class SeasonUI {
     if (s.phase === 'done') {
       const champ = teamById(s.champion!);
       const mineWon = s.champion === s.userTeam;
-      const again = h('button', { class: 'cta', 'data-nav': true }, this.ext?.nextSeason ? 'SIGUIENTE TEMPORADA' : 'NUEVA TEMPORADA');
+      const again = h('button', { class: 'cta', 'data-nav': true }, this.ext?.nextSeason ? 'IR A LA PRETEMPORADA' : 'NUEVA TEMPORADA');
       again.addEventListener('click', () => {
-        if (this.ext?.nextSeason) { this.ext.nextSeason(); this.s = this.store.load(); this.tab = this.ext.tabs[0]?.[0] ?? 'week'; this.viewWeek = 0; this.lastResult = null; this.hub(); return; }
+        if (this.ext?.nextSeason) { if (this.ext.nextSeason() === 'handled') return; this.s = this.store.load(); this.tab = this.ext.tabs[0]?.[0] ?? 'week'; this.viewWeek = 0; this.lastResult = null; this.hub(); return; }
         this.store.save(null); this.s = null; this.showSetup();
       });
       card.append(h('div', { class: `champ ${mineWon ? 'mine' : ''}`, style: `--tc:${champ.primary};--ts:${champ.secondary}` },

@@ -28,6 +28,8 @@ export interface Player {
   pos: Position;
   attrs: Attributes;
   ovr: number;
+  /** Weeks out injured (career mode). */
+  injury?: number;
 }
 
 export interface Uniform { label: string; jersey: string; pants: string; helmet: string; numbers: string; trim: string }
@@ -241,7 +243,14 @@ export function teamRatings(team: Team) {
 }
 
 /** Starters for 11-on-11. Offense: QB, LT, LG, C, RG, RT, X, Z, W(slot), Y(TE), H(RB). Defense: DE, DT, DT, DE, LB×3, CB×2, FS, SS. */
+/** Depth chart for game day: healthy players first (injured only if nobody else is left). */
+function avail(team: Team, pos: Position) {
+  const all = depth(team, pos);
+  return [...all.filter((p) => !p.injury), ...all.filter((p) => p.injury)];
+}
+
 export function starters(team: Team) {
+  const depth = avail;
   const wr = depth(team, 'WR'), cb = depth(team, 'CB'), ol = depth(team, 'OL'), dl = depth(team, 'DL'), lb = depth(team, 'LB');
   return {
     off: [depth(team, 'QB')[0], ol[1], ol[3], ol[0], ol[4], ol[2], wr[0], wr[1], wr[2], depth(team, 'TE')[0], depth(team, 'RB')[0]],

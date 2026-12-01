@@ -4,13 +4,16 @@ import { save } from '../core/Storage';
 import { CONFERENCE_NAMES, TEAMS, teamById, teamRatings, type Player, type Position } from '../data/teams';
 import { logoURL } from '../data/logo';
 import {
-  MAX_ROSTER, TRAIN_COST, applyRoster, capSpace, createCareer, loadCareer, nextSeason, payroll, release, restoreRosters, rewardGames,
+  MAX_ROSTER, TRAIN_COST, applyRoster, awardXP, capSpace, createCareer, draftPlayer, finishOffseason, letGo, loadCareer, payroll, proposeTrade, release, resignCost, resignPlayer,
+  restoreRosters, rewardGames, rosterOf, simDraftToUser, startOffseason, tradeValue, userOnClock, weekTick,
   saveCareer, sign, train, type CareerState,
 } from '../game/Career';
-import { record } from '../game/Season';
+import { currentWeekKey, record } from '../game/Season';
 import { clear, h, navList } from './dom';
 import { SeasonUI, type SeasonHost } from './SeasonUI';
 import { openTeamPicker } from './teamPicker';
+
+const grade = (pot: number) => (pot >= 90 ? 'A+' : pot >= 85 ? 'A' : pot >= 80 ? 'B' : pot >= 74 ? 'C' : 'D');
 
 const POS_ORDER: Position[] = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'CB', 'FS', 'SS', 'K'];
 const LENGTHS: [number, string, string][] = [[6, '6 SEMANAS', 'Rápida'], [10, '10 SEMANAS', 'Media'], [17, '17 SEMANAS', 'Completa']];
@@ -37,14 +40,27 @@ export class CareerUI {
         tabs: [
           ['roster', 'PLANTILLA', (re) => this.rosterView(re)],
           ['fa', 'AGENCIA LIBRE', (re) => this.faView(re)],
+          ['trade', 'CAMBIOS', (re) => this.tradeView(re)],
           ['history', 'HISTORIAL', () => this.historyView()],
         ],
-        afterSave: () => { if (!this.c) return; const pts = rewardGames(this.c); if (pts) this.msg = `+${pts} puntos de entrenamiento por el partido`; saveCareer(this.c); },
+        afterSave: () => {
+          const c = this.c;
+          if (!c) return;
+          const news: string[] = [];
+          const pts = rewardGames(c);
+          if (pts) news.push(`+${pts} puntos de entrenamiento`);
+          news.push(...awardXP(c));
+          const wk = currentWeekKey(c.season);
+          if (wk !== c.weekSeen) { c.weekSeen = wk; news.push(...weekTick(c)); }
+          if (news.length) { this.msg = news.slice(0, 4).join(' · '); c.log = [...news, ...c.log].slice(0, 30); }
+          saveCareer(c);
+        },
         nextSeason: () => {
           const c = this.c!;
-          nextSeason(c, record(c.season, c.teamId));
+          startOffseason(c, record(c.season, c.teamId));
           saveCareer(c);
-          this.season.tab = 'history';
+          this.offseasonScreen();
+          return 'handled' as const;
         },
         quit: () => { saveCareer(null); restoreRosters(); this.c = null; this.setup(); },
         setup: () => this.setup(),
@@ -60,7 +76,7 @@ export class CareerUI {
 
   open() {
     this.c = loadCareer();
-    if (this.c) { applyRoster(this.c); this.season.open(); }
+    if (this.c) { applyRoster(this.c); if (this.c.offseason) this.offseasonScreen(); else this.season.open(); }
     else this.setup();
   }
 
@@ -184,9 +200,130 @@ export class CareerUI {
     });
     return h('div', { class: `cr-row ${starter ? 'starter' : ''}` },
       fa ? h('span', { class: 'cr-pos' }, p.pos) : h('span', { class: 'cr-num' }, `#${p.number}`),
-      h('span', { class: 'cr-name' }, starter ? h('em', {}, '★ ') : '', `${p.first} ${p.last}`, h('small', {}, `${c.ages[p.id] ?? '—'} años · ${this.money(c.salaries[p.id] ?? 0)}`)),
+      h('span', { class: 'cr-name' }, starter ? h('em', {}, '★ ') : '', `${p.first} ${p.last}`, p.injury ? h('span', { class: 'cr-inj' }, `LESIONADO ${p.injury} sem`) : '',
+        h('small', {}, `${c.ages[p.id] ?? '—'} años · ${this.money(c.salaries[p.id] ?? 0)}${fa ? '' : ` · ${c.years[p.id] ?? 1} año${(c.years[p.id] ?? 1) > 1 ? 's' : ''} de contrato`}${(c.ages[p.id] ?? 30) <= 25 && c.potential[p.id] ? ` · potencial ${grade(c.potential[p.id])}` : ''}`),
+        fa ? '' : h('i', { class: 'cr-xp', style: `--x:${Math.min(100, c.xp[p.id] ?? 0)}%`, title: 'XP' })),
       h('span', { class: 'cr-ovr' }, String(p.ovr)),
       h('span', { class: 'cr-actions' }, ...btns));
+  }
+
+  // ------------------------------------------------------------------ trades
+  private tradeMine: string | null = null;
+  private tradeTeam = 'phi';
+  private tradeTheirs: string | null = null;
+
+  private tradeView(rerender: () => void) {
+    const c = this.c!;
+    if (this.tradeTeam === c.teamId) this.tradeTeam = c.teamId === 'phi' ? 'dal' : 'phi';
+    const partner = teamById(this.tradeTeam);
+    const row = (p: Player, selected: boolean, onClick: () => void) => {
+      const b = h('button', { class: `tr-row ${selected ? 'on' : ''}`, 'data-nav': true },
+        h('span', { class: 'cr-pos' }, p.pos), h('span', { class: 'cr-name' }, `${p.first} ${p.last}`, h('small', {}, `${c.ages[p.id] ?? '—'} años`)),
+        h('span', { class: 'cr-ovr' }, String(p.ovr)), h('span', { class: 'tr-val' }, String(tradeValue(p, c.ages[p.id] ?? 27))));
+      b.addEventListener('click', () => { audio.ui('move'); onClick(); rerender(); });
+      return b;
+    };
+    const mine = [...c.roster].sort((a, b) => b.ovr - a.ovr).slice(0, 30);
+    const theirs = [...rosterOf(c, this.tradeTeam)].sort((a, b) => b.ovr - a.ovr).slice(0, 30);
+    const pickTeam = h('button', { class: 'ghost-btn', 'data-nav': true }, `Equipo: ${partner.city} ${partner.name} ▾`);
+    pickTeam.addEventListener('click', () => {
+      openTeamPicker(this.root.querySelector('.screen') as HTMLElement, { title: 'CAMBIAR CON…', current: this.tradeTeam, disabled: c.teamId, onPick: (t) => { this.tradeTeam = t.id; this.tradeTheirs = null; rerender(); }, onClose: rerender });
+    });
+    const go = h('button', { class: 'cta', 'data-nav': true, disabled: !this.tradeMine || !this.tradeTheirs }, 'PROPONER CAMBIO');
+    go.addEventListener('click', () => {
+      const r = proposeTrade(c, this.tradeMine!, this.tradeTeam, this.tradeTheirs!);
+      this.msg = r.msg;
+      if (r.ok) { this.tradeMine = null; this.tradeTheirs = null; audio.roar(0.4); }
+      saveCareer(c); rerender();
+    });
+    const bar = this.capBar();
+    this.msg = '';
+    return h('div', { class: 'career' }, bar,
+      h('p', { class: 'st-note' }, 'Uno por uno, como en Madden: elige a quién ofreces y a quién pides. La CPU acepta si recibe al menos el mismo valor (media, posición y edad).'),
+      h('div', { class: 'tr-cols' },
+        h('div', {}, h('h4', {}, 'OFRECES'), ...mine.map((p) => row(p, this.tradeMine === p.id, () => { this.tradeMine = p.id; }))),
+        h('div', {}, h('h4', {}, 'PIDES'), pickTeam, ...theirs.map((p) => row(p, this.tradeTheirs === p.id, () => { this.tradeTheirs = p.id; })))),
+      h('div', { class: 'sm-actions' }, go));
+  }
+
+  // ------------------------------------------------------------------ offseason (re-sign → draft → new season)
+  private offseasonScreen() {
+    const c = this.c!;
+    const o = c.offseason!;
+    this.season.dispose();
+    this.cleanup?.();
+    clear(this.root);
+    this.root.classList.remove('hidden');
+    const sc = h('div', { class: 'screen season offseason' });
+    this.root.append(sc);
+    const back = h('button', { class: 'back-btn', 'data-nav': true }, h('span', { class: 'chev' }), 'VOLVER');
+    back.addEventListener('click', () => { audio.ui('back'); this.host.showMain(); });
+    const steps = h('nav', { class: 'season-tabs' }, ...([['resign', `1 · RENOVACIONES (${o.expiring.length})`], ['draft', '2 · DRAFT'], ['start', `3 · TEMPORADA ${c.year + 1}`]] as const).map(([id, label]) => {
+      const b = h('button', { class: `st-tab ${o.stage === id ? 'on' : ''}`, 'data-nav': true }, label);
+      b.addEventListener('click', () => {
+        if (id === 'resign') o.stage = 'resign';
+        else if (id === 'draft') { o.stage = 'draft'; simDraftToUser(c); }
+        else { this.startNewSeason(); return; }
+        saveCareer(c); this.offseasonScreen();
+      });
+      return b;
+    }));
+    const body = o.stage === 'resign' ? this.resignView() : this.draftView();
+    sc.append(h('header', { class: 'scr-head' }, back, h('h1', {}, `PRETEMPORADA ${c.year}`), h('div', { class: 'scr-sub' }, `${teamById(c.teamId).city} ${teamById(c.teamId).name} · renueva contratos, elige en el draft y prepara la temporada ${c.year + 1}`)),
+      c.log.length ? h('div', { class: 'cr-news' }, h('h4', {}, 'NOTICIAS'), ...c.log.slice(0, 8).map((n) => h('div', {}, n))) : '',
+      steps, body);
+    this.cleanup = navList(sc, { onBack: () => this.host.showMain() });
+  }
+
+  private resignView() {
+    const c = this.c!;
+    const o = c.offseason!;
+    const list = o.expiring.map((id) => c.roster.find((p) => p.id === id)).filter(Boolean) as Player[];
+    const bar = this.capBar();
+    this.msg = '';
+    const next = h('button', { class: 'cta', 'data-nav': true }, 'IR AL DRAFT ›');
+    next.addEventListener('click', () => { o.stage = 'draft'; simDraftToUser(c); saveCareer(c); this.offseasonScreen(); });
+    return h('div', { class: 'career' }, bar,
+      h('p', { class: 'st-note' }, 'Contratos que terminan. Renueva a quien quieras conservar; los que no renueves se irán al empezar la temporada.'),
+      list.length ? h('div', { class: 'cr-list' }, ...list.map((p) => this.playerRow(p, false, [
+        ['1 AÑO', this.money(resignCost(c, p.id)), false, () => { this.msg = resignPlayer(c, p.id, 1) ?? `${p.last} renueva 1 año`; saveCareer(c); this.offseasonScreen(); }],
+        ['3 AÑOS', this.money(resignCost(c, p.id)), false, () => { this.msg = resignPlayer(c, p.id, 3) ?? `${p.last} renueva 3 años`; saveCareer(c); this.offseasonScreen(); }],
+        ['BAJA', 'Dejar ir', false, () => { this.msg = letGo(c, p.id) ?? `${p.last} se marcha`; saveCareer(c); this.offseasonScreen(); }],
+      ]))) : h('div', { class: 'empty' }, 'No quedan contratos por decidir.'),
+      h('div', { class: 'sm-actions' }, next));
+  }
+
+  private draftView() {
+    const c = this.c!;
+    const o = c.offseason!;
+    const onClock = userOnClock(c);
+    const done = o.pick >= o.order.length;
+    const myLeft = o.order.slice(o.pick).filter((t) => t === c.teamId).length;
+    const bar = this.capBar();
+    this.msg = '';
+    const head = done || !myLeft
+      ? h('div', { class: 'dr-clock' }, h('b', {}, 'Draft terminado para ti'), h('small', {}, 'Ya puedes empezar la nueva temporada.'))
+      : h('div', { class: 'dr-clock on' }, h('b', {}, `ESTÁS EN EL RELOJ · Selección #${o.pick + 1} (ronda ${Math.floor(o.pick / 32) + 1})`), h('small', {}, `Te quedan ${myLeft} selección${myLeft > 1 ? 'es' : ''}. Mira media (MED) y potencial (POT).`));
+    const board = o.prospects.slice(0, 40).map((p) => {
+      const b = h('button', { class: 'cr-btn', 'data-nav': true, disabled: !onClock }, h('b', {}, 'ELEGIR'), h('small', {}, p.pos));
+      b.addEventListener('click', () => { const err = draftPlayer(c, p.id); this.msg = err ?? `¡Elegido ${p.first} ${p.last}!`; audio.ui('select'); saveCareer(c); this.offseasonScreen(); });
+      return h('div', { class: 'cr-row' }, h('span', { class: 'cr-pos' }, p.pos), h('span', { class: 'cr-name' }, `${p.first} ${p.last}`, h('small', {}, `${c.ages[p.id]} años`)),
+        h('span', { class: 'cr-ovr' }, String(p.ovr)), h('span', { class: 'cr-actions' }, h('span', { class: 'dr-pot' }, `POT ${grade(c.potential[p.id] ?? p.ovr)}`), b));
+    });
+    const start = h('button', { class: 'cta', 'data-nav': true }, `EMPEZAR TEMPORADA ${c.year + 1}`);
+    start.addEventListener('click', () => this.startNewSeason());
+    const recent = o.drafted.slice(-8).reverse().map((d) => h('div', { class: d.team === c.teamId ? 'mine' : '' }, `#${d.pick} ${teamById(d.team).abbr}: ${d.id}`));
+    return h('div', { class: 'career' }, bar, head,
+      h('div', { class: 'dr-grid' }, h('div', { class: 'cr-list one' }, ...board), h('div', { class: 'dr-recent' }, h('h4', {}, 'ÚLTIMAS SELECCIONES'), ...recent)),
+      h('div', { class: 'sm-actions' }, start));
+  }
+
+  private startNewSeason() {
+    const c = this.c!;
+    finishOffseason(c);
+    saveCareer(c);
+    this.season.tab = 'roster';
+    this.season.open();
   }
 
   private historyView() {

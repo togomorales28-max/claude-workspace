@@ -1,7 +1,7 @@
 // Unified input: keyboard, gamepad and on-screen touch controls mapped to game actions.
 
 export type Action =
-  | 'primary' | 'r1' | 'r2' | 'r3' | 'r4' | 'r5' | 'stiff' | 'juke' | 'spin' | 'slide' | 'swat' | 'switch' | 'sprint'
+  | 'primary' | 'r1' | 'r2' | 'r3' | 'r4' | 'r5' | 'truck' | 'hurdle' | 'protect' | 'hitstick' | 'strip' | 'audible' | 'hotroute' | 'stiff' | 'juke' | 'spin' | 'slide' | 'swat' | 'switch' | 'sprint'
   | 'camera' | 'pause' | 'timeout' | 'replay';
 
 export const THROW_ACTIONS: Action[] = ['r1', 'r2', 'r3', 'r4', 'r5'];
@@ -10,14 +10,14 @@ const KEYMAP: Record<string, Action[]> = {
   Space: ['primary'],
   Digit1: ['r1'], Digit2: ['r2'], Digit3: ['r3'], Digit4: ['r4'], Digit5: ['r5'], KeyU: ['r5'], KeyJ: ['r1'], KeyK: ['r2'], KeyL: ['r3'], Semicolon: ['r4'],
   Numpad1: ['r1'], Numpad2: ['r2'], Numpad3: ['r3'], Numpad4: ['r4'], Numpad5: ['r5'],
-  KeyQ: ['juke'], KeyE: ['spin'], KeyX: ['slide'], KeyF: ['swat', 'stiff'], Tab: ['switch'], KeyC: ['switch'],
+  KeyQ: ['juke'], KeyE: ['spin'], KeyX: ['slide', 'hotroute', 'strip'], KeyZ: ['hurdle', 'audible'], KeyG: ['truck'], KeyF: ['swat', 'stiff'], Tab: ['switch'], KeyC: ['switch', 'protect'],
   ShiftLeft: ['sprint'], ShiftRight: ['sprint'], KeyV: ['camera'], Escape: ['pause'], KeyP: ['pause'],
-  KeyT: ['timeout'], KeyR: ['replay'],
+  KeyT: ['timeout'], KeyR: ['replay', 'hitstick'],
 };
 
 // Standard gamepad layout
 const PADMAP: Record<number, Action[]> = {
-  0: ['primary', 'r1'], 1: ['r2', 'switch'], 2: ['r3', 'slide'], 3: ['swat', 'r4', 'stiff'], 4: ['juke'], 5: ['spin', 'r5'], 6: ['sprint'], 7: ['sprint'],
+  0: ['primary', 'r1'], 1: ['r2', 'switch'], 2: ['r3', 'slide', 'strip', 'audible'], 3: ['swat', 'r4', 'stiff', 'hotroute'], 4: ['juke'], 5: ['spin', 'r5'], 6: ['protect'], 7: ['sprint'],
   8: ['camera'], 9: ['pause'],
 };
 
@@ -32,6 +32,8 @@ export class Input {
   private stick = { x: 0, y: 0 };
   private touchStick = { x: 0, y: 0 };
   private padPrev: boolean[] = [];
+  private rsUp = false;
+  private rsDown = false;
   enabled = true;
   /** Snapshot for the current frame */
   pressed = new Set<Action>();
@@ -97,6 +99,11 @@ export class Input {
       if (gp.buttons[13]?.pressed) this.stick.y = -1;
       if (gp.buttons[14]?.pressed) this.stick.x = -1;
       if (gp.buttons[15]?.pressed) this.stick.x = 1;
+      // right stick flicks: up = truck / hit stick, down = hurdle
+      const ry = gp.axes[3] ?? 0;
+      const up = ry < -0.7, down = ry > 0.7;
+      if (up !== this.rsUp) { up ? (this.press('truck', 'rs'), this.press('hitstick', 'rs')) : (this.release('truck', 'rs'), this.release('hitstick', 'rs')); this.rsUp = up; }
+      if (down !== this.rsDown) { down ? this.press('hurdle', 'rs') : this.release('hurdle', 'rs'); this.rsDown = down; }
       gp.buttons.forEach((b, i) => {
         const was = this.padPrev[i] ?? false;
         if (b.pressed !== was) {

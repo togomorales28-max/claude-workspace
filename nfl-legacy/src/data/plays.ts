@@ -59,6 +59,18 @@ const GUN: Record<OffSlot, Pt> = { QB: [-5, 0], ...LINE, X: [-0.8, -17], Z: [-0.
 const TRIPS: Record<OffSlot, Pt> = { ...GUN, W: [-1.2, 10], Z: [-0.8, 17], H: [-5, -1.8] };
 const SINGLEBACK: Record<OffSlot, Pt> = { QB: [-1.2, 0], ...LINE, X: [-0.8, -16], Z: [-0.8, 15], W: [-1.2, -9], Y: [-0.9, 3.9], H: [-5.5, 0] };
 const PISTOL: Record<OffSlot, Pt> = { QB: [-4, 0], ...LINE, X: [-0.8, -16], Z: [-0.8, 15], W: [-1.2, -9], Y: [-0.9, 3.9], H: [-6.8, 0] };
+/** I-Form: the slot player lines up as a fullback. */
+const IFORM: Record<OffSlot, Pt> = { QB: [-1.2, 0], ...LINE, X: [-0.8, -16], Z: [-0.8, 15], W: [-3.6, 0], Y: [-0.9, 3.9], H: [-6.4, 0] };
+
+export type FormationId = 'gun' | 'trips' | 'single' | 'iform' | 'pistol';
+export const FORMATIONS: { id: FormationId; name: string; pos: Record<OffSlot, Pt> }[] = [
+  { id: 'gun', name: 'Shotgun', pos: GUN },
+  { id: 'trips', name: 'Gun Trips', pos: TRIPS },
+  { id: 'single', name: 'Singleback', pos: SINGLEBACK },
+  { id: 'iform', name: 'I-Form', pos: IFORM },
+  { id: 'pistol', name: 'Pistol', pos: PISTOL },
+];
+export const formationOf = (p: OffPlay): FormationId => FORMATIONS.find((f) => f.pos === p.formation)?.id ?? 'gun';
 
 const blockAt = (dx: number, dl: number): Route => ({ pts: [[dx, dl]], end: 'settle', block: true });
 const RUN_BLOCK = { X: blockAt(4, 2), Z: blockAt(4, -2), W: blockAt(3, 3), Y: blockAt(1, 0.3) };
@@ -148,6 +160,49 @@ export const OFF_PLAYS: OffPlay[] = [
     desc: 'Hitch corto por fuera y corner del slot: castiga la Cover 2.',
     routes: { X: { pts: [[5, 0], [4, 0.5]], end: 'settle' }, Z: { pts: [[5, 0], [4, -0.5]], end: 'settle' }, W: { pts: [[10, 0], [20, -8]], end: 'continue' }, Y: { pts: [[10, 0], [20, 8]], end: 'continue' }, H: { pts: [[0.5, -4], [2, -10]], end: 'continue' } },
   },
+  // ------------------------------------------------------------- I-Form
+  {
+    id: 'iso', name: 'HB Iso', type: 'run', tag: 'CARRERA', drop: 0, formation: IFORM, runner: 'H', handoff: 'hand',
+    desc: 'El fullback abre el hueco en el medio y el HB le sigue.',
+    runPath: [[-3.4, 0.4], [1, 0.8], [7, 1]], routes: { ...RUN_BLOCK, W: blockAt(2.5, 0.6) },
+  },
+  {
+    id: 'istretch', name: 'HB Stretch', type: 'run', tag: 'CARRERA', drop: 0, formation: IFORM, runner: 'H', handoff: 'hand',
+    desc: 'Estirada al exterior detrás del fullback y el TE.',
+    runPath: [[-4.2, 2.6], [-0.6, 5.5], [6, 7]], routes: { ...RUN_BLOCK, W: blockAt(1, 4), Y: blockAt(1, 2) },
+  },
+  {
+    id: 'ipa', name: 'PA Crossers', type: 'pass', tag: 'PLAY ACTION', drop: 2, formation: IFORM, playAction: true,
+    desc: 'Finta al HB: dos cruces a distinta altura y el FB se escapa al flat.',
+    routes: { X: { pts: [[14, 0], [18, 22]], end: 'continue' }, Z: { pts: [[8, 0], [10, -20]], end: 'continue' }, W: { pts: [[1, 3], [2, 10]], end: 'continue' }, Y: { pts: [[10, 0], [22, 7]], end: 'continue' }, H: { pts: [[4, 0.6]], end: 'settle', block: true } },
+  },
+  // ------------------------------------------------------------- Pistol
+  {
+    id: 'pdrive', name: 'Drive Concept', type: 'pass', tag: 'CORTO', drop: 1, formation: PISTOL,
+    desc: 'Cruce corto del slot debajo de un dig a 12 yardas.',
+    routes: { X: { pts: [[12, 0], [13, 14]], end: 'continue' }, Z: { pts: [[18, 0]], end: 'continue' }, W: { pts: [[2, 0], [4, 20]], end: 'continue' }, Y: { pts: [[6, 0]], end: 'settle' }, H: { pts: [[-1, 4], [1, 10]], end: 'continue' } },
+  },
+  {
+    id: 'ppower', name: 'Pistol Power', type: 'run', tag: 'CARRERA', drop: 0, formation: PISTOL, runner: 'H', handoff: 'hand',
+    desc: 'Power desde Pistol: el HB llega lanzado al hueco.',
+    runPath: [[-5, 0.6], [0, 2.8], [8, 4]], routes: RUN_BLOCK,
+  },
+  // ------------------------------------------------------------- Shotgun / Trips extras
+  {
+    id: 'snag', name: 'Snag', type: 'pass', tag: 'CORTO', drop: 1, formation: TRIPS,
+    desc: 'Triángulo al lado de los tríos: corner, snag y flat.',
+    routes: { X: { pts: [[12, 0], [13, 6]], end: 'continue' }, Z: { pts: [[5, 0], [5.5, -3]], end: 'settle' }, W: { pts: [[10, 0], [18, 6]], end: 'continue' }, Y: { pts: [[1, 2], [2, 10]], end: 'continue' }, H: { pts: [[3, -1]], end: 'settle' } },
+  },
+  {
+    id: 'flood', name: 'Trips Flood', type: 'pass', tag: 'MEDIO', drop: 2, formation: TRIPS,
+    desc: 'Tres niveles en la misma banda: go, out a 12 y flat.',
+    routes: { X: { pts: [[14, 0], [16, 4]], end: 'continue' }, Z: { pts: [[40, 0]], end: 'continue' }, W: { pts: [[12, 0], [12, 7]], end: 'continue' }, Y: { pts: [[2, 1], [3, 12]], end: 'continue' } },
+  },
+  {
+    id: 'bubble', name: 'Bubble Screen', type: 'pass', tag: 'PANTALLA', drop: 0, formation: TRIPS,
+    desc: 'Pase inmediato al slot detrás de la línea; Z y TE bloquean.',
+    routes: { X: { pts: [[12, 0]], end: 'continue' }, Z: blockAt(2, -2), W: { pts: [[-1, 1.5], [-1.1, 2.5]], end: 'settle' }, Y: { pts: [[5, 0]], end: 'settle' }, H: { pts: [[3, -1]], end: 'settle' } },
+  },
 ];
 
 const ALIGN = (cbDepth: number, fsDepth: number): Record<DefSlot, Pt> => ({
@@ -189,6 +244,16 @@ export const DEF_CALLS: DefCall[] = [
     assign: { ...DL4, LB1: { kind: 'man', target: 'W' }, LB2: { kind: 'spy' }, LB3: { kind: 'zone', anchor: [4, 3], radius: 8 }, CB1: { kind: 'man', target: 'X' }, CB2: { kind: 'man', target: 'Z' }, FS: { kind: 'zone', anchor: [14, 0], radius: 14 }, SS: { kind: 'zone', anchor: [4, -2], radius: 8 } },
   },
   {
+    id: 'cover4', name: 'Cover 4 Quarters', tag: 'ZONA', blitz: false, desc: 'Cuatro cuartos profundos. Nada pasa por encima.',
+    align: { ...ALIGN(8, 12), FS: [12, -5], SS: [12, 5] },
+    assign: { ...DL4, LB1: { kind: 'zone', anchor: [5, -9], radius: 9 }, LB2: { kind: 'zone', anchor: [7, 0], radius: 8 }, LB3: { kind: 'zone', anchor: [5, 9], radius: 9 }, CB1: { kind: 'zone', anchor: [16, -15], radius: 10 }, CB2: { kind: 'zone', anchor: [16, 15], radius: 10 }, FS: { kind: 'zone', anchor: [17, -5], radius: 10 }, SS: { kind: 'zone', anchor: [17, 5], radius: 10 } },
+  },
+  {
+    id: 'cover2man', name: 'Cover 2 Man', tag: 'MAN', blitz: false, desc: 'Marcaje individual por debajo con dos safeties arriba.',
+    align: { ...ALIGN(3, 13), FS: [13, -9], SS: [13, 9] },
+    assign: { ...DL4, LB1: { kind: 'man', target: 'H' }, LB2: { kind: 'man', target: 'W' }, LB3: { kind: 'man', target: 'Y' }, CB1: { kind: 'man', target: 'X' }, CB2: { kind: 'man', target: 'Z' }, FS: { kind: 'zone', anchor: [17, -9], radius: 13 }, SS: { kind: 'zone', anchor: [17, 9], radius: 13 } },
+  },
+  {
     id: 'prevent', name: 'Prevent', tag: 'ZONA', blitz: false, desc: 'Solo tres al pase. Todos profundos: no permitas el big play.',
     align: { ...ALIGN(10, 20), LB1: [8, -8], LB2: [9, 0], LB3: [8, 8], SS: [16, -6] },
     assign: { DE1: RUSH, DT1: RUSH, DE2: RUSH, DT2: { kind: 'zone', anchor: [6, 0], radius: 9 }, LB1: { kind: 'zone', anchor: [11, -9], radius: 11 }, LB2: { kind: 'zone', anchor: [12, 0], radius: 11 }, LB3: { kind: 'zone', anchor: [11, 9], radius: 11 }, CB1: { kind: 'zone', anchor: [22, -14], radius: 12 }, CB2: { kind: 'zone', anchor: [22, 14], radius: 12 }, FS: { kind: 'zone', anchor: [30, 0], radius: 14 }, SS: { kind: 'zone', anchor: [24, -5], radius: 12 } },
@@ -197,3 +262,14 @@ export const DEF_CALLS: DefCall[] = [
 
 export const playById = (id: string) => OFF_PLAYS.find((p) => p.id === id) ?? OFF_PLAYS[0];
 export const defById = (id: string) => DEF_CALLS.find((p) => p.id === id) ?? DEF_CALLS[0];
+
+/** Madden-style suggestions for the current situation. */
+export function suggestPlays(down: number, toGo: number, ballOn: number): string[] {
+  if (ballOn >= 98 || toGo <= 1) return ['sneak', 'iso', 'power', 'slants'];
+  if (ballOn >= 85) return ['slants', 'smash', 'power', 'snag', 'iso'];
+  if (down >= 3 && toGo >= 8) return ['verts', 'postcorner', 'flood', 'smash', 'draw'];
+  if (down >= 3) return ['slants', 'snag', 'pdrive', 'power'];
+  if (toGo <= 4) return ['zone', 'iso', 'slants', 'bubble'];
+  if (down === 1) return ['zone', 'ppower', 'pashot', 'curlflat', 'ipa'];
+  return ['outzone', 'mesh', 'teseam', 'counter', 'bubble'];
+}

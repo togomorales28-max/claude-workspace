@@ -20,7 +20,7 @@ function runPlay(seed: number, playIdx: number, callIdx: number, ballYL = 30): P
 }
 
 describe('PlayEngine (CPU vs CPU)', () => {
-  it('every play/coverage combination resolves to a sane outcome', () => {
+  it('every play/coverage combination resolves to a sane outcome', { timeout: 60000 }, () => {
     const tally = { att: 0, comp: 0, int: 0, sacks: 0, passYds: 0, runs: 0, runYds: 0, td: 0, fum: 0, plays: 0 };
     let seed = 1;
     for (let rep = 0; rep < 6; rep++) for (let i = 0; i < OFF_PLAYS.length; i++) for (let j = 0; j < DEF_CALLS.length; j++) {

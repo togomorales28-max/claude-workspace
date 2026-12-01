@@ -105,6 +105,14 @@ Los logotipos son dibujos originales del juego, no los oficiales.
   conferencia y el **SUPER BOWL** . Sin empates en playoffs.
 - La temporada se guarda automáticamente (localStorage) y se puede continuar desde el menú.
 
+### Funciones estilo Madden
+
+- **Selección de jugadas:** formación (Shotgun, Gun Trips, Singleback, I-Form, Pistol) → jugada, con ★ jugadas sugeridas según down, distancia y zona del campo. 26 jugadas de ataque, 9 defensas.
+- **Pre-snap:** rutas dibujadas en el césped, audibles (Z / □), hot routes (X / △: Go, Slant, Out, In, Curl, Flat, Bloquear), ajustes defensivos (cambiar cobertura, blitz del Mike, press).
+- **Con el balón:** juke, spin, stiff arm, truck (G / stick der. ↑), hurdle (Z / stick der. ↓), proteger el balón (C / L2), lanzarse.
+- **Defensa:** placaje, hit stick (R / stick der. ↑) con más fumbles, arrancar el balón (X / □), saltar a interceptar (F / △). Receptor: saltar a por el balón (Espacio / ✕).
+- **Franquicia:** contratos con años y renovaciones en pretemporada, draft de 3 rondas con prospectos (media y potencial) eligiendo cuando te toca, cambios uno por uno con los 31 equipos, XP por rendimiento que sube de nivel a los jugadores, lesiones semanales.
+
 ### Modo Carrera
 
 Franquicia de varias temporadas: edad y salario por jugador, tope salarial ($255M), agencia libre

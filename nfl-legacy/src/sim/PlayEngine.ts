@@ -2,7 +2,7 @@
 // Pure simulation: consumes world-space control input, produces events, a view snapshot and a PlayReport.
 import { FIELD, Rng, angleOf, clamp, dist, norm, type V2 } from '../core/math';
 import type { Player } from '../data/teams';
-import { DEF_SLOTS, LINE_SLOTS, OFF_SLOTS, RECEIVER_SLOTS, type DefCall, type OffPlay } from '../data/plays';
+import { DEF_SLOTS, LINE_SLOTS, OFF_SLOTS, RECEIVER_SLOTS, type DefCall, type OffPlay, type Pt } from '../data/plays';
 import type { PlayOutcome, TeamIdx } from './Rules';
 import { SimPlayer, type BallView, type Desire, type EngineEvent, type EngineEventType, type PlayerView, type WorldView } from './types';
 import { applyVelocity, integrateBall, launchVelocity, separate, steer, GRAVITY } from './Physics';
@@ -37,6 +37,11 @@ export interface ControlInput {
   slide: boolean;
   stiff: boolean;
   dive: boolean;
+  truck?: boolean;
+  hurdle?: boolean;
+  protect?: boolean;
+  hitstick?: boolean;
+  strip?: boolean;
   swat: boolean;
   switchP: boolean;
 }
@@ -267,6 +272,49 @@ export class PlayEngine {
     p.juke = 0.3; p.jukeCD = 1.1; p.spinCD = Math.max(p.spinCD, 0.6);
     this.emit('juke', p);
   }
+  /** Ball comes loose from a carrier (strip). */
+  private forceFumble(c: SimPlayer) {
+    this.fumbleBy = c;
+    this.fumbleT = this.time;
+    const b = this.ball;
+    b.mode = 'loose'; b.carrier = null;
+    b.p = { x: c.pos.x, y: 1.0, z: c.pos.z };
+    b.v = { x: c.vel.x * 0.5 + this.rng.gauss() * 3, y: 3, z: c.vel.z * 0.5 + this.rng.gauss() * 3 };
+    this.ballPhase = 'loose';
+    this.emit('fumble', c);
+  }
+
+  /** Pre-snap hot route: replaces one receiver's route. */
+  setHotRoute(slot: string, kind: 'go' | 'slant' | 'out' | 'in' | 'curl' | 'flat' | 'block') {
+    if (this.phase !== 'presnap') return;
+    const p = this.offense.find((o) => o.slot === slot);
+    if (!p) return;
+    const lat = (p.home.z - this.ballZ) * this.dir;
+    const inS = lat > 0.5 ? -1 : lat < -0.5 ? 1 : (p.slot === 'H' ? 1 : -1);
+    const R: Record<string, [Pt[], 'continue' | 'settle']> = {
+      go: [[[40, 0]], 'continue'], slant: [[[3, 0], [9, 6 * inS]], 'continue'], out: [[[8, 0], [8.6, -7 * inS]], 'continue'],
+      in: [[[10, 0], [11, 9 * inS]], 'continue'], curl: [[[11, 0], [9, 1.5 * inS]], 'settle'], flat: [[[1, -3 * inS], [2, -10 * inS]], 'continue'],
+    };
+    const W = FIELD.halfWidth - 1.2;
+    if (kind === 'block') { p.route = []; p.routeBlock = false; }
+    else {
+      const [pts, end] = R[kind];
+      p.route = pts.map(([dx, dl]) => ({ x: p.home.x + dx * this.dir, z: clamp(p.home.z + dl * this.dir, -W, W) }));
+      p.routeEnd = end; p.routeBlock = false; p.routeIdx = 0;
+    }
+  }
+
+  /** Pre-snap defensive adjustments. */
+  adjustDefense(kind: 'blitz' | 'press') {
+    if (this.phase !== 'presnap') return;
+    if (kind === 'blitz') {
+      const mike = this.defense.find((d) => d.slot === 'LB2');
+      if (mike) { mike.assign = { kind: 'rush' }; mike.pos = { x: this.losX + this.dir * 2.5, z: mike.pos.z }; mike.home = { ...mike.pos }; }
+    } else {
+      for (const d of this.defense) if (d.slot === 'CB1' || d.slot === 'CB2') { d.pos = { x: this.losX + this.dir * 1.6, z: d.pos.z }; d.home = { ...d.pos }; }
+    }
+  }
+
   doStiff(p: SimPlayer) {
     if (p.stiffCD > 0 || !p.active) return;
     p.stiff = 0.55; p.stiffCD = 1.4;
@@ -429,6 +477,9 @@ export class PlayEngine {
 
     for (const p of this.players) {
       p.carrying = this.ball.carrier === p && this.ball.mode === 'held' && !(p === this.qb && this.ballPhase === 'pocket');
+      if (this.ball.carrier !== p) p.protect = false;
+      p.truck = Math.max(0, p.truck - dt); p.hurdle = Math.max(0, p.hurdle - dt); p.moveCD = Math.max(0, p.moveCD - dt); p.stripCD = Math.max(0, p.stripCD - dt);
+      if (p.dive <= 0) p.hitstick = false;
       p.history.push({ x: p.pos.x, z: p.pos.z });
       if (p.history.length > 45) p.history.shift();
       p.tackleCD = Math.max(0, p.tackleCD - dt);
@@ -449,9 +500,31 @@ export class PlayEngine {
 
     // --- human abilities
     if (u && u.active) {
-      if (inp.juke && this.ball.carrier === u) this.doJuke(u, this.lateralSide(u, inp.move));
+      if (inp.juke && this.ball.carrier === u && !inp.protect) this.doJuke(u, this.lateralSide(u, inp.move));
       if (inp.spin && this.ball.carrier === u) this.doSpin(u);
       if (inp.stiff && this.ball.carrier === u) this.doStiff(u);
+      if (this.ball.carrier === u) {
+        u.protect = !!inp.protect;
+        if (inp.truck && u.moveCD <= 0) { u.truck = 0.45; u.moveCD = 1.1; this.emit('truck', u); }
+        if (inp.hurdle && u.moveCD <= 0) { u.hurdle = 0.55; u.moveCD = 1.4; this.emit('hurdle', u); }
+      }
+      // receiver going up for the ball
+      if (inp.dive && this.ball.mode === 'air' && this.ball.target === u) u.highPointT = this.time;
+      // strip attempt
+      if (inp.strip && this.ball.carrier && this.ball.carrier.team !== u.team && u.stripCD <= 0 && u.active) {
+        u.stripCD = 1.4;
+        const c = this.ball.carrier;
+        if (dist(u.pos, c.pos) < 1.5 && this.ball.mode === 'held' && c !== this.qb) {
+          const pr = clamp(0.14 + (u.a.strength - c.a.strength) * 0.004 + (c.protect ? -0.12 : 0), 0.03, 0.3);
+          if (this.rng.next() < pr) { this.emit('strip', u); this.forceFumble(c); }
+        }
+      }
+      // hit stick: a big-hit dive
+      if (inp.hitstick && this.ball.carrier && this.ball.carrier.team !== u.team && u.dive <= 0 && u.active) {
+        u.dive = 0.42; u.hitstick = true;
+        const c = this.ball.carrier;
+        u.facing = angleOf(c.pos.x - u.pos.x, c.pos.z - u.pos.z);
+      }
       // dive forward for the extra yard (not from the pocket)
       if (inp.dive && this.ball.carrier === u && !(u === this.qb && this.ballPhase === 'pocket') && u.dive <= 0 && this.ball.mode === 'held') {
         u.dive = 0.36;
@@ -796,7 +869,8 @@ export class PlayEngine {
     }
     if (!r) { this.incomplete(false); return; }
     let pc = 0.62 + (r.a.catching / 99) * 0.36 - off[0].d / this.catchRadius(r) * 0.12 + this.cpuEdge(r) * 0.8;
-    if (d && def[0].d < 1.3) pc -= 0.26;
+    if (this.time - r.highPointT < 0.6) pc += 0.08; // went up and high-pointed it
+    if (d && def[0].d < 1.3) pc -= this.time - r.highPointT < 0.6 ? 0.12 : 0.26;
     // long balls are harder to finish
     const throwDist = this.passer ? dist(this.passer.pos, r.pos) : 0;
     if (throwDist > 22) pc -= Math.min(0.2, (throwDist - 22) * 0.008);
@@ -843,10 +917,10 @@ export class PlayEngine {
     for (const d of this.players) {
       if (d.team === c.team || !d.active || d.tackleCD > 0) continue;
       const dd = dist(d.pos, c.pos);
-      const reach = d.dive > 0 ? 1.9 : 1.25;
+      const reach = d.hitstick ? 2.1 : d.dive > 0 ? 1.9 : 1.25;
       if (dd > reach) continue;
       if (d.engaged) { if (dd < 0.85) { this.release(d); this.attemptTackle(d, c, 0.45); } continue; }
-      this.attemptTackle(d, c, d.dive > 0 ? 1.2 : d.human ? 0.9 : 1);
+      this.attemptTackle(d, c, d.hitstick ? 1.0 : d.dive > 0 ? 1.2 : d.human ? 0.9 : 1);
       if (this.phase !== 'live' || this.ball.carrier !== c) return;
     }
   }
@@ -860,6 +934,10 @@ export class PlayEngine {
     if (c.spin > 0) p *= 0.65;
     const inFront = ((d.pos.x - c.pos.x) * Math.sin(c.facing) + (d.pos.z - c.pos.z) * Math.cos(c.facing)) > 0;
     if (c.stiff > 0 && inFront) p *= clamp(0.5 + (d.a.strength - c.a.strength) * 0.012, 0.25, 0.85);
+    // truck: lowered shoulder through a weaker tackler
+    if (c.truck > 0 && inFront) p *= clamp(0.55 + (d.a.strength - c.a.strength) * 0.015, 0.2, 0.9);
+    // hurdle: diving / low tacklers whiff
+    if (c.hurdle > 0) p *= d.dive > 0 ? 0.25 : 0.6;
     // hit from behind: the carrier can't see it coming
     const fromBehind = ((d.pos.x - c.pos.x) * Math.sin(c.facing) + (d.pos.z - c.pos.z) * Math.cos(c.facing)) < 0;
     if (fromBehind) p += 0.1;
@@ -875,6 +953,9 @@ export class PlayEngine {
       c.down = true; c.downT = 0; c.stun = 99;
       d.down = true; d.downT = 0; d.stun = 99; d.dive = 0;
       let pf = 0.012 + Math.max(0, d.a.strength - c.a.strength) * 0.0005 + (sack ? 0.03 : 0) + this.cpuEdge(d) * 0.05;
+      if (d.hitstick) { pf = pf * 4 + 0.05; this.emit('hitstick', d); }
+      if (c.hurdle > 0) pf *= 3;
+      if (c.protect) pf *= 0.25;
       if (c.slot === 'QB' && !sack) pf *= 0.6;
       if (this.rng.next() < pf) {
         this.fumbleBy = c;
@@ -897,7 +978,7 @@ export class PlayEngine {
       const fall = sack ? 0 : clamp(fwdSpeed * 0.12 + (c.a.strength - d.a.strength) * 0.01 + (headOn ? -0.2 : 0.4), 0, 1.4);
       this.finish(c.team, c.pos.x + td * fall, c.pos.z, 'down', c);
     } else {
-      d.down = true; d.downT = 0; d.stun = c.stiff > 0 ? 1.3 : 0.9; d.dive = 0;
+      d.down = true; d.downT = 0; d.stun = c.truck > 0 ? 1.6 : c.stiff > 0 ? 1.3 : d.hitstick ? 1.2 : 0.9; d.dive = 0;
       c.vel.x *= c.stiff > 0 ? 0.8 : 0.6; c.vel.z *= c.stiff > 0 ? 0.8 : 0.6;
       this.emit('broken', c);
     }
@@ -993,6 +1074,8 @@ export class PlayEngine {
       else if (p.throwT >= 0) a = 'throw';
       else if (p.spin > 0) a = 'spin';
       else if (p.stiff > 0) a = 'stiff';
+      else if (p.truck > 0) a = 'truck';
+      else if (p.hurdle > 0) a = 'hurdle';
       else if (p.juke > 0) a = 'juke';
       else if (this.ball.mode === 'air' && this.ball.target === p && Math.hypot(this.ball.p.x - p.pos.x, this.ball.p.z - p.pos.z) < 4) a = 'catch';
       else a = p.speed > 0.4 ? 'run' : 'idle';

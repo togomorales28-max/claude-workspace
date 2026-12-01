@@ -99,6 +99,37 @@ export class GameRenderer {
 
   team(i: TeamIdx) { return this.teams[i]; }
 
+  private art: THREE.Group | null = null;
+  /** Madden-style play art drawn on the grass before the snap. */
+  setPlayArt(lines: { pts: { x: number; z: number }[]; color: string; block?: boolean }[] | null) {
+    if (this.art) { this.scene.remove(this.art); this.art.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); }); this.art = null; }
+    if (!lines || !lines.length) return;
+    const g = new THREE.Group();
+    for (const l of lines) {
+      const mat = new THREE.MeshBasicMaterial({ color: l.color, transparent: true, opacity: 0.85, depthWrite: false });
+      for (let i = 0; i < l.pts.length - 1; i++) {
+        const a = l.pts[i], b = l.pts[i + 1];
+        const len = Math.hypot(b.x - a.x, b.z - a.z);
+        if (len < 0.05) continue;
+        const seg = new THREE.Mesh(new THREE.PlaneGeometry(len, l.block ? 0.12 : 0.22).rotateX(-Math.PI / 2), mat);
+        seg.position.set((a.x + b.x) / 2, 0.06, (a.z + b.z) / 2);
+        seg.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
+        seg.renderOrder = 4;
+        g.add(seg);
+      }
+      const end = l.pts[l.pts.length - 1], prev = l.pts[l.pts.length - 2];
+      if (end && prev && !l.block) {
+        const head = new THREE.Mesh(new THREE.CircleGeometry(0.55, 3).rotateX(-Math.PI / 2), mat);
+        head.position.set(end.x, 0.065, end.z);
+        head.rotation.y = -Math.atan2(end.z - prev.z, end.x - prev.x);
+        head.renderOrder = 4;
+        g.add(head);
+      }
+    }
+    this.art = g;
+    this.scene.add(g);
+  }
+
   resize() {
     const w = window.innerWidth, h = window.innerHeight;
     const pr = Math.min(window.devicePixelRatio || 1, this.quality.pixelRatio) * this.scale;

@@ -47,3 +47,39 @@ describe('Career', () => {
     restoreRosters();
   });
 });
+
+describe('Career — Madden-style franchise', () => {
+  it('offseason: re-sign, draft on the clock, trade, XP and injuries', async () => {
+    const { startOffseason, resignPlayer, simDraftToUser, userOnClock, draftPlayer, finishOffseason, proposeTrade, awardXP, weekTick, tradeValue } = await import('./Career');
+    const { Rng } = await import('../core/math');
+    const c = createCareer('car', 6, 1, 3, 21);
+    // trade: offer my best for their worst -> accepted; offer my worst for their best -> refused
+    const mine = [...c.roster].sort((a, b) => b.ovr - a.ovr);
+    const theirs = [...TEAMS.find((t) => t.id === 'kc')!.roster].sort((a, b) => a.ovr - b.ovr);
+    expect(proposeTrade(c, mine[mine.length - 1].id, 'kc', [...theirs].reverse()[0].id).ok).toBe(false);
+    const ok = proposeTrade(c, mine[0].id, 'kc', theirs.find((p) => p.ovr < mine[0].ovr - 8)!.id);
+    expect(ok.ok).toBe(true);
+    expect(c.otherRosters.kc).toBeTruthy();
+    expect(tradeValue(mine[0], 24)).toBeGreaterThan(tradeValue(mine[0], 33));
+    // play the season
+    let guard = 0;
+    while (c.season.phase !== 'done' && guard++ < 60) { simulateRest(c.season, true); advance(c.season); awardXP(c); weekTick(c, new Rng(guard)); }
+    expect(Object.values(c.xp).some((x) => x > 0)).toBe(true);
+    startOffseason(c, record(c.season, c.teamId), 5);
+    const o = c.offseason!;
+    expect(o.prospects.length).toBeGreaterThan(90);
+    for (const id of [...o.expiring]) resignPlayer(c, id, 2);
+    o.stage = 'draft';
+    simDraftToUser(c);
+    expect(userOnClock(c)).toBe(true);
+    const before = c.roster.length;
+    expect(draftPlayer(c, o.prospects[0].id)).toBeNull();
+    expect(c.roster.length).toBe(before + 1);
+    finishOffseason(c, 6);
+    expect(c.offseason).toBeNull();
+    expect(c.season.phase).toBe('regular');
+    expect(c.roster.every((p) => !p.injury)).toBe(true);
+    for (const [pos, n] of Object.entries(MIN_AT)) expect(c.roster.filter((p) => p.pos === pos).length).toBeGreaterThanOrEqual(n);
+    restoreRosters();
+  });
+});

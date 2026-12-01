@@ -4,7 +4,7 @@ import type { Assignment, Route } from '../data/plays';
 import type { TeamIdx } from './Rules';
 
 export type AnimState =
-  | 'idle' | 'stance' | 'run' | 'block' | 'throw' | 'catch' | 'down' | 'dive' | 'celebrate' | 'juke' | 'spin' | 'kick' | 'slide' | 'stiff';
+  | 'idle' | 'stance' | 'run' | 'block' | 'throw' | 'catch' | 'down' | 'dive' | 'celebrate' | 'juke' | 'spin' | 'kick' | 'slide' | 'stiff' | 'truck' | 'hurdle';
 export type StanceKind = 'qb' | 'line' | 'skill' | 'def';
 
 export interface PlayerView {
@@ -70,6 +70,13 @@ export class SimPlayer {
   spinCD = 0;
   stiff = 0;
   stiffCD = 0;
+  truck = 0;
+  hurdle = 0;
+  moveCD = 0;
+  protect = false;
+  hitstick = false;
+  stripCD = 0;
+  highPointT = -9;
   throwT = -1;
   celebrate = false;
   slide = false;
@@ -96,7 +103,7 @@ export class SimPlayer {
   /** Top speed in yards per second. */
   /** Set by the engine: carrying the ball costs a little top speed. */
   carrying = false;
-  get maxSpeed() { return (4.6 + this.a.speed * 0.052) * (1 - this.fatigue * 0.07) * (0.82 + 0.18 * this.stamina) * (this.carrying ? 0.95 : 1); }
+  get maxSpeed() { return (4.6 + this.a.speed * 0.052) * (1 - this.fatigue * 0.07) * (0.82 + 0.18 * this.stamina) * (this.carrying ? 0.95 : 1) * (this.protect ? 0.92 : 1); }
   get accel() { return 8 + this.a.acceleration * 0.075 + this.a.agility * 0.02; }
   get speed() { return Math.hypot(this.vel.x, this.vel.z); }
   get active() { return !this.down && this.stun <= 0; }
@@ -109,6 +116,6 @@ export class SimPlayer {
 
 export type EngineEventType =
   | 'snap' | 'throw' | 'catch' | 'drop' | 'deflect' | 'int' | 'tackle' | 'broken' | 'sack' | 'fumble' | 'recover' | 'td'
-  | 'oob' | 'handoff' | 'juke' | 'spin' | 'stiff' | 'dive' | 'incomplete' | 'slide' | 'safety' | 'touchback' | 'shed';
+  | 'oob' | 'handoff' | 'juke' | 'spin' | 'stiff' | 'dive' | 'truck' | 'hurdle' | 'hitstick' | 'strip' | 'incomplete' | 'slide' | 'safety' | 'touchback' | 'shed';
 
 export interface EngineEvent { type: EngineEventType; id?: string; x?: number; z?: number }
