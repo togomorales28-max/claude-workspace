@@ -653,3 +653,11 @@ input[type='text'], input[type='number'] { user-select: text; -webkit-user-selec
 .caption { position: absolute; left: 50%; bottom: calc(76px + var(--safe-b)); transform: translate(-50%, 8px); max-width: min(720px, 86vw); padding: 7px 14px; background: rgba(5, 7, 11, 0.82); border-left: 3px solid var(--gold); font-size: 14.5px; color: var(--white); opacity: 0; transition: all 0.3s var(--ease); pointer-events: none; text-align: center; }
 .caption.show { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 640px), (max-height: 520px) { .caption { bottom: auto; top: calc(56px + env(safe-area-inset-top, 0px)); font-size: 13px; } }
+
+/* brand emblem */
+.brand-logo { display: block; width: clamp(150px, 19vw, 250px); height: auto; filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 40px rgba(47, 125, 255, 0.25)); animation: logoIn 0.7s var(--ease); }
+.brand .brand-tag { margin-top: 6px; }
+.boot-logo { width: 180px; height: auto; display: block; margin: 0 auto; animation: bootPulse 1.6s ease-in-out infinite; }
+@keyframes bootPulse { 50% { filter: drop-shadow(0 0 26px rgba(255, 210, 63, 0.45)); transform: scale(1.03); } }
+@media (max-width: 900px) { .brand-logo { width: 140px; } }
+@media (max-height: 520px) { .brand-logo { width: 110px; } }

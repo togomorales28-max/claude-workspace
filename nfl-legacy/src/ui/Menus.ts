@@ -7,6 +7,7 @@ import type { Drill, MatchConfig } from '../game/Match';
 import type { TeamIdx } from '../sim/Rules';
 import { clear, h, navList } from './dom';
 import { openTeamPicker } from './teamPicker';
+import logoEmblem from '../assets/logo-emblem.svg';
 import { SeasonUI } from './SeasonUI';
 import { Editor } from './Editor';
 import { CareerUI } from './CareerUI';
@@ -138,7 +139,7 @@ export class Menus {
         h('div', {}, h('b', {}, String(rec.ties)), h('small', {}, 'E')),
         h('div', {}, h('b', {}, String(rec.played)), h('small', {}, 'JUGADOS'))));
     const s = this.screen('main',
-      h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, 'NFL'), h('div', { class: 'brand-word' }, 'LEGACY'), h('div', { class: 'brand-tag' }, 'AMERICAN FOOTBALL EXPERIENCE')),
+      h('div', { class: 'brand' }, h('img', { class: 'brand-logo', src: logoEmblem, alt: 'NFL LEGACY · American Football Experience' })),
       list, card,
       h('footer', { class: 'legal' }, 'Juego no oficial creado por fans, solo para uso personal. No afiliado, patrocinado ni respaldado por la NFL. Los nombres de equipos son marcas de sus propietarios; los logotipos del juego son dibujos originales.'));
     this.cleanup = navList(s.querySelector('.main-list') as HTMLElement);

@@ -19,6 +19,7 @@ import type { PlayerView, WorldView } from './sim/types';
 import { starters } from './data/teams';
 import { Menus } from './ui/Menus';
 import { applyCustom } from './data/custom';
+import logoEmblem from './assets/logo-emblem.svg';
 
 class App {
   readonly renderer: GameRenderer;
@@ -142,6 +143,11 @@ function appChrome() {
 
 async function boot() {
   appChrome();
+  // brand: favicon + splash use the emblem
+  const fav = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (fav) { fav.href = logoEmblem; fav.type = 'image/svg+xml'; }
+  const bootWord = document.querySelector('.boot-word');
+  if (bootWord) bootWord.innerHTML = `<img src="${logoEmblem}" alt="NFL LEGACY" class="boot-logo">`;
   try {
     await Promise.race([
       Promise.all([document.fonts.load('800 40px "Barlow Condensed"'), document.fonts.load('600 40px "Barlow Condensed"'), document.fonts.load('italic 800 40px "Barlow Condensed"')]),
