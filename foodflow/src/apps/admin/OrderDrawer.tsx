@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ExternalLink, FileText, MapPin, Phone, RotateCcw, XCircle } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileText, MapPin, Phone, Printer, RotateCcw, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatMoney } from '@shared/money.ts';
 import { canTransition, nextStatus, ORDER_STATUS_LABEL } from '@shared/orderStatus.ts';
@@ -13,6 +13,7 @@ import { whatsappLink } from '@/apps/storefront/contact';
 import { WhatsAppIcon } from '@/apps/storefront/MenuPage';
 import { useRestaurant } from './context';
 import { customerMessage, fetchOrder, nextActionLabel, type AdminOrder } from './orders';
+import { printOrder } from './print';
 import { PAYMENT_TONE, STATUS_TONE } from './OrdersPage';
 
 export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onClose: () => void }) {
@@ -104,6 +105,9 @@ export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onCl
               <Badge tone={STATUS_TONE[o.status]}>{ORDER_STATUS_LABEL[o.status]}</Badge>
               <Badge tone={PAYMENT_TONE[o.payment_status]} dot>Pago {PAYMENT_STATUS_LABEL[o.payment_status].toLowerCase()}</Badge>
               <span className="text-sm text-ink-3">{formatDateTime(o.created_at, tz)}</span>
+              <button onClick={() => printOrder(o, restaurant)} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3 text-sm font-medium hover:bg-sunken">
+                <Printer className="size-4" /> Imprimir comanda
+              </button>
             </section>
 
             <section className="px-5 py-4">

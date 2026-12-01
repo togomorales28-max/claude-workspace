@@ -74,8 +74,19 @@ export function OrderPage() {
   const steps = statusSteps(order.fulfillment);
   const current = steps.indexOf(order.status);
   const reached = (s: string) => order.history.find((h) => h.status === s)?.at;
-  const wa = order.restaurant.whatsapp
-    ? whatsappLink(order.restaurant.whatsapp, `Hola, soy ${order.customer_name}. Mi pedido es el #${order.order_number}.`)
+  const summary = [
+    `Hola, soy ${order.customer_name}. Mi pedido es el #${order.order_number}:`,
+    ...order.items.map((i) => `• ${i.quantity}× ${i.name}${i.options.length ? ` (${i.options.map((o) => o.value).join(', ')})` : ''}${i.notes ? ` — ${i.notes}` : ''}`),
+    `Total: ${formatMoney(order.total)} · ${order.fulfillment === 'pickup' ? 'Para recoger' : 'A domicilio'}`,
+    `Pago por transferencia, concepto ${order.payment.reference}.`,
+  ].join('\n');
+  const wa = order.restaurant.whatsapp ? whatsappLink(order.restaurant.whatsapp, summary) : null;
+
+  // Hora estimada: desde que el restaurante acepta (o empieza a preparar).
+  const startAt = reached('preparing') ?? reached('accepted');
+  const etaMinutes = order.restaurant.prep_time_minutes + (order.fulfillment === 'delivery' ? order.restaurant.delivery_time_minutes : 0);
+  const eta = ['accepted', 'preparing', 'on_the_way'].includes(order.status) && startAt
+    ? formatTime(new Date(Date.parse(startAt) + etaMinutes * 60000).toISOString(), restaurant.timezone)
     : null;
 
   const share = async () => {
@@ -107,6 +118,11 @@ export function OrderPage() {
         <p className="text-sm text-ink-3">{order.restaurant.name} · {formatTime(order.created_at, restaurant.timezone)}</p>
         <h1 className="mt-1 font-display text-4xl font-semibold tabular">#{order.order_number}</h1>
         <p className="mt-2 text-[17px] text-ink" aria-live="polite">{customerStatusText(order.status, order.fulfillment)}</p>
+        {eta && (
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand">
+            <Clock className="size-4" /> {order.fulfillment === 'delivery' ? 'Llega' : 'Listo'} aprox. a las {eta}
+          </p>
+        )}
         {order.cancel_reason && <p className="mt-1 text-sm text-ink-2">Motivo: {order.cancel_reason}</p>}
       </section>
 
@@ -160,7 +176,7 @@ export function OrderPage() {
       {wa && (
         <div className="mx-4 mt-6">
           <a href={wa} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface font-medium text-ink">
-            <WhatsAppIcon className="size-5" /> Escribir al restaurante
+            <WhatsAppIcon className="size-5" /> Enviar mi pedido por WhatsApp
           </a>
         </div>
       )}

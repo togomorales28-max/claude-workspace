@@ -65,6 +65,9 @@ export function MenuPage() {
     chip?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }, [active]);
 
+  const last = readJSON<Array<{ product_id: string; quantity: number; option_value_ids: string[]; notes: string }>>(`ff:last:${restaurant.slug}`, []);
+  const lastNames = last.map((l) => products.find((p) => p.id === l.product_id)?.name).filter(Boolean) as string[];
+  const cart = useCart();
   const recent = readJSON<Array<{ token: string; number: number }>>(`ff:orders:${restaurant.slug}`, []);
   const statusText = !restaurant.accepting_orders && status.open ? 'Pedidos en línea en pausa' : describeOpenStatus(status);
   const wa = restaurant.whatsapp ? whatsappLink(restaurant.whatsapp, `Hola ${restaurant.name}, tengo una pregunta.`) : null;
@@ -74,7 +77,7 @@ export function MenuPage() {
       {/* Portada */}
       <header>
         <div
-          className="relative h-32 bg-brand sm:h-40"
+          className={cn('relative h-32 bg-brand sm:h-40', !restaurant.cover_url && 'ff-checks')}
           style={restaurant.cover_url ? { backgroundImage: `url(${restaurant.cover_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
         >
           {recent.length > 0 && (
@@ -146,6 +149,21 @@ export function MenuPage() {
           {restaurant.accepting_orders
             ? <>Ahora estamos cerrados. Puedes ver el menú y pedir cuando abramos.</>
             : <>El restaurante pausó los pedidos en línea por un momento. Puedes ver el menú.</>}
+        </div>
+      )}
+
+      {count === 0 && lastNames.length > 0 && (
+        <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-control border border-line bg-surface px-4 py-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-ink">¿Lo mismo de la última vez?</p>
+            <p className="truncate text-sm text-ink-3">{lastNames.join(', ')}</p>
+          </div>
+          <button
+            onClick={() => { last.forEach((l) => cart.add(l)); setCartOpen(true); }}
+            className="h-9 shrink-0 rounded-full bg-brand px-4 text-sm font-medium text-brand-ink active:scale-[0.97] transition-transform duration-150"
+          >
+            Pedir igual
+          </button>
         </div>
       )}
 

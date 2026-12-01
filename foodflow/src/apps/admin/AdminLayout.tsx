@@ -22,7 +22,7 @@ const NAV = [
 ] as const;
 
 export function AdminLayout({ children }: { children: ReactNode }) {
-  const { restaurant, isManager, role } = useRestaurant();
+  const { restaurant, isManager, role, unattended: unattendedCount } = useRestaurant();
   const { memberships, isSuperadmin, signOut } = useAuth();
   const [more, setMore] = useState(false);
   const { pathname } = useLocation();
@@ -74,8 +74,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       {/* Navegación inferior (celular y tablet) */}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Secciones">
         {items.slice(0, 3).map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={`${base}/${to}`} className={({ isActive }) => cn('flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium', isActive ? 'text-ink' : 'text-ink-3')}>
+          <NavLink key={to} to={`${base}/${to}`} className={({ isActive }) => cn('relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium', isActive ? 'text-ink' : 'text-ink-3')}>
             <Icon className="size-5" /> {label}
+            {to === 'pedidos' && unattendedCount > 0 && (
+              <span className="absolute top-1.5 left-1/2 ml-2 grid min-w-5 place-items-center rounded-full bg-danger px-1 text-[11px] font-bold text-white tabular">{unattendedCount}</span>
+            )}
           </NavLink>
         ))}
         <button onClick={() => setMore(true)} className={cn('flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium', items.slice(3).some((n) => pathname.endsWith(n.to)) ? 'text-ink' : 'text-ink-3')}>
@@ -108,7 +111,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 }
 
 function TopBar() {
-  const { restaurant, isManager, update, sound, enableSound, disableSound } = useRestaurant();
+  const { restaurant, isManager, update, sound, enableSound, disableSound, awake, unattended } = useRestaurant();
   const [busy, setBusy] = useState(false);
 
   const toggleAccepting = async () => {
@@ -126,7 +129,13 @@ function TopBar() {
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur lg:px-8">
       <p className="truncate font-semibold lg:hidden">{restaurant.name}</p>
-      <div className="hidden lg:block" />
+      <div className="hidden lg:block">
+        {unattended > 0 && (
+          <span className="inline-flex h-8 items-center gap-2 rounded-full bg-signal px-3 text-sm font-semibold text-ink" role="status">
+            <span className="size-2 animate-pulse rounded-full bg-ink" aria-hidden /> {unattended} {unattended === 1 ? 'pedido por aceptar' : 'pedidos por aceptar'}
+          </span>
+        )}
+      </div>
       <div className="flex items-center gap-2">
         <button
           onClick={sound ? disableSound : enableSound}
@@ -134,7 +143,7 @@ function TopBar() {
           aria-pressed={sound}
         >
           {sound ? <BellRing className="size-4" /> : <BellOff className="size-4" />}
-          <span className="hidden sm:inline">{sound ? 'Sonido activo' : 'Activar sonido'}</span>
+          <span className="hidden sm:inline">{sound ? (awake ? 'Sonido activo · pantalla encendida' : 'Sonido activo') : 'Activar sonido'}</span>
         </button>
         <button
           onClick={toggleAccepting}

@@ -128,6 +128,7 @@ export function CheckoutPage() {
       sessionStorage.removeItem(`ff:attempt:${restaurant.slug}`);
       const recent = readJSON<Array<{ token: string; number: number; at: string }>>(`ff:orders:${restaurant.slug}`, []);
       writeJSON(`ff:orders:${restaurant.slug}`, [{ token: created.public_token, number: created.order_number, at: new Date().toISOString() }, ...recent].slice(0, 10));
+      writeJSON(`ff:last:${restaurant.slug}`, cart.lines.map(({ product_id, quantity, option_value_ids, notes }) => ({ product_id, quantity, option_value_ids, notes })));
       cart.clear();
       navigate(`../pedido/${created.public_token}`, { relative: 'path', replace: true, state: { justCreated: true } });
     } catch (err) {

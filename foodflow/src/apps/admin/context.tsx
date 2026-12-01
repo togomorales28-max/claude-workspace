@@ -43,6 +43,10 @@ interface Ctx {
   /** Sube cada vez que cambia un pedido o pago: las páginas recargan con esto. */
   ordersVersion: number;
   bumpOrders: () => void;
+  /** Pedidos en "Recibido" (sin aceptar). */
+  unattended: number;
+  /** La pantalla se mantiene encendida (Wake Lock activo). */
+  awake: boolean;
   sound: boolean;
   enableSound: () => void;
   disableSound: () => void;
@@ -110,6 +114,55 @@ export function RestaurantProvider({ restaurant: initial, role, children }: { re
     };
   }, [restaurant.id, navigate, bumpOrders]);
 
+  // Pedidos sin atender (estado "Recibido"): alarma repetida y contador en la pestaña.
+  const [unattended, setUnattended] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    getSupabase()
+      .from('orders')
+      .select('id', { count: 'exact', head: true })
+      .eq('restaurant_id', restaurant.id)
+      .eq('status', 'received')
+      .then(({ count }) => alive && setUnattended(count ?? 0));
+    return () => { alive = false; };
+  }, [restaurant.id, ordersVersion]);
+
+  useEffect(() => {
+    const base = `${restaurant.name} · Panel`;
+    document.title = unattended > 0 ? `(${unattended}) ${unattended === 1 ? 'Pedido nuevo' : 'Pedidos nuevos'} · ${restaurant.name}` : base;
+    if (!sound || unattended === 0) return;
+    // Mientras haya pedidos sin aceptar, vuelve a sonar cada 30 s para que nadie los pase por alto.
+    const id = window.setInterval(playNewOrder, 30000);
+    return () => window.clearInterval(id);
+  }, [unattended, sound, restaurant.name]);
+
+  // Con el sonido activo, la pantalla no se apaga (tableta o celular en la cocina).
+  const [awake, setAwake] = useState(false);
+  useEffect(() => {
+    if (!sound || !('wakeLock' in navigator)) return;
+    type Sentinel = { release: () => Promise<void>; addEventListener: (t: 'release', f: () => void) => void };
+    let lock: Sentinel | null = null;
+    let cancelled = false;
+    const acquire = async () => {
+      if (document.visibilityState !== 'visible' || cancelled) return;
+      try {
+        lock = await (navigator as Navigator & { wakeLock: { request: (t: 'screen') => Promise<Sentinel> } }).wakeLock.request('screen');
+        setAwake(true);
+        lock.addEventListener('release', () => setAwake(false));
+      } catch {
+        setAwake(false);
+      }
+    };
+    void acquire();
+    document.addEventListener('visibilitychange', acquire);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', acquire);
+      void lock?.release().catch(() => {});
+      setAwake(false);
+    };
+  }, [sound]);
+
   const reload = useCallback(async () => {
     const { data } = await getSupabase().from('restaurants').select('*').eq('id', restaurant.id).single();
     if (data) setRestaurant(data as AdminRestaurant);
@@ -122,6 +175,8 @@ export function RestaurantProvider({ restaurant: initial, role, children }: { re
     isOwner: role === 'owner' || role === 'superadmin',
     ordersVersion,
     bumpOrders,
+    unattended,
+    awake,
     sound,
     enableSound: () => {
       const ok = unlockSound();
@@ -140,7 +195,7 @@ export function RestaurantProvider({ restaurant: initial, role, children }: { re
       setRestaurant(data as AdminRestaurant);
     },
     reload,
-  }), [restaurant, role, ordersVersion, bumpOrders, sound, reload]);
+  }), [restaurant, role, ordersVersion, bumpOrders, unattended, awake, sound, reload]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }
