@@ -206,6 +206,17 @@ export class Hud {
   }
   hideBanner() { this.bannerEl.classList.remove('show'); }
 
+  private capEl: HTMLElement | null = null;
+  private capTimer = 0;
+  /** Narrator subtitle. */
+  caption(text: string) {
+    if (!this.capEl) { this.capEl = h('div', { class: 'caption' }); this.root.append(this.capEl); }
+    this.capEl.textContent = `🎙 ${text}`;
+    this.capEl.classList.add('show');
+    clearTimeout(this.capTimer);
+    this.capTimer = window.setTimeout(() => this.capEl?.classList.remove('show'), 3800);
+  }
+
   toast(text: string, ms = 1600) {
     this.toastEl.textContent = text;
     this.toastEl.classList.add('show');

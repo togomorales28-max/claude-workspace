@@ -324,6 +324,7 @@ export class Menus {
           h('div', { class: 'opt' }, h('label', {}, 'CÁMARA POR DEFECTO'), seg('camera', [['behind', 'DETRÁS DEL QB'], ['broadcast', 'RETRANSMISIÓN']])),
           h('div', { class: 'opt' }, h('label', {}, 'SONIDO'), slider('master', 'General'), slider('sfx', 'Efectos'), slider('crowd', 'Público')),
           h('div', { class: 'opt' }, h('label', {}, 'AYUDAS EN PANTALLA'), seg('hints', [[true, 'SÍ'], [false, 'NO']])),
+          h('div', { class: 'opt' }, h('label', {}, 'NARRADOR'), seg('narrator', [[true, 'ACTIVADO'], [false, 'NO']]), seg('narratorVoice', [[true, 'CON VOZ'], [false, 'SOLO SUBTÍTULOS']])),
           h('div', { class: 'opt' }, h('label', {}, 'ASISTENCIA DE PASE (precisión de tu QB)'), seg('assist', [[1, 'ALTA'], [0.6, 'MEDIA'], [0, 'SIN AYUDA']]))),
         h('p', { class: 'note' }, 'La calidad BAJA desactiva sombras y reduce el público y la resolución: recomendada para móviles y equipos modestos. El juego también reduce la resolución automáticamente si los FPS bajan.'));
       this.cleanup?.();

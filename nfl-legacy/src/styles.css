@@ -649,3 +649,7 @@ input[type='text'], input[type='number'] { user-select: text; -webkit-user-selec
 .dr-recent h4 { margin: 0 0 4px; font-family: var(--display); letter-spacing: 0.16em; font-size: 11px; color: var(--steel); }
 .dr-recent .mine { color: var(--gold); font-weight: 600; }
 @media (max-width: 900px) { .tr-cols, .dr-grid { grid-template-columns: 1fr; } }
+
+.caption { position: absolute; left: 50%; bottom: calc(76px + var(--safe-b)); transform: translate(-50%, 8px); max-width: min(720px, 86vw); padding: 7px 14px; background: rgba(5, 7, 11, 0.82); border-left: 3px solid var(--gold); font-size: 14.5px; color: var(--white); opacity: 0; transition: all 0.3s var(--ease); pointer-events: none; text-align: center; }
+.caption.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 640px), (max-height: 520px) { .caption { bottom: auto; top: calc(56px + env(safe-area-inset-top, 0px)); font-size: 13px; } }

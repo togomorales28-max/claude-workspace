@@ -272,6 +272,67 @@ export class PlayEngine {
     p.juke = 0.3; p.jukeCD = 1.1; p.spinCD = Math.max(p.spinCD, 0.6);
     this.emit('juke', p);
   }
+  // ------------------------------------------------------------ kickoff / punt returns
+  /** Set when this engine runs a kick return: the "offense" is the receiving team. */
+  kickReturn: { kind: 'kickoff' | 'punt'; fairCatch: boolean; catchT: number } | null = null;
+  get returner() { return this.offense.find((o) => o.slot === 'H')!; }
+
+  /**
+   * Turns this engine into a live kick: kicking team (defense) covers, receiving team (offense) blocks,
+   * the ball is in the air toward the returner. Yard lines are from the receiving team's goal.
+   */
+  setupReturn(kind: 'kickoff' | 'punt', kickFromYL: number, landYL: number, landZ: number, hang: number) {
+    const X = (yl: number) => (yl - 50) * this.dir;
+    const W = FIELD.halfWidth - 1.5;
+    this.kickReturn = { kind, fairCatch: false, catchT: -1 };
+    const ret = this.returner;
+    const others = this.offense.filter((o) => o !== ret);
+    const frontYL = kind === 'kickoff' ? 45 : 100 - (kickFromYL - 14) - 1; // kickoff: up front; punt: at the line
+    others.forEach((o, i) => {
+      const front = i < (kind === 'kickoff' ? 6 : 7);
+      const k = front ? i : i - (kind === 'kickoff' ? 6 : 7);
+      const n = front ? (kind === 'kickoff' ? 6 : 7) : others.length - (kind === 'kickoff' ? 6 : 7);
+      const z = clamp(((k + 0.5) / n - 0.5) * (front ? 34 : 22), -W, W);
+      const yl = front ? frontYL : Math.max(landYL + 10, kind === 'kickoff' ? 25 : frontYL - 12);
+      o.pos = { x: X(yl), z }; o.home = { ...o.pos };
+    });
+    ret.pos = { x: X(landYL - 2), z: clamp(landZ, -W, W) }; ret.home = { ...ret.pos };
+    this.defense.forEach((d, i) => {
+      const z = clamp(((i + 0.5) / this.defense.length - 0.5) * 46, -W, W);
+      const yl = kind === 'kickoff' ? kickFromYL + 1 : frontYL + 1.2;
+      d.pos = { x: X(yl), z }; d.home = { ...d.pos };
+      d.assign = null; d.facing = angleOf(-this.dir, 0);
+    });
+    for (const o of this.offense) { o.route = []; o.routeBlock = true; o.facing = angleOf(-this.dir, 0); }
+    for (const p of this.players) { p.vel = { x: 0, z: 0 }; p.history = []; p.anim = 'run'; }
+    // launch the kick
+    const kicker = kind === 'kickoff' ? this.defense[5] : this.defense[0];
+    kicker.pos = { x: X(kickFromYL + 1.5), z: 0 }; kicker.home = { ...kicker.pos };
+    const from = { x: X(kickFromYL), y: 0.5, z: 0 };
+    const to = { x: X(landYL), y: 1.5, z: clamp(landZ, -W, W) };
+    const b = this.ball;
+    b.mode = 'air'; b.carrier = null; b.target = ret; b.catchPoint = { x: to.x, z: to.z };
+    b.from = from; b.p = { ...from }; b.v = launchVelocity(from, to, hang); b.flightT = hang; b.t = 0; b.lob = true; b.resolved = false; b.throwAway = false;
+    this.phase = 'live'; this.ballPhase = 'air'; this.time = 0; this.throwT = 0;
+    this.emit('kick', kicker);
+    this.refreshUser();
+  }
+
+  private returnCatch(r: SimPlayer) {
+    const b = this.ball, kr = this.kickReturn!;
+    b.resolved = true;
+    b.mode = 'held'; b.carrier = r; b.target = null;
+    this.ballPhase = 'run'; this.runPhaseT = this.time;
+    kr.catchT = this.time;
+    this.catchSpots.set(r, r.pos.x);
+    this.emit('catch', r);
+    const yl = r.pos.x * this.dir + 50;
+    const nearest = Math.min(...this.defense.map((d) => dist(d.pos, r.pos)));
+    if (!r.human && yl <= -2) { this.finish(r.team, r.pos.x, r.pos.z, 'kneel', r); return; } // deep in the end zone: take a knee
+    if (kr.fairCatch || (!r.human && kr.kind === 'punt' && nearest < 4.5)) { this.emit('faircatch', r); this.finish(r.team, r.pos.x, r.pos.z, 'down', r); return; }
+    this.refreshUser();
+  }
+
   /** Ball comes loose from a carrier (strip). */
   private forceFumble(c: SimPlayer) {
     this.fumbleBy = c;
@@ -509,6 +570,10 @@ export class PlayEngine {
         if (inp.hurdle && u.moveCD <= 0) { u.hurdle = 0.55; u.moveCD = 1.4; this.emit('hurdle', u); }
       }
       // receiver going up for the ball
+      if (this.kickReturn && inp.dive) {
+        if (this.ball.mode === 'air' && this.ball.target === u && !this.kickReturn.fairCatch) { this.kickReturn.fairCatch = true; this.emit('faircatch', u); }
+        else if (this.ball.carrier === u && u.pos.x * this.dir + 50 <= 0) { this.finish(u.team, u.pos.x, u.pos.z, 'kneel', u); return; }
+      }
       if (inp.dive && this.ball.mode === 'air' && this.ball.target === u) u.highPointT = this.time;
       // strip attempt
       if (inp.strip && this.ball.carrier && this.ball.carrier.team !== u.team && u.stripCD <= 0 && u.active) {
@@ -627,6 +692,7 @@ export class PlayEngine {
   private humanDesire(p: SimPlayer, inp: ControlInput): Desire | null {
     const m = Math.hypot(inp.move.x, inp.move.z);
     if (m < 0.12) {
+      if (this.ball.carrier === p && this.kickReturn) return carrierThink(this, p); // returns: auto-run until you take over
       if (this.ball.carrier === p || p === this.qb) return { x: p.pos.x, z: p.pos.z, speed: 0 };
       return p.side === 'off' ? offenseThink(this, p) : defenseThink(this, p);
     }
@@ -781,6 +847,13 @@ export class PlayEngine {
         integrateBall(b, dt);
         if (!b.resolved && b.v.y < 0 && b.p.y < 2.7 && b.t > b.flightT * 0.6) this.tryCatch();
         if (this.ball.mode === 'air' && b.p.y <= 0.15) {
+          if (this.kickReturn) {
+            // nobody caught it: the returner scoops it, or the kicking team downs it where it lands
+            const r = this.returner;
+            if (Math.hypot(r.pos.x - b.p.x, r.pos.z - b.p.z) < 3.5) this.returnCatch(r);
+            else { b.resolved = true; this.finish(this.offTeam, b.p.x, clamp(b.p.z, -FIELD.halfWidth, FIELD.halfWidth), 'down'); }
+            break;
+          }
           b.resolved = true;
           this.incomplete(false);
         }
@@ -825,6 +898,11 @@ export class PlayEngine {
 
   private tryCatch() {
     const b = this.ball;
+    if (this.kickReturn) {
+      const r = this.returner;
+      if (Math.hypot(r.pos.x - b.p.x, r.pos.z - b.p.z) < 2.0 && b.p.y < 2.6) this.returnCatch(r);
+      return;
+    }
     const off: { p: SimPlayer; d: number }[] = [], def: { p: SimPlayer; d: number }[] = [];
     for (const p of this.players) {
       if (!p.active || p === this.passer) continue;
@@ -990,7 +1068,7 @@ export class PlayEngine {
     else this.incomplete(false);
   }
 
-  private finish(team: TeamIdx, x: number, z: number, kind: 'down' | 'oob' | 'td', carrier?: SimPlayer) {
+  private finish(team: TeamIdx, x: number, z: number, kind: 'down' | 'oob' | 'td' | 'kneel', carrier?: SimPlayer) {
     if (this.phase !== 'live') return;
     const tdir = this.teamDir(team);
     const yl = x * tdir + 50;
@@ -1000,8 +1078,8 @@ export class PlayEngine {
       outcome = { kind: 'td', possessor: team, spot: 100, ballZ: 0, clockStops: true };
       this.emit('td', carrier);
       if (carrier) carrier.celebrate = true;
-    } else if (yl <= 0) {
-      const safety = team === this.offTeam && !this.turnover;
+    } else if (yl <= 0 || kind === 'kneel') {
+      const safety = team === this.offTeam && !this.turnover && !this.kickReturn;
       outcome = { kind: safety ? 'safety' : 'touchback', possessor: team, spot: 0, ballZ: 0, clockStops: true };
       this.emit(safety ? 'safety' : 'touchback', carrier);
     } else {
@@ -1054,7 +1132,11 @@ export class PlayEngine {
     else if (b.carrier) { b.p.x = b.carrier.pos.x; b.p.z = b.carrier.pos.z; b.p.y = b.carrier.down ? 0.35 : 1.2; }
     for (const p of this.players) {
       if (p.down) { p.downT += dt; applyVelocity(p, 0, 0, dt); continue; }
-      if (p.celebrate) { applyVelocity(p, p.vel.x * 0.6, p.vel.z * 0.6, dt); continue; }
+      if (p.celebrate) {
+        if (p.celebrateTo && dist(p.pos, p.celebrateTo) > 0.5) steer(p, { x: p.celebrateTo.x, z: p.celebrateTo.z, speed: 0.9 }, dt);
+        else applyVelocity(p, p.vel.x * 0.6, p.vel.z * 0.6, dt);
+        continue;
+      }
       applyVelocity(p, p.vel.x * 0.85, p.vel.z * 0.85, dt);
     }
     this.updateAnims(dt);

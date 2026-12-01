@@ -39,6 +39,12 @@ export function offenseThink(e: PlayEngine, p: SimPlayer): Desire | null {
   const c = e.carrier;
   if (e.ballPhase === 'loose') return toward(p, { x: e.ball.p.x, z: e.ball.p.z });
   if (c === p) return carrierThink(e, p);
+  if (e.kickReturn && e.ballPhase === 'air') {
+    if (e.ball.target === p && e.ball.catchPoint) return toward(p, e.ball.catchPoint, 1);
+    // set up the return wall in front of the returner
+    const r = e.returner;
+    return blockFor(e, p, r);
+  }
   if (c && c.team !== p.team) return toward(p, interceptPoint(p, c), 1.06);
 
   if (e.ballPhase === 'air') {
@@ -308,6 +314,12 @@ export function qbThink(e: PlayEngine, qb: SimPlayer): QbDecision {
 export function defenseThink(e: PlayEngine, d: SimPlayer): Desire | null {
   const c = e.carrier;
   if (e.ballPhase === 'loose') return toward(d, { x: e.ball.p.x, z: e.ball.p.z });
+  if (e.kickReturn && e.ballPhase === 'air' && e.ball.catchPoint) {
+    // kick coverage: sprint down in lanes, converge on the catch point
+    const cp = e.ball.catchPoint;
+    const k = clamp(1 - (e.ball.flightT - e.ball.t) / 2.5, 0.2, 1);
+    return toward(d, { x: cp.x + e.dir * (e.kickReturn.kind === "kickoff" ? 11 : 7), z: d.home.z * (1 - k) + cp.z * k }, 1);
+  }
   if (c && c.team === d.team) {
     if (c === d) return carrierThink(e, d);
     return blockFor(e, d, c);

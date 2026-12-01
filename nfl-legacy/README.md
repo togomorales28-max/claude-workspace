@@ -111,6 +111,8 @@ Los logotipos son dibujos originales del juego, no los oficiales.
 - **Pre-snap:** rutas dibujadas en el césped, audibles (Z / □), hot routes (X / △: Go, Slant, Out, In, Curl, Flat, Bloquear), ajustes defensivos (cambiar cobertura, blitz del Mike, press).
 - **Con el balón:** juke, spin, stiff arm, truck (G / stick der. ↑), hurdle (Z / stick der. ↓), proteger el balón (C / L2), lanzarse.
 - **Defensa:** placaje, hit stick (R / stick der. ↑) con más fumbles, arrancar el balón (X / □), saltar a interceptar (F / △). Receptor: saltar a por el balón (Espacio / ✕).
+- **Equipos especiales:** kickoffs y punts jugables: devuelves el balón con tus bloqueadores o cubres el retorno rival; fair catch y rodilla en la end zone (✕ / Espacio). Si no tocas nada, el returner corre solo.
+- **Narrador:** comentarios en español con la voz del dispositivo y subtítulos (se puede desactivar o dejar solo subtítulos en Ajustes). Celebración de touchdown con los compañeros.
 - **Franquicia:** contratos con años y renovaciones en pretemporada, draft de 3 rondas con prospectos (media y potencial) eligiendo cuando te toca, cambios uno por uno con los 31 equipos, XP por rendimiento que sube de nivel a los jugadores, lesiones semanales.
 
 ### Modo Carrera

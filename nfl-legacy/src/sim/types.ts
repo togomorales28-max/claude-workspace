@@ -79,6 +79,7 @@ export class SimPlayer {
   highPointT = -9;
   throwT = -1;
   celebrate = false;
+  celebrateTo: V2 | null = null;
   slide = false;
   human = false;
 
@@ -116,6 +117,6 @@ export class SimPlayer {
 
 export type EngineEventType =
   | 'snap' | 'throw' | 'catch' | 'drop' | 'deflect' | 'int' | 'tackle' | 'broken' | 'sack' | 'fumble' | 'recover' | 'td'
-  | 'oob' | 'handoff' | 'juke' | 'spin' | 'stiff' | 'dive' | 'truck' | 'hurdle' | 'hitstick' | 'strip' | 'incomplete' | 'slide' | 'safety' | 'touchback' | 'shed';
+  | 'oob' | 'handoff' | 'juke' | 'spin' | 'stiff' | 'dive' | 'kick' | 'faircatch' | 'truck' | 'hurdle' | 'hitstick' | 'strip' | 'incomplete' | 'slide' | 'safety' | 'touchback' | 'shed';
 
 export interface EngineEvent { type: EngineEventType; id?: string; x?: number; z?: number }

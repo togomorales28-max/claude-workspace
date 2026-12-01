@@ -55,3 +55,26 @@ describe('PlayEngine (CPU vs CPU)', () => {
     expect(e.frames.length).toBeGreaterThan(10);
   });
 });
+
+describe('Kick returns', () => {
+  it('kickoffs and punts resolve with realistic field position', () => {
+    const spots: number[] = [], kinds: Record<string, number> = {};
+    for (let i = 0; i < 80; i++) {
+      const rng = new Rng(100 + i);
+      const a = starters(TEAMS[i % 32]), b = starters(TEAMS[(i * 3 + 7) % 32]);
+      const e = new PlayEngine({ ballYL: 30, ballZ: 0, dir: i % 2 ? 1 : -1, offTeam: 0, defTeam: 1, off: a.off, def: b.def, play: OFF_PLAYS.find((p) => p.id === 'slants')!, call: DEF_CALLS[0], humanTeam: null, humanRole: 'auto', difficulty: 1, rng });
+      const punt = i % 4 === 0;
+      e.setupReturn(punt ? 'punt' : 'kickoff', punt ? 75 : 65, punt ? 12 : rng.int(-4, 8), rng.range(-6, 6), punt ? 4.2 : 3.8);
+      let steps = 0;
+      while (e.phase === 'live' && steps < 60 * 30) { e.step(EMPTY_INPUT); steps++; }
+      expect(e.phase).toBe('dead');
+      const o = e.report!.outcome;
+      kinds[o.kind] = (kinds[o.kind] ?? 0) + 1;
+      if (o.kind === 'down' || o.kind === 'oob') spots.push(o.possessor === 0 ? o.spot : 100 - o.spot);
+    }
+    const avg = spots.reduce((s, x) => s + x, 0) / spots.length;
+    console.log('returns', JSON.stringify(kinds), 'avg spot', avg.toFixed(1));
+    expect(avg).toBeGreaterThan(12);
+    expect(avg).toBeLessThan(50);
+  });
+});

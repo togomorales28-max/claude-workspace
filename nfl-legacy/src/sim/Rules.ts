@@ -189,6 +189,9 @@ export class GameRules {
     return { events, next: 'play' };
   }
 
+  /** Gives the ball to a team: 1st & 10 at a yard line from its own goal (returns, punts). */
+  giveBall(team: TeamIdx, yl: number) { this.setFirstDown(team, yl); this.ballZ = 0; this.clockRunning = false; }
+
   kickoff(returnTo = 25) {
     this.setFirstDown(this.kickReceiver, returnTo);
     this.ballZ = 0;
