@@ -47,12 +47,8 @@ jobs:
       - name: Crear proyecto Android
         run: |
           npx cap add android
-          mkdir -p assets
-          cp public/icons/panel-512.png assets/icon-only.png
-          cp public/icons/panel-maskable-512.png assets/icon-foreground.png
-          cp public/icons/panel-512.png assets/splash.png
-          cp public/icons/panel-512.png assets/splash-dark.png
-          npx --yes @capacitor/assets@3.0.5 generate --android --iconBackgroundColor '#111110' --splashBackgroundColor '#111110' || echo "Íconos por defecto"
+          rm -rf assets && cp -r resources assets
+          npx --yes @capacitor/assets@3.0.5 generate --android
           npx cap sync android
 
       - name: Versión
