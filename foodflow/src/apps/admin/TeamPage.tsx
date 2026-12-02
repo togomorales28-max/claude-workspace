@@ -70,6 +70,8 @@ export function TeamPage() {
           ))}
         </ul>
       )}
+      <ChangePassword />
+
       <ul className="mt-6 space-y-1 text-sm text-ink-2">
         {(['owner', 'admin', 'staff'] as const).map((r) => <li key={r}><span className="font-medium text-ink">{ROLE[r]}:</span> {ROLE_HELP[r]}</li>)}
       </ul>
@@ -130,5 +132,43 @@ function AddMember({ canOwner, canAdmin, onClose, onDone }: { canOwner: boolean;
         </Field>
       </div>
     </Sheet>
+  );
+}
+
+/** Cambiar la contraseña de la cuenta con la que se entró. */
+function ChangePassword() {
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    if (pw.length < 10) return void toast.error('Usa al menos 10 caracteres.');
+    if (pw !== pw2) return void toast.error('Las contraseñas no coinciden.');
+    setBusy(true);
+    const { error } = await getSupabase().auth.updateUser({ password: pw });
+    setBusy(false);
+    if (error) return void toast.error(errorMessage(error));
+    toast.success('Contraseña actualizada');
+    setOpen(false);
+    setPw('');
+    setPw2('');
+  };
+  return (
+    <>
+      <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface px-4 py-3.5">
+        <div>
+          <p className="font-medium">Mi contraseña</p>
+          <p className="text-sm text-ink-3">Cámbiala si te la dieron provisional.</p>
+        </div>
+        <Button variant="secondary" onClick={() => setOpen(true)}>Cambiar mi contraseña</Button>
+      </section>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Cambiar mi contraseña"
+        footer={<div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setOpen(false)}>Cancelar</Button><Button onClick={save} loading={busy}>Guardar</Button></div>}>
+        <div className="space-y-4 px-5 py-5">
+          <Field label="Contraseña nueva" hint="Mínimo 10 caracteres.">{(p) => <Input {...p} type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />}</Field>
+          <Field label="Repítela">{(p) => <Input {...p} type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />}</Field>
+        </div>
+      </Sheet>
+    </>
   );
 }
