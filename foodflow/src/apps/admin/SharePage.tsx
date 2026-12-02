@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, Download, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
-import { restaurantUrl } from '@/lib/env';
+import { Link } from 'react-router-dom';
+import { storeUrl } from '@/lib/env';
 import { Button } from '@/components/ui';
 import { useRestaurant } from './context';
 
 export function SharePage() {
   const { restaurant } = useRestaurant();
-  const url = restaurantUrl(restaurant.slug);
+  const url = storeUrl(restaurant) ?? '';
   const [qr, setQr] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!url) return;
     QRCode.toDataURL(url, { width: 1024, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#111110', light: '#ffffff' } }).then(setQr).catch(() => setQr(null));
   }, [url]);
 
@@ -30,6 +32,19 @@ export function SharePage() {
     a.download = `qr-${restaurant.slug}.png`;
     a.click();
   };
+
+  if (!url) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-5 lg:px-8">
+        <h1 className="text-xl font-semibold tracking-tight">Compartir tu tienda</h1>
+        <div className="mt-5 rounded-panel border border-warning bg-warning-soft p-5 text-sm text-warning">
+          <p className="font-semibold">Falta la dirección de tu tienda</p>
+          <p className="mt-1">Escribe en Ajustes → Información la dirección donde tus clientes piden (por ejemplo, la de Netlify). Con ella se generan el QR y los textos.</p>
+          <Link to="../ajustes" relative="path" className="mt-3 inline-flex h-9 items-center rounded-control bg-ink px-3 font-medium text-white">Ir a Ajustes</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-5 lg:px-8">

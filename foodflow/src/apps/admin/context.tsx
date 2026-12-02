@@ -31,6 +31,7 @@ export interface AdminRestaurant {
   prep_time_minutes: number;
   delivery_time_minutes: number;
   delivery_area_note: string | null;
+  website_url: string | null;
 }
 
 export type AdminRole = 'owner' | 'admin' | 'staff' | 'superadmin';

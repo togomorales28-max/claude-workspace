@@ -2,7 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { Download, Share, SquarePlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/cn';
-import { env } from '@/lib/env';
+import { env, isNativeApp } from '@/lib/env';
 import { canPromptInstall, isIos, isStandalone, promptInstall, subscribeInstall } from '@/lib/pwa';
 import { Sheet } from '@/components/ui';
 
@@ -14,7 +14,7 @@ import { Sheet } from '@/components/ui';
 export function InstallPanel({ variant }: { variant: 'sidebar' | 'menu' | 'chip' }) {
   const can = useSyncExternalStore(subscribeInstall, canPromptInstall, () => false);
   const [help, setHelp] = useState(false);
-  if (isStandalone()) return null;
+  if (isStandalone() || isNativeApp()) return null;
   const ios = isIos();
   if (!can && !ios) return null;
 

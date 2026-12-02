@@ -6,6 +6,7 @@ dist
 !.env.example
 !.env.production
 !.env.burgersteak
+!.env.panel
 supabase/.temp
 supabase/.branches
 supabase/functions/.env
@@ -16,3 +17,4 @@ supabase/functions/.local
 test-results
 entregables
 dist-burgersteak
+dist-panel

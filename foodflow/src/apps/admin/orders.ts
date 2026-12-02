@@ -116,5 +116,5 @@ export function customerMessage(o: AdminOrder, restaurantName: string, trackingU
     delivered: `gracias por tu pedido #${o.order_number}.`,
     cancelled: `tu pedido #${o.order_number} fue cancelado.`,
   };
-  return `Hola ${first}, ${map[o.status]} Sigue tu pedido aquí: ${trackingUrl} — ${restaurantName}`;
+  return `Hola ${first}, ${map[o.status]}${trackingUrl ? ` Sigue tu pedido aquí: ${trackingUrl}` : ''} — ${restaurantName}`;
 }

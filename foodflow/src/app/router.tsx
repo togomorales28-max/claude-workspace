@@ -26,6 +26,12 @@ const singleRoutes: RouteObject[] = [
   { path: '/*', lazy: storefront },
 ];
 
+/** App del panel (Android): solo el panel del restaurante. */
+const panelRoutes: RouteObject[] = [
+  { path: '/admin/*', lazy: admin },
+  { path: '*', element: <Navigate to="/admin" replace /> },
+];
+
 export const router = createBrowserRouter([
-  { errorElement: <RouteError />, children: env.singleRestaurant ? singleRoutes : platformRoutes },
+  { errorElement: <RouteError />, children: env.appMode === 'panel' ? panelRoutes : env.singleRestaurant ? singleRoutes : platformRoutes },
 ]);

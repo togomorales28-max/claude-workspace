@@ -16,6 +16,8 @@ export const env = {
   singleRestaurant: read(import.meta.env.VITE_SINGLE_RESTAURANT),
   /** Nombre de la app (título de pestaña, inicio de sesión). */
   appName: read(import.meta.env.VITE_APP_NAME) || 'FoodFlow',
+  /** "panel": app instalada (Android) que solo contiene el panel del restaurante. */
+  appMode: read(import.meta.env.VITE_APP_MODE),
   publicSiteUrl: read(import.meta.env.VITE_PUBLIC_SITE_URL).replace(/\/$/, '') || (typeof window !== 'undefined' ? window.location.origin : ''),
 } as const;
 
@@ -32,4 +34,18 @@ export function missingConfig(): string[] {
 export function restaurantUrl(slug: string): string {
   if (env.singleRestaurant && slug === env.singleRestaurant) return env.publicSiteUrl;
   return `${env.publicSiteUrl}/r/${slug}`;
+}
+
+/** ¿Corre dentro de la app nativa (Capacitor)? */
+export const isNativeApp = () => !!(globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+
+/**
+ * Dirección pública de la tienda de un restaurante: la que capturó en Ajustes
+ * (dominio propio o su sitio de Netlify) o, si no hay, la de este mismo sitio.
+ * Dentro de la app del panel no existe "este sitio", así que devuelve null.
+ */
+export function storeUrl(r: { slug: string; website_url?: string | null }): string | null {
+  if (r.website_url) return r.website_url.replace(/\/$/, '');
+  if (env.appMode === 'panel') return null;
+  return restaurantUrl(r.slug);
 }

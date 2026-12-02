@@ -46,7 +46,7 @@ function InfoSection() {
   const { restaurant, update } = useRestaurant();
   const [f, setF] = useState({
     name: restaurant.name, description: restaurant.description ?? '', phone: restaurant.phone ?? '', whatsapp: restaurant.whatsapp ?? '',
-    email: restaurant.email ?? '', address_line: restaurant.address_line ?? '', city: restaurant.city ?? '', brand_color: restaurant.brand_color,
+    email: restaurant.email ?? '', website_url: restaurant.website_url ?? '', address_line: restaurant.address_line ?? '', city: restaurant.city ?? '', brand_color: restaurant.brand_color,
   });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<'logo' | 'cover' | null>(null);
@@ -59,11 +59,13 @@ function InfoSection() {
     if (f.name.trim().length < 2) return void toast.error('Escribe el nombre del restaurante.');
     if (phone && (phone.length < 10 || phone.length > 13)) return void toast.error('El teléfono debe tener 10 dígitos.');
     if (wa && (wa.length < 10 || wa.length > 13)) return void toast.error('El WhatsApp debe tener 10 dígitos.');
+    const web = f.website_url.trim().replace(/\/$/, '');
+    if (web && !/^https:\/\/[^\s/$.?#].[^\s]*$/.test(web)) return void toast.error('La dirección de tu tienda debe empezar con https://');
     setSaving(true);
     try {
       await update({
         name: f.name.trim(), description: f.description.trim() || null, phone: phone || null, whatsapp: wa || null,
-        email: f.email.trim() || null, address_line: f.address_line.trim() || null, city: f.city.trim() || null, brand_color: f.brand_color,
+        email: f.email.trim() || null, website_url: web || null, address_line: f.address_line.trim() || null, city: f.city.trim() || null, brand_color: f.brand_color,
       });
       toast.success('Información guardada');
     } catch (e) {
@@ -105,6 +107,9 @@ function InfoSection() {
         <Field label="Dirección">{(p) => <Input {...p} value={f.address_line} onChange={set('address_line')} maxLength={200} />}</Field>
         <Field label="Ciudad">{(p) => <Input {...p} value={f.city} onChange={set('city')} maxLength={80} />}</Field>
         <Field label="Correo">{(p) => <Input {...p} value={f.email} onChange={set('email')} type="email" />}</Field>
+        <Field label="Dirección de tu tienda en internet" hint="Donde piden tus clientes, por ejemplo https://burgersteak.netlify.app. Se usa en el QR y los mensajes." className="sm:col-span-2">
+          {(p) => <Input {...p} value={f.website_url} onChange={set('website_url')} type="url" inputMode="url" placeholder="https://" />}
+        </Field>
         <Field label="Color de tu marca">
           {(p) => (
             <div className="flex gap-2">

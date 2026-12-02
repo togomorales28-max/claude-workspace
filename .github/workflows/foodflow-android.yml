@@ -1,0 +1,47 @@
+name: FoodFlow Android (app del panel)
+
+# Compila la app de Android con el panel de Burger Steak (Capacitor).
+# Los runners de GitHub ya traen el Android SDK. El resultado queda como
+# artefacto descargable del run: APK de depuración y APK de release sin firmar
+# (se firma con la llave del restaurante fuera de GitHub).
+on:
+  push:
+    branches: [main, claude/foodflow-saas-platform-91cymc]
+    paths: ['foodflow/**', '.github/workflows/foodflow-android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: foodflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: foodflow/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Web del panel
+        run: npm run build:panel
+      - name: Copiar a Android
+        run: npx cap sync android
+      - name: Compilar APK
+        working-directory: foodflow/android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: panel-burger-steak-apk
+          path: |
+            foodflow/android/app/build/outputs/apk/debug/*.apk
+            foodflow/android/app/build/outputs/apk/release/*.apk
+          retention-days: 30

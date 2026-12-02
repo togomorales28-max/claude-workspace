@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_FUNCTIONS_URL?: string;
   readonly VITE_SINGLE_RESTAURANT?: string;
   readonly VITE_APP_NAME?: string;
+  readonly VITE_APP_MODE?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

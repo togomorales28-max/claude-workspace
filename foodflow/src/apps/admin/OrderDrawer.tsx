@@ -6,7 +6,7 @@ import { canTransition, nextStatus, ORDER_STATUS_LABEL } from '@shared/orderStat
 import { blockedByPayment, PAYMENT_STATUS_LABEL } from '@shared/payments.ts';
 import { errorMessage } from '@/lib/api';
 import { formatDateTime, formatTime } from '@/lib/dates';
-import { restaurantUrl } from '@/lib/env';
+import { storeUrl } from '@/lib/env';
 import { getSupabase } from '@/lib/supabase';
 import { Badge, Button, Confirm, Input, Sheet, Skeleton } from '@/components/ui';
 import { whatsappLink } from '@/apps/storefront/contact';
@@ -74,7 +74,8 @@ export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onCl
   const next = o ? nextStatus(o.status, o.fulfillment) : null;
   const nextLabel = o ? nextActionLabel(o.status, o.fulfillment) : null;
   const gated = o && next ? blockedByPayment(next, o.payment_status) : false;
-  const trackingUrl = o ? `${restaurantUrl(restaurant.slug)}/pedido/${o.public_token}` : '';
+  const base = storeUrl(restaurant);
+  const trackingUrl = o && base ? `${base}/pedido/${o.public_token}` : '';
 
   return (
     <>
@@ -210,9 +211,11 @@ export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onCl
                   </li>
                 ))}
               </ol>
-              <a href={trackingUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm text-ink-2 underline-offset-4 hover:underline">
-                <ExternalLink className="size-3.5" /> Ver lo que ve el cliente
-              </a>
+              {trackingUrl && (
+                <a href={trackingUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm text-ink-2 underline-offset-4 hover:underline">
+                  <ExternalLink className="size-3.5" /> Ver lo que ve el cliente
+                </a>
+              )}
             </section>
           </div>
         )}

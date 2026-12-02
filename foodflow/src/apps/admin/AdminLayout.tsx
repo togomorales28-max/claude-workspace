@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/cn';
 import { errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { env } from '@/lib/env';
+import { env, storeUrl } from '@/lib/env';
 import { useDocumentMeta } from '@/lib/useDocumentMeta';
 import { Sheet } from '@/components/ui';
 import { useRestaurant } from './context';
@@ -52,7 +52,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         </nav>
         <div className="space-y-0.5 border-t border-line p-3">
           <InstallPanel variant="sidebar" />
-          <a href={env.singleRestaurant ? '/' : `/r/${restaurant.slug}`} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-2.5 rounded-control px-2.5 text-sm text-ink-2 hover:bg-sunken">
+          <a href={storeUrl(restaurant) ?? undefined} hidden={!storeUrl(restaurant)} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-2.5 rounded-control px-2.5 text-sm text-ink-2 hover:bg-sunken">
             <ExternalLink className="size-4" /> Ver mi tienda
           </a>
           {!env.singleRestaurant && (memberships.length > 1 || isSuperadmin) && (
@@ -93,7 +93,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
           <InstallPanel variant="menu" />
-          <a href={env.singleRestaurant ? '/' : `/r/${restaurant.slug}`} target="_blank" rel="noreferrer" className="flex h-12 items-center gap-3 rounded-control px-3 text-[15px] hover:bg-sunken">
+          <a href={storeUrl(restaurant) ?? undefined} hidden={!storeUrl(restaurant)} target="_blank" rel="noreferrer" className="flex h-12 items-center gap-3 rounded-control px-3 text-[15px] hover:bg-sunken">
             <ExternalLink className="size-5 text-ink-2" /> Ver mi tienda
           </a>
           {!env.singleRestaurant && (memberships.length > 1 || isSuperadmin) && (

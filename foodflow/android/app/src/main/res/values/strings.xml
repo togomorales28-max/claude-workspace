@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Panel Burger Steak</string>
+    <string name="title_activity_main">Panel Burger Steak</string>
+    <string name="package_name">mx.craftcode.burgersteak.panel</string>
+    <string name="custom_url_scheme">mx.craftcode.burgersteak.panel</string>
+</resources>

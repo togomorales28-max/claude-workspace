@@ -19,9 +19,13 @@
     "db:reset": "supabase db reset",
     "functions:serve": "supabase functions serve",
     "e2e": "playwright test",
-    "build:burgersteak": "tsc -b && vite build --mode burgersteak --outDir dist-burgersteak"
+    "build:burgersteak": "tsc -b && vite build --mode burgersteak --outDir dist-burgersteak",
+    "build:panel": "tsc -b && vite build --mode panel --outDir dist-panel",
+    "android:sync": "npm run build:panel && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource-variable/newsreader": "^5.3.0",
@@ -36,6 +40,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/vite": "^4.1.4",
