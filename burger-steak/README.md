@@ -22,9 +22,12 @@ Sin `.env` la app corre en **modo local** (localStorage) con el menú de Burger 
 - Panel: `http://localhost:5173/admin` → cuenta demo `demo@burgersteak.mx` / `burger123`, o "Crear cuenta".
 - Abre tienda y panel en dos pestañas: los pedidos, "Agotado" y "Tienda cerrada" se sincronizan al instante.
 
-Para producción copia `.env.example` a `.env` y llena `VITE_SUPABASE_ANON_KEY`.
+`npm run build` usa `.env.production` (ya trae la URL y la llave pública de `foodflow`), así que el build
+de producción se conecta a Supabase. `npm run dev` también, por `.env.local`; bórralo para volver a modo local.
 
-## Backend Supabase (requerido para modo producción)
+## Backend Supabase
+
+✅ Ya aplicado en `foodflow` el 02/12/2026 (migraciones + edge function `create-order` v2). Para otro proyecto:
 
 1. Aplica las migraciones **en orden**:
    - `supabase/migrations/20261202000100_payment_methods_enum.sql` (agrega `cash` y `card`)
