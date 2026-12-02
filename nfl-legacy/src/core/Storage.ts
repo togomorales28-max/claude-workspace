@@ -33,6 +33,7 @@ export interface SaveData {
   settings: Settings;
   record: { played: number; wins: number; losses: number; ties: number; pointsFor: number; pointsAgainst: number; history: GameRecord[] };
   practice: { fgLongest: number; fgMade: number; fgAttempts: number; passCompletions: number; passAttempts: number; tutorialDone: boolean };
+  tutorialOffered?: boolean;
   lastSetup?: { home: string; away: string; homeUni: string; awayUni: string; userSide: 'home' | 'away' };
 }
 

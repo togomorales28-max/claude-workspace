@@ -661,3 +661,22 @@ input[type='text'], input[type='number'] { user-select: text; -webkit-user-selec
 @keyframes bootPulse { 50% { filter: drop-shadow(0 0 26px rgba(255, 210, 63, 0.45)); transform: scale(1.03); } }
 @media (max-width: 900px) { .brand-logo { width: 140px; } }
 @media (max-height: 520px) { .brand-logo { width: 110px; } }
+
+/* guided tutorial coach card */
+.coach { pointer-events: none !important; position: absolute; z-index: 3; top: calc(64px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(560px, 92vw); padding: 12px 18px 14px;
+  background: rgba(8, 11, 18, 0.92); border: 1px solid var(--line-2); border-top: 3px solid var(--gold); pointer-events: auto; animation: slideUp 0.35s var(--ease); text-align: center; }
+.co-step { font-family: var(--display); font-weight: 700; letter-spacing: 0.22em; font-size: 11px; color: var(--gold); }
+.co-title { font-family: var(--display); font-weight: 800; font-style: italic; font-size: 28px; line-height: 1.05; margin: 2px 0 4px; }
+.co-text { color: var(--steel-2); font-size: 14.5px; line-height: 1.4; }
+.co-dots { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.co-dots i { width: 22px; height: 4px; background: rgba(255, 255, 255, 0.15); }
+.co-dots i.done { background: var(--green); } .co-dots i.now { background: var(--gold); }
+.co-actions { pointer-events: auto; display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.hud.modal ~ .coach { display: none; }
+.pc-coach { margin: 0 0 8px; padding: 7px 12px; background: rgba(255, 210, 63, 0.14); border-left: 3px solid var(--gold); color: var(--white); font-size: 14px; line-height: 1.35; }
+.pc-coach b { color: var(--gold); font-family: var(--display); letter-spacing: 0.06em; }
+@media (max-height: 520px) { .coach { top: auto; bottom: 12px; left: calc(12px + var(--safe-l)); transform: none; padding: 8px 12px; width: min(330px, 38vw); text-align: left; } .co-title { font-size: 18px; } .co-text { font-size: 12px; } .co-dots { margin-top: 6px; justify-content: flex-start; } .co-dots i { width: 14px; } .pc-coach { font-size: 12px; padding: 5px 10px; } }
+.first-run { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(3, 5, 9, 0.72); backdrop-filter: blur(3px); animation: fadeIn 0.3s var(--ease); padding: 16px; }
+.fr-card { width: min(460px, 100%); padding: 22px; background: var(--panel); border: 1px solid var(--line-2); border-top: 3px solid var(--gold); display: grid; gap: 10px; }
+.fr-card b { font-family: var(--display); font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; }
+.fr-card p { margin: 0; color: var(--steel-2); line-height: 1.45; }

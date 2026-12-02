@@ -102,9 +102,34 @@ export class Menus {
   }
 
   // ------------------------------------------------------------------ main
+  private startTutorial() {
+    audio.unlock(); audio.ui('select');
+    save.tutorialOffered = true; persist();
+    const home = teamById(this.sel.home), away = teamById(this.sel.away);
+    this.hide();
+    this.host.startMatch({ home, away, homeUni: this.sel.homeUni, awayUni: this.sel.awayUni, userTeam: 0, difficulty: 0, quarterSeconds: 900, drill: 'tutorial' });
+  }
+
+  /** First launch: offer the tutorial once. */
+  private offerTutorial(container: HTMLElement) {
+    if (save.practice.tutorialDone || save.tutorialOffered) return;
+    const yes = h('button', { class: 'cta', 'data-nav': true }, 'EMPEZAR TUTORIAL');
+    const no = h('button', { class: 'ghost-btn', 'data-nav': true }, 'Ahora no');
+    const box = h('div', { class: 'first-run' }, h('div', { class: 'fr-card' },
+      h('div', { class: 'fc-kicker' }, '¿PRIMERA VEZ?'),
+      h('b', {}, 'Aprende a jugar en 3 minutos'),
+      h('p', {}, 'Un tutorial guiado paso a paso: elegir jugada, snap, pasar, correr, esquivar y placar. Con instrucciones para pantalla táctil, teclado y mando.'),
+      h('div', { class: 'nc-actions' }, yes, no)));
+    yes.addEventListener('click', () => { box.remove(); this.startTutorial(); });
+    no.addEventListener('click', () => { save.tutorialOffered = true; persist(); box.remove(); audio.ui('back'); });
+    container.append(box);
+    yes.focus({ preventScroll: true });
+  }
+
   showMain() {
     this.career.leave();
     const items: [string, string, () => void][] = [
+      ...(save.practice.tutorialDone ? [] : [['TUTORIAL', 'Aprende a jugar paso a paso (3 minutos)', () => this.startTutorial()] as [string, string, () => void]]),
       ['QUICK MATCH', '32 equipos · partido completo 11 contra 11', () => this.showQuick()],
       ['TEMPORADA', this.season.summary() ? `Continuar: ${this.season.summary()}` : 'Calendario, clasificación, playoffs y SUPER BOWL', () => this.showSeason()],
       ['PRÁCTICA', 'Pases, recepciones, defensa, field goals y tutorial', () => this.showPractice()],
@@ -143,6 +168,7 @@ export class Menus {
       list, card,
       h('footer', { class: 'legal' }, 'Juego no oficial creado por fans, solo para uso personal. No afiliado, patrocinado ni respaldado por la NFL. Los nombres de equipos son marcas de sus propietarios; los logotipos del juego son dibujos originales.'));
     this.cleanup = navList(s.querySelector('.main-list') as HTMLElement);
+    this.offerTutorial(s);
     (list.firstElementChild as HTMLElement).focus({ preventScroll: true });
   }
 
@@ -341,10 +367,10 @@ export class Menus {
     const s = this.screen('controls',
       h('header', { class: 'scr-head' }, this.backBtn(() => this.showMain()), h('h1', {}, 'CONTROLES')),
       h('div', { class: 'ctrl-grid' },
-        col('ATAQUE', [['ESPACIO', 'Snap'], ['✕ ○ □ △  ó  1 2 3 4', 'Pase rápido a WR izq., WR der., TE, RB'], ['Mantener 1-4', 'Pase bombeado por encima de la defensa'], ['Q / E (menú)', 'Pestaña Pase / Carrera'], ['WASD', 'Mover QB / corredor'], ['SHIFT', 'Sprint (gasta resistencia)'], ['Q', 'Juke (esquiva lateral)'], ['E', 'Spin'], ['F', 'Stiff arm'], ['ESPACIO (con balón)', 'Lanzarse por la yarda extra'], ['X', 'Slide del QB']]),
+        col('ATAQUE', [['ESPACIO', 'Snap'], ['✕ ○ □ △  ó  1 2 3 4', 'Pase rápido a WR izq., WR der., TE, RB'], ['Pases largos', 'Salen bombeados solos'], ['Q / E (menú)', 'Pestaña Pase / Carrera'], ['WASD', 'Mover QB / corredor'], ['SHIFT', 'Sprint (gasta resistencia)'], ['Q', 'Juke (esquiva lateral)'], ['E', 'Spin'], ['F', 'Stiff arm'], ['ESPACIO (con balón)', 'Lanzarse por la yarda extra'], ['X', 'Slide del QB']]),
         col('DEFENSA', [['TAB / C', 'Cambiar al defensor más cercano'], ['WASD', 'Mover'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Placaje en plancha'], ['F', 'Saltar / bloquear / interceptar (con balón: stiff arm)'], ['Sin input', 'Tu jugador sigue su asignación']]),
         col('GENERAL', [['V', 'Cambiar cámara'], ['T', 'Tiempo muerto'], ['R', 'Repetición tras la jugada'], ['ESC / P', 'Pausa'], ['1-8', 'Elegir jugada rápida']]),
-        col('MANDO (PLAYSTATION) / TÁCTIL', [['Stick izq.', 'Mover'], ['✕ ○ □ △', 'Pase a WR izq. · WR der. · TE · RB'], ['Mantener ✕○□△', 'Pase bombeado'], ['✕', 'Snap / placaje / lanzarse'], ['○', 'Cambiar defensor'], ['△', 'Bloquear pase · stiff arm'], ['□', 'Slide del QB'], ['L1 / R1', 'Juke / Spin'], ['R2', 'Sprint'], ['OPTIONS', 'Pausa'], ['Táctil', 'Joystick a la izquierda; toca ✕ ○ □ △ sobre el receptor para lanzar']])));
+        col('MANDO (PLAYSTATION) / TÁCTIL', [['Stick izq.', 'Mover'], ['✕ ○ □ △', 'Pase a WR izq. · WR der. · TE · RB'], ['Aro verde', 'Receptor libre'], ['✕', 'Snap / placaje / lanzarse'], ['○', 'Cambiar defensor'], ['△', 'Bloquear pase · stiff arm'], ['□', 'Slide del QB'], ['L1 / R1', 'Juke / Spin'], ['R2', 'Sprint'], ['OPTIONS', 'Pausa'], ['Táctil', 'Joystick a la izquierda; toca ✕ ○ □ △ sobre el receptor para lanzar']])));
     this.cleanup = navList(s, { onBack: () => this.showMain() });
     (s.querySelector('.back-btn') as HTMLElement).focus({ preventScroll: true });
   }

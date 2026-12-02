@@ -70,17 +70,18 @@ const DIFF_NAMES = ['Rookie', 'Pro', 'All-Pro', 'Legend'];
 const PAD_ORDER = ['cross', 'circle', 'square', 'triangle', 'r1'] as const;
 const THROW_ORDER = ['r1', 'r2', 'r3', 'r4', 'r5'] as const;
 
-const TUTORIAL_TASKS = [
-  { id: 'snap', text: 'Saca el balón (snap) con ESPACIO' },
-  { id: 'throw', text: 'Lanza un pase rápido: toca 1, 2 o 3' },
-  { id: 'lob', text: 'Pase bombeado: MANTÉN 1, 2 o 3 y suelta' },
-  { id: 'catch', text: 'Completa un pase' },
-  { id: 'sprint', text: 'Corre con el balón usando SHIFT (sprint)' },
-  { id: 'juke', text: 'Esquiva con Q (juke) o E (spin)' },
-  { id: 'switch', text: 'En defensa: cambia de jugador con TAB' },
-  { id: 'dive', text: 'En defensa: placaje en plancha con ESPACIO' },
-  { id: 'stop', text: 'Detén una jugada rival con un tackle' },
-] as const;
+/** Guided tutorial: one step at a time, instructions per device. */
+const TUTORIAL_STEPS: { id: string; title: string; touch: string; key: string; pad: string }[] = [
+  { id: 'pick', title: 'Elige una jugada', touch: 'Toca cualquier tarjeta de jugada. Arriba puedes cambiar de formación; ★ SUGERIDAS te recomienda.', key: 'Pulsa un número (1-5) o haz clic en una tarjeta. Q / E cambian de formación.', pad: 'Elige una tarjeta con las flechas y pulsa ✕.' },
+  { id: 'snap', title: 'Saca el balón (snap)', touch: 'Toca el botón azul SNAP.', key: 'Pulsa ESPACIO.', pad: 'Pulsa ✕.' },
+  { id: 'throw', title: 'Lanza un pase', touch: 'Toca un botón del mando de la derecha (✕ ○ □ △ R1). El aro verde = receptor libre.', key: 'Pulsa 1, 2, 3, 4 o 5 según el símbolo sobre el receptor. Aro verde = libre.', pad: 'Pulsa ✕ ○ □ △ o R1 según el símbolo sobre el receptor.' },
+  { id: 'catch', title: 'Completa un pase', touch: 'Lanza al receptor con aro verde. Él corre solo hacia el balón.', key: 'Lanza al receptor con aro verde. Él corre solo hacia el balón.', pad: 'Lanza al receptor con aro verde. Él corre solo hacia el balón.' },
+  { id: 'runpick', title: 'Ahora una carrera', touch: 'Elige una jugada de CARRERA (por ejemplo Inside Zone en ★ SUGERIDAS o en Singleback).', key: 'Elige una jugada de CARRERA (Inside Zone, Power O…).', pad: 'Elige una jugada de CARRERA.' },
+  { id: 'run', title: 'Corre con el corredor', touch: 'Controlas al corredor desde el snap. Mueve el joystick (izquierda); a fondo = sprint. Gana 3 yardas.', key: 'WASD para correr, SHIFT para sprint. Gana 3 yardas.', pad: 'Stick izquierdo para correr, R2 para sprint. Gana 3 yardas.' },
+  { id: 'juke', title: 'Esquiva a un defensor', touch: 'Con el balón, toca ESQUIVAR cuando se acerque un rival.', key: 'Con el balón, pulsa Q (juke) o E (spin).', pad: 'Con el balón, pulsa L1 (juke) o R1 (spin).' },
+  { id: 'switch', title: 'Defensa: cambia de jugador', touch: 'Ahora defiendes. Toca CAMBIAR para controlar a otro defensor.', key: 'Ahora defiendes. Pulsa TAB para cambiar de defensor.', pad: 'Ahora defiendes. Pulsa ○ para cambiar de defensor.' },
+  { id: 'stop', title: 'Placa al rival', touch: 'Acércate al que lleva el balón y toca PLACAR. Si no tocas el joystick, tu jugador sigue su asignación.', key: 'Acércate al que lleva el balón y pulsa ESPACIO para placar.', pad: 'Acércate al que lleva el balón y pulsa ✕ para placar.' },
+];
 
 export class Match {
   readonly cfg: MatchConfig;
@@ -277,6 +278,7 @@ export class Match {
   private pcTab = 'sug';
   private snapAt = Infinity;
   private queuedThrow: { idx: number; lob: boolean } | null = null;
+  private edgeBuf: Partial<ControlInput> = {};
 
   private showPlaycall(offense: boolean) {
     const sitText = this.conversion !== null ? 'CONVERSIÓN DE 2 PUNTOS' : `${this.rules.downText()} · ${this.spotLabel()}${this.practice ? '' : ` · Q${Math.min(this.rules.quarter, 5) === 5 ? 'OT' : this.rules.quarter} ${fmtClock(this.rules.clock)}`}`;
@@ -310,7 +312,7 @@ export class Match {
       h('div', { class: 'pc-head' },
         h('div', {}, h('div', { class: 'pc-kicker' }, offense ? 'ATAQUE · FORMACIÓN Y JUGADA' : 'DEFENSA · ELIGE TU COBERTURA'), h('div', { class: 'pc-sit' }, sitText)),
         h('div', { class: 'pc-actions' }, !this.practice ? toBtn : '', this.lastCallLine ? h('span', { class: 'pc-last' }, this.lastCallLine) : '')),
-      tabs, grid);
+      this.tutorialLine(), tabs, grid);
     this.hud.overlay(panel, 'bottom');
     this.navCleanup?.();
     this.navCleanup = navList(grid, { cols: window.innerWidth > 900 ? 4 : 2 });
@@ -336,6 +338,7 @@ export class Match {
   private pickPlay(offense: boolean, idx: number) {
     if (this.state !== 'playcall') return;
     audio.ui('select');
+    if (offense) { this.tutorialTick('pick'); if (OFF_PLAYS[idx].type === 'run') this.tutorialTick('runpick'); }
     if (offense) {
       this.offPlay = OFF_PLAYS[idx];
       this.userCalls++; if (this.offPlay.type === 'pass') this.userPass++;
@@ -484,6 +487,7 @@ export class Match {
       if (e.offTeam === this.cpu && this.rng.next() < 0.01) { this.flag('FALSE START', 'Ataque rival · -5 yardas', -5); return; }
     }
     e.snap();
+    this.edgeBuf = {};
     this.ctx.renderer.setPlayArt(null);
     this.snapAt = performance.now() / 1000;
     this.queuedThrow = null;
@@ -546,13 +550,13 @@ export class Match {
     const { fwd, right } = this.ctx.renderer.rig.basis();
     const move: V2 = { x: right.x * m.x + fwd.x * m.y, z: right.z * m.x + fwd.z * m.y };
     let throwIdx = -1, lob = false;
-    for (const rel of inp.released) {
-      const idx = (THROW_ORDER as readonly string[]).indexOf(rel.action);
-      if (idx < 0 || rel.pressedAt < this.snapAt - 0.05) continue;
-      // released before the QB even had the ball: keep it and throw as soon as he does
-      if (this.engine && this.engine.ballPhase === 'snap') this.queuedThrow = { idx, lob: rel.held > 0.24 };
-      else { throwIdx = idx; lob = rel.held > 0.24; }
-    }
+    // passes fire on PRESS (instant response); the engine picks bullet vs touch pass by depth
+    THROW_ORDER.forEach((act, idx) => {
+      if (!inp.pressed.has(act) || this.snapAt === Infinity) return;
+      // pressed before the QB even had the ball: keep it and throw as soon as he does
+      if (this.engine && this.engine.ballPhase === 'snap') this.queuedThrow = { idx, lob: false };
+      else throwIdx = idx;
+    });
     if (throwIdx < 0 && this.queuedThrow && this.engine?.ballPhase === 'pocket') { throwIdx = this.queuedThrow.idx; lob = this.queuedThrow.lob; this.queuedThrow = null; }
     if (this.engine && this.engine.ballPhase !== 'snap' && this.engine.ballPhase !== 'pocket') this.queuedThrow = null;
     return {
@@ -571,7 +575,14 @@ export class Match {
     const e = this.engine!;
     if (e.ballPhase === 'pocket' && this.qbBallAt === Infinity) this.qbBallAt = performance.now() / 1000;
     let ctl = this.buildControl();
-    if (ctl.throwIdx >= 0) this.tutorialTick(ctl.lob ? 'lob' : 'throw');
+    // edge actions are buffered until a simulation step actually consumes them
+    // (on 90-120 Hz screens some frames run zero steps; without this, taps were lost)
+    const EDGES = ['juke', 'spin', 'slide', 'stiff', 'truck', 'hurdle', 'hitstick', 'strip', 'dive', 'swat', 'switchP'] as const;
+    const buf = this.edgeBuf;
+    for (const k of EDGES) if (ctl[k]) buf[k] = true;
+    if (ctl.throwIdx >= 0) { buf.throwIdx = ctl.throwIdx; buf.lob = ctl.lob; }
+    ctl = { ...ctl, ...buf };
+    if (ctl.throwIdx >= 0) this.tutorialTick('throw');
     if (ctl.dive && e.user && e.user.side === 'def') this.tutorialTick('dive');
     if (ctl.switchP) this.tutorialTick('switch');
     if (ctl.sprint && e.user && e.carrier === e.user && e.user !== e.qb && Math.hypot(ctl.move.x, ctl.move.z) > 0.3) this.tutorialTick('sprint');
@@ -580,7 +591,7 @@ export class Match {
     while (this.acc >= e.dt && e.phase === 'live') {
       e.step(ctl);
       this.acc -= e.dt;
-      if (first) { ctl = { ...ctl, throwIdx: -1, juke: false, spin: false, slide: false, dive: false, swat: false, switchP: false }; first = false; }
+      if (first) { ctl = { ...ctl, throwIdx: -1, juke: false, spin: false, slide: false, stiff: false, truck: false, hurdle: false, hitstick: false, strip: false, dive: false, swat: false, switchP: false }; this.edgeBuf = {}; first = false; }
     }
     this.handleEvents();
     if (e.phase === 'dead') this.onPlayDead();
@@ -813,10 +824,11 @@ export class Match {
       humanTeam: this.user, humanRole: 'auto', difficulty: this.cfg.difficulty, fatigue: this.fatigue, rng: this.rng,
     });
     this.engine.setupReturn(kind, kickFromYL, landYL, this.rng.range(-7, 7), hang);
+    this.edgeBuf = {};
+    this.snapAt = performance.now() / 1000;
     this.viewDir = receiving === this.user ? this.engine.dir : (-this.engine.dir as 1 | -1);
     this.ctx.renderer.stadium.setMarkers(null, null);
     this.ctx.renderer.rig.setMode(this.camMode, false);
-    this.snapAt = Infinity;
     this.enter('live');
     this.acc = 0;
     audio.kick(); audio.roar(0.5);
@@ -1220,6 +1232,7 @@ export class Match {
       tutorial: ['TUTORIAL DE CONTROLES', 'Completa cada tarea de la lista'],
     };
     this.hud.banner(titles[d][0], titles[d][1], 'blue', 2600);
+    if (d === 'tutorial') this.renderTutorial();
     if (d === 'fieldgoal') { this.setFgSpot(); this.startKick('fg'); return; }
     this.toPlaycall();
   }
@@ -1237,6 +1250,7 @@ export class Match {
     const userOff = e.offTeam === this.user;
     if (rep.attempted && userOff) { this.drillStats.att++; save.practice.passAttempts++; if (rep.completed) { this.drillStats.comp++; save.practice.passCompletions++; } persist(); }
     if (!userOff && o.kind !== 'td' && o.possessor === e.offTeam) { this.drillStats.stops++; this.tutorialTick('stop'); }
+    if (userOff && e.play.type === 'run' && o.possessor === e.offTeam && rep.gain >= 3) this.tutorialTick('run');
     if (o.kind === 'td') { audio.horn(); audio.roar(1); this.ctx.renderer.stadium.celebrate(this.teams[o.possessor].secondary); this.hud.banner('TOUCHDOWN', 'Práctica', 'gold', 2200); this.postDur = 2.6; }
     else if (o.kind === 'incomplete') { this.hud.toast(rep.deflected ? 'PASE DESVIADO' : 'INCOMPLETO'); this.postDur = 1.6; }
     else if (o.possessor !== e.offTeam) { this.hud.toast('¡Pérdida de balón!'); this.postDur = 2; }
@@ -1247,12 +1261,9 @@ export class Match {
     const d = this.drill!;
     if (d === 'fieldgoal') { this.setFgSpot(); this.startKick('fg'); return; }
     if (d === 'tutorial') {
-      const offenseDone = ['snap', 'throw', 'lob', 'catch', 'sprint', 'juke'].every((t) => this.tutorialDone.has(t));
-      this.rules.possession = offenseDone ? this.cpu : this.user;
-      if (TUTORIAL_TASKS.every((t) => this.tutorialDone.has(t.id))) {
-        save.practice.tutorialDone = true; persist();
-        this.hud.banner('¡TUTORIAL COMPLETADO!', 'Ya dominas los controles básicos', 'gold', 3000);
-      }
+      // offense until the defensive steps
+      const defIdx = TUTORIAL_STEPS.findIndex((t) => t.id === 'switch');
+      this.rules.possession = this.tutorialStep >= defIdx && this.tutorialStep < TUTORIAL_STEPS.length ? this.cpu : this.user;
     } else this.rules.possession = d === 'defense' ? this.cpu : this.user;
     this.rules.ballOn = 35; this.rules.down = 1; this.rules.toGo = 10; this.rules.ballZ = 0;
     this.toPlaycall();
@@ -1267,20 +1278,52 @@ export class Match {
     }
   }
 
+  private tutorialStep = 0;
+
   private tutorialTick(id: string) {
-    if (this.drill !== 'tutorial' || this.tutorialDone.has(id)) return;
+    if (this.drill !== 'tutorial' || this.tutorialStep >= TUTORIAL_STEPS.length) return;
+    if (TUTORIAL_STEPS[this.tutorialStep].id !== id) return;
     this.tutorialDone.add(id);
+    this.tutorialStep++;
     audio.ui('select');
+    this.hud.toast('¡BIEN HECHO!', 1100);
+    if (this.tutorialStep >= TUTORIAL_STEPS.length) {
+      save.practice.tutorialDone = true; persist();
+      this.hud.banner('¡TUTORIAL COMPLETADO!', 'Ya sabes jugar: atacar, correr, esquivar y placar', 'gold', 3500);
+      audio.horn();
+    }
     this.renderTutorial();
+  }
+
+  /** Current tutorial instruction shown inside the play-call panel. */
+  private tutorialLine() {
+    if (this.drill !== 'tutorial' || this.tutorialStep >= TUTORIAL_STEPS.length) return '';
+    const st = TUTORIAL_STEPS[this.tutorialStep];
+    const dev = this.ctx.input.lastDevice === 'gamepad' ? 'pad' : this.hud.touch ? 'touch' : 'key';
+    return h('div', { class: 'pc-coach' }, h('b', {}, `PASO ${this.tutorialStep + 1}/${TUTORIAL_STEPS.length} · ${st.title}`), ' ', st[dev]);
   }
 
   private renderTutorial() {
     if (this.drill !== 'tutorial') return;
-    if (!this.tutorialEl) { this.tutorialEl = h('div', { class: 'tutorial' }); this.ctx.root.append(this.tutorialEl); }
+    if (!this.tutorialEl) { this.tutorialEl = h('div', { class: 'coach' }); this.ctx.root.append(this.tutorialEl); }
     const el = this.tutorialEl;
     el.innerHTML = '';
-    el.append(h('div', { class: 'tu-title' }, 'TUTORIAL'));
-    for (const t of TUTORIAL_TASKS) el.append(h('div', { class: `tu-row ${this.tutorialDone.has(t.id) ? 'done' : ''}` }, h('i'), t.text));
+    const i = this.tutorialStep;
+    if (i >= TUTORIAL_STEPS.length) {
+      const play = h('button', { class: 'cta' }, 'JUGAR UN PARTIDO');
+      const menu = h('button', { class: 'ghost-btn' }, 'Menú');
+      play.addEventListener('click', () => this.ctx.onExit(null, 'menu'));
+      menu.addEventListener('click', () => this.ctx.onExit(null, 'menu'));
+      el.append(h('div', { class: 'co-step' }, 'COMPLETADO'), h('div', { class: 'co-title' }, '¡Listo para jugar!'), h('div', { class: 'co-text' }, 'Ve a QUICK MATCH, TEMPORADA o MODO CARRERA. En Ajustes puedes cambiar la ayuda de pase.'), h('div', { class: 'co-actions' }, play, menu));
+      return;
+    }
+    const st = TUTORIAL_STEPS[i];
+    const dev = this.ctx.input.lastDevice === 'gamepad' ? 'pad' : this.hud.touch ? 'touch' : 'key';
+    el.append(
+      h('div', { class: 'co-step' }, `PASO ${i + 1} DE ${TUTORIAL_STEPS.length}`),
+      h('div', { class: 'co-title' }, st.title),
+      h('div', { class: 'co-text' }, st[dev]),
+      h('div', { class: 'co-dots' }, ...TUTORIAL_STEPS.map((_, k) => h('i', { class: k < i ? 'done' : k === i ? 'now' : '' }))));
   }
 
   // =========================================================== HUD & render
@@ -1343,7 +1386,7 @@ export class Match {
         buttons = [{ action: 'juke', label: 'ESQUIVAR', tone: 'white', size: 'lg' }, { action: 'truck', label: 'TRUCK', tone: 'red', size: 'md' }, { action: 'hurdle', label: 'SALTAR', tone: 'blue', size: 'md' }, { action: 'stiff', label: 'STIFF ARM', tone: 'yellow', size: 'md' }];
         if (e.kickReturn && u.pos.x * e.dir + 50 <= 0) { buttons.unshift({ action: 'primary', label: 'RODILLA', tone: 'dark', size: 'md' }); }
         hints = [['WASD', 'Correr'], ['SHIFT', 'Sprint'], ['Q / E', 'Juke / Spin'], ['G', 'Truck'], ['Z', 'Hurdle'], ['F', 'Stiff arm'], ['C (mantener)', 'Proteger balón'], ['ESPACIO', 'Lanzarse']];
-        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = []; hints = [['✕ ○ □ △ R1 / 1-5', 'Pase rápido'], ['MANTÉN', 'Pase bombeado'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
+        if (u === e.qb && e.ballPhase === 'pocket' && e.play.type === 'pass') { buttons = []; hints = [['✕ ○ □ △ R1 / 1-5', 'Lanzar al receptor'], ['WASD', 'Mover QB'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb && e.ballPhase === 'pocket') { buttons = []; hints = [['', e.runner === e.qb ? 'Bootleg: corre con el QB' : 'Entregando al corredor…'], ['WASD', 'Mover'], ['SHIFT', 'Sprint']]; }
         else if (u === e.qb) { buttons.push({ action: 'slide', label: 'SLIDE', tone: 'yellow', size: 'sm' }); hints.push(['X', 'Slide']); }
       } else if (u && u.side === 'def' || (u && e.carrier && e.carrier.team !== u.team)) {
@@ -1441,7 +1484,7 @@ export class Match {
 function controlsCard() {
   const rows: [string, string][] = [
     ['WASD / Flechas', 'Mover jugador'], ['SHIFT', 'Sprint'], ['ESPACIO', 'Snap · placaje en plancha · patear'],
-    ['✕ ○ □ △ / 1-4', 'Pase rápido (WR, WR, TE, RB)'], ['Mantener 1-4', 'Pase bombeado'], ['F (con el balón)', 'Stiff arm'], ['ESPACIO', 'Lanzarse hacia delante (con el balón)'], ['Q / E', 'Juke / Spin'], ['X', 'Slide del QB'],
+    ['✕ ○ □ △ / 1-4', 'Pase rápido (WR, WR, TE, RB)'], ['Pases largos', 'Salen bombeados solos'], ['F (con el balón)', 'Stiff arm'], ['ESPACIO', 'Lanzarse hacia delante (con el balón)'], ['Q / E', 'Juke / Spin'], ['X', 'Slide del QB'],
     ['TAB / C', 'Cambiar defensor'], ['F', 'Bloquear / interceptar pase'], ['V', 'Cambiar cámara'], ['T', 'Tiempo muerto'], ['R', 'Repetición'],
   ];
   return h('div', { class: 'controls-card' }, h('div', { class: 'cc-title' }, 'CONTROLES · TECLADO'),

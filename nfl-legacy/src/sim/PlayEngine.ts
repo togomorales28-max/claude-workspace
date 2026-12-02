@@ -269,7 +269,7 @@ export class PlayEngine {
     const k = 2.2 + p.a.agility * 0.018;
     p.vel.x = p.vel.x * 0.7 + perp.x * k;
     p.vel.z = p.vel.z * 0.7 + perp.z * k;
-    p.juke = 0.3; p.jukeCD = 1.1; p.spinCD = Math.max(p.spinCD, 0.6);
+    p.juke = 0.3; p.jukeCD = 0.7; p.spinCD = Math.max(p.spinCD, 0.6);
     this.emit('juke', p);
   }
   // ------------------------------------------------------------ kickoff / punt returns
@@ -378,12 +378,12 @@ export class PlayEngine {
 
   doStiff(p: SimPlayer) {
     if (p.stiffCD > 0 || !p.active) return;
-    p.stiff = 0.55; p.stiffCD = 1.4;
+    p.stiff = 0.55; p.stiffCD = 0.8;
     this.emit('stiff', p);
   }
   doSpin(p: SimPlayer) {
     if (p.spinCD > 0 || p.jukeCD > 0 || !p.active) return;
-    p.spin = 0.45; p.spinCD = 1.5; p.jukeCD = Math.max(p.jukeCD, 0.6);
+    p.spin = 0.45; p.spinCD = 0.9; p.jukeCD = Math.max(p.jukeCD, 0.6);
     p.vel.x *= 0.85; p.vel.z *= 0.85;
     this.emit('spin', p);
   }
@@ -566,8 +566,8 @@ export class PlayEngine {
       if (inp.stiff && this.ball.carrier === u) this.doStiff(u);
       if (this.ball.carrier === u) {
         u.protect = !!inp.protect;
-        if (inp.truck && u.moveCD <= 0) { u.truck = 0.45; u.moveCD = 1.1; this.emit('truck', u); }
-        if (inp.hurdle && u.moveCD <= 0) { u.hurdle = 0.55; u.moveCD = 1.4; this.emit('hurdle', u); }
+        if (inp.truck && u.moveCD <= 0) { u.truck = 0.45; u.moveCD = 0.75; this.emit('truck', u); }
+        if (inp.hurdle && u.moveCD <= 0) { u.hurdle = 0.55; u.moveCD = 0.9; this.emit('hurdle', u); }
       }
       // receiver going up for the ball
       if (this.kickReturn && inp.dive) {
@@ -633,7 +633,7 @@ export class PlayEngine {
     // --- throw animation release
     if (qb.throwT >= 0) {
       qb.throwT += dt;
-      if (qb.throwT >= 0.16 && this.ball.carrier === qb && this.pendingThrow) {
+      if (qb.throwT >= 0.08 && this.ball.carrier === qb && this.pendingThrow) {
         const { target, lob } = this.pendingThrow;
         this.pendingThrow = null;
         this.launchPass(qb, target, lob);
@@ -679,6 +679,11 @@ export class PlayEngine {
     if (qb.throwT >= 0 || this.ballPhase !== 'pocket' || qb.down || qb.engaged) return;
     if ((qb.pos.x - this.losX) * this.dir > 0.3) return; // no forward passes past the line
     qb.throwT = 0;
+    // the human QB gets the right ball automatically: bullet on short/intermediate routes, touch pass deep
+    if (qb.human && target) {
+      const est = this.estimateCatch(qb, target, false);
+      lob = (est.point.x - this.losX) * this.dir > 26;
+    }
     this.pendingThrow = { target, lob };
   }
 
@@ -690,6 +695,8 @@ export class PlayEngine {
   }
 
   private humanDesire(p: SimPlayer, inp: ControlInput): Desire | null {
+    // a pass is in the air to this receiver: he always works back to the ball (the stick can't drag him off it)
+    if (this.ball.mode === 'air' && this.ball.target === p && !this.kickReturn) return offenseThink(this, p);
     const m = Math.hypot(inp.move.x, inp.move.z);
     if (m < 0.12) {
       if (this.ball.carrier === p && this.kickReturn) return carrierThink(this, p); // returns: auto-run until you take over
@@ -769,7 +776,7 @@ export class PlayEngine {
       if (qb.speed > 2.5) err *= 1.35;
       err *= 1 - this.cpuEdge(qb) * 2.2;
       // pass assist for the human QB: tighter ball placement
-      if (qb.human) { err *= 1 - 0.65 * (this.setup.passAssist ?? 0.8); this.humanPass = true; }
+      if (qb.human) { err *= 1 - 0.8 * (this.setup.passAssist ?? 0.8); if (this.setup.passAssist) err *= qb.speed > 2.5 ? 1 / 1.35 : 1; this.humanPass = true; }
       point = { x: point.x + this.rng.gauss() * err, z: point.z + this.rng.gauss() * err };
       if (d > s.maxDist) {
         const n = norm(point.x - qb.pos.x, point.z - qb.pos.z);
@@ -892,7 +899,7 @@ export class PlayEngine {
 
   private catchRadius(p: SimPlayer) {
     const base = 0.9 + (Math.max(p.a.catching, p.side === 'def' ? p.a.coverage * 0.7 : 0) / 99) * 0.55;
-    return base + (this.humanPass && p === this.ball.target ? 0.35 * (this.setup.passAssist ?? 0.8) : 0);
+    return base + (this.humanPass && p === this.ball.target ? 0.5 * (this.setup.passAssist ?? 0.8) : 0);
   }
   private humanPass = false;
 
