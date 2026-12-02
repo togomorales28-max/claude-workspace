@@ -1,0 +1,65 @@
+# Burger Steak 2.0 — Tienda en línea + Panel (React · Tailwind · Supabase · Capacitor)
+
+Proyecto fuente reconstruido a partir del build publicado (`burger-steak-netlify.zip` / `PanelBurgerSteak.apk`),
+conectado al mismo backend Supabase (`foodflow`).
+
+| Ruta | App | Qué hace |
+|---|---|---|
+| `/` | `StorefrontApp` | Menú de Burger Steak, personalización, carrito y checkout que abre WhatsApp |
+| `/r/:slug` | `StorefrontApp` | Tienda de cualquier otro restaurante registrado |
+| `/admin` | `LoginPage` → `AdminApp` | Iniciar sesión / **Crear cuenta**; tablero de pedidos, menú y ajustes |
+| `/platform` | `PlatformApp` | Gestión multi-restaurante (solo superadmin) |
+
+## Arranque rápido
+
+```bash
+npm install
+npm run dev            # http://localhost:5173
+```
+
+Sin `.env` la app corre en **modo local** (localStorage) con el menú de Burger Steak precargado:
+- Tienda: `http://localhost:5173/`
+- Panel: `http://localhost:5173/admin` → cuenta demo `demo@burgersteak.mx` / `burger123`, o "Crear cuenta".
+- Abre tienda y panel en dos pestañas: los pedidos, "Agotado" y "Tienda cerrada" se sincronizan al instante.
+
+Para producción copia `.env.example` a `.env` y llena `VITE_SUPABASE_ANON_KEY`.
+
+## Backend Supabase (requerido para modo producción)
+
+1. Aplica las migraciones **en orden**:
+   - `supabase/migrations/20261202000100_payment_methods_enum.sql` (agrega `cash` y `card`)
+   - `supabase/migrations/20261202000200_whatsapp_checkout.sql`
+   (`supabase db push`, o pégalas en el SQL Editor una por una.)
+2. Despliega la edge function: `supabase functions deploy create-order --no-verify-jwt`
+3. (Opcional) En Auth → Providers → Email decide si exiges confirmar correo. Si sí, el restaurante se crea
+   automáticamente en el primer inicio de sesión (los datos viajan en `user_metadata`).
+
+Los cambios son aditivos: la versión anterior de la app sigue funcionando mientras migras.
+
+## Builds
+
+```bash
+npm run build          # web → dist/   (Netlify: publica dist/, ya incluye _redirects y _headers)
+npm run build:panel    # APK → dist-panel/ (abre directo en /admin)
+npm run cap:android    # sync + abre Android Studio (la primera vez: npx cap add android)
+```
+
+## Estructura
+
+```
+src/
+  App.jsx                    rutas + AuthProvider
+  lib/
+    api/index.js             elige adaptador: supabase.js o local.js (misma interfaz)
+    api/seed.js              menú de ejemplo (Cowboy, Gula, House Sampler, Papas Flamin Hot, Malteada…)
+    pricing.js               cálculo del pedido (idéntico al de la edge function)
+    whatsapp.js              mensaje del pedido, mensajes de estatus, wa.me, Maps
+    payments.js / dates.js / money.js
+  storefront/                StorefrontApp, ProductSheet, CheckoutSheet, OrderSuccess, useCart
+  auth/LoginPage.jsx         iniciar sesión / crear cuenta / recuperar contraseña
+  admin/                     AdminApp (shell), OrdersBoard (Kanban), MenuManager (CRUD), SettingsPage
+  platform/PlatformApp.jsx
+supabase/
+  migrations/                columnas nuevas, RPC register_restaurant, get_public_payment_info, estados
+  functions/create-order/    validación y alta de pedidos (efectivo/tarjeta/transferencia)
+```

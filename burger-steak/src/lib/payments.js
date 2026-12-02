@@ -1,0 +1,49 @@
+import { moneyFixed } from './money';
+
+export const PAYMENT_METHODS = {
+  cash: { label: 'Efectivo', short: 'Efectivo', hint: 'Pagas al recibir o al recoger.' },
+  card: { label: 'Tarjeta al recibir', short: 'Tarjeta', hint: 'Llevamos terminal.' },
+  transfer: { label: 'Transferencia', short: 'Transferencia', hint: 'Transfiere y envía tu comprobante por WhatsApp.' },
+};
+
+export const FULFILLMENT = {
+  delivery: { label: 'A domicilio', emoji: '🛵' },
+  pickup: { label: 'Recoger en sucursal', emoji: '🏪' },
+};
+
+export function acceptedMethods(restaurant, bank) {
+  const list = restaurant?.payment_methods?.length ? restaurant.payment_methods : ['cash', 'card', 'transfer'];
+  return list.filter((m) => PAYMENT_METHODS[m] && (m !== 'transfer' || bank?.clabe || bank?.card_number));
+}
+
+export function changeFor(total, paysWith) {
+  if (!paysWith || paysWith < total) return null;
+  return paysWith - total;
+}
+
+/** "Efectivo (Paga con $600.00 - Cambio: $90.00)" */
+export function paymentSummary(order) {
+  const method = PAYMENT_METHODS[order.payment_method]?.label ?? order.payment_method;
+  if (order.payment_method === 'cash') {
+    if (order.cash_tendered && order.cash_tendered > order.total) {
+      return `${method} (Paga con ${moneyFixed(order.cash_tendered)} - Cambio: ${moneyFixed(order.cash_tendered - order.total)})`;
+    }
+    return `${method} (Paga exacto)`;
+  }
+  return method;
+}
+
+export const PAYMENT_STATUS = {
+  pending: { label: 'Pago pendiente', tone: 'warning' },
+  approved: { label: 'Pagado', tone: 'success' },
+  rejected: { label: 'Pago rechazado', tone: 'danger' },
+  cancelled: { label: 'Cancelado', tone: 'neutral' },
+  refunded: { label: 'Reembolsado', tone: 'neutral' },
+};
+
+/** "0123 4567 8901 2345 67" para leer CLABE / tarjeta. */
+export function groupDigits(value, size = 4) {
+  return String(value ?? '')
+    .replace(/\D/g, '')
+    .replace(new RegExp(`(\\d{${size}})(?=\\d)`, 'g'), '$1 ');
+}

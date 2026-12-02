@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-ui: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-panel: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: #15803d;
+  --color-success-soft: #e8f5ec;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf3e3;
+  --color-danger: #c0262d;
+  --color-danger-soft: #fcecec;
+  --color-info: #1d4ed8;
+  --color-info-soft: #e8eefc;
+  --color-whatsapp: #128c4a;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+
+  --animate-sheet-up: sheet-up 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-pop: pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-ring: ring 1.4s ease-out infinite;
+
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.96); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes ring {
+    0% { box-shadow: 0 0 0 0 rgb(200 16 46 / 0.45); }
+    100% { box-shadow: 0 0 0 12px rgb(200 16 46 / 0); }
+  }
+}
+
+/* Tienda: cálida. */
+:root {
+  --canvas: #faf8f5;
+  --surface: #ffffff;
+  --sunken: #f3efe9;
+  --line: #ebe6df;
+  --line-strong: #d9d2c8;
+  --ink: #1c1a17;
+  --ink-2: #5f5a52;
+  --ink-3: #8b857b;
+  --brand: #c8102e;
+  --brand-ink: #ffffff;
+  --brand-soft: #fbe9ec;
+}
+
+/* Panel: neutro, denso. */
+[data-surface='panel'] {
+  --canvas: #f6f6f5;
+  --sunken: #efefed;
+  --line: #e6e6e3;
+  --line-strong: #d3d3cf;
+  --ink: #111110;
+  --ink-2: #5c5c58;
+  --ink-3: #8a8a85;
+  font-family: var(--font-panel);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-feature-settings: 'tnum' 0;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button,
+[role='button'] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* iOS no hace zoom en inputs de 16px. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+@media (min-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 14px;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

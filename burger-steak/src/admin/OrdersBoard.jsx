@@ -1,0 +1,517 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, BellOff, Bike, ChefHat, CircleCheck, Clock, Inbox, MapPin, MessageCircle, Phone, Store, X } from 'lucide-react';
+import { api, errorMessage, nextStatus } from '../lib/api';
+import { money } from '../lib/money';
+import { formatDateTime, formatTime, startOfToday, timeAgo } from '../lib/dates';
+import { FULFILLMENT, PAYMENT_METHODS, PAYMENT_STATUS, paymentSummary } from '../lib/payments';
+import { addressText, buildStatusMessage, lineNote, openExternal, preopenWindow, waLink } from '../lib/whatsapp';
+import { Badge, Button, EmptyState, Sheet, Spinner, Switch, Textarea, cx, useToast } from '../components/ui';
+import { useRestaurant } from './AdminApp';
+
+/** Columnas del tablero ↔ estados de la base de datos. */
+const COLUMNS = [
+  { id: 'pending', label: 'Pendiente', statuses: ['received', 'accepted'], icon: Inbox, tone: 'warning' },
+  { id: 'preparing', label: 'En preparación', statuses: ['preparing'], icon: ChefHat, tone: 'info' },
+  { id: 'ready', label: 'Listo / En camino', statuses: ['ready', 'on_the_way'], icon: Bike, tone: 'brand' },
+  { id: 'done', label: 'Entregado', statuses: ['delivered', 'cancelled'], icon: CircleCheck, tone: 'success' },
+];
+
+const STATUS_LABEL = {
+  received: 'Nuevo',
+  accepted: 'Aceptado',
+  preparing: 'En preparación',
+  ready: 'Listo',
+  on_the_way: 'En camino',
+  delivered: 'Entregado',
+  cancelled: 'Cancelado',
+};
+
+const NOTIFY_KEY = 'bs.admin.autoNotify';
+const SOUND_KEY = 'bs.admin.sound';
+
+/** Acción principal de una tarjeta según estado, entrega y pago. */
+function primaryAction(order) {
+  if (['delivered', 'cancelled'].includes(order.status)) return null;
+  if (order.payment_method === 'transfer' && order.payment_status !== 'approved' && ['received', 'accepted'].includes(order.status)) {
+    return { kind: 'payment', label: 'Confirmar transferencia' };
+  }
+  switch (order.status) {
+    case 'received':
+    case 'accepted':
+      return { kind: 'status', to: 'preparing', label: 'Aceptar y preparar' };
+    case 'preparing':
+      return { kind: 'status', to: 'ready', label: order.fulfillment === 'pickup' ? 'Listo para recoger' : 'Marcar listo' };
+    case 'ready':
+      return order.fulfillment === 'delivery' ? { kind: 'status', to: 'on_the_way', label: 'Enviar 🛵' } : { kind: 'status', to: 'delivered', label: 'Entregado' };
+    case 'on_the_way':
+      return { kind: 'status', to: 'delivered', label: 'Entregado' };
+    default:
+      return null;
+  }
+}
+
+/** Avanza paso a paso hasta `target` (la BD solo permite transiciones consecutivas). */
+async function advanceTo(order, target) {
+  let current = order;
+  for (let guard = 0; guard < 6 && current.status !== target; guard++) {
+    const next = nextStatus(current);
+    if (!next) break;
+    await api.updateOrderStatus(order.id, next);
+    current = { ...current, status: next };
+  }
+}
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const play = (freq, at) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + at);
+      g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.35);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + at);
+      o.stop(ctx.currentTime + at + 0.4);
+    };
+    play(880, 0);
+    play(1175, 0.18);
+    play(1568, 0.36);
+    window.setTimeout(() => ctx.close(), 1200);
+  } catch {
+    /* sin audio */
+  }
+  navigator.vibrate?.([200, 100, 200]);
+}
+
+export default function OrdersBoard() {
+  const { rid, restaurant } = useRestaurant();
+  const toast = useToast();
+  const [orders, setOrders] = useState(null);
+  const [error, setError] = useState(null);
+  const [tab, setTab] = useState('pending');
+  const [detail, setDetail] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [cancelFor, setCancelFor] = useState(null);
+  const [, setTick] = useState(0);
+  const [autoNotify, setAutoNotify] = useState(() => localStorage.getItem(NOTIFY_KEY) !== '0');
+  const [sound, setSound] = useState(() => localStorage.getItem(SOUND_KEY) !== '0');
+  const known = useRef(null);
+
+  const load = useCallback(async () => {
+    try {
+      const from = new Date(Math.min(startOfToday(restaurant.timezone).getTime(), Date.now() - 36 * 3600 * 1000));
+      const list = await api.listOrders(rid, { from });
+      const today = startOfToday(restaurant.timezone);
+      // Activos de cualquier día + cerrados de hoy.
+      const visible = list.filter((o) => !['delivered', 'cancelled'].includes(o.status) || new Date(o.updated_at) >= today);
+      if (known.current) {
+        const fresh = visible.filter((o) => o.status === 'received' && !known.current.has(o.id));
+        if (fresh.length) {
+          if (localStorage.getItem(SOUND_KEY) !== '0') beep();
+          toast(`🔔 Nuevo pedido #${fresh[0].order_number} · ${fresh[0].customer_name}`, 'success');
+        }
+      }
+      known.current = new Set(visible.map((o) => o.id));
+      setOrders(visible);
+      setError(null);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }, [rid, restaurant.timezone, toast]);
+
+  useEffect(() => {
+    load();
+    const off = api.subscribeOrders(rid, () => load());
+    const t = window.setInterval(() => setTick((n) => n + 1), 30_000);
+    return () => {
+      off();
+      window.clearInterval(t);
+    };
+  }, [rid, load]);
+
+  const grouped = useMemo(() => {
+    const g = Object.fromEntries(COLUMNS.map((c) => [c.id, []]));
+    for (const o of orders ?? []) {
+      const col = COLUMNS.find((c) => c.statuses.includes(o.status));
+      if (col) g[col.id].push(o);
+    }
+    for (const c of COLUMNS) g[c.id].sort((a, b) => (c.id === 'done' ? b.updated_at.localeCompare(a.updated_at) : a.created_at.localeCompare(b.created_at)));
+    return g;
+  }, [orders]);
+
+  const pendingCount = grouped.pending?.filter((o) => o.status === 'received').length ?? 0;
+  useEffect(() => {
+    const base = `Panel · ${restaurant.name}`;
+    document.title = pendingCount ? `(${pendingCount}) ${base}` : base;
+  }, [pendingCount, restaurant.name]);
+
+  const notify = (order, status = order.status, preopened = null) => {
+    if (!order.customer_phone) return;
+    openExternal(waLink(order.customer_phone, buildStatusMessage({ ...order, status }, restaurant, status)), preopened);
+  };
+
+  const run = async (order, action) => {
+    if (!action) return;
+    const pre = autoNotify && action.kind === 'status' ? preopenWindow() : null;
+    setBusy(order.id);
+    try {
+      if (action.kind === 'payment') {
+        await api.setPaymentStatus(order.id, 'approved');
+        toast(`Pago del #${order.order_number} confirmado`, 'success');
+      } else {
+        await advanceTo(order, action.to);
+        toast(`#${order.order_number} → ${STATUS_LABEL[action.to]}`, 'success');
+        if (autoNotify) notify(order, action.to, pre);
+      }
+      await load();
+      setDetail((d) => (d?.id === order.id ? null : d));
+    } catch (e) {
+      pre?.close();
+      toast(errorMessage(e), 'danger');
+      await load();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const cancel = async (order, reason) => {
+    const pre = autoNotify ? preopenWindow() : null;
+    setBusy(order.id);
+    try {
+      await api.updateOrderStatus(order.id, 'cancelled', reason || null);
+      toast(`Pedido #${order.order_number} cancelado`);
+      if (autoNotify) notify({ ...order, cancel_reason: reason || null }, 'cancelled', pre);
+      setCancelFor(null);
+      setDetail(null);
+      await load();
+    } catch (e) {
+      pre?.close();
+      toast(errorMessage(e), 'danger');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (error && !orders)
+    return (
+      <EmptyState title="No pudimos cargar los pedidos" action={<Button onClick={load}>Reintentar</Button>}>
+        {error}
+      </EmptyState>
+    );
+  if (!orders)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
+
+  const todaySales = (orders ?? []).filter((o) => o.status === 'delivered').reduce((s, o) => s + o.total, 0);
+  const activeCount = (orders ?? []).filter((o) => !['delivered', 'cancelled'].includes(o.status)).length;
+
+  return (
+    <div className="px-4 pt-4 lg:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Pedidos en vivo</h1>
+          <p className="text-sm text-ink-2">
+            {activeCount} activos · Vendido hoy <span className="tabular font-semibold text-ink">{money(todaySales)}</span>
+          </p>
+        </div>
+        <div className="flex items-center gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <Switch
+              size="sm"
+              checked={autoNotify}
+              onChange={(v) => {
+                setAutoNotify(v);
+                localStorage.setItem(NOTIFY_KEY, v ? '1' : '0');
+              }}
+              label="Avisar por WhatsApp al avanzar"
+            />
+            <span className="text-ink-2">Avisar al cliente al avanzar</span>
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              const v = !sound;
+              setSound(v);
+              localStorage.setItem(SOUND_KEY, v ? '1' : '0');
+              if (v) beep();
+            }}
+            className="grid size-9 place-items-center rounded-lg bg-surface ring-1 ring-line hover:bg-sunken"
+            aria-label={sound ? 'Silenciar alertas' : 'Activar sonido de alertas'}
+            aria-pressed={sound}
+          >
+            {sound ? <Bell className="size-4" /> : <BellOff className="size-4 text-ink-3" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Pestañas (móvil) */}
+      <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 lg:hidden" role="tablist">
+        {COLUMNS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === c.id}
+            onClick={() => setTab(c.id)}
+            className={cx('flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-semibold', tab === c.id ? 'bg-ink text-white' : 'bg-surface text-ink-2 ring-1 ring-line')}
+          >
+            {c.label}
+            <span className={cx('tabular grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px]', tab === c.id ? 'bg-white/20' : 'bg-sunken')}>{grouped[c.id].length}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-4">
+        {COLUMNS.map((c) => (
+          <section key={c.id} className={cx('min-w-0 lg:block', tab === c.id ? 'block' : 'hidden')} aria-label={c.label}>
+            <header className="mb-3 hidden items-center gap-2 lg:flex">
+              <c.icon className="size-4 text-ink-2" />
+              <h2 className="text-sm font-semibold">{c.label}</h2>
+              <Badge tone={c.tone}>{grouped[c.id].length}</Badge>
+            </header>
+            <div className="space-y-3 lg:min-h-[60vh] lg:rounded-2xl lg:bg-sunken/60 lg:p-2">
+              {grouped[c.id].length === 0 ? (
+                <p className="py-10 text-center text-sm text-ink-3">{c.id === 'pending' ? 'Sin pedidos nuevos. Te avisaremos con sonido 🔔' : 'Nada por aquí.'}</p>
+              ) : (
+                grouped[c.id].map((o) => (
+                  <OrderCard
+                    key={o.id}
+                    order={o}
+                    busy={busy === o.id}
+                    onOpen={() => setDetail(o)}
+                    onPrimary={() => run(o, primaryAction(o))}
+                    onNotify={() => notify(o)}
+                  />
+                ))
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <OrderDetail
+        order={detail}
+        restaurant={restaurant}
+        busy={busy === detail?.id}
+        onClose={() => setDetail(null)}
+        onPrimary={() => run(detail, primaryAction(detail))}
+        onNotify={(status) => notify(detail, status)}
+        onCancel={() => setCancelFor(detail)}
+      />
+      <CancelSheet order={cancelFor} busy={busy === cancelFor?.id} onClose={() => setCancelFor(null)} onConfirm={(reason) => cancel(cancelFor, reason)} />
+    </div>
+  );
+}
+
+function OrderCard({ order, busy, onOpen, onPrimary, onNotify }) {
+  const action = primaryAction(order);
+  const minutes = Math.round((Date.now() - new Date(order.created_at).getTime()) / 60000);
+  const late = !['delivered', 'cancelled'].includes(order.status) && minutes >= 20;
+  const isNew = order.status === 'received';
+  const pay = PAYMENT_STATUS[order.payment_status];
+  const items = order.items.reduce((s, i) => s + i.quantity, 0);
+
+  return (
+    <article className={cx('rounded-2xl bg-surface p-3.5 ring-1 transition-shadow', isNew ? 'ring-2 ring-brand animate-[ring_1.6s_ease-out_3]' : 'ring-line', order.status === 'cancelled' && 'opacity-60')}>
+      <button type="button" onClick={onOpen} className="block w-full text-left">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2">
+              <span className="tabular text-base font-bold">#{order.order_number}</span>
+              {isNew && <Badge tone="brand">Nuevo</Badge>}
+              {order.status === 'cancelled' && <Badge tone="danger">Cancelado</Badge>}
+              {order.status === 'on_the_way' && <Badge tone="info">En camino</Badge>}
+            </p>
+            <p className="mt-0.5 truncate text-sm font-medium">{order.customer_name}</p>
+          </div>
+          <div className="text-right">
+            <p className="tabular font-bold">{money(order.total)}</p>
+            <p className={cx('flex items-center justify-end gap-1 text-xs', late ? 'font-semibold text-danger' : 'text-ink-3')}>
+              <Clock className="size-3" /> {timeAgo(order.created_at)}
+            </p>
+          </div>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <Badge>
+            {order.fulfillment === 'delivery' ? <Bike className="size-3" /> : <Store className="size-3" />}
+            {order.fulfillment === 'delivery' ? 'Domicilio' : 'Recoger'}
+          </Badge>
+          <Badge tone={pay?.tone}>
+            {PAYMENT_METHODS[order.payment_method]?.short} · {pay?.label}
+          </Badge>
+        </div>
+        <p className="mt-2 line-clamp-2 text-xs text-ink-2">
+          {items} {items === 1 ? 'producto' : 'productos'}: {order.items.map((i) => `${i.quantity}× ${i.product_name}`).join(', ')}
+        </p>
+      </button>
+      {order.status !== 'cancelled' && (
+        <div className="mt-3 flex gap-2">
+          {action && (
+            <Button size="sm" variant={action.kind === 'payment' ? 'secondary' : 'dark'} className="flex-1" loading={busy} onClick={onPrimary}>
+              {action.label}
+            </Button>
+          )}
+          <Button size="sm" variant="whatsapp" className={action ? '' : 'flex-1'} onClick={onNotify} aria-label={`Notificar estatus por WhatsApp a ${order.customer_name}`}>
+            <MessageCircle className="size-4" />
+            {!action && 'Notificar'}
+          </Button>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function OrderDetail({ order, restaurant, busy, onClose, onPrimary, onNotify, onCancel }) {
+  if (!order) return null;
+  const action = primaryAction(order);
+  const closed = ['delivered', 'cancelled'].includes(order.status);
+  return (
+    <Sheet
+      open={!!order}
+      onClose={onClose}
+      title={`Pedido #${order.order_number} · ${STATUS_LABEL[order.status]}`}
+      footer={
+        <div className="space-y-2">
+          {action && (
+            <Button size="lg" variant="dark" block loading={busy} onClick={onPrimary}>
+              {action.label}
+            </Button>
+          )}
+          <div className="flex gap-2">
+            <Button variant="whatsapp" className="flex-1" onClick={() => onNotify(order.status)}>
+              <MessageCircle className="size-4" /> Notificar estatus
+            </Button>
+            {!closed && (
+              <Button variant="secondary" onClick={onCancel}>
+                <X className="size-4" /> Cancelar
+              </Button>
+            )}
+          </div>
+          {order.payment_method === 'transfer' && order.payment_status !== 'approved' && !closed && (
+            <Button variant="ghost" size="sm" block onClick={() => onNotify('payment_pending')}>
+              Pedir comprobante por WhatsApp
+            </Button>
+          )}
+        </div>
+      }
+    >
+      <div className="space-y-5 px-5 py-4 text-sm">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-base font-semibold">{order.customer_name}</p>
+            <a href={`tel:${order.customer_phone}`} className="mt-0.5 inline-flex items-center gap-1.5 text-ink-2 hover:text-ink">
+              <Phone className="size-3.5" /> {order.customer_phone}
+            </a>
+          </div>
+          <p className="text-right text-xs text-ink-3">
+            {formatDateTime(order.created_at, restaurant.timezone)}
+            <br />
+            {timeAgo(order.created_at)}
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-sunken p-3">
+          <p className="flex items-center gap-2 font-semibold">
+            {FULFILLMENT[order.fulfillment].emoji} {FULFILLMENT[order.fulfillment].label}
+          </p>
+          {order.address && (
+            <div className="mt-1.5 space-y-1 text-ink-2">
+              <p>{addressText(order.address)}</p>
+              {order.address.references && <p>Ref: {order.address.references}</p>}
+              <a
+                href={order.address.maps_url ?? `https://www.google.com/maps/search/${encodeURIComponent(`${addressText(order.address)}, ${restaurant.city ?? ''}`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-info hover:underline"
+              >
+                <MapPin className="size-3.5" /> {order.address.maps_url ? 'Ver ubicación del cliente' : 'Buscar en Maps'}
+              </a>
+            </div>
+          )}
+        </div>
+
+        <ul className="divide-y divide-line">
+          {order.items.map((i, idx) => (
+            <li key={idx} className="flex justify-between gap-3 py-2.5">
+              <div>
+                <p className="font-semibold">
+                  <span className="tabular mr-1.5 inline-grid h-6 min-w-6 place-items-center rounded-md bg-ink px-1 text-xs text-white">{i.quantity}</span>
+                  {i.product_name}
+                </p>
+                {lineNote(i) && <p className="mt-1 text-xs font-medium text-warning">{lineNote(i)}</p>}
+              </div>
+              <span className="tabular shrink-0">{money(i.line_total)}</span>
+            </li>
+          ))}
+        </ul>
+
+        {order.notes && <p className="rounded-xl bg-warning-soft p-3 text-warning">📝 {order.notes}</p>}
+
+        <div className="space-y-1 border-t border-line pt-3">
+          <div className="flex justify-between text-ink-2">
+            <span>Subtotal</span>
+            <span className="tabular">{money(order.subtotal)}</span>
+          </div>
+          {order.discount > 0 && (
+            <div className="flex justify-between text-ink-2">
+              <span>Descuento</span>
+              <span className="tabular">−{money(order.discount)}</span>
+            </div>
+          )}
+          {order.fulfillment === 'delivery' && (
+            <div className="flex justify-between text-ink-2">
+              <span>Envío</span>
+              <span className="tabular">{money(order.delivery_fee)}</span>
+            </div>
+          )}
+          <div className="flex justify-between text-base font-bold">
+            <span>Total</span>
+            <span className="tabular">{money(order.total)}</span>
+          </div>
+          <p className="pt-1 text-ink-2">
+            💳 {paymentSummary(order)} · <span className="font-semibold">{PAYMENT_STATUS[order.payment_status]?.label}</span>
+          </p>
+        </div>
+        {order.cancel_reason && <p className="text-danger">Motivo de cancelación: {order.cancel_reason}</p>}
+        <p className="text-xs text-ink-3">Actualizado a las {formatTime(order.updated_at, restaurant.timezone)}</p>
+      </div>
+    </Sheet>
+  );
+}
+
+function CancelSheet({ order, busy, onClose, onConfirm }) {
+  const [reason, setReason] = useState('');
+  useEffect(() => setReason(''), [order]);
+  if (!order) return null;
+  const reasons = ['Producto agotado', 'Fuera de zona de entrega', 'El cliente lo pidió', 'No se confirmó el pago'];
+  return (
+    <Sheet
+      open={!!order}
+      onClose={onClose}
+      title={`Cancelar pedido #${order.order_number}`}
+      footer={
+        <Button variant="danger" size="lg" block loading={busy} onClick={() => onConfirm(reason.trim())}>
+          Cancelar pedido
+        </Button>
+      }
+    >
+      <div className="space-y-3 px-5 py-4">
+        <p className="text-sm text-ink-2">El motivo se incluye en el aviso por WhatsApp al cliente.</p>
+        <div className="flex flex-wrap gap-2">
+          {reasons.map((r) => (
+            <button key={r} type="button" onClick={() => setReason(r)} className={cx('h-8 rounded-full px-3 text-xs font-semibold ring-1', reason === r ? 'bg-ink text-white ring-ink' : 'ring-line-strong')}>
+              {r}
+            </button>
+          ))}
+        </div>
+        <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Motivo (opcional)" aria-label="Motivo de cancelación" maxLength={200} />
+      </div>
+    </Sheet>
+  );
+}

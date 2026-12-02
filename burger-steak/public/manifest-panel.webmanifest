@@ -1,0 +1,30 @@
+{
+  "name": "Panel Burger Steak",
+  "short_name": "Panel BS",
+  "description": "Pedidos, pagos y menú de Burger Steak.",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#f6f6f5",
+  "theme_color": "#c8102e",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "/icons/panel-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/panel-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/panel-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

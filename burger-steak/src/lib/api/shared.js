@@ -1,0 +1,137 @@
+export class ApiError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+
+  static from(err) {
+    if (err instanceof ApiError) return err;
+    const raw = String(err?.message ?? err ?? '');
+    const map = [
+      [/invalid login credentials/i, 'INVALID_LOGIN', 'Correo o contraseña incorrectos.'],
+      [/email not confirmed/i, 'EMAIL_NOT_CONFIRMED', 'Confirma tu correo: te enviamos un enlace al registrarte.'],
+      [/user already registered/i, 'EMAIL_TAKEN', 'Ya existe una cuenta con ese correo. Inicia sesión.'],
+      [/password should be at least/i, 'WEAK_PASSWORD', 'La contraseña debe tener al menos 8 caracteres.'],
+      [/rate limit|too many/i, 'RATE_LIMIT', 'Demasiados intentos. Espera un momento e intenta de nuevo.'],
+      [/failed to fetch|network/i, 'NETWORK', 'Sin conexión. Revisa tu internet.'],
+    ];
+    for (const [re, code, msg] of map) if (re.test(raw)) return new ApiError(code, msg);
+    return new ApiError(err?.hint || err?.code || 'ERROR', raw || 'Ocurrió un error. Intenta de nuevo.');
+  }
+}
+
+export function errorMessage(err) {
+  return ApiError.from(err).message;
+}
+
+export function uuid() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+const bySort = (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0);
+
+export function normalizeProduct(p) {
+  const options = p.options ?? p.product_options ?? [];
+  return {
+    id: p.id,
+    category_id: p.category_id ?? null,
+    name: p.name,
+    description: p.description ?? '',
+    base_price: p.base_price,
+    image_url: p.image_url ?? null,
+    is_active: p.is_active ?? true,
+    is_available: p.is_available ?? true,
+    is_featured: p.is_featured ?? false,
+    sort_order: p.sort_order ?? 0,
+    promo: p.promo ?? (p.promo_quantity && p.promo_price ? { quantity: p.promo_quantity, price: p.promo_price } : null),
+    options: options
+      .map((g) => ({
+        id: g.id,
+        name: g.name,
+        kind: g.kind,
+        min_select: g.min_select,
+        max_select: g.max_select,
+        sort_order: g.sort_order ?? 0,
+        values: (g.values ?? g.product_option_values ?? [])
+          .map((v) => ({
+            id: v.id,
+            name: v.name,
+            price_delta: v.price_delta ?? 0,
+            is_default: !!v.is_default,
+            is_available: v.is_available ?? true,
+            sort_order: v.sort_order ?? 0,
+          }))
+          .sort(bySort),
+      }))
+      .sort(bySort),
+  };
+}
+
+export function normalizeOrder(o) {
+  const address = Array.isArray(o.addresses) ? o.addresses[0] : o.addresses ?? o.address ?? null;
+  return {
+    id: o.id,
+    restaurant_id: o.restaurant_id,
+    order_number: o.order_number,
+    public_token: o.public_token,
+    status: o.status,
+    payment_status: o.payment_status,
+    payment_method: o.payment_method,
+    fulfillment: o.fulfillment,
+    customer_name: o.customer_name,
+    customer_phone: o.customer_phone,
+    notes: o.notes ?? null,
+    subtotal: o.subtotal,
+    discount: o.discount ?? 0,
+    delivery_fee: o.delivery_fee ?? 0,
+    total: o.total,
+    cash_tendered: o.cash_tendered ?? null,
+    cancel_reason: o.cancel_reason ?? null,
+    created_at: o.created_at,
+    updated_at: o.updated_at ?? o.created_at,
+    address: address
+      ? {
+          street: address.street,
+          neighborhood: address.neighborhood,
+          city: address.city ?? '',
+          postal_code: address.postal_code ?? '',
+          references: address.references ?? '',
+          maps_url: address.maps_url ?? null,
+        }
+      : null,
+    items: (o.order_items ?? o.items ?? [])
+      .slice()
+      .sort(bySort)
+      .map((i) => ({
+        product_name: i.product_name,
+        quantity: i.quantity,
+        unit_price: i.unit_price,
+        line_total: i.line_total,
+        notes: i.notes ?? null,
+        removed_ingredients: i.removed_ingredients ?? [],
+        promo_label: i.promo_label ?? null,
+        options: (i.order_item_options ?? i.options ?? []).map((x) => ({
+          group_name: x.group_name,
+          value_name: x.value_name,
+          price_delta: x.price_delta ?? 0,
+        })),
+      })),
+  };
+}
+
+/** Siguiente estado según el tipo de entrega (mismo flujo que update_order_status en la BD). */
+export function orderFlow(fulfillment) {
+  return fulfillment === 'pickup'
+    ? ['received', 'accepted', 'preparing', 'ready', 'delivered']
+    : ['received', 'accepted', 'preparing', 'ready', 'on_the_way', 'delivered'];
+}
+
+export function nextStatus(order) {
+  const flow = orderFlow(order.fulfillment);
+  const i = flow.indexOf(order.status);
+  return i >= 0 && i < flow.length - 1 ? flow[i + 1] : null;
+}

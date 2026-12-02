@@ -1,0 +1,12 @@
+{
+  "appId": "mx.craftcode.burgersteak.panel",
+  "appName": "Panel Burger Steak",
+  "webDir": "dist-panel",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#111110"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
