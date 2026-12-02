@@ -3,11 +3,13 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-r
 import { config } from './lib/config';
 import { AuthProvider, useAuth } from './lib/auth';
 import { FullScreenLoader, ToastProvider } from './components/ui';
+import { AppStatusBar } from './components/install';
 
 const StorefrontApp = lazy(() => import('./storefront/StorefrontApp'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const LoginPage = lazy(() => import('./auth/LoginPage'));
 const PlatformApp = lazy(() => import('./platform/PlatformApp'));
+const InstallPage = lazy(() => import('./pages/InstallPage'));
 
 function StoreBySlug() {
   const { slug } = useParams();
@@ -45,6 +47,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={config.panelOnly ? <Navigate to="/admin" replace /> : <StorefrontApp slug={config.singleRestaurant} />} />
               <Route path="/r/:slug/*" element={<StoreBySlug />} />
+              <Route path="/instalar" element={<InstallPage target={config.panelOnly ? 'panel' : 'store'} />} />
+              <Route path="/admin/instalar" element={<InstallPage target="panel" />} />
               <Route
                 path="/admin/*"
                 element={
@@ -64,6 +68,7 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          <AppStatusBar />
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

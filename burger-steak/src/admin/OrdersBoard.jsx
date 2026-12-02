@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, BellOff, Bike, ChefHat, CircleCheck, Clock, Inbox, MapPin, MessageCircle, Phone, Store, X } from 'lucide-react';
+import { Bell, BellOff, BellRing, Bike, MonitorSmartphone, Repeat, ChefHat, CircleCheck, Clock, Inbox, MapPin, MessageCircle, Phone, Store, X } from 'lucide-react';
 import { api, errorMessage, nextStatus } from '../lib/api';
 import { money } from '../lib/money';
 import { formatDateTime, formatTime, startOfToday, timeAgo } from '../lib/dates';
@@ -7,6 +7,8 @@ import { FULFILLMENT, PAYMENT_METHODS, PAYMENT_STATUS, paymentSummary } from '..
 import { addressText, buildStatusMessage, lineNote, openExternal, preopenWindow, waLink } from '../lib/whatsapp';
 import { Badge, Button, EmptyState, Sheet, Spinner, Switch, Textarea, cx, useToast } from '../components/ui';
 import { useRestaurant } from './AdminApp';
+import { notificationPermission, notificationsSupported, requestNotifications, showSystemNotification, useWakeLock, wakeLockSupported } from '../lib/pwa';
+import { InstallBanner } from '../components/install';
 
 /** Columnas del tablero ↔ estados de la base de datos. */
 const COLUMNS = [
@@ -28,6 +30,24 @@ const STATUS_LABEL = {
 
 const NOTIFY_KEY = 'bs.admin.autoNotify';
 const SOUND_KEY = 'bs.admin.sound';
+const REPEAT_KEY = 'bs.admin.repeatAlarm';
+const WAKE_KEY = 'bs.admin.wakeLock';
+const SYSNOTIF_KEY = 'bs.admin.systemNotifications';
+const flag = (key, def = true) => {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? def : v === '1';
+  } catch {
+    return def;
+  }
+};
+const saveFlag = (key, v) => {
+  try {
+    localStorage.setItem(key, v ? '1' : '0');
+  } catch {
+    /* sin almacenamiento */
+  }
+};
 
 /** Acción principal de una tarjeta según estado, entrega y pago. */
 function primaryAction(order) {
@@ -96,9 +116,16 @@ export default function OrdersBoard() {
   const [busy, setBusy] = useState(null);
   const [cancelFor, setCancelFor] = useState(null);
   const [, setTick] = useState(0);
-  const [autoNotify, setAutoNotify] = useState(() => localStorage.getItem(NOTIFY_KEY) !== '0');
-  const [sound, setSound] = useState(() => localStorage.getItem(SOUND_KEY) !== '0');
+  const [autoNotify, setAutoNotify] = useState(() => flag(NOTIFY_KEY));
+  const [sound, setSound] = useState(() => flag(SOUND_KEY));
+  const [repeatAlarm, setRepeatAlarm] = useState(() => flag(REPEAT_KEY));
+  const [keepAwake, setKeepAwake] = useState(() => flag(WAKE_KEY, false));
+  const [sysNotif, setSysNotif] = useState(() => flag(SYSNOTIF_KEY) && notificationPermission() === 'granted');
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const awake = useWakeLock(keepAwake);
   const known = useRef(null);
+  const prefs = useRef({});
+  prefs.current = { sound, sysNotif };
 
   const load = useCallback(async () => {
     try {
@@ -110,8 +137,17 @@ export default function OrdersBoard() {
       if (known.current) {
         const fresh = visible.filter((o) => o.status === 'received' && !known.current.has(o.id));
         if (fresh.length) {
-          if (localStorage.getItem(SOUND_KEY) !== '0') beep();
+          if (prefs.current.sound) beep();
           toast(`🔔 Nuevo pedido #${fresh[0].order_number} · ${fresh[0].customer_name}`, 'success');
+          if (prefs.current.sysNotif) {
+            for (const o of fresh.slice(0, 3)) {
+              showSystemNotification(`🍔 Nuevo pedido #${o.order_number}`, {
+                body: `${o.customer_name} · ${money(o.total)} · ${FULFILLMENT[o.fulfillment]?.label ?? ''}`,
+                tag: `order-${o.id}`,
+                url: '/admin',
+              });
+            }
+          }
         }
       }
       known.current = new Set(visible.map((o) => o.id));
@@ -143,6 +179,13 @@ export default function OrdersBoard() {
   }, [orders]);
 
   const pendingCount = grouped.pending?.filter((o) => o.status === 'received').length ?? 0;
+
+  // Alarma insistente: suena cada 20 s mientras haya pedidos nuevos sin aceptar.
+  useEffect(() => {
+    if (!sound || !repeatAlarm || !pendingCount) return undefined;
+    const t = window.setInterval(beep, 20_000);
+    return () => window.clearInterval(t);
+  }, [sound, repeatAlarm, pendingCount]);
   useEffect(() => {
     const base = `Panel · ${restaurant.name}`;
     document.title = pendingCount ? `(${pendingCount}) ${base}` : base;
@@ -220,35 +263,94 @@ export default function OrdersBoard() {
             {activeCount} activos · Vendido hoy <span className="tabular font-semibold text-ink">{money(todaySales)}</span>
           </p>
         </div>
-        <div className="flex items-center gap-4 text-sm">
-          <label className="flex items-center gap-2">
-            <Switch
-              size="sm"
-              checked={autoNotify}
-              onChange={(v) => {
-                setAutoNotify(v);
-                localStorage.setItem(NOTIFY_KEY, v ? '1' : '0');
-              }}
-              label="Avisar por WhatsApp al avanzar"
-            />
-            <span className="text-ink-2">Avisar al cliente al avanzar</span>
-          </label>
-          <button
-            type="button"
-            onClick={() => {
-              const v = !sound;
-              setSound(v);
-              localStorage.setItem(SOUND_KEY, v ? '1' : '0');
-              if (v) beep();
-            }}
-            className="grid size-9 place-items-center rounded-lg bg-surface ring-1 ring-line hover:bg-sunken"
-            aria-label={sound ? 'Silenciar alertas' : 'Activar sonido de alertas'}
-            aria-pressed={sound}
-          >
-            {sound ? <Bell className="size-4" /> : <BellOff className="size-4 text-ink-3" />}
-          </button>
+        <div className="flex items-center gap-2 text-sm">
+          {keepAwake && awake && (
+            <span className="hidden items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success sm:inline-flex">
+              <MonitorSmartphone className="size-3.5" /> Pantalla encendida
+            </span>
+          )}
+          <Button variant="secondary" size="sm" onClick={() => setAlertsOpen(true)} aria-label="Alertas y avisos">
+            {sound ? <BellRing className="size-4" /> : <BellOff className="size-4 text-ink-3" />}
+            Alertas
+          </Button>
         </div>
       </div>
+
+      <InstallBanner target="panel" tone="dark" className="mt-4" />
+
+      <Sheet open={alertsOpen} onClose={() => setAlertsOpen(false)} title="Alertas y avisos">
+        <div className="divide-y divide-line">
+          <AlertRow
+            icon={Bell}
+            title="Sonido de pedido nuevo"
+            text="Campanita y vibración cuando entra un pedido."
+            checked={sound}
+            onChange={(v) => {
+              setSound(v);
+              saveFlag(SOUND_KEY, v);
+              if (v) beep();
+            }}
+          />
+          <AlertRow
+            icon={Repeat}
+            title="Repetir hasta aceptar"
+            text="Vuelve a sonar cada 20 s mientras haya pedidos sin aceptar."
+            checked={repeatAlarm}
+            disabled={!sound}
+            onChange={(v) => {
+              setRepeatAlarm(v);
+              saveFlag(REPEAT_KEY, v);
+            }}
+          />
+          <AlertRow
+            icon={BellRing}
+            title="Notificaciones del sistema"
+            text={
+              !notificationsSupported
+                ? 'Este navegador no las permite. Instala la app (en iPhone: Agregar a inicio) para activarlas.'
+                : notificationPermission() === 'denied'
+                  ? 'Bloqueadas. Actívalas en los permisos del sitio en tu navegador.'
+                  : 'Aviso en la barra del celular aunque estés en otra app.'
+            }
+            checked={sysNotif}
+            disabled={!notificationsSupported || notificationPermission() === 'denied'}
+            onChange={async (v) => {
+              if (!v) {
+                setSysNotif(false);
+                saveFlag(SYSNOTIF_KEY, false);
+                return;
+              }
+              const perm = await requestNotifications();
+              const ok = perm === 'granted';
+              setSysNotif(ok);
+              saveFlag(SYSNOTIF_KEY, ok);
+              if (ok) showSystemNotification('Notificaciones activadas ✅', { body: 'Así te avisaremos de cada pedido nuevo.', tag: 'test' });
+              else toast('No se otorgó el permiso de notificaciones', 'danger');
+            }}
+          />
+          <AlertRow
+            icon={MonitorSmartphone}
+            title="Pantalla siempre encendida"
+            text={wakeLockSupported ? 'Evita que el celular o la tablet de cocina se apague mientras ves los pedidos.' : 'No disponible en este navegador.'}
+            checked={keepAwake}
+            disabled={!wakeLockSupported}
+            onChange={(v) => {
+              setKeepAwake(v);
+              saveFlag(WAKE_KEY, v);
+            }}
+          />
+          <AlertRow
+            icon={MessageCircle}
+            title="Avisar al cliente por WhatsApp"
+            text="Al avanzar un pedido se abre WhatsApp con el mensaje de estatus listo para enviar."
+            checked={autoNotify}
+            onChange={(v) => {
+              setAutoNotify(v);
+              saveFlag(NOTIFY_KEY, v);
+            }}
+          />
+        </div>
+      </Sheet>
 
       {/* Pestañas (móvil) */}
       <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 lg:hidden" role="tablist">
@@ -513,5 +615,20 @@ function CancelSheet({ order, busy, onClose, onConfirm }) {
         <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Motivo (opcional)" aria-label="Motivo de cancelación" maxLength={200} />
       </div>
     </Sheet>
+  );
+}
+
+function AlertRow({ icon: Icon, title, text, checked, onChange, disabled }) {
+  return (
+    <div className={cx('flex items-start gap-3 px-5 py-4', disabled && 'opacity-60')}>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sunken">
+        <Icon className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="mt-0.5 text-xs leading-snug text-ink-2">{text}</p>
+      </div>
+      <Switch checked={checked} onChange={onChange} label={title} disabled={disabled} />
+    </div>
   );
 }

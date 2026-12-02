@@ -1,0 +1,87 @@
+name: APK del Panel Burger Steak
+
+# Compila la app Android del panel con Capacitor + Gradle y la publica firmada
+# (firma de depuración de Android: se instala directo, sin Play Store).
+# Descárgala en la pestaña Actions → esta ejecución → Artifacts,
+# o en Releases → "Panel Burger Steak (APK)".
+
+on:
+  push:
+    branches: [main, 'claude/burger-steak-**']
+    paths: ['burger-steak/**', '.github/workflows/burger-steak-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: burger-steak-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: burger-steak
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: burger-steak/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar el panel (web)
+        run: npm run build:panel
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          mkdir -p assets
+          cp public/icons/panel-512.png assets/icon-only.png
+          cp public/icons/panel-maskable-512.png assets/icon-foreground.png
+          cp public/icons/panel-512.png assets/splash.png
+          cp public/icons/panel-512.png assets/splash-dark.png
+          npx --yes @capacitor/assets@3.0.5 generate --android --iconBackgroundColor '#111110' --splashBackgroundColor '#111110' || echo "Íconos por defecto"
+          npx cap sync android
+
+      - name: Versión
+        working-directory: burger-steak/android
+        run: |
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "2.1.${{ github.run_number }}"/' app/build.gradle
+
+      - name: Compilar APK
+        working-directory: burger-steak/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../PanelBurgerSteak.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PanelBurgerSteak-apk
+          path: burger-steak/PanelBurgerSteak.apk
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: panel-apk-latest
+          name: Panel Burger Steak (APK)
+          prerelease: true
+          make_latest: false
+          files: burger-steak/PanelBurgerSteak.apk
+          body: |
+            APK del panel compilado desde `${{ github.sha }}` (versión 2.1.${{ github.run_number }}).
+            Instalación: descarga el APK en el celular → ábrelo → permite "Instalar apps desconocidas".
+            Si tenías otra versión firmada con otra llave, desinstálala primero.

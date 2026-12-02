@@ -4,6 +4,7 @@ import { money } from '../lib/money';
 import { FULFILLMENT, paymentSummary } from '../lib/payments';
 import { addressText, lineNote, openExternal } from '../lib/whatsapp';
 import { WhatsAppGlyph } from './CheckoutSheet';
+import { InstallBanner } from '../components/install';
 
 export default function OrderSuccess({ order, restaurant, waUrl, onBack }) {
   const eta = order.fulfillment === 'delivery' ? restaurant.delivery_time_minutes : restaurant.prep_time_minutes;
@@ -73,6 +74,8 @@ export default function OrderSuccess({ order, restaurant, waUrl, onBack }) {
           </div>
         </dl>
       </section>
+
+      <InstallBanner target="store" className="mt-6" />
 
       <Button variant="ghost" block className="mt-6" onClick={onBack}>
         Volver al menú

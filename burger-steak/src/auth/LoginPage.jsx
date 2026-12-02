@@ -5,6 +5,7 @@ import { api, errorMessage } from '../lib/api';
 import { config } from '../lib/config';
 import { isValidWhatsApp, toWhatsAppNumber } from '../lib/whatsapp';
 import { Button, Field, Input, Segmented, useDocumentTitle } from '../components/ui';
+import { InstallBanner } from '../components/install';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -297,6 +298,8 @@ export default function LoginPage({ area = 'Panel del restaurante' }) {
               )}
             </>
           )}
+
+          <InstallBanner target="panel" className="mt-8" />
         </div>
       </div>
     </main>

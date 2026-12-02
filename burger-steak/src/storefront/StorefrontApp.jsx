@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, MapPin, Phone, Plus, Search, ShoppingBag, X } from 'lucide-react';
+import { Clock, History, MapPin, Phone, Plus, Search, ShoppingBag, X } from 'lucide-react';
 import { api, errorMessage, uuid } from '../lib/api';
 import { money } from '../lib/money';
 import { storeStatus, statusLabel } from '../lib/dates';
@@ -9,6 +9,18 @@ import { useCart } from './useCart';
 import ProductSheet from './ProductSheet';
 import CheckoutSheet from './CheckoutSheet';
 import OrderSuccess from './OrderSuccess';
+import { InstallBanner } from '../components/install';
+
+const LAST_KEY = (slug) => `bs.lastOrder.${slug}`;
+function loadLastOrder(slug) {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST_KEY(slug)) ?? 'null');
+    // Se ofrece repetir durante 60 días.
+    return v && Array.isArray(v.lines) && Date.now() - v.at < 60 * 86400_000 ? v : null;
+  } catch {
+    return null;
+  }
+}
 
 const needsSheet = (p) => p.options.some((g) => g.min_select > 0 && g.kind !== 'ingredients');
 
@@ -23,6 +35,7 @@ export default function StorefrontApp({ slug }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [placed, setPlaced] = useState(null); // { order, waUrl }
+  const [lastOrder, setLastOrder] = useState(() => loadLastOrder(slug));
   const idemKey = useRef(uuid());
   const cart = useCart(slug);
   const toast = useToast();
@@ -103,6 +116,27 @@ export default function StorefrontApp({ slug }) {
     document.getElementById(`chip-${activeCat}`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }, [activeCat]);
 
+  // Repetir el último pedido: solo lo que sigue disponible, con opciones vigentes.
+  const repeatable = useMemo(() => {
+    if (!data || !lastOrder) return null;
+    const byId = new Map(data.products.map((p) => [p.id, p]));
+    const lines = lastOrder.lines
+      .map((l) => {
+        const p = byId.get(l.product_id);
+        if (!p?.is_available) return null;
+        const valid = new Set(p.options.flatMap((g) => g.values.filter((v) => v.is_available).map((v) => v.id)));
+        return { ...l, option_value_ids: l.option_value_ids.filter((id) => valid.has(id)), name: p.name };
+      })
+      .filter(Boolean);
+    return lines.length ? lines : null;
+  }, [data, lastOrder]);
+
+  const repeatLast = () => {
+    for (const l of repeatable) cart.add(l.product_id, l.quantity, l.option_value_ids, l.notes ?? '');
+    toast('Agregamos tu último pedido al carrito', 'success');
+    setCheckoutOpen(true);
+  };
+
   const quickAdd = (product) => {
     if (!product.is_available) return;
     if (needsSheet(product)) {
@@ -159,6 +193,13 @@ export default function StorefrontApp({ slug }) {
       };
       const waUrl = waLink(restaurant.whatsapp || restaurant.phone, buildOrderMessage(order, restaurant));
       openExternal(waUrl, pre);
+      const last = { at: Date.now(), number: order.order_number, lines: cart.lines };
+      try {
+        localStorage.setItem(LAST_KEY(slug), JSON.stringify(last));
+      } catch {
+        /* sin almacenamiento */
+      }
+      setLastOrder(last);
       cart.clear();
       idemKey.current = uuid();
       setCheckoutOpen(false);
@@ -303,6 +344,25 @@ export default function StorefrontApp({ slug }) {
       </nav>
 
       <main className="mx-auto max-w-3xl px-4">
+        {repeatable && cart.count === 0 && !query && (
+          <section className="pt-5">
+            <button
+              type="button"
+              onClick={repeatLast}
+              className="flex w-full items-center gap-3 rounded-card bg-brand-soft p-3.5 text-left ring-1 ring-brand/20 transition-transform active:scale-[0.99]"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-brand-ink">
+                <History className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold">Pedir lo mismo que la última vez</span>
+                <span className="block truncate text-xs text-ink-2">{repeatable.map((l) => `${l.quantity}× ${l.name}`).join(', ')}</span>
+              </span>
+              <span className="text-sm font-bold text-brand">Repetir</span>
+            </button>
+          </section>
+        )}
+
         {featured.length > 0 && (
           <section className="pt-6" aria-labelledby="featured-title">
             <h2 id="featured-title" className="text-lg font-extrabold tracking-tight">
@@ -331,6 +391,8 @@ export default function StorefrontApp({ slug }) {
           </section>
         )}
 
+        {!query && <InstallBanner target="store" className="mt-6" />}
+
         {sections.length === 0 && (
           <p className="py-16 text-center text-sm text-ink-2">{query ? `No encontramos “${query}”.` : 'El menú está vacío por ahora.'}</p>
         )}
@@ -347,7 +409,10 @@ export default function StorefrontApp({ slug }) {
         ))}
 
         <footer className="py-10 text-center text-xs text-ink-3">
-          {restaurant.name} · Pedidos en línea
+          {restaurant.name} · Pedidos en línea ·{' '}
+          <a href="/instalar" className="font-semibold underline-offset-4 hover:underline">
+            Instalar app
+          </a>
           {api.mode === 'local' && <span className="mt-1 block">Modo demo (datos locales)</span>}
         </footer>
       </main>

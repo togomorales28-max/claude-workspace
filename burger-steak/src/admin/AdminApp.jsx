@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { ClipboardList, ExternalLink, LayoutGrid, LogOut, Settings, Shield, Store } from 'lucide-react';
+import { ClipboardList, Download, ExternalLink, LayoutGrid, LogOut, Settings, Shield, Store } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { api, errorMessage } from '../lib/api';
 import { config, storeUrl } from '../lib/config';
 import { scheduleStatus, storeStatus } from '../lib/dates';
 import { isValidWhatsApp, toWhatsAppNumber } from '../lib/whatsapp';
 import { Button, Field, FullScreenLoader, Input, Switch, cx, useDocumentTitle, useToast } from '../components/ui';
+import { InstallButton } from '../components/install';
+import { useInstall } from '../lib/pwa';
 import OrdersBoard from './OrdersBoard';
 import MenuManager from './MenuManager';
 import SettingsPage from './SettingsPage';
@@ -51,6 +53,7 @@ export default function AdminApp() {
 function RestaurantShell({ membership, memberships, onSwitch }) {
   const { signOut, isSuperadmin, profile } = useAuth();
   const toast = useToast();
+  const { installed } = useInstall();
   const [state, setState] = useState(null);
   const [error, setError] = useState(null);
   const rid = membership.restaurant_id;
@@ -162,6 +165,11 @@ function RestaurantShell({ membership, memberships, onSwitch }) {
                 ))}
               </select>
             )}
+            {!installed && (
+              <NavLink to="/admin/instalar" className="flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-ink-2 hover:bg-sunken hover:text-ink">
+                <Download className="size-4" /> Instalar app
+              </NavLink>
+            )}
             <a href={storeUrl(restaurant.slug)} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-ink-2 hover:bg-sunken hover:text-ink">
               <ExternalLink className="size-4" /> Ver mi tienda
             </a>
@@ -184,6 +192,7 @@ function RestaurantShell({ membership, memberships, onSwitch }) {
               <span className="text-xs font-semibold whitespace-nowrap">{status.open ? 'Tienda abierta' : manualOpen ? 'Fuera de horario' : 'Tienda cerrada'}</span>
               <Switch size="sm" checked={manualOpen} onChange={toggleStore} label="Tienda abierta" />
             </div>
+            <InstallButton target="panel" iconOnly variant="ghost" label="Instalar app del panel" />
             <button type="button" onClick={signOut} className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-sunken lg:hidden" aria-label="Cerrar sesión">
               <LogOut className="size-4" />
             </button>

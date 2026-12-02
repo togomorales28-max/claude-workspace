@@ -39,6 +39,19 @@ de producción se conecta a Supabase. `npm run dev` también, por `.env.local`; 
 
 Los cambios son aditivos: la versión anterior de la app sigue funcionando mientras migras.
 
+## Instalar como app (sin Play Store)
+
+- **Clientes:** `https://<tu-sitio>/instalar` → botón *Instalar ahora* (Android/PC) o 3 pasos en iPhone (Compartir → Agregar a inicio).
+- **Restaurante:** `https://<tu-sitio>/admin/instalar` → instala el *Panel Burger Steak* como app aparte (ícono y nombre propios).
+- El panel instalado ofrece: alarma que se repite hasta aceptar, notificaciones del sistema, pantalla siempre encendida y aviso al cliente por WhatsApp (botón **Alertas**).
+- Hay aviso de “versión nueva” y de “sin conexión”.
+
+## APK Android
+
+GitHub Actions (`.github/workflows/burger-steak-apk.yml`) compila el APK con Gradle en cada push a `burger-steak/**`
+y lo publica en **Releases → Panel Burger Steak (APK)** y como artifact. Va firmado con la llave de depuración de
+Android, así que se instala directo (permite “Instalar apps desconocidas”).
+
 ## Builds
 
 ```bash

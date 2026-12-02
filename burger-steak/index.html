@@ -14,7 +14,22 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Burger Steak" />
     <meta property="og:description" content="Pide en línea en Burger Steak, Nogales, Sonora." />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Burger Steak" />
+    <meta property="og:image" content="/icons/icon-512.png" />
     <title>Burger Steak</title>
+    <script>
+      // El panel (/admin) se instala como app aparte, con su propio nombre e ícono.
+      (function () {
+        var p = location.pathname;
+        if (p.indexOf('/admin') !== 0 && p.indexOf('/platform') !== 0) return;
+        var set = function (sel, attr, val) { var el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+        set('link[rel="manifest"]', 'href', '/manifest-panel.webmanifest');
+        set('link[rel="apple-touch-icon"]', 'href', '/icons/panel-apple-touch-icon.png');
+        set('meta[name="apple-mobile-web-app-title"]', 'content', 'Panel BS');
+        set('meta[name="theme-color"]', 'content', '#111110');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

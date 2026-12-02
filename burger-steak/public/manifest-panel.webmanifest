@@ -6,25 +6,64 @@
   "start_url": "/admin",
   "scope": "/admin",
   "display": "standalone",
-  "background_color": "#f6f6f5",
+  "background_color": "#111110",
   "theme_color": "#c8102e",
   "lang": "es-MX",
   "icons": [
     {
       "src": "/icons/panel-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/icons/panel-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/icons/panel-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "business",
+    "food"
+  ],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Pedidos",
+      "url": "/admin",
+      "icons": [
+        {
+          "src": "/icons/panel-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Menú",
+      "url": "/admin/menu",
+      "icons": [
+        {
+          "src": "/icons/panel-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ajustes",
+      "url": "/admin/ajustes",
+      "icons": [
+        {
+          "src": "/icons/panel-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
