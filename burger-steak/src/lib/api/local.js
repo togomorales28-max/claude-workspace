@@ -75,8 +75,9 @@ async function hash(password) {
 /** La cuenta demo se crea en el primer arranque para entrar al panel de inmediato. */
 async function ensureDemoUser() {
   const db = read();
-  if (db.users.some((u) => u.email === DEMO_LOGIN.email)) return;
   const userId = 'user-demo';
+  // Si el demo cambió su correo, se respeta (no se recrea la cuenta con el correo viejo).
+  if (db.users.some((u) => u.email === DEMO_LOGIN.email || u.id === userId)) return;
   db.users.push({ id: userId, email: DEMO_LOGIN.email, password: await hash(DEMO_LOGIN.password), metadata: { full_name: 'Administrador' } });
   db.profiles.push({ id: userId, full_name: 'Administrador', platform_role: 'superadmin' });
   db.memberships.push({ restaurant_id: DEMO_RESTAURANT_ID, user_id: userId, role: 'owner' });
@@ -151,6 +152,46 @@ const auth = {
   },
   async signOut() {
     setSession(null);
+  },
+  async verifyPassword(password) {
+    const me = requireUser();
+    const user = read().users.find((u) => u.id === me.id);
+    if (!user || user.password !== (await hash(password))) throw new ApiError('WRONG_PASSWORD', 'La contraseña actual no es correcta.');
+  },
+  async updatePassword({ currentPassword, newPassword }) {
+    await delay();
+    if (currentPassword !== undefined) await auth.verifyPassword(currentPassword);
+    const me = requireUser();
+    const db = read();
+    const user = db.users.find((u) => u.id === me.id);
+    const next = await hash(newPassword);
+    if (user.password === next) throw new ApiError('SAME_PASSWORD', 'La nueva contraseña debe ser distinta de la actual.');
+    user.password = next;
+    write(db, false);
+  },
+  async updateEmail({ currentPassword, newEmail }) {
+    await delay();
+    await auth.verifyPassword(currentPassword);
+    const me = requireUser();
+    const mail = newEmail.trim().toLowerCase();
+    const db = read();
+    if (db.users.some((u) => u.email === mail && u.id !== me.id)) throw new ApiError('EMAIL_TAKEN', 'Ese correo ya pertenece a otra cuenta.');
+    const user = db.users.find((u) => u.id === me.id);
+    user.email = mail;
+    write(db, false);
+    setSession(user);
+    return { needsConfirmation: false, pendingEmail: null };
+  },
+  async updateName(fullName) {
+    await delay();
+    const me = requireUser();
+    const db = read();
+    const user = db.users.find((u) => u.id === me.id);
+    user.metadata = { ...(user.metadata ?? {}), full_name: fullName.trim() };
+    const profile = db.profiles.find((x) => x.id === me.id);
+    if (profile) profile.full_name = fullName.trim();
+    write(db, false);
+    setSession(user);
   },
   async resetPassword() {
     await delay();
@@ -476,6 +517,16 @@ async function saveProduct(restaurantId, p) {
   });
 }
 
+async function setProductImage(productId, imageUrl) {
+  await delay();
+  mutate((db) => {
+    const p = db.products.find((x) => x.id === productId);
+    if (!p) throw new ApiError('PRODUCT_NOT_FOUND', 'Ese platillo ya no existe.');
+    requireMember(db, p.restaurant_id);
+    p.image_url = imageUrl || null;
+  });
+}
+
 async function deleteProduct(id) {
   await delay();
   mutate((db) => {
@@ -505,7 +556,7 @@ async function uploadImage(_restaurantId, file) {
       i.onerror = () => reject(new ApiError('IMAGE', 'No pudimos leer la imagen.'));
       i.src = url;
     });
-    const max = 640;
+    const max = 800;
     const scale = Math.min(1, max / Math.max(img.width, img.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(img.width * scale);
@@ -583,6 +634,7 @@ export const localApi = {
   deleteProduct,
   setProductAvailability,
   uploadImage,
+  setProductImage,
   platformOverview,
   setRestaurantStatus,
   resetLocalData,

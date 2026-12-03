@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { ClipboardList, Download, ExternalLink, LayoutGrid, LogOut, Settings, Shield, Store } from 'lucide-react';
+import { ClipboardList, Download, ExternalLink, LayoutGrid, LogOut, Settings, Shield, Store, UserRound } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { api, errorMessage } from '../lib/api';
 import { config, storeUrl } from '../lib/config';
@@ -12,6 +12,7 @@ import { useInstall } from '../lib/pwa';
 import OrdersBoard from './OrdersBoard';
 import MenuManager from './MenuManager';
 import SettingsPage from './SettingsPage';
+import AccountPage from './AccountPage';
 
 const RestaurantContext = createContext(null);
 export const useRestaurant = () => useContext(RestaurantContext);
@@ -165,6 +166,9 @@ function RestaurantShell({ membership, memberships, onSwitch }) {
                 ))}
               </select>
             )}
+            <NavLink to="/admin/cuenta" className={({ isActive }) => cx('flex h-9 items-center gap-2 rounded-lg px-3 text-sm hover:bg-sunken hover:text-ink', isActive ? 'bg-sunken font-semibold text-ink' : 'text-ink-2')}>
+              <UserRound className="size-4" /> Mi cuenta
+            </NavLink>
             {!installed && (
               <NavLink to="/admin/instalar" className="flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-ink-2 hover:bg-sunken hover:text-ink">
                 <Download className="size-4" /> Instalar app
@@ -193,9 +197,9 @@ function RestaurantShell({ membership, memberships, onSwitch }) {
               <Switch size="sm" checked={manualOpen} onChange={toggleStore} label="Tienda abierta" />
             </div>
             <InstallButton target="panel" iconOnly variant="ghost" label="Instalar app del panel" />
-            <button type="button" onClick={signOut} className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-sunken lg:hidden" aria-label="Cerrar sesión">
-              <LogOut className="size-4" />
-            </button>
+            <NavLink to="/admin/cuenta" className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-sunken lg:hidden" aria-label="Mi cuenta (correo y contraseña)">
+              <UserRound className="size-4" />
+            </NavLink>
           </div>
         </header>
 
@@ -204,6 +208,7 @@ function RestaurantShell({ membership, memberships, onSwitch }) {
             <Route index element={<OrdersBoard />} />
             <Route path="menu" element={<MenuManager />} />
             <Route path="ajustes" element={<SettingsPage />} />
+            <Route path="cuenta" element={<AccountPage />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </div>

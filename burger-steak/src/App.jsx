@@ -10,6 +10,7 @@ const AdminApp = lazy(() => import('./admin/AdminApp'));
 const LoginPage = lazy(() => import('./auth/LoginPage'));
 const PlatformApp = lazy(() => import('./platform/PlatformApp'));
 const InstallPage = lazy(() => import('./pages/InstallPage'));
+const PasswordSheet = lazy(() => import('./admin/AccountPage').then((m) => ({ default: m.PasswordSheet })));
 
 function StoreBySlug() {
   const { slug } = useParams();
@@ -18,10 +19,16 @@ function StoreBySlug() {
 
 /** Puerta del panel: sin sesión muestra LoginPage (iniciar sesión / crear cuenta). */
 function Gate({ area, children }) {
-  const { status } = useAuth();
+  const { status, recovery, finishRecovery } = useAuth();
   if (status === 'loading') return <FullScreenLoader />;
   if (status === 'signed-out') return <LoginPage area={area} />;
-  return children;
+  return (
+    <>
+      {children}
+      {/* Llegó desde el enlace de "Olvidé mi contraseña": pide la nueva. */}
+      {recovery && <PasswordSheet open recovery onClose={finishRecovery} />}
+    </>
+  );
 }
 
 function NotFound() {

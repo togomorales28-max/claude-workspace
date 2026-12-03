@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Eye, EyeOff, MailCheck, Store } from 'lucide-react';
+import { MailCheck, Store } from 'lucide-react';
+import { PasswordInput, PasswordMeter, passwordStrength } from './password';
 import { useAuth } from '../lib/auth';
 import { api, errorMessage } from '../lib/api';
 import { config } from '../lib/config';
@@ -9,41 +10,6 @@ import { InstallBanner } from '../components/install';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function PasswordInput({ value, onChange, autoComplete, ...rest }) {
-  const [show, setShow] = useState(false);
-  return (
-    <Input
-      {...rest}
-      type={show ? 'text' : 'password'}
-      autoComplete={autoComplete}
-      value={value}
-      onChange={onChange}
-      suffix={
-        <button
-          type="button"
-          onClick={() => setShow((s) => !s)}
-          className="grid size-8 place-items-center rounded-lg text-ink-3 hover:bg-sunken hover:text-ink"
-          aria-label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          aria-pressed={show}
-        >
-          {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-        </button>
-      }
-    />
-  );
-}
-
-function passwordStrength(pw) {
-  let score = 0;
-  if (pw.length >= 8) score++;
-  if (pw.length >= 12) score++;
-  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
-  if (/\d/.test(pw)) score++;
-  if (/[^A-Za-z0-9]/.test(pw)) score++;
-  return Math.min(score, 4);
-}
-const STRENGTH = ['Muy débil', 'Débil', 'Aceptable', 'Buena', 'Excelente'];
-const STRENGTH_COLOR = ['bg-danger', 'bg-danger', 'bg-warning', 'bg-success', 'bg-success'];
 
 /**
  * Acceso al panel: "Iniciar sesión" / "Crear cuenta" (registra el restaurante) / recuperar contraseña.
@@ -239,16 +205,7 @@ export default function LoginPage({ area = 'Panel del restaurante' }) {
                   </Field>
                 )}
 
-                {mode === 'register' && password && (
-                  <div className="-mt-2 flex items-center gap-2" aria-live="polite">
-                    <div className="flex flex-1 gap-1">
-                      {[0, 1, 2, 3].map((i) => (
-                        <span key={i} className={`h-1 flex-1 rounded-full ${i < passwordStrength(password) ? STRENGTH_COLOR[passwordStrength(password)] : 'bg-line'}`} />
-                      ))}
-                    </div>
-                    <span className="text-xs text-ink-3">{STRENGTH[passwordStrength(password)]}</span>
-                  </div>
-                )}
+                {mode === 'register' && <PasswordMeter password={password} className="-mt-2" />}
 
                 {mode === 'register' && (
                   <Field label="Confirma tu contraseña" error={errors.password2}>

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { config } from '../config';
 import { normalizeProduct, normalizeOrder, ApiError, uuid } from './shared';
+import { compressImage } from '../image';
 
 let client = null;
 function sb() {
@@ -39,8 +40,8 @@ const auth = {
   },
   onAuthChange(cb) {
     const { data } = sb().auth.onAuthStateChange((event, session) => {
-      if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED', 'INITIAL_SESSION'].includes(event)) {
-        cb(session ? { user: mapUser(session.user) } : null);
+      if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED', 'INITIAL_SESSION', 'PASSWORD_RECOVERY'].includes(event)) {
+        cb(session ? { user: mapUser(session.user) } : null, event);
       }
     });
     return () => data.subscription.unsubscribe();
@@ -75,6 +76,31 @@ const auth = {
   async resetPassword(email) {
     check(await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin` }));
   },
+  /** Comprueba la contraseña actual antes de cambios sensibles. */
+  async verifyPassword(password) {
+    const { data } = await sb().auth.getUser();
+    const email = data?.user?.email;
+    if (!email) throw new ApiError('AUTH', 'Tu sesión expiró. Inicia sesión de nuevo.');
+    const { error } = await sb().auth.signInWithPassword({ email, password });
+    if (error) throw new ApiError('WRONG_PASSWORD', 'La contraseña actual no es correcta.');
+  },
+  /** Cambia la contraseña. `currentPassword` es opcional solo en el flujo de "olvidé mi contraseña". */
+  async updatePassword({ currentPassword, newPassword }) {
+    if (currentPassword !== undefined) await auth.verifyPassword(currentPassword);
+    check(await sb().auth.updateUser({ password: newPassword }));
+  },
+  /** Cambia el correo: Supabase envía un enlace de confirmación (al nuevo y, si está activo el cambio seguro, también al actual). */
+  async updateEmail({ currentPassword, newEmail }) {
+    await auth.verifyPassword(currentPassword);
+    const data = check(await sb().auth.updateUser({ email: newEmail.trim().toLowerCase() }, { emailRedirectTo: `${window.location.origin}/admin/cuenta` }));
+    const changed = data?.user?.email?.toLowerCase() === newEmail.trim().toLowerCase();
+    return { needsConfirmation: !changed, pendingEmail: data?.user?.new_email ?? newEmail.trim().toLowerCase() };
+  },
+  async updateName(fullName) {
+    const { data } = await sb().auth.getUser();
+    check(await sb().auth.updateUser({ data: { full_name: fullName.trim() } }));
+    check(await sb().from('profiles').update({ full_name: fullName.trim() }).eq('id', data.user.id));
+  },
   async getUserContext(user) {
     const [profile, memberships] = await Promise.all([
       sb().from('profiles').select('id, full_name, platform_role').eq('id', user.id).maybeSingle(),
@@ -96,7 +122,7 @@ const auth = {
 };
 
 function mapUser(u) {
-  return { id: u.id, email: u.email, metadata: u.user_metadata ?? {} };
+  return { id: u.id, email: u.email, newEmail: u.new_email ?? null, metadata: u.user_metadata ?? {} };
 }
 
 /* ------------------------------------------------------------ storefront */
@@ -287,11 +313,17 @@ async function setProductAvailability(id, available) {
   check(await sb().rpc('set_product_availability', { p_product_id: id, p_available: available }));
 }
 
-async function uploadImage(restaurantId, file) {
-  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+async function uploadImage(restaurantId, original) {
+  const file = await compressImage(original);
+  const ext = file.type === 'image/webp' ? 'webp' : 'jpg';
   const path = `${restaurantId}/${uuid()}.${ext}`;
   check(await sb().storage.from('menu-images').upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type }));
   return sb().storage.from('menu-images').getPublicUrl(path).data.publicUrl;
+}
+
+/** Cambia solo la foto de un platillo (desde la lista del menú). */
+async function setProductImage(productId, imageUrl) {
+  check(await sb().from('products').update({ image_url: imageUrl || null }).eq('id', productId));
 }
 
 /* -------------------------------------------------------------- platform */
@@ -325,6 +357,7 @@ export const supabaseApi = {
   deleteProduct,
   setProductAvailability,
   uploadImage,
+  setProductImage,
   platformOverview,
   setRestaurantStatus,
 };

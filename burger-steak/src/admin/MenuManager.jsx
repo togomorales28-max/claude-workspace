@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, Pencil, Plus, Search, Tags, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Camera, ImagePlus, Pencil, Plus, Search, Tags, Trash2, X } from 'lucide-react';
+import { checkImageFile } from '../lib/image';
 import { api, errorMessage } from '../lib/api';
 import { centsToInput, money, parseMoney } from '../lib/money';
 import { Badge, Button, EmptyState, Field, Input, Select, Sheet, Spinner, Switch, Textarea, cx, useToast } from '../components/ui';
@@ -28,6 +29,9 @@ export default function MenuManager() {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(null); // product | 'new'
   const [catsOpen, setCatsOpen] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(null); // id del platillo subiendo foto
+  const photoInput = useRef(null);
+  const photoTarget = useRef(null);
 
   const load = useCallback(async () => {
     try {
@@ -49,6 +53,30 @@ export default function MenuManager() {
   }, [menu, cat, query]);
 
   const soldOut = menu?.products.filter((p) => !p.is_available).length ?? 0;
+
+  // Foto rápida desde la lista: toca la miniatura → cámara o galería → se guarda al instante.
+  const pickPhoto = (p) => {
+    photoTarget.current = p;
+    photoInput.current.value = '';
+    photoInput.current.click();
+  };
+  const savePhoto = async (file) => {
+    const p = photoTarget.current;
+    if (!file || !p) return;
+    const bad = checkImageFile(file);
+    if (bad) return toast(bad, 'danger');
+    setPhotoBusy(p.id);
+    try {
+      const url = await api.uploadImage(rid, file);
+      await api.setProductImage(p.id, url);
+      setMenu((m) => ({ ...m, products: m.products.map((x) => (x.id === p.id ? { ...x, image_url: url } : x)) }));
+      toast(`Foto de ${p.name} guardada`, 'success');
+    } catch (e) {
+      toast(errorMessage(e), 'danger');
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
 
   const toggleAvailable = async (p, available) => {
     setMenu((m) => ({ ...m, products: m.products.map((x) => (x.id === p.id ? { ...x, is_available: available } : x)) }));
@@ -121,16 +149,45 @@ export default function MenuManager() {
         </div>
       </div>
 
+      <input ref={photoInput} type="file" accept="image/*" className="hidden" onChange={(e) => savePhoto(e.target.files?.[0])} />
+      {menu.products.some((p) => !p.image_url) && (
+        <p className="mt-4 rounded-control bg-sunken px-3 py-2 text-sm text-ink-2">
+          📸 Toca el cuadro de la izquierda de cada platillo para agregar o cambiar su foto. {menu.products.filter((p) => !p.image_url).length} sin foto.
+        </p>
+      )}
+
       <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
         {list.length === 0 && <li className="py-12 text-center text-sm text-ink-3">No hay platillos aquí.</li>}
         {list.map((p) => (
           <li key={p.id} className="flex items-center gap-3 px-3 py-2.5">
-            <button type="button" onClick={() => setEditing(p)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+            <button
+              type="button"
+              onClick={() => pickPhoto(p)}
+              disabled={photoBusy === p.id}
+              className="group relative size-14 shrink-0 overflow-hidden rounded-xl bg-sunken ring-1 ring-line hover:ring-ink-3"
+              aria-label={p.image_url ? `Cambiar foto de ${p.name}` : `Agregar foto a ${p.name}`}
+              title={p.image_url ? 'Cambiar foto' : 'Agregar foto'}
+            >
               {p.image_url ? (
-                <img src={p.image_url} alt="" className={cx('size-12 shrink-0 rounded-lg bg-sunken object-cover', !p.is_available && 'grayscale')} />
+                <img src={p.image_url} alt="" className={cx('size-full object-cover', !p.is_available && 'grayscale')} />
               ) : (
-                <div className="grid size-12 shrink-0 place-items-center rounded-lg bg-sunken text-xl">🍔</div>
+                <span className="flex size-full flex-col items-center justify-center gap-0.5 text-ink-3">
+                  <ImagePlus className="size-5" />
+                  <span className="text-[10px] font-semibold">Foto</span>
+                </span>
               )}
+              {p.image_url && (
+                <span className="absolute right-0.5 bottom-0.5 grid size-5 place-items-center rounded-full bg-ink/80 text-white">
+                  <Camera className="size-3" />
+                </span>
+              )}
+              {photoBusy === p.id && (
+                <span className="absolute inset-0 grid place-items-center bg-white/75">
+                  <Spinner className="size-4" />
+                </span>
+              )}
+            </button>
+            <button type="button" onClick={() => setEditing(p)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
               <div className="min-w-0">
                 <p className={cx('truncate font-medium', !p.is_available && 'text-ink-3')}>{p.name}</p>
                 <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink-3">
@@ -241,8 +298,8 @@ function ProductEditor({ product, categories, defaultCategory, onClose, onSaved 
 
   const upload = async (file) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) return toast('Elige una imagen (JPG, PNG o WEBP).', 'danger');
-    if (file.size > 5 * 1024 * 1024) return toast('La imagen debe pesar menos de 5 MB.', 'danger');
+    const bad = checkImageFile(file);
+    if (bad) return toast(bad, 'danger');
     setUploading(true);
     try {
       set({ image_url: await api.uploadImage(rid, file) });
@@ -361,9 +418,16 @@ function ProductEditor({ product, categories, defaultCategory, onClose, onSaved 
               type="button"
               onClick={() => fileRef.current?.click()}
               className="relative grid size-24 place-items-center overflow-hidden rounded-xl bg-sunken text-ink-3 ring-1 ring-line hover:ring-ink-3"
-              aria-label="Subir foto"
+              aria-label={form.image_url ? 'Cambiar foto' : 'Agregar foto'}
             >
-              {form.image_url ? <img src={form.image_url} alt="" className="size-full object-cover" /> : <ImagePlus className="size-6" />}
+              {form.image_url ? (
+                <img src={form.image_url} alt="" className="size-full object-cover" />
+              ) : (
+                <span className="flex flex-col items-center gap-1">
+                  <ImagePlus className="size-6" />
+                  <span className="text-xs font-semibold">Agregar foto</span>
+                </span>
+              )}
               {uploading && (
                 <span className="absolute inset-0 grid place-items-center bg-white/70">
                   <Spinner />
@@ -372,9 +436,14 @@ function ProductEditor({ product, categories, defaultCategory, onClose, onSaved 
             </button>
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
             {form.image_url && (
-              <button type="button" onClick={() => set({ image_url: '' })} className="mt-1 w-24 text-center text-xs text-ink-3 hover:text-danger">
-                Quitar foto
-              </button>
+              <div className="mt-1 flex w-24 flex-col items-center gap-0.5">
+                <button type="button" onClick={() => fileRef.current?.click()} className="text-xs font-semibold text-ink-2 hover:text-ink">
+                  Cambiar foto
+                </button>
+                <button type="button" onClick={() => set({ image_url: '' })} className="text-xs text-ink-3 hover:text-danger">
+                  Quitar foto
+                </button>
+              </div>
             )}
           </div>
           <div className="min-w-0 flex-1 space-y-3">

@@ -11,6 +11,8 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined);
   const [ctx, setCtx] = useState({ profile: null, memberships: [], loaded: false });
   const [setupError, setSetupError] = useState(null);
+  // true cuando el usuario llega desde el enlace de "Olvidé mi contraseña".
+  const [recovery, setRecovery] = useState(false);
   const registering = useRef(false);
 
   const load = useCallback(async (s) => {
@@ -46,7 +48,8 @@ export function AuthProvider({ children }) {
       setSession(s);
       load(s);
     });
-    const off = api.auth.onAuthChange((s) => {
+    const off = api.auth.onAuthChange((s, event) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true);
       setSession((prev) => {
         if ((prev?.user?.id ?? null) !== (s?.user?.id ?? null)) {
           setCtx((c) => ({ ...c, loaded: false }));
@@ -84,9 +87,19 @@ export function AuthProvider({ children }) {
       },
       signOut: () => api.auth.signOut(),
       resetPassword: (email) => api.auth.resetPassword(email),
+      recovery,
+      finishRecovery: () => setRecovery(false),
+      updatePassword: (data) => api.auth.updatePassword(data),
+      updateEmail: (data) => api.auth.updateEmail(data),
+      updateName: async (name) => {
+        await api.auth.updateName(name);
+        const s = await api.auth.getSession();
+        setSession(s);
+        await load(s);
+      },
       refresh: () => load(session ?? null),
     }),
-    [session, ctx, setupError, load],
+    [session, ctx, setupError, load, recovery],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

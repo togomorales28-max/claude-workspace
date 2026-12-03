@@ -12,6 +12,11 @@ export class ApiError extends Error {
       [/email not confirmed/i, 'EMAIL_NOT_CONFIRMED', 'Confirma tu correo: te enviamos un enlace al registrarte.'],
       [/user already registered/i, 'EMAIL_TAKEN', 'Ya existe una cuenta con ese correo. Inicia sesión.'],
       [/password should be at least/i, 'WEAK_PASSWORD', 'La contraseña debe tener al menos 8 caracteres.'],
+      [/new password should be different/i, 'SAME_PASSWORD', 'La nueva contraseña debe ser distinta de la actual.'],
+      [/already been registered|email address.*(taken|exists)|email_exists/i, 'EMAIL_TAKEN', 'Ese correo ya pertenece a otra cuenta.'],
+      [/unable to validate email|invalid format|email address .* is invalid/i, 'INVALID_EMAIL', 'Ese correo no es válido.'],
+      [/payload too large|exceeded the maximum allowed size/i, 'TOO_LARGE', 'La foto es demasiado grande.'],
+      [/mime type .* not supported/i, 'BAD_TYPE', 'Formato de foto no permitido. Usa JPG, PNG o WEBP.'],
       [/rate limit|too many/i, 'RATE_LIMIT', 'Demasiados intentos. Espera un momento e intenta de nuevo.'],
       [/failed to fetch|network/i, 'NETWORK', 'Sin conexión. Revisa tu internet.'],
     ];

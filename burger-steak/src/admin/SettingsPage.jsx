@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ChevronRight, ExternalLink, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../lib/api';
 import { storeUrl } from '../lib/config';
 import { WEEKDAYS, statusLabel, storeStatus } from '../lib/dates';
@@ -176,6 +177,17 @@ export default function SettingsPage() {
         <h1 className="text-xl font-semibold tracking-tight">Ajustes</h1>
         <p className="text-sm text-ink-2">Configura cómo recibes pedidos.</p>
       </div>
+
+      <Link to="/admin/cuenta" className="flex items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line hover:bg-sunken">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sunken">
+          <UserRound className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Mi cuenta</span>
+          <span className="block text-sm text-ink-2">Cambiar correo, contraseña o nombre</span>
+        </span>
+        <ChevronRight className="size-4 text-ink-3" />
+      </Link>
 
       {/* Estado */}
       <Card title="Estado de la tienda" description={statusLabel(status)}>
