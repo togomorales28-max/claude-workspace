@@ -164,7 +164,7 @@ export default function CheckoutSheet({ open, onClose, data, cart, onEditLine, o
             variant={payment === 'transfer' ? 'primary' : 'whatsapp'}
             block
             loading={submitting}
-            disabled={!isOpen || cart.lines.length === 0}
+            disabled={!isOpen || cart.lines.length === 0 || methods.length === 0}
           >
             {payment === 'transfer' ? <Landmark className="size-5" /> : <WhatsAppGlyph className="size-5" />}
             {isOpen ? (
@@ -296,6 +296,11 @@ export default function CheckoutSheet({ open, onClose, data, cart, onEditLine, o
             {/* Pago */}
             <section className="space-y-3">
               <h3 className="text-base font-bold">Método de pago</h3>
+              {methods.length === 0 && (
+                <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning">
+                  El restaurante está configurando sus pagos. Por ahora escríbele por WhatsApp para hacer tu pedido.
+                </p>
+              )}
               <div className="grid gap-2" role="radiogroup">
                 {methods.map((m) => {
                   const Icon = METHOD_ICON[m];

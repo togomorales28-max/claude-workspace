@@ -203,6 +203,23 @@ async function getProofUrl(path) {
   return data.signedUrl;
 }
 
+/** Pedido de prueba desde el panel: va con la sesión del dueño para poder probar a cualquier hora. */
+async function placeTestOrder(payload) {
+  const { data } = await sb().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new ApiError('AUTH', 'Tu sesión expiró. Inicia sesión de nuevo.');
+  const res = await fetch(`${config.supabaseUrl}/functions/v1/create-order`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: config.supabaseAnonKey, Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ ...payload, test_mode: true }),
+  }).catch(() => {
+    throw new ApiError('NETWORK', 'Sin conexión. Revisa tu internet e intenta de nuevo.');
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(body?.error?.code ?? 'INTERNAL', body?.error?.message ?? 'No pudimos crear el pedido de prueba.');
+  return body;
+}
+
 async function placeOrder(payload) {
   const res = await fetch(`${config.supabaseUrl}/functions/v1/create-order`, {
     method: 'POST',
@@ -391,6 +408,7 @@ export const supabaseApi = {
   getStorefront,
   subscribeMenu,
   placeOrder,
+  placeTestOrder,
   verifyTransfer,
   listBanks,
   getProofUrl,

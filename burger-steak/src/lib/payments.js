@@ -1,4 +1,8 @@
 import { moneyFixed } from './money';
+import { isValidClabe } from './banks';
+
+/** CLABE real (válida y que no sea la de demostración 999…). */
+export const isRealClabe = (clabe) => isValidClabe(clabe) && !String(clabe).replace(/\D/g, '').startsWith('999');
 
 export const PAYMENT_METHODS = {
   cash: { label: 'Efectivo', short: 'Efectivo', hint: 'Pagas al recibir o al recoger.' },
@@ -13,7 +17,7 @@ export const FULFILLMENT = {
 
 export function acceptedMethods(restaurant, bank) {
   const list = restaurant?.payment_methods?.length ? restaurant.payment_methods : ['cash', 'card', 'transfer'];
-  return list.filter((m) => PAYMENT_METHODS[m] && (m !== 'transfer' || bank?.clabe || bank?.card_number));
+  return list.filter((m) => PAYMENT_METHODS[m] && (m !== 'transfer' || isRealClabe(bank?.clabe) || bank?.card_number));
 }
 
 export function changeFor(total, paysWith) {

@@ -4,7 +4,8 @@ import { api, awaitingPayment, errorMessage, isTestOrder, nextStatus } from '../
 import { createTestOrder } from './testOrder';
 import { money } from '../lib/money';
 import { formatDateTime, formatTime, startOfToday, storeStatus, timeAgo } from '../lib/dates';
-import { FULFILLMENT, PAYMENT_METHODS, PAYMENT_STATUS, paymentSummary } from '../lib/payments';
+import { FULFILLMENT, PAYMENT_METHODS, PAYMENT_STATUS, isRealClabe, paymentSummary } from '../lib/payments';
+import { Link } from 'react-router-dom';
 import { addressText, buildStatusMessage, lineNote, openExternal, preopenWindow, waLink } from '../lib/whatsapp';
 import { Badge, Button, EmptyState, Sheet, Spinner, Switch, Textarea, cx, useToast } from '../components/ui';
 import { useRestaurant } from './AdminApp';
@@ -109,7 +110,7 @@ function beep() {
 }
 
 export default function OrdersBoard() {
-  const { rid, restaurant, hours } = useRestaurant();
+  const { rid, restaurant, hours, bank } = useRestaurant();
   const storeOpen = storeStatus(restaurant, hours).open;
   const toast = useToast();
   const [orders, setOrders] = useState(null);
@@ -127,6 +128,7 @@ export default function OrdersBoard() {
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
   const [testBusy, setTestBusy] = useState(null); // 'create' | 'delete'
+  const [testError, setTestError] = useState(null);
   const awake = useWakeLock(keepAwake);
   const known = useRef(null);
   const prefs = useRef({});
@@ -271,12 +273,14 @@ export default function OrdersBoard() {
 
   const makeTest = async () => {
     setTestBusy('create');
+    setTestError(null);
     try {
       const res = await createTestOrder(restaurant, rid);
       setTestOpen(false);
       setTab('pending');
       toast(`🧪 Pedido de prueba #${res.order_number ?? res.order?.order_number ?? ''} enviado. Espera la alerta…`, 'success');
     } catch (e) {
+      setTestError(errorMessage(e));
       toast(errorMessage(e), 'danger');
     } finally {
       setTestBusy(null);
@@ -324,6 +328,11 @@ export default function OrdersBoard() {
         </div>
       </div>
 
+      {(restaurant.payment_methods ?? []).includes('transfer') && !isRealClabe(bank?.clabe) && !bank?.card_number && (
+        <Link to="/admin/ajustes" className="mt-4 block rounded-2xl bg-danger-soft p-4 text-sm text-danger ring-1 ring-danger/30">
+          <strong>⚠️ Falta tu CLABE real.</strong> Los clientes no pueden pagar por transferencia hasta que la agregues en Ajustes → Pagos. Toca aquí.
+        </Link>
+      )}
       <InstallBanner target="panel" tone="dark" className="mt-4" />
 
       <Sheet open={testOpen} onClose={() => setTestOpen(false)} title="Modo de prueba">
@@ -339,15 +348,25 @@ export default function OrdersBoard() {
             <li>4. Sigue con <strong>Listo</strong> y <strong>Entregado</strong>.</li>
             <li>5. El aviso de WhatsApp de cada etapa te llega a ti (el teléfono del pedido es el del restaurante).</li>
           </ol>
+          {(restaurant.payment_methods ?? []).includes('transfer') && (
+            <p className="rounded-control bg-info-soft px-3 py-2 text-info">
+              Se crea como pedido por <strong>transferencia ya verificada</strong> (simulada), para que entre directo a la cocina.
+            </p>
+          )}
           {!storeOpen && (
             <p className="rounded-control bg-warning-soft px-3 py-2 font-medium text-warning">
-              La tienda está cerrada ahora. Ábrela con el interruptor de arriba para poder recibir el pedido de prueba.
+              La tienda está cerrada ahora para los clientes, pero tú puedes crear pedidos de prueba a cualquier hora.
             </p>
           )}
           <p className="text-xs text-ink-3">Los pedidos de prueba llevan la etiqueta 🧪 PRUEBA y no cuentan en las ventas.</p>
-          <Button variant="dark" size="lg" block loading={testBusy === 'create'} disabled={!storeOpen || testBusy === 'delete'} onClick={makeTest}>
+          <Button variant="dark" size="lg" block loading={testBusy === 'create'} disabled={testBusy === 'delete'} onClick={makeTest}>
             <FlaskConical className="size-4" /> Crear pedido de prueba
           </Button>
+          {testError && (
+            <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 font-medium text-danger">
+              {testError}
+            </p>
+          )}
           <Button variant="secondary" block loading={testBusy === 'delete'} disabled={testBusy === 'create'} onClick={clearTests}>
             <Trash2 className="size-4" /> Borrar pedidos de prueba{testCount ? ` (${testCount})` : ''}
           </Button>

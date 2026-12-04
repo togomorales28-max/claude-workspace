@@ -285,7 +285,7 @@ async function placeOrder(payload) {
     const r = db.restaurants.find((x) => x.slug === payload.restaurant_slug && x.status === 'active');
     if (!r) throw new ApiError('RESTAURANT_UNAVAILABLE', 'Este restaurante no está disponible.');
     const status = storeStatus(r, db.hours.filter((h) => h.restaurant_id === r.id));
-    if (!status.open) throw new ApiError('CLOSED', statusLabel(status));
+    if (!payload.test_mode && !status.open) throw new ApiError('CLOSED', statusLabel(status));
     if (!(r.payment_methods ?? ['cash', 'card', 'transfer']).includes(payload.payment_method))
       throw new ApiError('PAYMENT_METHOD', 'Ese método de pago no está disponible.');
 
@@ -336,6 +336,10 @@ async function placeOrder(payload) {
         options: l.options.map((o) => ({ group_name: o.group_name, value_name: o.value_name, price_delta: o.price_delta })),
       })),
     };
+    if (payload.test_mode && order.payment_method === 'transfer') {
+      order.payment_status = 'approved';
+      order.payment = { cep_status: 'verified', verify_attempts: 0, cep_data: { estado: 'simulado (pedido de prueba)', monto: (order.total / 100).toFixed(2), ordenante_nombre: order.customer_name } };
+    }
     db.orders.push(order);
     return { order_id: order.id, order_number: number, public_token: order.public_token, created: true, order: normalizeOrder(clone(order)) };
   });

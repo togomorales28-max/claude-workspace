@@ -160,6 +160,7 @@ export default function SettingsPage() {
     if (methods.includes('transfer')) {
       if (!clabe && !card) e.clabe = 'Para aceptar transferencias agrega una CLABE o número de tarjeta.';
       if (clabe && clabe.length !== 18) e.clabe = 'La CLABE tiene 18 dígitos.';
+      else if (clabe.startsWith('999')) e.clabe = 'Esta es la CLABE de demostración. Escribe la CLABE real de tu cuenta.';
       else if (clabe && !isValidClabe(clabe)) e.clabe = 'Esa CLABE no es válida (el último dígito no coincide). Revísala en tu app del banco.';
       if (card && (card.length < 15 || card.length > 16)) e.card = 'La tarjeta tiene 16 dígitos.';
       if (!bankForm.account_holder.trim()) e.holder = 'Escribe el titular de la cuenta.';
@@ -393,6 +394,7 @@ function clabeHint(value) {
   const d = String(value ?? '').replace(/\D/g, '');
   if (!d) return 'Con CLABE, los pagos se verifican solos con Banxico (SPEI) y el pedido entra a la cocina al confirmarse.';
   if (d.length !== 18) return `${d.length}/18 dígitos`;
+  if (d.startsWith('999')) return '⚠️ CLABE de demostración: los clientes no podrán pagar hasta que pongas la real.';
   if (!isValidClabe(d)) return undefined;
   const bank = bankFromClabe(d);
   return `✅ CLABE válida${bank ? ` · ${bank.name}` : ''}. Las transferencias se verificarán automáticamente con Banxico.`;

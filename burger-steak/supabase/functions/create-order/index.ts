@@ -273,6 +273,8 @@ const Body = z
       .nullable(),
     coupon_code: z.string().trim().toUpperCase().max(32).optional().nullable().transform((v) => v || null),
     notes: text(500).optional().nullable(),
+    // Pedido de prueba desde el panel: solo con la sesión de un miembro del restaurante.
+    test_mode: z.boolean().optional().default(false),
   })
   .superRefine((b, ctx) => {
     if (b.fulfillment === 'delivery' && !b.address) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['address'], message: 'Agrega la dirección de entrega.' });
@@ -345,9 +347,23 @@ Deno.serve(async (req) => {
     if (rErr) throw rErr;
     if (!r || r.status !== 'active') return fail(req, 404, 'RESTAURANT_UNAVAILABLE', 'Este restaurante no está disponible.');
 
-    // Interruptor manual + horario.
-    const mode = r.store_mode ?? 'auto';
-    if (mode === 'closed' || !r.accepting_orders) return fail(req, 409, 'NOT_ACCEPTING', 'El restaurante está cerrado por el momento.');
+    // Pedido de prueba: el dueño/equipo puede probar a cualquier hora (aunque la tienda esté cerrada).
+    let isTest = false;
+    if (body.test_mode) {
+      const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+      const { data: u } = token ? await db.auth.getUser(token) : { data: { user: null } };
+      if (!u?.user) return fail(req, 401, 'AUTH', 'Inicia sesión en el panel para crear pedidos de prueba.');
+      const [{ data: member }, { data: prof }] = await Promise.all([
+        db.from('restaurant_users').select('role').eq('restaurant_id', r.id).eq('user_id', u.user.id).maybeSingle(),
+        db.from('profiles').select('platform_role').eq('id', u.user.id).maybeSingle(),
+      ]);
+      if (!member && prof?.platform_role !== 'superadmin') return fail(req, 403, 'FORBIDDEN', 'No tienes acceso a este restaurante.');
+      isTest = true;
+    }
+
+    // Interruptor manual + horario (los pedidos de prueba se saltan este paso).
+    const mode = isTest ? 'open' : r.store_mode ?? 'auto';
+    if (!isTest && (mode === 'closed' || !r.accepting_orders)) return fail(req, 409, 'NOT_ACCEPTING', 'El restaurante está cerrado por el momento.');
     if (mode === 'auto') {
       const { data: hours, error: hErr } = await db.from('restaurant_hours').select('weekday, opens_at, closes_at').eq('restaurant_id', r.id);
       if (hErr) throw hErr;
@@ -414,7 +430,7 @@ Deno.serve(async (req) => {
         cash_tendered: tendered,
         customer_name: body.customer.name,
         customer_phone: body.customer.phone,
-        notes: body.notes ?? null,
+        notes: isTest ? `🧪 PEDIDO DE PRUEBA · ${(body.notes ?? '').replace(/^🧪 PEDIDO DE PRUEBA\s*·?\s*/, '') || 'se puede borrar'}` : body.notes ?? null,
         subtotal,
         discount,
         delivery_fee: deliveryFee,
@@ -430,6 +446,16 @@ Deno.serve(async (req) => {
       if (known) return fail(req, known[0], oErr.hint, known[1]);
       console.error('create_order_internal', oErr);
       return fail(req, 500, 'INTERNAL', 'No pudimos registrar tu pedido. Intenta de nuevo.');
+    }
+
+    // Prueba con transferencia: se simula que Banxico ya confirmó el pago para seguir el flujo completo.
+    if (isTest && body.payment_method === 'transfer' && created.created) {
+      const now = new Date().toISOString();
+      await db
+        .from('payments')
+        .update({ status: 'approved', cep_status: 'verified', cep_checked_at: now, reviewed_at: now, cep_data: { estado: 'simulado (pedido de prueba)', monto: (total / 100).toFixed(2), ordenante_nombre: body.customer.name } })
+        .eq('order_id', created.order_id);
+      await db.from('orders').update({ payment_status: 'approved', updated_at: now }).eq('id', created.order_id);
     }
 
     // El cliente usa `order` para armar el mensaje de WhatsApp con los precios del servidor.

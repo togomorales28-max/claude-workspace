@@ -33,9 +33,10 @@ export async function createTestOrder(restaurant, rid) {
   const chosen = [...products].sort(() => Math.random() - 0.5).slice(0, count);
   const delivery = !restaurant.pickup_enabled && restaurant.delivery_enabled;
   const methods = restaurant.payment_methods?.length ? restaurant.payment_methods : ['cash'];
-  const method = methods.includes('cash') ? 'cash' : methods[0];
+  // Si aceptas transferencia, la prueba es por transferencia (el servidor la marca como verificada).
+  const method = methods.includes('transfer') ? 'transfer' : methods.includes('cash') ? 'cash' : methods[0];
   const phone = String(restaurant.whatsapp || restaurant.phone || '6310000000').replace(/\D/g, '').slice(-10);
-  return api.placeOrder({
+  return (api.placeTestOrder ?? api.placeOrder)({
     restaurant_slug: restaurant.slug,
     idempotency_key: uuid(),
     items: chosen.map((p) => ({ product_id: p.id, quantity: 1 + Math.floor(Math.random() * 2), option_value_ids: validOptions(p), notes: null })),
@@ -45,5 +46,6 @@ export async function createTestOrder(restaurant, rid) {
     customer: { name: pick(NAMES), phone },
     address: delivery ? { street: 'Calle de prueba 123', neighborhood: 'Centro', city: restaurant.city ?? '', references: 'Pedido de prueba' } : null,
     notes: `${TEST_ORDER_MARK} · se puede borrar`,
+    test_mode: true,
   });
 }

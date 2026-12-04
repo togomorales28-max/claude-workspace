@@ -157,7 +157,7 @@ export function buildSeed() {
         status: 'active',
         accepting_orders: true,
         store_mode: 'open',
-        payment_methods: ['cash', 'card', 'transfer'],
+        payment_methods: ['transfer'],
         pickup_enabled: true,
         delivery_enabled: true,
         delivery_fee: 3000,
