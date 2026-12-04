@@ -46,6 +46,24 @@ Los cambios son aditivos: la versión anterior de la app sigue funcionando mient
 - El panel instalado ofrece: alarma que se repite hasta aceptar, notificaciones del sistema, pantalla siempre encendida y aviso al cliente por WhatsApp (botón **Alertas**).
 - Hay aviso de “versión nueva” y de “sin conexión”.
 
+## Publicar gratis sin el botón “Powered by Netlify”: Cloudflare Pages
+
+1. Crea una cuenta gratis en https://dash.cloudflare.com (solo correo y contraseña).
+2. Menú **Workers y Pages** → **Crear** → pestaña **Pages** → **Subir recursos (Upload assets)**.
+3. Nombre del proyecto: `burgersteak` → quedará en `https://burgersteak.pages.dev`.
+4. Arrastra `entregables/burger-steak-cloudflare.zip` y toca **Implementar**.
+5. En Supabase → Authentication → URL Configuration agrega `https://burgersteak.pages.dev/**` a *Redirect URLs*
+   (para los enlaces de recuperar contraseña y cambio de correo).
+
+Sin anuncios ni marca, ancho de banda ilimitado, HTTPS y dominio propio gratis. El zip de Cloudflare no lleva
+`_redirects`: Cloudflare sirve la app en todas las rutas automáticamente.
+
+## Modo de prueba
+
+En el panel, **Pedidos → Probar → Crear pedido de prueba** crea un pedido real (etiqueta 🧪 Prueba) por el mismo
+camino que un cliente: suena la alerta y se puede pasar por Pendiente → En preparación → Listo → Entregado.
+No cuenta en las ventas y se borra con **Borrar pedidos de prueba**.
+
 ## APK Android
 
 GitHub Actions (`.github/workflows/burger-steak-apk.yml`) compila el APK con Gradle en cada push a `burger-steak/**`

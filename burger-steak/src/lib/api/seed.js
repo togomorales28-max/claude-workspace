@@ -71,54 +71,54 @@ const P = (category_id, name, price, description, extra = {}) => ({
 });
 
 const PRODUCTS = [
-  P('cat-hamb', 'Cowboy', 14000, 'Carne de res a la parrilla, tocino, aros de cebolla, queso cheddar y salsa BBQ.', {
+  P('cat-hamb', 'Cowboy', 14000, 'Carne de res, tocino, aros de cebolla y salsa BBQ. Incluye papas.', {
     image: '/demo/burger-steak/cowboy.webp',
     featured: true,
     options: burgerOptions(),
   }),
-  P('cat-hamb', 'Gula', 16000, 'Doble carne, doble queso, tocino y salsa de la casa. Para los de buen diente.', {
+  P('cat-hamb', 'Gula', 16000, 'Doble carne de res y doble tocino. Incluye papas.', {
     image: '/demo/burger-steak/gula.webp',
     featured: true,
     options: burgerOptions(),
   }),
-  P('cat-hamb', 'Sencilla', 11000, 'Carne de res, queso americano, lechuga, tomate y cebolla.', { options: burgerOptions() }),
-  P('cat-hamb', 'Mexicana', 14000, 'Con guacamole, jalapeños y queso asadero.', { options: burgerOptions() }),
-  P('cat-hamb', 'Hawaiana', 14000, 'Piña asada, jamón y queso.', { options: burgerOptions() }),
-  P('cat-hamb', 'Buffalo Burger', 14000, 'Pollo crujiente bañado en salsa búfalo y aderezo ranch.', { options: burgerOptions() }),
-  P('cat-hamb', 'Especial con tocino', 14000, 'Carne de res, tocino crujiente y queso.', { options: burgerOptions() }),
-  P('cat-hamb', 'Club Sandwich', 14000, 'Jamón, pollo, tocino, queso, lechuga y tomate. Con papas.', {
+  P('cat-hamb', 'Sencilla', 11000, 'Carne de res. Incluye papas.', { options: burgerOptions() }),
+  P('cat-hamb', 'Mexicana', 14000, 'Guacamole y tocino. Incluye papas.', { options: burgerOptions() }),
+  P('cat-hamb', 'Hawaiana', 14000, 'Piña y tocino. Incluye papas.', { options: burgerOptions() }),
+  P('cat-hamb', 'Buffalo Burger', 14000, 'Boneless en salsa búfalo, ranch y vegetales. Incluye papas.', { options: burgerOptions() }),
+  P('cat-hamb', 'Especial con tocino', 14000, 'Incluye papas.', { options: burgerOptions() }),
+  P('cat-hamb', 'Club Sandwich', 14000, 'Incluye papas.', {
     image: '/demo/burger-steak/club-sandwich.webp',
   }),
-  P('cat-combos', 'House Sampler', 32000, 'Boneless, dedos de queso, aros de cebolla y papas para compartir.', {
+  P('cat-combos', 'House Sampler', 32000, 'Boneless, 4 dedos de queso, 5 aros de cebolla y papas fritas.', {
     image: '/demo/burger-steak/house-sampler.webp',
     featured: true,
   }),
-  P('cat-combos', 'Súper combo', 17500, 'Hamburguesa sencilla, papas y refresco.', { image: '/demo/burger-steak/super-combo.webp' }),
-  P('cat-combos', 'Mega combo', 22000, 'Hamburguesa especial, papas grandes y refresco.', { image: '/demo/burger-steak/mega-combo.webp' }),
-  P('cat-combos', 'Combo pareja', 32000, '2 hamburguesas, papas para compartir y 2 refrescos.', { image: '/demo/burger-steak/combo-pareja.webp' }),
-  P('cat-combos', 'Combo familiar', 51000, '4 hamburguesas, 2 órdenes de papas y refresco de 2 L.', { image: '/demo/burger-steak/combo-familiar.webp' }),
-  P('cat-combos', 'Mega sampler', 62000, 'Todo lo bueno de la casa en una sola charola.'),
-  P('cat-papas', 'Papas Flamin Hot', 12000, 'Papas a la francesa con polvo Flamin Hot y queso.', {
+  P('cat-combos', 'Súper combo', 17500, 'Hamburguesa, boneless y papas.', { image: '/demo/burger-steak/super-combo.webp' }),
+  P('cat-combos', 'Mega combo', 22000, 'Hamburguesa, boneless, papas fritas, dedos de queso, aros de cebolla y refresco.', { image: '/demo/burger-steak/mega-combo.webp' }),
+  P('cat-combos', 'Combo pareja', 32000, '2 hamburguesas, papas fritas, boneless y aros de cebolla.', { image: '/demo/burger-steak/combo-pareja.webp' }),
+  P('cat-combos', 'Combo familiar', 51000, '4 hamburguesas, boneless, papas fritas, papas sazonadas y aros de cebolla.', { image: '/demo/burger-steak/combo-familiar.webp' }),
+  P('cat-combos', 'Mega sampler', 62000, 'Boneless, papas fritas, 6 dedos de queso, 10 aros de cebolla y 8 aderezos.'),
+  P('cat-papas', 'Papas Flamin Hot', 12000, 'Papas fritas, Sabritas Flamin Hot y queso amarillo.', {
     image: '/demo/burger-steak/papas-flamin-hot.webp',
     featured: true,
   }),
-  P('cat-papas', 'Papas especiales', 17000, 'Papas con boneless, queso y tu salsa favorita.', {
+  P('cat-papas', 'Papas especiales', 17000, 'Papas fritas, boneless, queso amarillo, aderezo ranch y salsa a elegir.', {
     image: '/demo/burger-steak/papas-especiales.webp',
     options: salsa(),
   }),
-  P('cat-papas', 'Orden de papas', 7000, 'Papas a la francesa clásicas.'),
-  P('cat-papas', 'Salchipapas', 14000, 'Papas con salchicha asada, queso y aderezos.'),
-  P('cat-boneless', 'Boneless orden chica', 15000, 'Trozos de pechuga empanizados con tu salsa favorita.', { options: salsa() }),
-  P('cat-boneless', 'Boneless orden grande', 18000, 'La orden grande, ideal para compartir.', { options: salsa() }),
-  P('cat-ensaladas', 'Ensalada boneless', 16000, 'Lechugas, verduras frescas y boneless.', { image: '/demo/burger-steak/ensalada-boneless.webp' }),
-  P('cat-ensaladas', 'Ensalada a la plancha', 16000, 'Lechugas, verduras frescas y pechuga a la plancha.'),
-  P('cat-extras', 'Cajita kids', 15000, 'Mini hamburguesa o boneless, papas y jugo.', {
+  P('cat-papas', 'Orden de papas', 7000, ''),
+  P('cat-papas', 'Salchipapas', 14000, 'Papas fritas, salchicha, tocino, aguacate, aderezo ranch y salsa búfalo.'),
+  P('cat-boneless', 'Boneless orden chica', 15000, 'Acompañada de papas fritas y aderezo ranch.', { options: salsa() }),
+  P('cat-boneless', 'Boneless orden grande', 18000, 'Acompañada de papas fritas y 2 aderezos ranch.', { options: salsa() }),
+  P('cat-ensaladas', 'Ensalada boneless', 16000, '', { image: '/demo/burger-steak/ensalada-boneless.webp' }),
+  P('cat-ensaladas', 'Ensalada a la plancha', 16000, ''),
+  P('cat-extras', 'Cajita kids', 15000, 'Hamburguesa o boneless naturales, papas, jugo y sorpresa.', {
     image: '/demo/burger-steak/cajita-kids.webp',
     options: [group('Elige', 'custom', 1, 1, [['Hamburguesa', 0, true], ['Boneless naturales']])],
   }),
-  P('cat-extras', 'Aros de cebolla', 10000, 'Crujientes, con aderezo.'),
-  P('cat-extras', 'Dedos de queso', 11000, 'Queso mozzarella empanizado con salsa marinara.'),
-  P('cat-malteadas', 'Malteada', 9000, 'Malteada cremosa de 16 oz.', {
+  P('cat-extras', 'Aros de cebolla', 10000, '5 piezas.'),
+  P('cat-extras', 'Dedos de queso', 11000, '5 piezas.'),
+  P('cat-malteadas', 'Malteada', 9000, 'Fresa, vainilla o chocolate.', {
     image: '/demo/burger-steak/malteada.webp',
     options: [group('Sabor', 'preparation', 1, 1, [['Fresa', 0, true], ['Vainilla'], ['Chocolate']])],
   }),
@@ -126,7 +126,7 @@ const PRODUCTS = [
   P('cat-bebidas', 'Soda de 600 ml', 4000, ''),
   P('cat-bebidas', 'Soda de 2 L', 6500, ''),
   P('cat-bebidas', 'Soda de 3 L', 8500, ''),
-  P('cat-bebidas', 'Agua fresca', 3000, 'Del día.'),
+  P('cat-bebidas', 'Agua fresca', 3000, ''),
   P('cat-bebidas', 'Té chico', 3000, ''),
   P('cat-bebidas', 'Té grande', 4000, ''),
 ].map((p, i) => ({ ...p, sort_order: i }));

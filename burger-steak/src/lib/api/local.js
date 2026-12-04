@@ -5,6 +5,7 @@
  * entre pestañas (BroadcastChannel), para probar la tienda y el panel lado a lado.
  */
 import { buildSeed, DEMO_LOGIN, DEMO_RESTAURANT_ID } from './seed';
+import { TEST_ORDER_MARK } from './shared';
 import { ApiError, normalizeOrder, normalizeProduct, orderFlow, uuid } from './shared';
 import { computeOrder } from '../pricing';
 import { storeStatus, statusLabel } from '../dates';
@@ -389,6 +390,16 @@ async function saveBank(id, bank) {
   });
 }
 
+async function deleteTestOrders(restaurantId) {
+  await delay();
+  return mutate((db) => {
+    requireMember(db, restaurantId);
+    const before = db.orders.length;
+    db.orders = db.orders.filter((o) => !(o.restaurant_id === restaurantId && (o.notes ?? '').startsWith(TEST_ORDER_MARK)));
+    return before - db.orders.length;
+  });
+}
+
 async function listOrders(restaurantId, { from } = {}) {
   const db = read();
   requireMember(db, restaurantId);
@@ -624,6 +635,7 @@ export const localApi = {
   saveHours,
   saveBank,
   listOrders,
+  deleteTestOrders,
   subscribeOrders,
   updateOrderStatus,
   setPaymentStatus,

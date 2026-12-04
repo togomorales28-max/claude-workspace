@@ -8,7 +8,15 @@ const forcedMode = clean(env.VITE_DATA_MODE);
 export const config = {
   appName: clean(env.VITE_APP_NAME) || 'Burger Steak',
   singleRestaurant: clean(env.VITE_SINGLE_RESTAURANT) || 'burger-steak',
-  publicSiteUrl: (clean(env.VITE_PUBLIC_SITE_URL) || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, ''),
+  // En la web se usa el dominio donde esté publicada (Netlify, Cloudflare, etc.).
+  // En el APK (origen https://localhost) se usa la dirección configurada.
+  publicSiteUrl: (
+    (typeof window !== 'undefined' && !window.Capacitor?.isNativePlatform?.() && /^https?:/.test(window.location.origin) && !/localhost$/.test(window.location.hostname)
+      ? window.location.origin
+      : '') ||
+    clean(env.VITE_PUBLIC_SITE_URL) ||
+    (typeof window !== 'undefined' ? window.location.origin : '')
+  ).replace(/\/$/, ''),
   supabaseUrl,
   supabaseAnonKey,
   /** 'supabase' cuando hay credenciales; 'local' (localStorage) en cualquier otro caso. */

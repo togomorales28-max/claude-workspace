@@ -224,6 +224,11 @@ async function saveBank(id, bank) {
   );
 }
 
+/** Borra los pedidos marcados como "🧪 PEDIDO DE PRUEBA" (los reales no se tocan). */
+async function deleteTestOrders(restaurantId) {
+  return check(await sb().rpc('delete_test_orders', { p_restaurant_id: restaurantId })) ?? 0;
+}
+
 async function listOrders(restaurantId, { from } = {}) {
   let q = sb().from('orders').select(ORDER_FIELDS).eq('restaurant_id', restaurantId).order('created_at', { ascending: false }).limit(200);
   if (from) q = q.gte('created_at', from.toISOString());
@@ -347,6 +352,7 @@ export const supabaseApi = {
   saveHours,
   saveBank,
   listOrders,
+  deleteTestOrders,
   subscribeOrders,
   updateOrderStatus,
   setPaymentStatus,

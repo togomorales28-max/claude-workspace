@@ -140,3 +140,7 @@ export function nextStatus(order) {
   const i = flow.indexOf(order.status);
   return i >= 0 && i < flow.length - 1 ? flow[i + 1] : null;
 }
+
+/** Marca que llevan en las notas los pedidos simulados desde el panel. */
+export const TEST_ORDER_MARK = '🧪 PEDIDO DE PRUEBA';
+export const isTestOrder = (o) => (o?.notes ?? '').startsWith(TEST_ORDER_MARK);

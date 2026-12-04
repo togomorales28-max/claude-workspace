@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, BellOff, BellRing, Bike, MonitorSmartphone, Repeat, ChefHat, CircleCheck, Clock, Inbox, MapPin, MessageCircle, Phone, Store, X } from 'lucide-react';
-import { api, errorMessage, nextStatus } from '../lib/api';
+import { Bell, BellOff, BellRing, Bike, FlaskConical, MonitorSmartphone, Repeat, Trash2, ChefHat, CircleCheck, Clock, Inbox, MapPin, MessageCircle, Phone, Store, X } from 'lucide-react';
+import { api, errorMessage, isTestOrder, nextStatus } from '../lib/api';
+import { createTestOrder } from './testOrder';
 import { money } from '../lib/money';
-import { formatDateTime, formatTime, startOfToday, timeAgo } from '../lib/dates';
+import { formatDateTime, formatTime, startOfToday, storeStatus, timeAgo } from '../lib/dates';
 import { FULFILLMENT, PAYMENT_METHODS, PAYMENT_STATUS, paymentSummary } from '../lib/payments';
 import { addressText, buildStatusMessage, lineNote, openExternal, preopenWindow, waLink } from '../lib/whatsapp';
 import { Badge, Button, EmptyState, Sheet, Spinner, Switch, Textarea, cx, useToast } from '../components/ui';
@@ -107,7 +108,8 @@ function beep() {
 }
 
 export default function OrdersBoard() {
-  const { rid, restaurant } = useRestaurant();
+  const { rid, restaurant, hours } = useRestaurant();
+  const storeOpen = storeStatus(restaurant, hours).open;
   const toast = useToast();
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState(null);
@@ -122,6 +124,8 @@ export default function OrdersBoard() {
   const [keepAwake, setKeepAwake] = useState(() => flag(WAKE_KEY, false));
   const [sysNotif, setSysNotif] = useState(() => flag(SYSNOTIF_KEY) && notificationPermission() === 'granted');
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
+  const [testBusy, setTestBusy] = useState(null); // 'create' | 'delete'
   const awake = useWakeLock(keepAwake);
   const known = useRef(null);
   const prefs = useRef({});
@@ -251,7 +255,37 @@ export default function OrdersBoard() {
       </div>
     );
 
-  const todaySales = (orders ?? []).filter((o) => o.status === 'delivered').reduce((s, o) => s + o.total, 0);
+  // Los pedidos de prueba no cuentan como venta.
+  const todaySales = (orders ?? []).filter((o) => o.status === 'delivered' && !isTestOrder(o)).reduce((s, o) => s + o.total, 0);
+  const testCount = (orders ?? []).filter(isTestOrder).length;
+
+  const makeTest = async () => {
+    setTestBusy('create');
+    try {
+      const res = await createTestOrder(restaurant, rid);
+      setTestOpen(false);
+      setTab('pending');
+      toast(`🧪 Pedido de prueba #${res.order_number ?? res.order?.order_number ?? ''} enviado. Espera la alerta…`, 'success');
+    } catch (e) {
+      toast(errorMessage(e), 'danger');
+    } finally {
+      setTestBusy(null);
+    }
+  };
+
+  const clearTests = async () => {
+    setTestBusy('delete');
+    try {
+      const n = await api.deleteTestOrders(rid);
+      toast(n ? `Se borraron ${n} pedidos de prueba` : 'No había pedidos de prueba', 'success');
+      setTestOpen(false);
+      await load();
+    } catch (e) {
+      toast(errorMessage(e), 'danger');
+    } finally {
+      setTestBusy(null);
+    }
+  };
   const activeCount = (orders ?? []).filter((o) => !['delivered', 'cancelled'].includes(o.status)).length;
 
   return (
@@ -269,6 +303,10 @@ export default function OrdersBoard() {
               <MonitorSmartphone className="size-3.5" /> Pantalla encendida
             </span>
           )}
+          <Button variant="secondary" size="sm" onClick={() => setTestOpen(true)} aria-label="Modo de prueba">
+            <FlaskConical className="size-4" />
+            Probar
+          </Button>
           <Button variant="secondary" size="sm" onClick={() => setAlertsOpen(true)} aria-label="Alertas y avisos">
             {sound ? <BellRing className="size-4" /> : <BellOff className="size-4 text-ink-3" />}
             Alertas
@@ -277,6 +315,34 @@ export default function OrdersBoard() {
       </div>
 
       <InstallBanner target="panel" tone="dark" className="mt-4" />
+
+      <Sheet open={testOpen} onClose={() => setTestOpen(false)} title="Modo de prueba">
+        <div className="space-y-4 p-5 text-sm">
+          <p className="text-ink-2">
+            Crea un pedido de prueba como si lo hiciera un cliente desde la tienda. Así verás si el panel lo <strong className="text-ink">detecta</strong> (sonido, vibración y
+            notificación) y podrás pasarlo por todas las etapas.
+          </p>
+          <ol className="space-y-1.5 rounded-control bg-sunken p-3">
+            <li>1. Toca <strong>Crear pedido de prueba</strong>.</li>
+            <li>2. En unos segundos aparece en <strong>Pendiente</strong> con la alerta.</li>
+            <li>3. Toca <strong>Aceptar y preparar</strong> → pasa a <strong>En preparación</strong>.</li>
+            <li>4. Sigue con <strong>Listo</strong> y <strong>Entregado</strong>.</li>
+            <li>5. El aviso de WhatsApp de cada etapa te llega a ti (el teléfono del pedido es el del restaurante).</li>
+          </ol>
+          {!storeOpen && (
+            <p className="rounded-control bg-warning-soft px-3 py-2 font-medium text-warning">
+              La tienda está cerrada ahora. Ábrela con el interruptor de arriba para poder recibir el pedido de prueba.
+            </p>
+          )}
+          <p className="text-xs text-ink-3">Los pedidos de prueba llevan la etiqueta 🧪 PRUEBA y no cuentan en las ventas.</p>
+          <Button variant="dark" size="lg" block loading={testBusy === 'create'} disabled={!storeOpen || testBusy === 'delete'} onClick={makeTest}>
+            <FlaskConical className="size-4" /> Crear pedido de prueba
+          </Button>
+          <Button variant="secondary" block loading={testBusy === 'delete'} disabled={testBusy === 'create'} onClick={clearTests}>
+            <Trash2 className="size-4" /> Borrar pedidos de prueba{testCount ? ` (${testCount})` : ''}
+          </Button>
+        </div>
+      </Sheet>
 
       <Sheet open={alertsOpen} onClose={() => setAlertsOpen(false)} title="Alertas y avisos">
         <div className="divide-y divide-line">
@@ -427,6 +493,7 @@ function OrderCard({ order, busy, onOpen, onPrimary, onNotify }) {
             <p className="flex items-center gap-2">
               <span className="tabular text-base font-bold">#{order.order_number}</span>
               {isNew && <Badge tone="brand">Nuevo</Badge>}
+              {isTestOrder(order) && <Badge tone="info">🧪 Prueba</Badge>}
               {order.status === 'cancelled' && <Badge tone="danger">Cancelado</Badge>}
               {order.status === 'on_the_way' && <Badge tone="info">En camino</Badge>}
             </p>
