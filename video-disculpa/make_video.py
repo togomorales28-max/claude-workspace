@@ -14,21 +14,12 @@ SERIF_I = "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf"
 
 # (texto principal, texto pequeño debajo o None, segundos)
 ESCENAS = [
-    ("Prima.", None, 2.8),
-    ("Sí, prima.", "(lo dije)", 3.2),
-    ("Ya sé que dejé de\ndecirte así un rato.", None, 3.8),
-    ("Y no fue porque\ndejaras de serlo.", None, 3.6),
-    ("No tengo una gran explicación.", "(créeme, busqué una)", 3.8),
-    ("Pero me di cuenta de algo:", None, 3.2),
-    ("Cualquiera te puede\ndecir por tu nombre.", None, 3.6),
-    ("“Prima” solo\nte lo digo yo.", None, 3.6),
-    ("Y se siente raro\nno decirlo.", None, 3.4),
-    ("Así que perdón\npor quitártelo.", None, 3.6),
-    ("No somos familia de sangre.", "(detalle técnico)", 3.8),
-    ("Eres la prima\nque yo escogí.", None, 4.0),
-    ("No se me vuelve a olvidar.", None, 3.4),
-    ("Te quiero, prima.", "(ya, sin llorar)", 4.2),
-    ("— yo", None, 3.2),
+    ("Prima.", None, 2.4),
+    ("Sí, prima.", "(lo dije)", 2.8),
+    ("Ya sé que dejé de\ndecirte así un rato.", None, 3.2),
+    ("Error mío. Perdón.", None, 2.8),
+    ("Ya volvió la prima.", "(sin devoluciones)", 3.4),
+    ("— yo", None, 2.4),
 ]
 
 BG_TOP = np.array([24, 22, 21], float)
@@ -119,7 +110,7 @@ def main():
     ff = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
         "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", audio_path,
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out,
     ], stdin=subprocess.PIPE)
 
