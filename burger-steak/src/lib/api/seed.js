@@ -176,7 +176,7 @@ export function buildSeed() {
         restaurant_id: R,
         bank_name: 'BBVA',
         account_holder: 'Burger Steak',
-        clabe: '012345678901234567',
+        clabe: '012345678901234568',
         card_number: '4152313412345678',
         instructions: 'Envía tu comprobante por WhatsApp para preparar tu pedido.',
       },

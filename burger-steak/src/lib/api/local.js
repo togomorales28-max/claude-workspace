@@ -341,6 +341,72 @@ async function placeOrder(payload) {
   });
 }
 
+/**
+ * Modo demo: simula la consulta al CEP de Banxico. Una clave de rastreo que empiece con "NO"
+ * se toma como "no encontrada"; cualquier otra se aprueba (en el modo real lo decide Banxico).
+ */
+async function verifyTransfer({ order_id, public_token, tracking_key, issuer_code, proof }) {
+  await delay(900);
+  return mutate((db) => {
+    const o = db.orders.find((x) => x.id === order_id);
+    if (!o || o.public_token !== public_token) throw new ApiError('NOT_FOUND', 'No encontramos tu pedido.');
+    if (o.payment_method !== 'transfer') throw new ApiError('NOT_TRANSFER', 'Este pedido no es por transferencia.');
+    if (o.status === 'cancelled') throw new ApiError('CANCELLED', 'Este pedido fue cancelado.');
+    if (o.payment_status === 'approved') return { verified: true, already: true, order_number: o.order_number };
+    const p = (o.payment ??= { verify_attempts: 0 });
+    p.verify_attempts += 1;
+    const now = new Date().toISOString();
+    if (proof) {
+      p.proof_path = proof.base64.length < 600_000 ? `data:${proof.type};base64,${proof.base64}` : 'local-proof';
+      p.proof_uploaded_at = now;
+    }
+    const clave = tracking_key?.replace(/\s+/g, '').toUpperCase() || p.claimed_tracking_key;
+    if (clave) p.claimed_tracking_key = clave;
+    if (issuer_code) p.issuer_bank = issuer_code;
+    o.updated_at = now;
+    if (!clave || !p.issuer_bank) {
+      return { verified: false, reason: 'missing', message: 'Recibimos tu comprobante. Falta la clave de rastreo y el banco para verificarlo automáticamente.' };
+    }
+    const used = db.orders.some((x) => x.id !== o.id && x.restaurant_id === o.restaurant_id && x.payment?.tracking_key === clave);
+    if (used) {
+      p.cep_status = 'used';
+      return { verified: false, reason: 'used', message: 'Esa transferencia ya se usó para pagar otro pedido.' };
+    }
+    p.cep_checked_at = now;
+    if (/^NO/.test(clave)) {
+      p.cep_status = 'not_found';
+      return {
+        verified: false,
+        reason: 'not_found',
+        message: 'Banxico aún no muestra esa transferencia. Puede tardar unos minutos: revisa la clave de rastreo, el banco y que el monto sea exacto, e intenta de nuevo.',
+      };
+    }
+    const bank = db.banks.find((b) => b.restaurant_id === o.restaurant_id);
+    p.cep_status = 'verified';
+    p.tracking_key = clave;
+    p.cep_data = {
+      estado: 'liquidada (demo)',
+      clave_rastreo: clave,
+      monto: (o.total / 100).toFixed(2),
+      beneficiario_nombre: bank?.account_holder ?? '',
+      beneficiario_cuenta: bank?.clabe ?? '',
+      ordenante_nombre: o.customer_name.toUpperCase(),
+      ordenante_banco: p.issuer_bank,
+    };
+    o.payment_status = 'approved';
+    return { verified: true, order_number: o.order_number, cep: p.cep_data };
+  });
+}
+
+async function listBanks() {
+  return [];
+}
+
+async function getProofUrl(path) {
+  if (!path?.startsWith('data:')) throw new ApiError('NO_PROOF', 'En el modo demo el comprobante era muy grande para guardarse.');
+  return path;
+}
+
 /* ----------------------------------------------------------------- admin */
 
 async function getRestaurant(id) {
@@ -439,12 +505,14 @@ async function updateOrderStatus(orderId, status, note = null) {
   });
 }
 
-async function setPaymentStatus(orderId, status) {
+async function setPaymentStatus(orderId, status, note = null) {
   await delay(80);
   mutate((db) => {
     const o = db.orders.find((x) => x.id === orderId);
     if (!o) throw new ApiError('NOT_FOUND', 'Pedido no encontrado.');
     requireMember(db, o.restaurant_id);
+    if (status === 'rejected' && !note?.trim()) throw new ApiError('NOTE_REQUIRED', 'Escribe el motivo del rechazo.');
+    if (status === 'rejected') (o.payment ??= {}).rejection_reason = note.trim();
     o.payment_status = status;
     o.updated_at = new Date().toISOString();
   });
@@ -630,6 +698,9 @@ export const localApi = {
   getStorefront,
   subscribeMenu,
   placeOrder,
+  verifyTransfer,
+  listBanks,
+  getProofUrl,
   getRestaurant,
   updateRestaurant,
   saveHours,

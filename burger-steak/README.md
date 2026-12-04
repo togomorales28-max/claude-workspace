@@ -58,6 +58,16 @@ Los cambios son aditivos: la versión anterior de la app sigue funcionando mient
 Sin anuncios ni marca, ancho de banda ilimitado, HTTPS y dominio propio gratis. El zip de Cloudflare no lleva
 `_redirects`: Cloudflare sirve la app en todas las rutas automáticamente.
 
+## Pago por transferencia verificado con Banxico
+
+1. **Ajustes → Pagos**: activa *Transferencia* y escribe la **CLABE real** (se valida el dígito verificador y se muestra el banco).
+2. El cliente elige transferencia → *Continuar al pago* → ve la CLABE y el **monto exacto**, sube su **comprobante** (foto o PDF), escribe la **clave de rastreo** y elige su banco.
+3. La edge function `verify-transfer` consulta el **CEP de Banxico (SPEI)** con fecha + clave de rastreo + banco emisor + banco receptor (de la CLABE) + CLABE + monto exacto. Si Banxico confirma la operación, el pago se aprueba solo y el pedido **entra a la sucursal** (suena el panel).
+4. Si Banxico aún no la muestra (puede tardar minutos) el cliente reintenta; el comprobante queda guardado (bucket privado `payment-proofs`) y el panel lo marca como **📎 Revisar comprobante** para aprobar o rechazar a mano.
+5. Una clave de rastreo no puede pagar dos pedidos. Mientras no haya pago ni comprobante, el pedido aparece como **Esperando pago** y no suena.
+
+Notas: funciona con transferencias SPEI a CLABE (no con depósitos en efectivo ni pagos con tarjeta). En modo demo, una clave que empiece con `NO` simula "no encontrada" y cualquier otra se aprueba.
+
 ## Modo de prueba
 
 En el panel, **Pedidos → Probar → Crear pedido de prueba** crea un pedido real (etiqueta 🧪 Prueba) por el mismo

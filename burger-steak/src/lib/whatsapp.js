@@ -107,7 +107,12 @@ export function buildOrderMessage(order, restaurant) {
   L.push(`💳 *Pago:* ${paymentSummary(order)}`);
   if (order.payment_method === 'transfer') {
     L.push('');
-    L.push('_Te envío el comprobante de la transferencia por este chat._');
+    if (order.payment_verified) {
+      L.push('✅ *Transferencia verificada con Banxico*');
+      if (typeof order.payment_verified === 'string') L.push(`🔑 Clave de rastreo: ${order.payment_verified}`);
+    } else {
+      L.push('_Te envío el comprobante de la transferencia por este chat._');
+    }
   }
   if (order.tracking_url) {
     L.push('');

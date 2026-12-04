@@ -157,17 +157,29 @@ export default function CheckoutSheet({ open, onClose, data, cart, onEditLine, o
               {submitError ?? calc.error.message}
             </p>
           )}
-          <Button type="submit" form="checkout-form" size="lg" variant="whatsapp" block loading={submitting} disabled={!isOpen || cart.lines.length === 0}>
-            <WhatsAppGlyph className="size-5" />
+          <Button
+            type="submit"
+            form="checkout-form"
+            size="lg"
+            variant={payment === 'transfer' ? 'primary' : 'whatsapp'}
+            block
+            loading={submitting}
+            disabled={!isOpen || cart.lines.length === 0}
+          >
+            {payment === 'transfer' ? <Landmark className="size-5" /> : <WhatsAppGlyph className="size-5" />}
             {isOpen ? (
               <>
-                Enviar pedido por WhatsApp · <span className="tabular">{money(total)}</span>
+                {payment === 'transfer' ? 'Continuar al pago' : 'Enviar pedido por WhatsApp'} · <span className="tabular">{money(total)}</span>
               </>
             ) : (
               'La tienda está cerrada'
             )}
           </Button>
-          <p className="text-center text-[11px] text-ink-3">Al confirmar se abrirá WhatsApp con tu pedido listo para enviar.</p>
+          <p className="text-center text-[11px] text-ink-3">
+            {payment === 'transfer'
+              ? 'Después subes tu comprobante y verificamos la transferencia con Banxico.'
+              : 'Al confirmar se abrirá WhatsApp con tu pedido listo para enviar.'}
+          </p>
         </div>
       }
     >
@@ -351,7 +363,7 @@ export default function CheckoutSheet({ open, onClose, data, cart, onEditLine, o
                     <div className="flex items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2.5">
                       <div className="min-w-0">
                         <p className="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">CLABE</p>
-                        <p className="tabular truncate font-mono text-[15px] font-semibold">{groupDigits(bank.clabe, 3)}</p>
+                        <p className="tabular font-mono text-[15px] font-semibold break-all">{groupDigits(bank.clabe, 3)}</p>
                       </div>
                       <CopyButton value={bank.clabe} />
                     </div>
@@ -365,7 +377,10 @@ export default function CheckoutSheet({ open, onClose, data, cart, onEditLine, o
                       <CopyButton value={bank.card_number} />
                     </div>
                   )}
-                  <p className="text-xs text-ink-2">{bank.instructions || 'Envía tu comprobante en el chat de WhatsApp.'}</p>
+                  <p className="text-xs text-ink-2">
+                    {bank.instructions ? `${bank.instructions} · ` : ''}Al confirmar te pedimos tu comprobante y la clave de rastreo: verificamos el pago con Banxico y tu pedido
+                    entra a la cocina en cuanto se confirma.
+                  </p>
                 </div>
               )}
             </section>

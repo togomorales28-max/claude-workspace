@@ -3,7 +3,7 @@ import { moneyFixed } from './money';
 export const PAYMENT_METHODS = {
   cash: { label: 'Efectivo', short: 'Efectivo', hint: 'Pagas al recibir o al recoger.' },
   card: { label: 'Tarjeta al recibir', short: 'Tarjeta', hint: 'Llevamos terminal.' },
-  transfer: { label: 'Transferencia', short: 'Transferencia', hint: 'Transfiere y envía tu comprobante por WhatsApp.' },
+  transfer: { label: 'Transferencia', short: 'Transferencia', hint: 'Transfiere y sube tu comprobante: lo verificamos con Banxico.' },
 };
 
 export const FULFILLMENT = {

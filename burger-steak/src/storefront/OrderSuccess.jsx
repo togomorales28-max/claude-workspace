@@ -1,30 +1,64 @@
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Clock3 } from 'lucide-react';
 import { Button } from '../components/ui';
 import { money } from '../lib/money';
 import { FULFILLMENT, paymentSummary } from '../lib/payments';
 import { addressText, lineNote, openExternal } from '../lib/whatsapp';
 import { WhatsAppGlyph } from './CheckoutSheet';
 import { InstallBanner } from '../components/install';
+import TransferPayment, { VerifiedBadge } from './TransferPayment';
 
-export default function OrderSuccess({ order, restaurant, waUrl, onBack }) {
+export default function OrderSuccess({ placed, restaurant, bank, onVerified, onBack }) {
+  const { order, waUrl, access, verified, tracking_key } = placed;
   const eta = order.fulfillment === 'delivery' ? restaurant.delivery_time_minutes : restaurant.prep_time_minutes;
+  const mustPay = order.payment_method === 'transfer' && !verified;
   return (
     <main className="mx-auto min-h-dvh max-w-lg px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-10" style={restaurant.brand_color ? { '--brand': restaurant.brand_color } : undefined}>
-      <div className="animate-pop text-center">
-        <CheckCircle2 className="mx-auto size-16 text-success" strokeWidth={1.75} />
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight">¡Pedido #{order.order_number} registrado!</h1>
-        <p className="mt-2 text-ink-2">
-          Envía el mensaje que se abrió en WhatsApp para confirmarlo con {restaurant.name}. Tiempo estimado: ~{eta} min.
-        </p>
-      </div>
+      {mustPay ? (
+        <>
+          <div className="animate-pop text-center">
+            <Clock3 className="mx-auto size-14 text-warning" strokeWidth={1.75} />
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight">Pedido #{order.order_number} apartado</h1>
+            <p className="mt-2 text-ink-2">Falta tu pago. En cuanto se confirme la transferencia, tu pedido llega a la cocina de {restaurant.name}.</p>
+          </div>
+          <div className="mt-6">
+            {access?.order_id ? (
+              <TransferPayment order={order} access={access} bank={bank} restaurant={restaurant} onVerified={onVerified} />
+            ) : (
+              <p className="rounded-card bg-warning-soft p-4 text-sm text-warning">Envía tu comprobante por WhatsApp para que el restaurante confirme tu pago.</p>
+            )}
+          </div>
+          <Button variant="ghost" size="sm" block className="mt-3" onClick={() => openExternal(waUrl)}>
+            <WhatsAppGlyph className="size-4" /> ¿Dudas? Escríbenos por WhatsApp
+          </Button>
+        </>
+      ) : (
+        <>
+          <div className="animate-pop text-center">
+            <CheckCircle2 className="mx-auto size-16 text-success" strokeWidth={1.75} />
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight">
+              {verified ? `¡Pago confirmado! Pedido #${order.order_number} en la sucursal` : `¡Pedido #${order.order_number} registrado!`}
+            </h1>
+            <p className="mt-2 text-ink-2">
+              {verified
+                ? `${restaurant.name} ya recibió tu pedido y tu pago. Tiempo estimado: ~${eta} min.`
+                : `Envía el mensaje que se abrió en WhatsApp para confirmarlo con ${restaurant.name}. Tiempo estimado: ~${eta} min.`}
+            </p>
+          </div>
+          {verified && (
+            <div className="mt-5">
+              <VerifiedBadge trackingKey={tracking_key} />
+            </div>
+          )}
 
-      <div className="mt-6 space-y-2">
-        <Button size="lg" variant="whatsapp" block onClick={() => openExternal(waUrl)}>
-          <WhatsAppGlyph className="size-5" />
-          Abrir WhatsApp de nuevo
-        </Button>
-        <p className="text-center text-xs text-ink-3">¿No se abrió? Toca el botón de arriba.</p>
-      </div>
+          <div className="mt-6 space-y-2">
+            <Button size="lg" variant="whatsapp" block onClick={() => openExternal(waUrl)}>
+              <WhatsAppGlyph className="size-5" />
+              {verified ? 'Avisar por WhatsApp (opcional)' : 'Abrir WhatsApp de nuevo'}
+            </Button>
+            {!verified && <p className="text-center text-xs text-ink-3">¿No se abrió? Toca el botón de arriba.</p>}
+          </div>
+        </>
+      )}
 
       <section className="mt-8 rounded-card bg-surface p-4 ring-1 ring-line">
         <h2 className="font-bold">Resumen</h2>

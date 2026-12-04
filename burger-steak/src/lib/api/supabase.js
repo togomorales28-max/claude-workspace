@@ -27,6 +27,7 @@ const PRODUCT_FIELDS = `id, category_id, name, description, base_price, image_ur
 
 const ORDER_FIELDS = `id, restaurant_id, order_number, public_token, status, payment_status, payment_method, fulfillment,
   customer_name, customer_phone, notes, subtotal, discount, delivery_fee, total, cash_tendered, cancel_reason, created_at, updated_at,
+  payments ( proof_path, proof_uploaded_at, cep_status, cep_data, cep_checked_at, claimed_tracking_key, tracking_key, issuer_bank, verify_attempts, rejection_reason ),
   addresses ( street, neighborhood, city, postal_code, references, maps_url ),
   order_items ( product_name, quantity, unit_price, line_total, notes, removed_ingredients, promo_label, sort_order,
     order_item_options ( group_name, value_name, price_delta ) )`;
@@ -157,6 +158,49 @@ function subscribeMenu(restaurantId, onChange) {
     window.clearInterval(timer);
     sb().removeChannel(ch);
   };
+}
+
+async function callFunction(name, payload, fallbackMessage) {
+  const res = await fetch(`${config.supabaseUrl}/functions/v1/${name}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: config.supabaseAnonKey,
+      Authorization: `Bearer ${config.supabaseAnonKey}`,
+    },
+    body: JSON.stringify(payload),
+  }).catch(() => {
+    throw new ApiError('NETWORK', 'Sin conexión. Revisa tu internet e intenta de nuevo.');
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(body?.error?.code ?? 'INTERNAL', body?.error?.message ?? fallbackMessage);
+  return body;
+}
+
+/**
+ * Verifica una transferencia con el CEP de Banxico (función `verify-transfer`).
+ * Devuelve { verified, reason?, message? }. Si se verifica, el pedido entra a la sucursal.
+ */
+async function verifyTransfer({ order_id, public_token, tracking_key, issuer_code, proof }) {
+  return callFunction('verify-transfer', { order_id, public_token, tracking_key: tracking_key || null, issuer_code: issuer_code || null, proof: proof ?? null }, 'No pudimos verificar tu pago.');
+}
+
+let banksPromise = null;
+/** Lista de bancos SPEI en vivo desde Banxico ([[código, nombre], ...]). */
+function listBanks() {
+  banksPromise ??= callFunction('verify-transfer', { action: 'banks' }, '')
+    .then((b) => b.banks ?? [])
+    .catch(() => {
+      banksPromise = null;
+      return [];
+    });
+  return banksPromise;
+}
+
+/** Enlace temporal (10 min) para ver el comprobante desde el panel. */
+async function getProofUrl(path) {
+  const data = check(await sb().storage.from('payment-proofs').createSignedUrl(path, 600));
+  return data.signedUrl;
 }
 
 async function placeOrder(payload) {
@@ -347,6 +391,9 @@ export const supabaseApi = {
   getStorefront,
   subscribeMenu,
   placeOrder,
+  verifyTransfer,
+  listBanks,
+  getProofUrl,
   getRestaurant,
   updateRestaurant,
   saveHours,

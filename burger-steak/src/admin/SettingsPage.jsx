@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { bankFromClabe, isValidClabe } from '../lib/banks';
 import { ChevronRight, ExternalLink, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../lib/api';
@@ -159,6 +160,7 @@ export default function SettingsPage() {
     if (methods.includes('transfer')) {
       if (!clabe && !card) e.clabe = 'Para aceptar transferencias agrega una CLABE o número de tarjeta.';
       if (clabe && clabe.length !== 18) e.clabe = 'La CLABE tiene 18 dígitos.';
+      else if (clabe && !isValidClabe(clabe)) e.clabe = 'Esa CLABE no es válida (el último dígito no coincide). Revísala en tu app del banco.';
       if (card && (card.length < 15 || card.length > 16)) e.card = 'La tarjeta tiene 16 dígitos.';
       if (!bankForm.account_holder.trim()) e.holder = 'Escribe el titular de la cuenta.';
     }
@@ -366,7 +368,11 @@ export default function SettingsPage() {
             <Field label="Titular" error={bankErr.holder}>
               {(p) => <Input {...p} value={bankForm.account_holder ?? ''} onChange={(e) => setBankForm((b) => ({ ...b, account_holder: e.target.value }))} />}
             </Field>
-            <Field label="CLABE (18 dígitos)" error={bankErr.clabe}>
+            <Field
+              label="CLABE (18 dígitos)"
+              error={bankErr.clabe}
+              hint={clabeHint(bankForm.clabe)}
+            >
               {(p) => <Input {...p} inputMode="numeric" value={bankForm.clabe ?? ''} onChange={(e) => setBankForm((b) => ({ ...b, clabe: e.target.value }))} maxLength={22} />}
             </Field>
             <Field label="Número de tarjeta" optional error={bankErr.card}>
@@ -380,4 +386,14 @@ export default function SettingsPage() {
       </Card>
     </div>
   );
+}
+
+/** Ayuda bajo la CLABE: banco detectado y si sirve para verificar pagos con Banxico. */
+function clabeHint(value) {
+  const d = String(value ?? '').replace(/\D/g, '');
+  if (!d) return 'Con CLABE, los pagos se verifican solos con Banxico (SPEI) y el pedido entra a la cocina al confirmarse.';
+  if (d.length !== 18) return `${d.length}/18 dígitos`;
+  if (!isValidClabe(d)) return undefined;
+  const bank = bankFromClabe(d);
+  return `✅ CLABE válida${bank ? ` · ${bank.name}` : ''}. Las transferencias se verificarán automáticamente con Banxico.`;
 }

@@ -12,6 +12,24 @@ import OrderSuccess from './OrderSuccess';
 import { InstallBanner } from '../components/install';
 
 const LAST_KEY = (slug) => `bs.lastOrder.${slug}`;
+/** Pedido por transferencia esperando pago: si el cliente cierra la página, al volver sigue ahí. */
+const PAY_KEY = (slug) => `bs.pendingPay.${slug}`;
+function loadPendingPay(slug) {
+  try {
+    const v = JSON.parse(localStorage.getItem(PAY_KEY(slug)) ?? 'null');
+    return v && Date.now() - v.at < 24 * 3600 * 1000 ? v.placed : null;
+  } catch {
+    return null;
+  }
+}
+function savePendingPay(slug, placed) {
+  try {
+    if (placed) localStorage.setItem(PAY_KEY(slug), JSON.stringify({ at: Date.now(), placed }));
+    else localStorage.removeItem(PAY_KEY(slug));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
 function loadLastOrder(slug) {
   try {
     const v = JSON.parse(localStorage.getItem(LAST_KEY(slug)) ?? 'null');
@@ -34,7 +52,7 @@ export default function StorefrontApp({ slug }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
-  const [placed, setPlaced] = useState(null); // { order, waUrl }
+  const [placed, setPlaced] = useState(() => loadPendingPay(slug)); // { order, waUrl, access?, verified? }
   const [lastOrder, setLastOrder] = useState(() => loadLastOrder(slug));
   const idemKey = useRef(uuid());
   const cart = useCart(slug);
@@ -161,7 +179,9 @@ export default function StorefrontApp({ slug }) {
   const placeOrder = async (form) => {
     setSubmitError(null);
     // Se abre la pestaña en el mismo clic para que el navegador no bloquee WhatsApp.
-    const pre = preopenWindow();
+    // Con transferencia no: primero se paga y se verifica, y luego el cliente avisa.
+    const isTransfer = form.payment_method === 'transfer';
+    const pre = isTransfer ? null : preopenWindow();
     setSubmitting(true);
     try {
       const res = await api.placeOrder({
@@ -192,7 +212,7 @@ export default function StorefrontApp({ slug }) {
         total: res.total ?? form.summary.total,
       };
       const waUrl = waLink(restaurant.whatsapp || restaurant.phone, buildOrderMessage(order, restaurant));
-      openExternal(waUrl, pre);
+      if (!isTransfer) openExternal(waUrl, pre);
       const last = { at: Date.now(), number: order.order_number, lines: cart.lines };
       try {
         localStorage.setItem(LAST_KEY(slug), JSON.stringify(last));
@@ -203,7 +223,9 @@ export default function StorefrontApp({ slug }) {
       cart.clear();
       idemKey.current = uuid();
       setCheckoutOpen(false);
-      setPlaced({ order, waUrl });
+      const next = { order, waUrl, access: { order_id: res.order_id, public_token: res.public_token }, verified: false };
+      if (isTransfer) savePendingPay(slug, next);
+      setPlaced(next);
       window.scrollTo({ top: 0 });
     } catch (e) {
       pre?.close();
@@ -237,7 +259,26 @@ export default function StorefrontApp({ slug }) {
       </main>
     );
 
-  if (placed) return <OrderSuccess order={placed.order} restaurant={restaurant} waUrl={placed.waUrl} onBack={() => setPlaced(null)} />;
+  if (placed)
+    return (
+      <OrderSuccess
+        placed={placed}
+        restaurant={restaurant}
+        bank={data.bank}
+        onVerified={(info) => {
+          const waUrl = waLink(restaurant.whatsapp || restaurant.phone, buildOrderMessage({ ...placed.order, payment_verified: info.tracking_key || true }, restaurant));
+          const next = { ...placed, verified: true, tracking_key: info.tracking_key, waUrl };
+          savePendingPay(slug, null);
+          setPlaced(next);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onBack={() => {
+          if (placed.order.payment_method === 'transfer' && !placed.verified && !window.confirm('¿Salir sin verificar tu pago? Tu pedido no entra a la cocina hasta que se confirme la transferencia.')) return;
+          savePendingPay(slug, null);
+          setPlaced(null);
+        }}
+      />
+    );
 
   const brandStyle = restaurant.brand_color ? { '--brand': restaurant.brand_color } : undefined;
 

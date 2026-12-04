@@ -98,6 +98,7 @@ export function normalizeOrder(o) {
     cancel_reason: o.cancel_reason ?? null,
     created_at: o.created_at,
     updated_at: o.updated_at ?? o.created_at,
+    payment: normalizePayment(Array.isArray(o.payments) ? o.payments[0] : o.payments ?? o.payment ?? null),
     address: address
       ? {
           street: address.street,
@@ -127,6 +128,26 @@ export function normalizeOrder(o) {
       })),
   };
 }
+
+function normalizePayment(p) {
+  if (!p) return null;
+  return {
+    proof_path: p.proof_path ?? null,
+    proof_uploaded_at: p.proof_uploaded_at ?? null,
+    cep_status: p.cep_status ?? null,
+    cep_data: p.cep_data ?? null,
+    cep_checked_at: p.cep_checked_at ?? null,
+    claimed_tracking_key: p.claimed_tracking_key ?? null,
+    tracking_key: p.tracking_key ?? null,
+    issuer_bank: p.issuer_bank ?? null,
+    verify_attempts: p.verify_attempts ?? 0,
+    rejection_reason: p.rejection_reason ?? null,
+  };
+}
+
+/** Transferencia sin pagar y sin comprobante: el pedido aún no "llega" a la sucursal. */
+export const awaitingPayment = (o) =>
+  o?.payment_method === 'transfer' && o.payment_status === 'pending' && o.status === 'received' && !o.payment?.proof_path && !o.payment?.claimed_tracking_key;
 
 /** Siguiente estado según el tipo de entrega (mismo flujo que update_order_status en la BD). */
 export function orderFlow(fulfillment) {

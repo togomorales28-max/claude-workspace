@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, BellOff, BellRing, Bike, FlaskConical, MonitorSmartphone, Repeat, Trash2, ChefHat, CircleCheck, Clock, Inbox, MapPin, MessageCircle, Phone, Store, X } from 'lucide-react';
-import { api, errorMessage, isTestOrder, nextStatus } from '../lib/api';
+import { Bell, BellOff, BellRing, Bike, FlaskConical, MonitorSmartphone, Repeat, Trash2, ChefHat, CircleCheck, Clock, Inbox, MapPin, MessageCircle, Phone, Store, X, Hourglass } from 'lucide-react';
+import { api, awaitingPayment, errorMessage, isTestOrder, nextStatus } from '../lib/api';
 import { createTestOrder } from './testOrder';
 import { money } from '../lib/money';
 import { formatDateTime, formatTime, startOfToday, storeStatus, timeAgo } from '../lib/dates';
@@ -8,6 +8,7 @@ import { FULFILLMENT, PAYMENT_METHODS, PAYMENT_STATUS, paymentSummary } from '..
 import { addressText, buildStatusMessage, lineNote, openExternal, preopenWindow, waLink } from '../lib/whatsapp';
 import { Badge, Button, EmptyState, Sheet, Spinner, Switch, Textarea, cx, useToast } from '../components/ui';
 import { useRestaurant } from './AdminApp';
+import PaymentReview from './PaymentReview';
 import { notificationPermission, notificationsSupported, requestNotifications, showSystemNotification, useWakeLock, wakeLockSupported } from '../lib/pwa';
 import { InstallBanner } from '../components/install';
 
@@ -54,7 +55,7 @@ const saveFlag = (key, v) => {
 function primaryAction(order) {
   if (['delivered', 'cancelled'].includes(order.status)) return null;
   if (order.payment_method === 'transfer' && order.payment_status !== 'approved' && ['received', 'accepted'].includes(order.status)) {
-    return { kind: 'payment', label: 'Confirmar transferencia' };
+    return { kind: 'payment', label: awaitingPayment(order) ? 'Confirmar pago manualmente' : 'Aprobar pago' };
   }
   switch (order.status) {
     case 'received':
@@ -138,14 +139,18 @@ export default function OrdersBoard() {
       const today = startOfToday(restaurant.timezone);
       // Activos de cualquier día + cerrados de hoy.
       const visible = list.filter((o) => !['delivered', 'cancelled'].includes(o.status) || new Date(o.updated_at) >= today);
+      // Una transferencia sin pagar todavía no "llega": suena cuando el pago se verifica o suben comprobante.
+      const actionable = visible.filter((o) => !awaitingPayment(o));
       if (known.current) {
-        const fresh = visible.filter((o) => o.status === 'received' && !known.current.has(o.id));
+        const fresh = actionable.filter((o) => o.status === 'received' && !known.current.has(o.id));
         if (fresh.length) {
+          const paid = (o) => o.payment_method === 'transfer' && o.payment_status === 'approved';
+          const title = (o) => (paid(o) ? `💰 Pago verificado · Pedido #${o.order_number}` : o.payment_method === 'transfer' ? `📎 Comprobante por revisar · #${o.order_number}` : `🍔 Nuevo pedido #${o.order_number}`);
           if (prefs.current.sound) beep();
-          toast(`🔔 Nuevo pedido #${fresh[0].order_number} · ${fresh[0].customer_name}`, 'success');
+          toast(`🔔 ${title(fresh[0])} · ${fresh[0].customer_name}`, 'success');
           if (prefs.current.sysNotif) {
             for (const o of fresh.slice(0, 3)) {
-              showSystemNotification(`🍔 Nuevo pedido #${o.order_number}`, {
+              showSystemNotification(title(o), {
                 body: `${o.customer_name} · ${money(o.total)} · ${FULFILLMENT[o.fulfillment]?.label ?? ''}`,
                 tag: `order-${o.id}`,
                 url: '/admin',
@@ -154,7 +159,7 @@ export default function OrdersBoard() {
           }
         }
       }
-      known.current = new Set(visible.map((o) => o.id));
+      known.current = new Set(actionable.map((o) => o.id));
       setOrders(visible);
       setError(null);
     } catch (e) {
@@ -174,7 +179,12 @@ export default function OrdersBoard() {
 
   const grouped = useMemo(() => {
     const g = Object.fromEntries(COLUMNS.map((c) => [c.id, []]));
+    g.awaiting = [];
     for (const o of orders ?? []) {
+      if (awaitingPayment(o)) {
+        g.awaiting.push(o);
+        continue;
+      }
       const col = COLUMNS.find((c) => c.statuses.includes(o.status));
       if (col) g[col.id].push(o);
     }
@@ -444,8 +454,9 @@ export default function OrdersBoard() {
               <Badge tone={c.tone}>{grouped[c.id].length}</Badge>
             </header>
             <div className="space-y-3 lg:min-h-[60vh] lg:rounded-2xl lg:bg-sunken/60 lg:p-2">
+              {c.id === 'pending' && grouped.awaiting.length > 0 && <AwaitingList orders={grouped.awaiting} onOpen={setDetail} />}
               {grouped[c.id].length === 0 ? (
-                <p className="py-10 text-center text-sm text-ink-3">{c.id === 'pending' ? 'Sin pedidos nuevos. Te avisaremos con sonido 🔔' : 'Nada por aquí.'}</p>
+                <p className="py-10 text-center text-sm text-ink-3">{c.id === 'pending' && grouped.awaiting.length ? 'Sin pedidos pagados por atender.' : c.id === 'pending' ? 'Sin pedidos nuevos. Te avisaremos con sonido 🔔' : 'Nada por aquí.'}</p>
               ) : (
                 grouped[c.id].map((o) => (
                   <OrderCard
@@ -464,11 +475,14 @@ export default function OrdersBoard() {
       </div>
 
       <OrderDetail
-        order={detail}
+        order={detail && (orders?.find((o) => o.id === detail.id) ?? detail)}
         restaurant={restaurant}
         busy={busy === detail?.id}
         onClose={() => setDetail(null)}
-        onPrimary={() => run(detail, primaryAction(detail))}
+        onPrimary={() => {
+          const o = orders?.find((x) => x.id === detail.id) ?? detail;
+          run(o, primaryAction(o));
+        }}
         onNotify={(status) => notify(detail, status)}
         onCancel={() => setCancelFor(detail)}
       />
@@ -514,6 +528,10 @@ function OrderCard({ order, busy, onOpen, onPrimary, onNotify }) {
           <Badge tone={pay?.tone}>
             {PAYMENT_METHODS[order.payment_method]?.short} · {pay?.label}
           </Badge>
+          {order.payment?.cep_status === 'verified' && <Badge tone="success">✅ Banxico</Badge>}
+          {order.payment_method === 'transfer' && order.payment_status === 'pending' && (order.payment?.proof_path || order.payment?.claimed_tracking_key) && (
+            <Badge tone="warning">📎 Revisar comprobante</Badge>
+          )}
         </div>
         <p className="mt-2 line-clamp-2 text-xs text-ink-2">
           {items} {items === 1 ? 'producto' : 'productos'}: {order.items.map((i) => `${i.quantity}× ${i.product_name}`).join(', ')}
@@ -647,6 +665,7 @@ function OrderDetail({ order, restaurant, busy, onClose, onPrimary, onNotify, on
             💳 {paymentSummary(order)} · <span className="font-semibold">{PAYMENT_STATUS[order.payment_status]?.label}</span>
           </p>
         </div>
+        {order.payment_method === 'transfer' && <PaymentReview order={order} closed={closed} />}
         {order.cancel_reason && <p className="text-danger">Motivo de cancelación: {order.cancel_reason}</p>}
         <p className="text-xs text-ink-3">Actualizado a las {formatTime(order.updated_at, restaurant.timezone)}</p>
       </div>
@@ -696,6 +715,32 @@ function AlertRow({ icon: Icon, title, text, checked, onChange, disabled }) {
         <p className="mt-0.5 text-xs leading-snug text-ink-2">{text}</p>
       </div>
       <Switch checked={checked} onChange={onChange} label={title} disabled={disabled} />
+    </div>
+  );
+}
+
+/** Transferencias apartadas que aún no pagan: no suenan ni cuentan como pedido nuevo. */
+function AwaitingList({ orders, onOpen }) {
+  return (
+    <div className="rounded-2xl bg-surface/70 p-3 ring-1 ring-line">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-2">
+        <Hourglass className="size-3.5" /> Esperando pago por transferencia ({orders.length})
+      </p>
+      <ul className="mt-2 space-y-1.5">
+        {orders.map((o) => (
+          <li key={o.id}>
+            <button type="button" onClick={() => onOpen(o)} className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-sunken">
+              <span className="min-w-0 truncate">
+                <span className="tabular font-semibold">#{o.order_number}</span> · {o.customer_name}
+              </span>
+              <span className="tabular shrink-0 text-xs text-ink-3">
+                {money(o.total)} · {timeAgo(o.created_at)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1.5 text-[11px] text-ink-3">Entran a Pendiente (y suena) cuando Banxico confirma el pago o el cliente sube su comprobante.</p>
     </div>
   );
 }
