@@ -94,7 +94,8 @@ export default function LoginPage({ area = 'Panel del restaurante' }) {
     }
   };
 
-  const demo = api.demoLogin;
+  // La cuenta demo solo se ofrece al desarrollar en local; nunca en la app publicada ni en el APK.
+  const demo = import.meta.env.DEV ? api.demoLogin : null;
 
   return (
     <main data-surface="panel" className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[1fr_minmax(0,560px)]">

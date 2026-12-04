@@ -180,18 +180,23 @@ export function Segmented({ value, onChange, options, className, size = 'md' }) 
 /** Hoja inferior en móvil, modal centrado en escritorio. */
 export function Sheet({ open, onClose, title, children, footer, wide, labelledBy }) {
   const panelRef = useRef(null);
+  // onClose en un ref: si cambia en cada render (función en línea) NO debe re-ejecutar el efecto,
+  // porque el foco volvería al panel y se perderían las letras que el usuario está escribiendo.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKey = (e) => e.key === 'Escape' && onClose?.();
+    const onKey = (e) => e.key === 'Escape' && closeRef.current?.();
     window.addEventListener('keydown', onKey);
-    panelRef.current?.focus();
+    // Solo al abrir: enfoca el panel si el foco no está ya dentro.
+    if (!panelRef.current?.contains(document.activeElement)) panelRef.current?.focus();
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
