@@ -1,0 +1,87 @@
+name: APK del Panel Florería Shanon
+
+# Compila la app Android del panel con Capacitor + Gradle y la publica firmada
+# (firma de depuración de Android: se instala directo, sin Play Store).
+# Descárgala en la pestaña Actions → esta ejecución → Artifacts,
+# o en Releases → "Panel Florería Shanon (APK)".
+
+on:
+  push:
+    branches: ['claude/floreria-shanon', 'claude/floreria-shanon-**']
+    paths: ['floreria-shanon/**', '.github/workflows/floreria-shanon-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: floreria-shanon-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: floreria-shanon
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: floreria-shanon/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar el panel (web)
+        run: npm run build:panel
+
+      - name: Avisar si el APK queda en modo demo
+        run: |
+          grep -rq "supabase.co" dist-panel/assets && echo "Conectado a Supabase" || echo "::warning::Sin VITE_SUPABASE_URL en .env.panel: el APK funciona en modo demo (datos locales)."
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          rm -rf assets && cp -r resources assets
+          npx --yes @capacitor/assets@3.0.5 generate --android
+          npx cap sync android
+
+      - name: Versión
+        working-directory: floreria-shanon/android
+        run: |
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' app/build.gradle
+
+      - name: Compilar APK
+        working-directory: floreria-shanon/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../PanelFloreriaShanon.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PanelFloreriaShanon-apk
+          path: floreria-shanon/PanelFloreriaShanon.apk
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: panel-floreria-apk-latest
+          name: Panel Florería Shanon (APK)
+          prerelease: true
+          make_latest: false
+          files: floreria-shanon/PanelFloreriaShanon.apk
+          body: |
+            APK del panel compilado desde `${{ github.sha }}` (versión 1.0.${{ github.run_number }}).
+            Instalación: descarga el APK en el celular → ábrelo → permite "Instalar apps desconocidas".
+            Si tenías otra versión firmada con otra llave, desinstálala primero.

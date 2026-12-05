@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-panel
+android
+.env
+.env.local
+*.local
+dist-pages

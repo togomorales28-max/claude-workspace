@@ -1,0 +1,12 @@
+{
+  "appId": "mx.floreriashanon.panel",
+  "appName": "Panel Florería Shanon",
+  "webDir": "dist-panel",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#1f2d23"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

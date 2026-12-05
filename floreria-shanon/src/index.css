@@ -1,0 +1,158 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-ui: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-panel: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: #2F9E44;
+  --color-success-soft: #e9f6ec;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf3e3;
+  --color-danger: #c0262d;
+  --color-danger-soft: #fcecec;
+  --color-info: #1d4ed8;
+  --color-info-soft: #e8eefc;
+  --color-whatsapp: #128c4a;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+
+  --animate-sheet-up: sheet-up 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-pop: pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-ring: ring 1.4s ease-out infinite;
+
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.96); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes ring {
+    0% { box-shadow: 0 0 0 0 rgb(214 51 108 / 0.45); }
+    100% { box-shadow: 0 0 0 12px rgb(214 51 108 / 0); }
+  }
+}
+
+/* Tienda: cálida. */
+:root {
+  --canvas: #fcf8f8;
+  --surface: #ffffff;
+  --sunken: #f6eff0;
+  --line: #efe5e7;
+  --line-strong: #dfd0d4;
+  --ink: #1c1a17;
+  --ink-2: #5f5a52;
+  --ink-3: #8b857b;
+  --brand: #D6336C;
+  --brand-ink: #ffffff;
+  --brand-soft: #fcebf1;
+}
+
+/* Panel: neutro, denso. */
+[data-surface='panel'] {
+  --canvas: #f6f6f5;
+  --sunken: #efefed;
+  --line: #e6e6e3;
+  --line-strong: #d3d3cf;
+  --ink: #111110;
+  --ink-2: #5c5c58;
+  --ink-3: #8a8a85;
+  font-family: var(--font-panel);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-feature-settings: 'tnum' 0;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button,
+[role='button'] {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* iOS no hace zoom en inputs de 16px. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+@media (min-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 14px;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Tarjeta impresa (panel → Imprimir): solo se ve al imprimir. */
+.print-sheet { display: none; }
+@media print {
+  @page { margin: 12mm; }
+  body > *:not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; color: #000; font-family: var(--font-ui); }
+  .print-card { border: 2px dashed #999; border-radius: 12px; padding: 18mm 12mm; text-align: center; page-break-inside: avoid; }
+  .print-card-label { font-size: 11pt; letter-spacing: .12em; text-transform: uppercase; color: #555; }
+  .print-card-message { margin-top: 8mm; font-size: 28pt; line-height: 1.25; font-weight: 700; font-style: italic; word-break: break-word; }
+  .print-card-to { margin-top: 8mm; font-size: 14pt; }
+  .print-order { margin-top: 10mm; font-size: 11pt; line-height: 1.5; }
+  .print-order h1 { font-size: 15pt; font-weight: 800; }
+  .print-order .print-when { font-size: 14pt; font-weight: 700; margin: 2mm 0; }
+  .print-order ul { margin: 3mm 0; padding-left: 5mm; list-style: disc; }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#D6336C" />
+    <meta name="description" content="Ramos y arreglos florales a domicilio en Nogales, Sonora. Pide en línea en Florería Shanon." />
+    <link rel="icon" type="image/png" href="/icons/favicon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Florería Shanon" />
+    <meta property="og:description" content="Ramos y arreglos florales a domicilio en Nogales, Sonora. Pide en línea en Florería Shanon." />
+    <meta property="og:image" content="/icons/icon-512.png" />
+    <title>Florería Shanon</title>
+    <script>
+      // La tienda NO se instala como app (es solo para pedir). Solo el panel de la florería
+      // (/admin) es instalable: aquí se le agrega su manifest, nombre e ícono.
+      (function () {
+        var base = '%BASE_URL%';
+        var p = location.pathname.slice(base.length - 1);
+        if (p.indexOf('/admin') !== 0 && p.indexOf('/platform') !== 0) return;
+        var head = document.head;
+        var add = function (tag, attrs) { var el = document.createElement(tag); for (var k in attrs) el.setAttribute(k, attrs[k]); head.appendChild(el); };
+        add('link', { rel: 'manifest', href: base + 'manifest-panel.webmanifest' });
+        add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
+        add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
+        add('meta', { name: 'apple-mobile-web-app-title', content: 'Panel Shanon' });
+        add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' });
+        var icon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (icon) icon.setAttribute('href', base + 'icons/panel-apple-touch-icon.png');
+        var theme = document.querySelector('meta[name="theme-color"]');
+        if (theme) theme.setAttribute('content', '#2F9E44');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
