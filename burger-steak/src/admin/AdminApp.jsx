@@ -26,10 +26,18 @@ export default function AdminApp() {
 
   useEffect(() => {
     // Manifest del panel para "Agregar a pantalla de inicio".
-    const link = document.querySelector('link[rel="manifest"]');
-    const prev = link?.getAttribute('href');
-    link?.setAttribute('href', asset('/manifest-panel.webmanifest'));
-    return () => prev && link?.setAttribute('href', prev);
+    // Solo el panel es instalable: si se entró por la tienda, se agrega su manifest al abrirlo.
+    let link = document.querySelector('link[rel="manifest"]');
+    const created = !link;
+    if (created) {
+      link = document.createElement('link');
+      link.rel = 'manifest';
+      document.head.appendChild(link);
+    }
+    link.setAttribute('href', asset('/manifest-panel.webmanifest'));
+    return () => {
+      if (created) link.remove();
+    };
   }, []);
 
   // Por defecto, el restaurante principal de esta app (Burger Steak).

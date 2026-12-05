@@ -6,28 +6,31 @@
     <meta name="theme-color" content="#c8102e" />
     <meta name="description" content="Pide en línea en Burger Steak, Nogales, Sonora." />
     <link rel="icon" type="image/png" href="/icons/favicon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Burger Steak" />
     <meta property="og:description" content="Pide en línea en Burger Steak, Nogales, Sonora." />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Burger Steak" />
     <meta property="og:image" content="/icons/icon-512.png" />
     <title>Burger Steak</title>
     <script>
-      // El panel (/admin) se instala como app aparte, con su propio nombre e ícono.
+      // La tienda NO se instala como app (es solo para pedir). Solo el panel del restaurante
+      // (/admin) es instalable: aquí se le agrega su manifest, nombre e ícono.
       (function () {
-        var p = location.pathname;
+        var base = '%BASE_URL%';
+        var p = location.pathname.slice(base.length - 1);
         if (p.indexOf('/admin') !== 0 && p.indexOf('/platform') !== 0) return;
-        var set = function (sel, attr, val) { var el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
-        set('link[rel="manifest"]', 'href', '/manifest-panel.webmanifest');
-        set('link[rel="apple-touch-icon"]', 'href', '/icons/panel-apple-touch-icon.png');
-        set('meta[name="apple-mobile-web-app-title"]', 'content', 'Panel BS');
-        set('meta[name="theme-color"]', 'content', '#111110');
+        var head = document.head;
+        var add = function (tag, attrs) { var el = document.createElement(tag); for (var k in attrs) el.setAttribute(k, attrs[k]); head.appendChild(el); };
+        add('link', { rel: 'manifest', href: base + 'manifest-panel.webmanifest' });
+        add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
+        add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
+        add('meta', { name: 'apple-mobile-web-app-title', content: 'Panel BS' });
+        add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' });
+        var icon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (icon) icon.setAttribute('href', base + 'icons/panel-apple-touch-icon.png');
+        var theme = document.querySelector('meta[name="theme-color"]');
+        if (theme) theme.setAttribute('content', '#111110');
       })();
     </script>
   </head>

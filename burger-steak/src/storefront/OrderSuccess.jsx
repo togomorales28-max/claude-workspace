@@ -4,7 +4,6 @@ import { money } from '../lib/money';
 import { FULFILLMENT, paymentSummary } from '../lib/payments';
 import { addressText, lineNote, openExternal } from '../lib/whatsapp';
 import { WhatsAppGlyph } from './CheckoutSheet';
-import { InstallBanner } from '../components/install';
 import TransferPayment, { VerifiedBadge } from './TransferPayment';
 
 export default function OrderSuccess({ placed, restaurant, bank, onVerified, onBack }) {
@@ -108,8 +107,6 @@ export default function OrderSuccess({ placed, restaurant, bank, onVerified, onB
           </div>
         </dl>
       </section>
-
-      <InstallBanner target="store" className="mt-6" />
 
       <Button variant="ghost" block className="mt-6" onClick={onBack}>
         Volver al menú

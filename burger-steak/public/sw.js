@@ -5,14 +5,13 @@
  *  - Nunca guarda llamadas a Supabase (pedidos, pagos y menú siempre frescos).
  *  - Notificaciones: al tocarlas abre (o enfoca) el panel.
  */
-const VERSION = 'bs-v4';
+const VERSION = 'bs-v5';
 // Ruta base: "/" o "/claude-workspace/" (GitHub Pages). Todo se resuelve contra el scope del SW.
 const BASE = new URL(self.registration.scope).pathname;
 const at = (p) => BASE + p.replace(/^\//, '');
 const SHELL = [
   '/',
   '/index.html',
-  '/manifest.webmanifest',
   '/manifest-panel.webmanifest',
   '/favicon.svg',
   '/icons/icon-192.png',

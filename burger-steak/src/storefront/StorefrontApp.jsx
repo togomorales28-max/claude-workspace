@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { asset } from '../lib/base';
 import { Clock, History, MapPin, Phone, Plus, Search, ShoppingBag, X } from 'lucide-react';
 import { api, errorMessage, uuid } from '../lib/api';
 import { money } from '../lib/money';
@@ -10,7 +9,6 @@ import { useCart } from './useCart';
 import ProductSheet from './ProductSheet';
 import CheckoutSheet from './CheckoutSheet';
 import OrderSuccess from './OrderSuccess';
-import { InstallBanner } from '../components/install';
 
 const LAST_KEY = (slug) => `bs.lastOrder.${slug}`;
 /** Pedido por transferencia esperando pago: si el cliente cierra la página, al volver sigue ahí. */
@@ -433,7 +431,6 @@ export default function StorefrontApp({ slug }) {
           </section>
         )}
 
-        {!query && <InstallBanner target="store" className="mt-6" />}
 
         {sections.length === 0 && (
           <p className="py-16 text-center text-sm text-ink-2">{query ? `No encontramos “${query}”.` : 'El menú está vacío por ahora.'}</p>
@@ -451,10 +448,7 @@ export default function StorefrontApp({ slug }) {
         ))}
 
         <footer className="py-10 text-center text-xs text-ink-3">
-          {restaurant.name} · Pedidos en línea ·{' '}
-          <a href={asset('/instalar')} className="font-semibold underline-offset-4 hover:underline">
-            Instalar app
-          </a>
+          {restaurant.name} · Pedidos en línea
           {api.mode === 'local' && <span className="mt-1 block">Modo demo (datos locales)</span>}
         </footer>
       </main>

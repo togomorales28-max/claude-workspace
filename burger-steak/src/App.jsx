@@ -55,7 +55,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={config.panelOnly ? <Navigate to="/admin" replace /> : <StorefrontApp slug={config.singleRestaurant} />} />
               <Route path="/r/:slug/*" element={<StoreBySlug />} />
-              <Route path="/instalar" element={<InstallPage target={config.panelOnly ? 'panel' : 'store'} />} />
+              {/* La tienda no se instala: /instalar lleva a instalar el panel del restaurante. */}
+              <Route path="/instalar" element={<Navigate to="/admin/instalar" replace />} />
               <Route path="/admin/instalar" element={<InstallPage target="panel" />} />
               <Route
                 path="/admin/*"

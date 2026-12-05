@@ -136,15 +136,7 @@ export default function InstallPage({ target = 'store' }) {
         </section>
 
         <p className="text-center text-sm">
-          {target === 'panel' ? (
-            <Link to="/instalar" className="font-semibold text-brand underline-offset-4 hover:underline">
-              ¿Buscas la app para pedir? Instálala aquí
-            </Link>
-          ) : (
-            <Link to="/admin/instalar" className="font-semibold text-ink-2 underline-offset-4 hover:underline">
-              ¿Tienes un restaurante? Instala el panel
-            </Link>
-          )}
+          La app es solo para el equipo del restaurante. Los clientes piden desde la página web, sin instalar nada.
         </p>
         <p className="text-center">
           <Link to={app.path} className="text-sm text-ink-3 underline-offset-4 hover:underline">
