@@ -6,7 +6,8 @@
  */
 import { buildSeed, DEMO_LOGIN, DEMO_RESTAURANT_ID } from './seed';
 import { TEST_ORDER_MARK } from './shared';
-import { ApiError, normalizeOrder, normalizeProduct, orderFlow, uuid } from './shared';
+import { ApiError, normalizeOrder, normalizeProduct, normalizeRestaurant, orderFlow, uuid } from './shared';
+import { unasset } from '../base';
 import { computeOrder } from '../pricing';
 import { storeStatus, statusLabel } from '../dates';
 import { slugify } from '../slug';
@@ -262,7 +263,7 @@ async function getStorefront(slug) {
   if (!r) return null;
   const bank = db.banks.find((b) => b.restaurant_id === r.id) ?? null;
   return {
-    restaurant: clone(r),
+    restaurant: normalizeRestaurant(clone(r)),
     hours: db.hours.filter((h) => h.restaurant_id === r.id).map(clone),
     categories: db.categories.filter((c) => c.restaurant_id === r.id && c.is_active).sort((a, b) => a.sort_order - b.sort_order).map(clone),
     products: db.products
@@ -418,7 +419,7 @@ async function getRestaurant(id) {
   requireMember(db, id);
   const r = db.restaurants.find((x) => x.id === id);
   if (!r) throw new ApiError('NOT_FOUND', 'Restaurante no encontrado.');
-  return { restaurant: clone(r), hours: db.hours.filter((h) => h.restaurant_id === id).map(clone), bank: clone(db.banks.find((b) => b.restaurant_id === id) ?? null) };
+  return { restaurant: normalizeRestaurant(clone(r)), hours: db.hours.filter((h) => h.restaurant_id === id).map(clone), bank: clone(db.banks.find((b) => b.restaurant_id === id) ?? null) };
 }
 
 async function updateRestaurant(id, patch) {
@@ -427,9 +428,10 @@ async function updateRestaurant(id, patch) {
     requireMember(db, id);
     const r = db.restaurants.find((x) => x.id === id);
     const { id: _i, slug: _s, status: _st, ...rest } = patch;
+    if ('logo_url' in rest) rest.logo_url = unasset(rest.logo_url);
     Object.assign(r, rest);
     if ('store_mode' in patch) r.accepting_orders = patch.store_mode !== 'closed';
-    return clone(r);
+    return normalizeRestaurant(clone(r));
   });
 }
 
@@ -582,7 +584,7 @@ async function saveProduct(restaurantId, p) {
       description: p.description?.trim() ?? '',
       category_id: p.category_id || null,
       base_price: p.base_price,
-      image_url: p.image_url || null,
+      image_url: unasset(p.image_url) || null,
       is_available: p.is_available ?? true,
       is_active: p.is_active ?? true,
       is_featured: p.is_featured ?? false,
@@ -606,7 +608,7 @@ async function setProductImage(productId, imageUrl) {
     const p = db.products.find((x) => x.id === productId);
     if (!p) throw new ApiError('PRODUCT_NOT_FOUND', 'Ese platillo ya no existe.');
     requireMember(db, p.restaurant_id);
-    p.image_url = imageUrl || null;
+    p.image_url = unasset(imageUrl) || null;
   });
 }
 

@@ -5,7 +5,10 @@
  *  - Nunca guarda llamadas a Supabase (pedidos, pagos y menú siempre frescos).
  *  - Notificaciones: al tocarlas abre (o enfoca) el panel.
  */
-const VERSION = 'bs-v3';
+const VERSION = 'bs-v4';
+// Ruta base: "/" o "/claude-workspace/" (GitHub Pages). Todo se resuelve contra el scope del SW.
+const BASE = new URL(self.registration.scope).pathname;
+const at = (p) => BASE + p.replace(/^\//, '');
 const SHELL = [
   '/',
   '/index.html',
@@ -16,7 +19,7 @@ const SHELL = [
   '/icons/panel-192.png',
   '/icons/apple-touch-icon.png',
   '/icons/panel-apple-touch-icon.png',
-];
+].map(at);
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -51,16 +54,16 @@ self.addEventListener('fetch', (e) => {
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(VERSION).then((c) => c.put('/index.html', copy));
+            caches.open(VERSION).then((c) => c.put(at('/index.html'), copy));
           }
           return res;
         })
-        .catch(async () => (await caches.match('/index.html')) || (await caches.match('/')) || Response.error()),
+        .catch(async () => (await caches.match(at('/index.html'))) || (await caches.match(BASE)) || Response.error()),
     );
     return;
   }
 
-  if (/^\/(assets|icons|demo)\//.test(url.pathname) || /\.(woff2?|svg|png|webp|jpg)$/.test(url.pathname)) {
+  if (/^(assets|icons|demo)\//.test(url.pathname.slice(BASE.length)) || /\.(woff2?|svg|png|webp|jpg)$/.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then(
         (hit) =>
@@ -84,10 +87,10 @@ self.addEventListener('fetch', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const target = new URL(e.notification.data?.url || '/admin', self.location.origin).href;
+  const target = new URL(e.notification.data?.url || at('/admin'), self.location.origin).href;
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      const same = list.find((c) => c.url.startsWith(self.location.origin + '/admin')) || list[0];
+      const same = list.find((c) => c.url.startsWith(self.location.origin + at('/admin'))) || list[0];
       if (same) return same.focus().then((c) => c?.navigate?.(target).catch(() => c));
       return self.clients.openWindow(target);
     }),

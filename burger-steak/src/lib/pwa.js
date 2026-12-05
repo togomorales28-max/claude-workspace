@@ -6,6 +6,7 @@
  * `beforeinstallprompt`, que Chrome dispara una sola vez muy temprano.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { asset } from './base';
 
 const isBrowser = typeof window !== 'undefined';
 export const isNative = isBrowser && Boolean(window.Capacitor?.isNativePlatform?.());
@@ -66,7 +67,7 @@ export function registerServiceWorker() {
   if (!isBrowser || isNative || !('serviceWorker' in navigator) || !import.meta.env.PROD) return;
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('/sw.js');
+      const reg = await navigator.serviceWorker.register(asset('/sw.js'));
       const track = (worker) => {
         if (!worker) return;
         worker.addEventListener('statechange', () => {
@@ -155,7 +156,7 @@ export async function requestNotifications() {
 /** Muestra una notificación del sistema (vía service worker cuando existe, para que funcione en apps instaladas). */
 export async function showSystemNotification(title, { body, tag, url } = {}) {
   if (!notificationsSupported || Notification.permission !== 'granted') return false;
-  const options = { body, tag, renotify: true, icon: '/icons/panel-192.png', badge: '/icons/panel-192.png', vibrate: [200, 100, 200], data: { url: url ?? window.location.pathname } };
+  const options = { body, tag, renotify: true, icon: asset('/icons/panel-192.png'), badge: asset('/icons/panel-192.png'), vibrate: [200, 100, 200], data: { url: url ?? window.location.pathname } };
   try {
     const reg = await navigator.serviceWorker?.getRegistration?.();
     if (reg) {

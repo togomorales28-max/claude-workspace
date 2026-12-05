@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { asset } from '../lib/base';
 import { Link } from 'react-router-dom';
 import { BellRing, Check, ChevronDown, Download, Maximize2, RefreshCw, Zap } from 'lucide-react';
 import QRCode from 'qrcode';
@@ -32,7 +33,7 @@ export default function InstallPage({ target = 'store' }) {
   const toast = useToast();
   const [qr, setQr] = useState(null);
   const [openOther, setOpenOther] = useState(null);
-  const link = window.location.origin + (target === 'panel' ? '/admin/instalar' : '/instalar');
+  const link = window.location.origin + asset(target === 'panel' ? '/admin/instalar' : '/instalar');
   useDocumentTitle(`Instalar ${app.name}`, target === 'panel' ? '#111110' : undefined);
 
   useEffect(() => {

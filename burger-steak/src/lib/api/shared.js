@@ -1,3 +1,5 @@
+import { asset } from '../base';
+
 export class ApiError extends Error {
   constructor(code, message) {
     super(message);
@@ -47,7 +49,7 @@ export function normalizeProduct(p) {
     name: p.name,
     description: p.description ?? '',
     base_price: p.base_price,
-    image_url: p.image_url ?? null,
+    image_url: asset(p.image_url ?? null),
     is_active: p.is_active ?? true,
     is_available: p.is_available ?? true,
     is_featured: p.is_featured ?? false,
@@ -74,6 +76,11 @@ export function normalizeProduct(p) {
       }))
       .sort(bySort),
   };
+}
+
+/** Logo y portada con la ruta base correcta (GitHub Pages publica en una subcarpeta). */
+export function normalizeRestaurant(r) {
+  return r ? { ...r, logo_url: asset(r.logo_url ?? null), cover_url: asset(r.cover_url ?? null) } : r;
 }
 
 export function normalizeOrder(o) {

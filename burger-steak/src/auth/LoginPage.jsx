@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { asset } from '../lib/base';
 import { MailCheck, Store } from 'lucide-react';
 import { PasswordInput, PasswordMeter, passwordStrength } from './password';
 import { useAuth } from '../lib/auth';
@@ -102,7 +103,7 @@ export default function LoginPage({ area = 'Panel del restaurante' }) {
       <aside className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_10%,#c8102e_0%,transparent_65%)] opacity-60" />
         <div className="relative flex items-center gap-3">
-          <img src="/icons/icon-192.png" alt="" className="size-10 rounded-xl" />
+          <img src={asset('/icons/icon-192.png')} alt="" className="size-10 rounded-xl" />
           <span className="text-lg font-semibold">{config.appName}</span>
         </div>
         <div className="relative max-w-md">
@@ -119,7 +120,7 @@ export default function LoginPage({ area = 'Panel del restaurante' }) {
       <div className="flex min-h-dvh items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm">
           <div className="flex items-center gap-2.5 lg:hidden">
-            <img src="/icons/icon-192.png" alt="" className="size-9 rounded-xl" />
+            <img src={asset('/icons/icon-192.png')} alt="" className="size-9 rounded-xl" />
             <span className="text-lg font-semibold tracking-tight">{config.appName}</span>
           </div>
 

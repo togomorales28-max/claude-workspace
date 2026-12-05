@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { asset } from '../lib/base';
 import { Download, EllipsisVertical, MonitorDown, PlusSquare, RefreshCw, Share, Smartphone, WifiOff, X } from 'lucide-react';
 import { applyUpdate, useInstall, useOnline } from '../lib/pwa';
 import { Button, CopyButton, Sheet, cx, useToast } from './ui';
@@ -6,13 +7,13 @@ import { Button, CopyButton, Sheet, cx, useToast } from './ui';
 export const APPS = {
   store: {
     name: 'Burger Steak',
-    icon: '/icons/icon-192.png',
+    icon: asset('/icons/icon-192.png'),
     path: '/',
     tagline: 'Pide tus hamburguesas en 2 toques, sin descargar nada de la tienda de apps.',
   },
   panel: {
     name: 'Panel Burger Steak',
-    icon: '/icons/panel-192.png',
+    icon: asset('/icons/panel-192.png'),
     path: '/admin',
     tagline: 'Recibe pedidos con alerta, controla la cocina y el menú desde tu celular o tablet.',
   },

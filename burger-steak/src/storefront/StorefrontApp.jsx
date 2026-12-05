@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { asset } from '../lib/base';
 import { Clock, History, MapPin, Phone, Plus, Search, ShoppingBag, X } from 'lucide-react';
 import { api, errorMessage, uuid } from '../lib/api';
 import { money } from '../lib/money';
@@ -451,7 +452,7 @@ export default function StorefrontApp({ slug }) {
 
         <footer className="py-10 text-center text-xs text-ink-3">
           {restaurant.name} · Pedidos en línea ·{' '}
-          <a href="/instalar" className="font-semibold underline-offset-4 hover:underline">
+          <a href={asset('/instalar')} className="font-semibold underline-offset-4 hover:underline">
             Instalar app
           </a>
           {api.mode === 'local' && <span className="mt-1 block">Modo demo (datos locales)</span>}

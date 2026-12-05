@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { ROUTER_BASENAME } from './lib/base';
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { config } from './lib/config';
 import { AuthProvider, useAuth } from './lib/auth';
@@ -47,7 +48,7 @@ function NotFound() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={ROUTER_BASENAME}>
       <ToastProvider>
         <AuthProvider>
           <Suspense fallback={<FullScreenLoader />}>

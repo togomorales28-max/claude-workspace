@@ -4,6 +4,7 @@ import { ClipboardList, Download, ExternalLink, LayoutGrid, LogOut, Settings, Sh
 import { useAuth } from '../lib/auth';
 import { api, errorMessage } from '../lib/api';
 import { config, storeUrl } from '../lib/config';
+import { asset } from '../lib/base';
 import { scheduleStatus, storeStatus } from '../lib/dates';
 import { isValidWhatsApp, toWhatsAppNumber } from '../lib/whatsapp';
 import { Button, Field, FullScreenLoader, Input, Switch, cx, useDocumentTitle, useToast } from '../components/ui';
@@ -27,11 +28,13 @@ export default function AdminApp() {
     // Manifest del panel para "Agregar a pantalla de inicio".
     const link = document.querySelector('link[rel="manifest"]');
     const prev = link?.getAttribute('href');
-    link?.setAttribute('href', '/manifest-panel.webmanifest');
+    link?.setAttribute('href', asset('/manifest-panel.webmanifest'));
     return () => prev && link?.setAttribute('href', prev);
   }, []);
 
-  const current = memberships.find((m) => m.restaurant_id === selectedId) ?? memberships[0];
+  // Por defecto, el restaurante principal de esta app (Burger Steak).
+  const current =
+    memberships.find((m) => m.restaurant_id === selectedId) ?? memberships.find((m) => m.restaurant?.slug === config.singleRestaurant) ?? memberships[0];
 
   if (!current) {
     if (isSuperadmin) return <Navigate to="/platform" replace />;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { asset } from '../lib/base';
 import { Bell, BellOff, BellRing, Bike, FlaskConical, MonitorSmartphone, Repeat, Trash2, ChefHat, CircleCheck, Clock, Inbox, MapPin, MessageCircle, Phone, Store, X, Hourglass } from 'lucide-react';
 import { api, awaitingPayment, errorMessage, isTestOrder, nextStatus } from '../lib/api';
 import { createTestOrder } from './testOrder';
@@ -155,7 +156,7 @@ export default function OrdersBoard() {
               showSystemNotification(title(o), {
                 body: `${o.customer_name} · ${money(o.total)} · ${FULFILLMENT[o.fulfillment]?.label ?? ''}`,
                 tag: `order-${o.id}`,
-                url: '/admin',
+                url: asset('/admin'),
               });
             }
           }

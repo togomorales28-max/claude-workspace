@@ -12,7 +12,7 @@ export const config = {
   // En el APK (origen https://localhost) se usa la dirección configurada.
   publicSiteUrl: (
     (typeof window !== 'undefined' && !window.Capacitor?.isNativePlatform?.() && /^https?:/.test(window.location.origin) && !/localhost$/.test(window.location.hostname)
-      ? window.location.origin
+      ? window.location.origin + (import.meta.env.BASE_URL || '/')
       : '') ||
     clean(env.VITE_PUBLIC_SITE_URL) ||
     (typeof window !== 'undefined' ? window.location.origin : '')

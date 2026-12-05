@@ -1,0 +1,56 @@
+name: Web de Burger Steak (GitHub Pages)
+
+# Compila la tienda + panel y la publica en la rama gh-pages:
+#   https://togomorales28-max.github.io/claude-workspace/
+# Solo la primera vez: Settings → Pages → Source "Deploy from a branch" → gh-pages / (root).
+
+on:
+  push:
+    branches: [main, 'claude/burger-steak-**']
+    paths: ['burger-steak/**', '.github/workflows/burger-steak-web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: burger-steak-web
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: burger-steak
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: burger-steak/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar para GitHub Pages
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          npx vite build --outDir dist-pages
+          grep -rq "mlahhzjtstfiuxhyobhr.supabase.co" dist-pages/assets || { echo "Falta Supabase en el build"; exit 1; }
+          # Rutas como /admin funcionan al recargar: GitHub Pages sirve 404.html con la app.
+          cp dist-pages/index.html dist-pages/404.html
+          rm -f dist-pages/_redirects dist-pages/_headers
+          touch dist-pages/.nojekyll
+
+      - name: Publicar en la rama gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: burger-steak/dist-pages
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: 'Web de Burger Steak'

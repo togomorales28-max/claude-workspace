@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { config } from '../config';
-import { normalizeProduct, normalizeOrder, ApiError, uuid } from './shared';
+import { normalizeProduct, normalizeOrder, normalizeRestaurant, ApiError, uuid } from './shared';
+import { asset, unasset } from '../base';
 import { compressImage } from '../image';
 
 let client = null;
@@ -61,7 +62,7 @@ const auth = {
         password,
         options: {
           data: { full_name: fullName.trim(), pending_restaurant: { name: restaurantName.trim(), whatsapp } },
-          emailRedirectTo: `${window.location.origin}/admin`,
+          emailRedirectTo: `${window.location.origin}${asset('/admin')}`,
         },
       }),
     );
@@ -75,7 +76,7 @@ const auth = {
     await sb().auth.signOut();
   },
   async resetPassword(email) {
-    check(await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin` }));
+    check(await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}${asset('/admin')}` }));
   },
   /** Comprueba la contraseña actual antes de cambios sensibles. */
   async verifyPassword(password) {
@@ -93,7 +94,7 @@ const auth = {
   /** Cambia el correo: Supabase envía un enlace de confirmación (al nuevo y, si está activo el cambio seguro, también al actual). */
   async updateEmail({ currentPassword, newEmail }) {
     await auth.verifyPassword(currentPassword);
-    const data = check(await sb().auth.updateUser({ email: newEmail.trim().toLowerCase() }, { emailRedirectTo: `${window.location.origin}/admin/cuenta` }));
+    const data = check(await sb().auth.updateUser({ email: newEmail.trim().toLowerCase() }, { emailRedirectTo: `${window.location.origin}${asset('/admin/cuenta')}` }));
     const changed = data?.user?.email?.toLowerCase() === newEmail.trim().toLowerCase();
     return { needsConfirmation: !changed, pendingEmail: data?.user?.new_email ?? newEmail.trim().toLowerCase() };
   },
@@ -138,7 +139,7 @@ async function getStorefront(slug) {
     sb().rpc('get_public_payment_info', { p_slug: slug }),
   ]);
   return {
-    restaurant,
+    restaurant: normalizeRestaurant(restaurant),
     hours: check(hours) ?? [],
     categories: check(categories) ?? [],
     products: (check(products) ?? []).map(normalizeProduct),
@@ -245,7 +246,7 @@ async function getRestaurant(id) {
     sb().from('restaurant_hours').select('weekday, opens_at, closes_at').eq('restaurant_id', id),
     sb().from('restaurant_bank_accounts').select('bank_name, account_holder, clabe, card_number, instructions').eq('restaurant_id', id).maybeSingle(),
   ]);
-  return { restaurant: check(restaurant), hours: check(hours) ?? [], bank: check(bank) ?? null };
+  return { restaurant: normalizeRestaurant(check(restaurant)), hours: check(hours) ?? [], bank: check(bank) ?? null };
 }
 
 async function updateRestaurant(id, patch) {
@@ -255,8 +256,9 @@ async function updateRestaurant(id, patch) {
     'prep_time_minutes', 'delivery_time_minutes', 'delivery_area_note',
   ];
   const clean = Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k)));
+  if ('logo_url' in clean) clean.logo_url = unasset(clean.logo_url);
   if ('store_mode' in clean) clean.accepting_orders = clean.store_mode !== 'closed';
-  return check(await sb().from('restaurants').update(clean).eq('id', id).select(RESTAURANT_FIELDS).single());
+  return normalizeRestaurant(check(await sb().from('restaurants').update(clean).eq('id', id).select(RESTAURANT_FIELDS).single()));
 }
 
 async function saveHours(id, hours) {
@@ -344,7 +346,7 @@ async function saveProduct(restaurantId, p) {
     description: p.description?.trim() || null,
     category_id: p.category_id || null,
     base_price: p.base_price,
-    image_url: p.image_url || null,
+    image_url: unasset(p.image_url) || null,
     is_available: p.is_available ?? true,
     is_active: p.is_active ?? true,
     is_featured: p.is_featured ?? false,
@@ -389,7 +391,7 @@ async function uploadImage(restaurantId, original) {
 
 /** Cambia solo la foto de un platillo (desde la lista del menú). */
 async function setProductImage(productId, imageUrl) {
-  check(await sb().from('products').update({ image_url: imageUrl || null }).eq('id', productId));
+  check(await sb().from('products').update({ image_url: unasset(imageUrl) || null }).eq('id', productId));
 }
 
 /* -------------------------------------------------------------- platform */
