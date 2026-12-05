@@ -161,15 +161,15 @@ export default function CheckoutSheet({ open, onClose, data, cart, onEditLine, o
             type="submit"
             form="checkout-form"
             size="lg"
-            variant={payment === 'transfer' ? 'primary' : 'whatsapp'}
+            variant="primary"
             block
             loading={submitting}
             disabled={!isOpen || cart.lines.length === 0 || methods.length === 0}
           >
-            {payment === 'transfer' ? <Landmark className="size-5" /> : <WhatsAppGlyph className="size-5" />}
+            {payment === 'transfer' ? <Landmark className="size-5" /> : <ShoppingBag className="size-5" />}
             {isOpen ? (
               <>
-                {payment === 'transfer' ? 'Continuar al pago' : 'Enviar pedido por WhatsApp'} · <span className="tabular">{money(total)}</span>
+                {payment === 'transfer' ? 'Continuar al pago' : 'Hacer pedido'} · <span className="tabular">{money(total)}</span>
               </>
             ) : (
               'La tienda está cerrada'
@@ -178,7 +178,7 @@ export default function CheckoutSheet({ open, onClose, data, cart, onEditLine, o
           <p className="text-center text-[11px] text-ink-3">
             {payment === 'transfer'
               ? 'Después subes tu comprobante y verificamos la transferencia con Banxico.'
-              : 'Al confirmar se abrirá WhatsApp con tu pedido listo para enviar.'}
+              : 'Tu pedido llega directo a la cocina. Te avisamos por WhatsApp cuando esté listo.'}
           </p>
         </div>
       }
@@ -298,7 +298,7 @@ export default function CheckoutSheet({ open, onClose, data, cart, onEditLine, o
               <h3 className="text-base font-bold">Método de pago</h3>
               {methods.length === 0 && (
                 <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning">
-                  El restaurante está configurando sus pagos. Por ahora escríbele por WhatsApp para hacer tu pedido.
+                  Por ahora no podemos recibir pedidos en línea. Intenta más tarde.
                 </p>
               )}
               <div className="grid gap-2" role="radiogroup">

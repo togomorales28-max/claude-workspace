@@ -1,15 +1,107 @@
-import { CheckCircle2, Clock3 } from 'lucide-react';
-import { Button } from '../components/ui';
+import { useCallback, useEffect, useState } from 'react';
+import { Check, CheckCircle2, ChefHat, Clock3, PackageCheck, Store, XCircle } from 'lucide-react';
+import { Button, cx } from '../components/ui';
+import { api } from '../lib/api';
 import { money } from '../lib/money';
 import { FULFILLMENT, paymentSummary } from '../lib/payments';
-import { addressText, lineNote, openExternal } from '../lib/whatsapp';
-import { WhatsAppGlyph } from './CheckoutSheet';
+import { addressText, lineNote } from '../lib/whatsapp';
 import TransferPayment, { VerifiedBadge } from './TransferPayment';
 
+/** Pasos que ve el cliente (recoger en sucursal / a domicilio). */
+function stepsFor(fulfillment) {
+  return [
+    { id: 'received', label: 'Recibido', icon: Clock3, match: ['received', 'accepted'] },
+    { id: 'preparing', label: 'En preparación', icon: ChefHat, match: ['preparing'] },
+    fulfillment === 'delivery'
+      ? { id: 'on_the_way', label: 'En camino', icon: PackageCheck, match: ['ready', 'on_the_way'] }
+      : { id: 'ready', label: 'Listo para recoger', icon: Store, match: ['ready'] },
+    { id: 'delivered', label: 'Entregado', icon: Check, match: ['delivered'] },
+  ];
+}
+
+/** Estatus del pedido en vivo (se actualiza solo cada 15 s y al volver a la página). */
+function useTracking(token) {
+  const [info, setInfo] = useState(null);
+  const refresh = useCallback(async () => {
+    if (!token || !api.trackOrder) return;
+    try {
+      const t = await api.trackOrder(token);
+      if (t) setInfo(t);
+    } catch {
+      /* sin conexión: se reintenta en el siguiente ciclo */
+    }
+  }, [token]);
+  useEffect(() => {
+    refresh();
+    const t = window.setInterval(refresh, 15_000);
+    const onVis = () => document.visibilityState === 'visible' && refresh();
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [refresh]);
+  return info;
+}
+
+function OrderTracker({ order, info, eta }) {
+  const status = info?.status ?? 'received';
+  if (status === 'cancelled') {
+    return (
+      <div className="flex items-start gap-3 rounded-card bg-danger-soft p-4 text-sm text-danger">
+        <XCircle className="mt-0.5 size-5 shrink-0" />
+        <div>
+          <p className="font-bold">Pedido cancelado</p>
+          {info?.cancel_reason && <p className="mt-0.5">{info.cancel_reason}</p>}
+        </div>
+      </div>
+    );
+  }
+  const steps = stepsFor(order.fulfillment);
+  const current = Math.max(0, steps.findIndex((s) => s.match.includes(status)));
+  return (
+    <section className="rounded-card bg-surface p-4 ring-1 ring-line" aria-label="Estatus del pedido">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-bold">Estatus de tu pedido</h2>
+        <span className="flex items-center gap-1.5 text-xs text-ink-3">
+          <span className="size-2 animate-pulse rounded-full bg-success" /> En vivo
+        </span>
+      </div>
+      <ol className="mt-4 space-y-3">
+        {steps.map((s, i) => {
+          const done = i < current || status === 'delivered';
+          const active = i === current && status !== 'delivered';
+          return (
+            <li key={s.id} className="flex items-center gap-3">
+              <span
+                className={cx(
+                  'grid size-9 shrink-0 place-items-center rounded-full',
+                  done ? 'bg-success text-white' : active ? 'bg-brand text-brand-ink' : 'bg-sunken text-ink-3',
+                )}
+              >
+                {done ? <Check className="size-4" /> : <s.icon className="size-4" />}
+              </span>
+              <span className={cx('text-sm', active ? 'font-bold' : done ? 'font-medium' : 'text-ink-3')}>{s.label}</span>
+              {active && <span className="ml-auto text-xs text-ink-3">ahora</span>}
+            </li>
+          );
+        })}
+      </ol>
+      {status !== 'delivered' && (
+        <p className="mt-4 border-t border-line pt-3 text-xs text-ink-2">
+          Tiempo estimado: ~{eta} min. También te avisamos por WhatsApp cuando esté listo.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export default function OrderSuccess({ placed, restaurant, bank, onVerified, onBack }) {
-  const { order, waUrl, access, verified, tracking_key } = placed;
+  const { order, access, verified, tracking_key } = placed;
   const eta = order.fulfillment === 'delivery' ? restaurant.delivery_time_minutes : restaurant.prep_time_minutes;
   const mustPay = order.payment_method === 'transfer' && !verified;
+  const info = useTracking(mustPay ? null : access?.public_token);
+  const delivered = info?.status === 'delivered';
   return (
     <main className="mx-auto min-h-dvh max-w-lg px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-10" style={restaurant.brand_color ? { '--brand': restaurant.brand_color } : undefined}>
       {mustPay ? (
@@ -23,24 +115,20 @@ export default function OrderSuccess({ placed, restaurant, bank, onVerified, onB
             {access?.order_id ? (
               <TransferPayment order={order} access={access} bank={bank} restaurant={restaurant} onVerified={onVerified} />
             ) : (
-              <p className="rounded-card bg-warning-soft p-4 text-sm text-warning">Envía tu comprobante por WhatsApp para que el restaurante confirme tu pago.</p>
+              <p className="rounded-card bg-warning-soft p-4 text-sm text-warning">No pudimos cargar los datos de pago. Vuelve a abrir la página.</p>
             )}
           </div>
-          <Button variant="ghost" size="sm" block className="mt-3" onClick={() => openExternal(waUrl)}>
-            <WhatsAppGlyph className="size-4" /> ¿Dudas? Escríbenos por WhatsApp
-          </Button>
         </>
       ) : (
         <>
           <div className="animate-pop text-center">
             <CheckCircle2 className="mx-auto size-16 text-success" strokeWidth={1.75} />
             <h1 className="mt-4 text-2xl font-extrabold tracking-tight">
-              {verified ? `¡Pago confirmado! Pedido #${order.order_number} en la sucursal` : `¡Pedido #${order.order_number} registrado!`}
+              {delivered ? `¡Gracias! Pedido #${order.order_number} entregado` : `¡Pedido #${order.order_number} enviado a la cocina!`}
             </h1>
             <p className="mt-2 text-ink-2">
-              {verified
-                ? `${restaurant.name} ya recibió tu pedido y tu pago. Tiempo estimado: ~${eta} min.`
-                : `Envía el mensaje que se abrió en WhatsApp para confirmarlo con ${restaurant.name}. Tiempo estimado: ~${eta} min.`}
+              {verified ? `${restaurant.name} ya recibió tu pedido y tu pago.` : `${restaurant.name} ya recibió tu pedido.`}{' '}
+              {order.fulfillment === 'pickup' && !delivered ? 'Pasa a recogerlo cuando esté listo.' : ''}
             </p>
           </div>
           {verified && (
@@ -48,13 +136,8 @@ export default function OrderSuccess({ placed, restaurant, bank, onVerified, onB
               <VerifiedBadge trackingKey={tracking_key} />
             </div>
           )}
-
-          <div className="mt-6 space-y-2">
-            <Button size="lg" variant="whatsapp" block onClick={() => openExternal(waUrl)}>
-              <WhatsAppGlyph className="size-5" />
-              {verified ? 'Avisar por WhatsApp (opcional)' : 'Abrir WhatsApp de nuevo'}
-            </Button>
-            {!verified && <p className="text-center text-xs text-ink-3">¿No se abrió? Toca el botón de arriba.</p>}
+          <div className="mt-5">
+            <OrderTracker order={order} info={info} eta={eta} />
           </div>
         </>
       )}
@@ -108,8 +191,8 @@ export default function OrderSuccess({ placed, restaurant, bank, onVerified, onB
         </dl>
       </section>
 
-      <Button variant="ghost" block className="mt-6" onClick={onBack}>
-        Volver al menú
+      <Button variant={delivered ? 'primary' : 'ghost'} block className="mt-6" onClick={onBack}>
+        {delivered ? 'Hacer otro pedido' : 'Volver al menú'}
       </Button>
     </main>
   );

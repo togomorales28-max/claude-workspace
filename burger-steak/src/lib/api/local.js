@@ -403,6 +403,11 @@ async function verifyTransfer({ order_id, public_token, tracking_key, issuer_cod
   });
 }
 
+async function trackOrder(token) {
+  const o = read().orders.find((x) => x.public_token === token);
+  return o ? { order_number: o.order_number, status: o.status, payment_status: o.payment_status, cancel_reason: o.cancel_reason ?? null } : null;
+}
+
 async function listBanks() {
   return [];
 }
@@ -705,6 +710,7 @@ export const localApi = {
   subscribeMenu,
   placeOrder,
   verifyTransfer,
+  trackOrder,
   listBanks,
   getProofUrl,
   getRestaurant,

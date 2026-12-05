@@ -198,6 +198,11 @@ function listBanks() {
   return banksPromise;
 }
 
+/** Estatus del pedido para el cliente (con el token público del pedido). */
+async function trackOrder(token) {
+  return check(await sb().rpc('get_order_tracking', { p_token: token }));
+}
+
 /** Enlace temporal (10 min) para ver el comprobante desde el panel. */
 async function getProofUrl(path) {
   const data = check(await sb().storage.from('payment-proofs').createSignedUrl(path, 600));
@@ -412,6 +417,7 @@ export const supabaseApi = {
   placeOrder,
   placeTestOrder,
   verifyTransfer,
+  trackOrder,
   listBanks,
   getProofUrl,
   getRestaurant,

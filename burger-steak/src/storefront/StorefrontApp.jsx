@@ -3,7 +3,6 @@ import { Clock, History, MapPin, Phone, Plus, Search, ShoppingBag, X } from 'luc
 import { api, errorMessage, uuid } from '../lib/api';
 import { money } from '../lib/money';
 import { storeStatus, statusLabel } from '../lib/dates';
-import { buildOrderMessage, openExternal, preopenWindow, waLink } from '../lib/whatsapp';
 import { Badge, Button, FullScreenLoader, cx, useDocumentTitle, useToast } from '../components/ui';
 import { useCart } from './useCart';
 import ProductSheet from './ProductSheet';
@@ -11,7 +10,7 @@ import CheckoutSheet from './CheckoutSheet';
 import OrderSuccess from './OrderSuccess';
 
 const LAST_KEY = (slug) => `bs.lastOrder.${slug}`;
-/** Pedido por transferencia esperando pago: si el cliente cierra la página, al volver sigue ahí. */
+/** Último pedido (seguimiento y pago): si el cliente cierra la página, al volver sigue ahí. */
 const PAY_KEY = (slug) => `bs.pendingPay.${slug}`;
 function loadPendingPay(slug) {
   try {
@@ -51,7 +50,7 @@ export default function StorefrontApp({ slug }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
-  const [placed, setPlaced] = useState(() => loadPendingPay(slug)); // { order, waUrl, access?, verified? }
+  const [placed, setPlaced] = useState(() => loadPendingPay(slug)); // { order, access, verified?, tracking_key? }
   const [lastOrder, setLastOrder] = useState(() => loadLastOrder(slug));
   const idemKey = useRef(uuid());
   const cart = useCart(slug);
@@ -177,10 +176,7 @@ export default function StorefrontApp({ slug }) {
 
   const placeOrder = async (form) => {
     setSubmitError(null);
-    // Se abre la pestaña en el mismo clic para que el navegador no bloquee WhatsApp.
-    // Con transferencia no: primero se paga y se verifica, y luego el cliente avisa.
-    const isTransfer = form.payment_method === 'transfer';
-    const pre = isTransfer ? null : preopenWindow();
+    // Todo es dentro de la app: el pedido llega directo al panel (sin WhatsApp).
     setSubmitting(true);
     try {
       const res = await api.placeOrder({
@@ -210,8 +206,6 @@ export default function StorefrontApp({ slug }) {
         delivery_fee: form.summary.delivery_fee,
         total: res.total ?? form.summary.total,
       };
-      const waUrl = waLink(restaurant.whatsapp || restaurant.phone, buildOrderMessage(order, restaurant));
-      if (!isTransfer) openExternal(waUrl, pre);
       const last = { at: Date.now(), number: order.order_number, lines: cart.lines };
       try {
         localStorage.setItem(LAST_KEY(slug), JSON.stringify(last));
@@ -222,12 +216,11 @@ export default function StorefrontApp({ slug }) {
       cart.clear();
       idemKey.current = uuid();
       setCheckoutOpen(false);
-      const next = { order, waUrl, access: { order_id: res.order_id, public_token: res.public_token }, verified: false };
-      if (isTransfer) savePendingPay(slug, next);
+      const next = { order, access: { order_id: res.order_id, public_token: res.public_token }, verified: false };
+      savePendingPay(slug, next);
       setPlaced(next);
       window.scrollTo({ top: 0 });
     } catch (e) {
-      pre?.close();
       setSubmitError(errorMessage(e));
       if (['PRODUCT_UNAVAILABLE', 'OPTION_UNAVAILABLE', 'PRODUCT_NOT_FOUND', 'CLOSED', 'NOT_ACCEPTING'].includes(e.code)) load();
     } finally {
@@ -265,9 +258,8 @@ export default function StorefrontApp({ slug }) {
         restaurant={restaurant}
         bank={data.bank}
         onVerified={(info) => {
-          const waUrl = waLink(restaurant.whatsapp || restaurant.phone, buildOrderMessage({ ...placed.order, payment_verified: info.tracking_key || true }, restaurant));
-          const next = { ...placed, verified: true, tracking_key: info.tracking_key, waUrl };
-          savePendingPay(slug, null);
+          const next = { ...placed, verified: true, tracking_key: info.tracking_key };
+          savePendingPay(slug, next);
           setPlaced(next);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
