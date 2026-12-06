@@ -13,6 +13,7 @@ import { useRestaurant } from './AdminApp';
 import PaymentReview from './PaymentReview';
 import { notificationPermission, notificationsSupported, requestNotifications, showSystemNotification, useWakeLock, wakeLockSupported } from '../lib/pwa';
 import { InstallBanner } from '../components/install';
+import { installAudioUnlock, isUnlocked, onUnlockChange, playAlarm, unlockAudio } from '../lib/alarm';
 
 /** Columnas del tablero ↔ estados de la base de datos. */
 const COLUMNS = [
@@ -85,30 +86,7 @@ async function advanceTo(order, target) {
   }
 }
 
-function beep() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const play = (freq, at) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = 'sine';
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime + at);
-      g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + at + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.35);
-      o.connect(g).connect(ctx.destination);
-      o.start(ctx.currentTime + at);
-      o.stop(ctx.currentTime + at + 0.4);
-    };
-    play(880, 0);
-    play(1175, 0.18);
-    play(1568, 0.36);
-    window.setTimeout(() => ctx.close(), 1200);
-  } catch {
-    /* sin audio */
-  }
-  navigator.vibrate?.([200, 100, 200]);
-}
+const beep = playAlarm;
 
 export default function OrdersBoard() {
   const { rid, restaurant, hours, bank } = useRestaurant();
@@ -131,6 +109,15 @@ export default function OrdersBoard() {
   const [testBusy, setTestBusy] = useState(null); // 'create' | 'delete'
   const [testError, setTestError] = useState(null);
   const awake = useWakeLock(keepAwake);
+  const [audioReady, setAudioReady] = useState(isUnlocked);
+  useEffect(() => {
+    const off1 = installAudioUnlock();
+    const off2 = onUnlockChange(setAudioReady);
+    return () => {
+      off1();
+      off2();
+    };
+  }, []);
   const known = useRef(null);
   const prefs = useRef({});
   prefs.current = { sound, sysNotif };
@@ -334,6 +321,21 @@ export default function OrdersBoard() {
           <strong>⚠️ Falta tu CLABE real.</strong> Los clientes no pueden pagar por transferencia hasta que la agregues en Ajustes → Pagos. Toca aquí.
         </Link>
       )}
+      {sound && !audioReady && (
+        <button
+          type="button"
+          onClick={() => {
+            unlockAudio();
+            beep();
+          }}
+          className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-warning-soft p-4 text-left text-sm text-warning ring-1 ring-warning/30"
+        >
+          <BellRing className="size-5 shrink-0" />
+          <span>
+            <strong>Toca aquí para activar el sonido.</strong> El teléfono no deja sonar la alarma de pedidos nuevos hasta que tocas la pantalla una vez.
+          </span>
+        </button>
+      )}
       <InstallBanner target="panel" tone="dark" className="mt-4" />
 
       <Sheet open={testOpen} onClose={() => setTestOpen(false)} title="Modo de prueba">
@@ -384,7 +386,10 @@ export default function OrdersBoard() {
             onChange={(v) => {
               setSound(v);
               saveFlag(SOUND_KEY, v);
-              if (v) beep();
+              if (v) {
+                unlockAudio();
+                beep();
+              }
             }}
           />
           <AlertRow

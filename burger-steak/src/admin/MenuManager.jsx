@@ -289,6 +289,25 @@ function ProductEditor({ product, categories, defaultCategory, onClose, onSaved 
     });
   };
 
+  // "¿Qué incluye?": texto separado por comas que se guarda como grupo de ingredientes (todos incluidos, el cliente puede quitarlos).
+  const ingIdx = form.options.findIndex((g) => g.kind === 'ingredients');
+  const includesText = ingIdx >= 0 ? form.options[ingIdx].values.map((v) => v.name).join(', ') : '';
+  const setIncludes = (text) => {
+    const names = text.split(/[,\n]/).map((n, i, arr) => (i === arr.length - 1 ? n.replace(/^\s+/, '') : n.trim()));
+    const clean = names.filter((n, i) => n.trim() || i === names.length - 1);
+    if (!clean.some((n) => n.trim())) {
+      if (ingIdx >= 0) set({ options: form.options.filter((_, i) => i !== ingIdx) });
+      return;
+    }
+    const prev = ingIdx >= 0 ? form.options[ingIdx].values : [];
+    const values = clean.map((name, i) => {
+      const old = prev.find((v) => v.name.trim().toLowerCase() === name.trim().toLowerCase()) ?? prev[i];
+      return { ...(old ?? { priceText: '', is_available: true }), name, is_default: true, price_delta: old?.price_delta ?? 0 };
+    });
+    if (ingIdx >= 0) setGroup(ingIdx, { values, max_select: values.length });
+    else set({ options: [{ name: 'Ingredientes', kind: 'ingredients', min_select: 0, max_select: values.length, values }, ...form.options] });
+  };
+
   const moveGroup = (gi, dir) => {
     const next = [...form.options];
     const [g] = next.splice(gi, 1);
@@ -352,7 +371,7 @@ function ProductEditor({ product, categories, defaultCategory, onClose, onSaved 
           name: g.name.trim(),
           kind: g.kind,
           min_select: Number(g.min_select) || 0,
-          max_select: Math.max(1, Number(g.max_select) || 1),
+          max_select: g.kind === 'ingredients' ? Math.max(1, g.values.filter((v) => v.name.trim()).length) : Math.max(1, Number(g.max_select) || 1),
           values: g.values
             .filter((v) => v.name.trim())
             .map((v) => ({ id: v.id, name: v.name.trim(), price_delta: parseMoney(v.priceText) ?? 0, is_default: !!v.is_default, is_available: v.is_available !== false })),
@@ -471,7 +490,11 @@ function ProductEditor({ product, categories, defaultCategory, onClose, onSaved 
         </div>
 
         <Field label="Descripción" optional>
-          {(p) => <Textarea {...p} rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} maxLength={400} placeholder="Ingredientes, tamaño, qué lo hace especial…" />}
+          {(p) => <Textarea {...p} rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} maxLength={400} placeholder="Tamaño, qué lo hace especial…" />}
+        </Field>
+
+        <Field label="¿Qué incluye?" optional hint="Separa con comas. Ej. Carne de res, queso amarillo, lechuga, tomate, cebolla. El cliente lo ve en el menú y puede quitar lo que no quiera.">
+          {(p) => <Textarea {...p} rows={2} value={includesText} onChange={(e) => setIncludes(e.target.value)} maxLength={500} placeholder="Carne, queso, lechuga, tomate, cebolla…" />}
         </Field>
 
         <div className="divide-y divide-line rounded-xl ring-1 ring-line">

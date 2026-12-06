@@ -38,6 +38,12 @@ function loadLastOrder(slug) {
   }
 }
 
+/** "Carne, queso, lechuga…": ingredientes incluidos (grupos de tipo ingredientes). */
+export const includes = (p) =>
+  (p.options ?? [])
+    .filter((g) => g.kind === 'ingredients')
+    .flatMap((g) => g.values.filter((v) => v.is_default).map((v) => v.name))
+    .join(', ');
 const needsSheet = (p) => p.options.some((g) => g.min_select > 0 && g.kind !== 'ingredients');
 
 export default function StorefrontApp({ slug }) {
@@ -500,6 +506,11 @@ function ProductCard({ product, inCart, onOpen, onAdd }) {
       <div className="min-w-0 flex-1">
         <h3 className="font-bold leading-snug">{product.name}</h3>
         {product.description && <p className="mt-1 line-clamp-2 text-sm leading-snug text-ink-2">{product.description}</p>}
+        {includes(product) && (
+          <p className="mt-1 line-clamp-2 text-xs leading-snug text-ink-3">
+            <span className="font-semibold text-ink-2">Incluye:</span> {includes(product)}
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className="tabular font-bold">{money(product.base_price)}</span>
           {product.promo && <Badge tone="brand">{product.promo.quantity} × {money(product.promo.price)}</Badge>}
