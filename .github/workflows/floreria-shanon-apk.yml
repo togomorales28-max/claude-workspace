@@ -44,9 +44,9 @@ jobs:
       - name: Compilar el panel (web)
         run: npm run build:panel
 
-      - name: Avisar si el APK queda en modo demo
+      - name: Verificar que el APK use el servidor real (no modo demo)
         run: |
-          grep -rq "supabase.co" dist-panel/assets && echo "Conectado a Supabase" || echo "::warning::Sin VITE_SUPABASE_URL en .env.panel: el APK funciona en modo demo (datos locales)."
+          grep -rq "llyezvdrlaranttjjnvl.supabase.co" dist-panel/assets || { echo "::error::El build del panel no tiene la conexión a Supabase"; exit 1; }
 
       - name: Crear proyecto Android
         run: |

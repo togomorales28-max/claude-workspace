@@ -37,7 +37,14 @@ Sin URL de Supabase en `.env*`, la app corre en **modo demo** (datos en el naveg
 - **Modo prueba** (panel): pedidos de prueba a cualquier hora, aunque la tienda esté cerrada.
 - **Imprimir tarjeta:** en el detalle del pedido, el mensaje de tarjeta sale en grande.
 
-## Conectar Supabase (proyecto NUEVO, solo para la florería)
+## Supabase (ya conectado)
+
+✅ Proyecto `floreria-shanon` (`llyezvdrlaranttjjnvl`, us-west-1) creado el 06/12/2026: migraciones aplicadas,
+florería + 8 arreglos de ejemplo cargados y funciones `create-order` y `verify-transfer` desplegadas.
+`.env.production` y `.env.panel` ya apuntan a él (la llave anon es pública; la seguridad la dan las políticas RLS).
+Pendiente: el correo del dueño (`restaurants.email`) y la *Site URL* en Authentication → URL Configuration.
+
+### Para montarlo en otro proyecto
 
 1. Crea un proyecto en <https://supabase.com/dashboard> (región `us-west-1` o la más cercana).
 2. Aplica las migraciones **en orden** (`supabase link --project-ref <ref> && supabase db push`, o pega cada
