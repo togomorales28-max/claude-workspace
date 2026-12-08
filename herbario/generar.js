@@ -284,5 +284,15 @@ fs.writeFileSync(path.join(dir, 'herbario-impresion.html'), print);
   await pg.locator('.wrap').screenshot({ path: path.join(dir, 'herbario-diseno.png') });
   await pg.goto('file://' + path.join(dir, 'herbario-impresion.html'));
   await pg.pdf({ path: path.join(dir, 'herbario.pdf'), format: 'Letter', printBackground: true });
+
+  // Solo la portada: PNG en alta resolución y PDF de una hoja carta
+  const cover = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page{size:letter;margin:0}html,body{margin:0;background:#2e4636}svg{display:block;width:8.5in;height:11in}</style></head><body>${pages[0]}</body></html>`;
+  fs.writeFileSync(path.join(dir, 'portada.html'), cover);
+  const pc = await b.newPage({ viewport: { width: 816, height: 1056 }, deviceScaleFactor: 3 });
+  await pc.goto('file://' + path.join(dir, 'portada.html'));
+  await pc.screenshot({ path: path.join(dir, 'portada.png') });
+  await pc.evaluate(() => document.querySelectorAll('rect[filter]').forEach(e => e.remove()));
+  await pc.pdf({ path: path.join(dir, 'portada.pdf'), format: 'Letter', printBackground: true });
   await b.close();
 })();
