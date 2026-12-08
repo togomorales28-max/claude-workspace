@@ -28,4 +28,32 @@ icp:
   - Dueño
   - Gerente
   geography:
-  - Mexico
+  - Ciudad de México
+  - Guadalajara, Jalisco
+  - Monterrey, Nuevo León
+  - Puebla, Puebla
+  - Querétaro, Querétaro
+  - León, Guanajuato
+  - Mérida, Yucatán
+  - Cancún, Quintana Roo
+  - Tijuana, Baja California
+  - Hermosillo, Sonora
+  - Chihuahua, Chihuahua
+  - Culiacán, Sinaloa
+  - Morelia, Michoacán
+  - Oaxaca, Oaxaca
+  - Saltillo, Coahuila
+  - Torreón, Coahuila
+  - San Luis Potosí, San Luis Potosí
+  - Aguascalientes, Aguascalientes
+  - Veracruz, Veracruz
+  - Toluca, Estado de México
+channels:
+  email:
+    enabled: true
+    provider: gmail
+    max_daily_sends: 20
+    require_approval: true
+compliance:
+  postal_address: ''
+  opt_out_line: ¿No les interesa? Respóndanme y no les vuelvo a escribir.
