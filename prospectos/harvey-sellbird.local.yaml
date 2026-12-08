@@ -1,0 +1,31 @@
+persona:
+  name: Jese Morales
+  company: Microapps para restaurantes
+  role: Desarrollador
+  email: ''
+  tone: cercano, breve, en español de México
+  linkedin: ''
+product:
+  name: Microapps para restaurantes
+  description: 'Apps web sencillas para restaurantes en México: menú digital con QR,
+    pedidos por WhatsApp, reservaciones en línea, lista de espera y lealtad. Se abren
+    desde el celular sin descargar nada.'
+  pricing: Desde $3,000 MXN de instalación más $300 a $800 MXN al mes
+  key_benefits:
+  - Menú digital con QR, sin comisiones de apps de delivery
+  - Pedidos y reservaciones directo por WhatsApp
+  - Lista en días, con su logo y colores
+  objection_responses:
+    ya tenemos Facebook: La app se comparte en Facebook e Instagram y ordena los pedidos
+      que hoy llegan sueltos por mensaje.
+    es caro: Cuesta menos que la comisión de un mes de apps de delivery; la demo es
+      gratis.
+icp:
+  industries:
+  - restaurant
+  company_size: 1-50 employees
+  titles:
+  - Dueño
+  - Gerente
+  geography:
+  - Mexico
