@@ -56,4 +56,4 @@ channels:
     require_approval: true
 compliance:
   postal_address: ''
-  opt_out_line: ¿No les interesa? Respóndanme y no les vuelvo a escribir.
+  opt_out_line: ¿No les interesa? Respóndanme y dejaré de escribirles.
