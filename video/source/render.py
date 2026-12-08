@@ -26,7 +26,7 @@ MUTED = (168, 170, 182)
 SQ = 120
 BS = SQ * 8
 BX, BY = (W - BS) // 2, 420
-PILL_Y, HEAD_Y, SUB_Y, CAP_Y = 150, 255, 348, 1515
+PILL_Y, HEAD_Y, SUB_Y, CAP_Y = 150, 215, 312, 1515
 SS = 2  # supersampling for vector overlays
 
 INTER = "/usr/share/fonts/opentype/inter/InterDisplay-{}.otf"
@@ -830,7 +830,7 @@ def render(t):
     frame.alpha_composite(piece_frame)
     O.flush(frame)
 
-    if hd.get("pill"):
+    if False and hd.get("pill"):  # block labels removed
         draw_pill(frame, hd["pill"][0], t - hd["pill"][1])
     h = latest(hd["head"], t)
     if h:
