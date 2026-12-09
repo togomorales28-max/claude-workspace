@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Llamadas a restaurantes</title>
+<meta name="claude:search" content="Una lista de llamadas a restaurantes con su teléfono y un guion de ventas que se llena solo con el nombre de cada lugar. Eliges un restaurante, lees el guion paso a paso, respondes objeciones y anotas cómo te fue. Se ve como una libreta de llamadas de un vendedor, con tarjetas, estados y notas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un compañero de ventas que te pasa la libreta antes de llamar: directo y con ánimo.
+   IDEA: la libreta del vendedor: guion arriba, lista de números abajo, cada uno con su resultado.
+   PICTURE: la tarjeta del guion, que se llena con el restaurante elegido; la lista es la herramienta.
+   COLOUR and TYPE: blanco papel, tinta, rosa mexicano de acento, verde azulado de apoyo; Archivo + Inter.
+   LAYOUT: una columna: consejos, guion, objeciones, lista con filtros. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#121416);--card:light-dark(#fff,#1c1f22);--ink:light-dark(#18181b,#eceae6);--mute:light-dark(#5f5c57,#a3a09a);--line:light-dark(#e2ddd4,#2d3135);--rosa:#e4007c;--rosaInk:light-dark(#b8005f,#ff5cae);--teal:light-dark(#0d5c63,#5fc2c9);--soft:light-dark(#fbe6f1,#3a1a2b);--ok:light-dark(#e6f3f1,#16302f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 64px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,46px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:600}
+.lead{color:var(--mute);margin:10px 0 22px;max-width:60ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.tip{background:var(--ok);border-radius:10px;padding:10px 12px;font-size:15px}
+.tip b{display:block}
+select{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;margin:10px 0 4px}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.num{width:34px;height:34px;border-radius:50%;background:var(--rosa);color:#fff;display:grid;place-items:center;font:800 15px Archivo,sans-serif}
+.say{font-size:17px;margin:4px 0 0}.say mark{background:var(--soft);color:inherit;border-radius:4px;padding:0 3px}
+.note{font-size:14px;color:var(--mute);margin:4px 0 0}
+details.obj{border-top:1px solid var(--line);padding:12px 0}details.obj:first-of-type{border-top:0}
+details.obj summary{cursor:pointer;font-weight:600;min-height:32px}
+details.obj p{margin:8px 0 0;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:6px 0 14px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:500 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.row[data-s=int]{border-left-color:var(--rosa)}.row[data-s=luego]{border-left-color:#d79a00}.row[data-s=nc]{border-left-color:var(--mute)}.row[data-s=no]{opacity:.55}
+.rtop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.tel{font:600 18px Inter,sans-serif;color:var(--teal);text-decoration:none;white-space:nowrap}
+.sub{font-size:14px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.b{min-height:40px;padding:0 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.b.call{background:var(--rosa);border-color:var(--rosa);color:#fff;font-weight:600}
+.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea{width:100%;margin-top:8px;font:16px Inter,sans-serif;padding:10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;resize:vertical}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-bottom:6px}.stats b{font:800 22px Archivo,sans-serif;color:var(--rosa)}
+</style></head><body>
+<div class="wrap">
+<h1>Llamadas a restaurantes</h1>
+<p class="lead">28 restaurantes con teléfono y un guion de un minuto que se llena solo con los datos de cada uno. La meta de cada llamada: que te den su WhatsApp para mandarles una demo gratis.</p>
+
+<section class="card">
+ <h2>Antes de llamar</h2>
+ <div class="tips">
+  <div class="tip"><b>Cuándo</b>Martes a jueves, de 10:30 a 12:00 o de 16:00 a 18:00. Nunca a la hora de comida ni de cena.</div>
+  <div class="tip"><b>Cómo</b>Sonríe al hablar (se oye), despacio y con calma. Habla poco y pregunta mucho.</div>
+  <div class="tip"><b>La meta</b>No vendas por teléfono. Solo consigue el WhatsApp para mandar la demo.</div>
+ </div>
+</section>
+
+<section class="card" id="guion">
+ <h2>El guion</h2>
+ <label for="pick" class="note">Elige el restaurante y el guion se llena con sus datos:</label>
+ <select id="pick"></select>
+ <div id="steps"></div>
+</section>
+
+<section class="card">
+ <h2>Si te dicen…</h2>
+ <div id="objs"></div>
+</section>
+
+<h2 style="margin:28px 0 8px">Tu lista</h2>
+<div class="stats" id="stats"></div>
+<div class="chips" id="chips" role="toolbar" aria-label="Filtrar"></div>
+<div id="list"></div>
+<p class="note">Teléfonos tomados de los sitios de cada restaurante y de directorios; alguno puede haber cambiado.</p>
+</div>
+<script>
+{
+const D=[{"n": "Mi Mero Oaxaca", "c": "Puebla", "t": "222 948 2838", "d": "+522229482838", "v": "abren jueves a sábado por la tarde con su cocina oaxaqueña", "i": "menú digital con pedidos por WhatsApp para sus días de servicio"}, {"n": "Lindo Oaxaca Restaurante Galería", "c": "Puebla", "t": "222 226 6950", "d": "+522222266950", "v": "toman reservaciones por teléfono y correo", "i": "reservaciones en línea y agenda de eventos de la galería"}, {"n": "Zen by Zasshi", "c": "Hermosillo", "t": "662 281 6551", "d": "+526622816551", "v": "toman reservaciones por correo y teléfono", "i": "reservaciones en línea con confirmación automática"}, {"n": "Néctar", "c": "Hermosillo", "t": "662 107 2035", "d": "+526621072035", "v": "reciben reservaciones por OpenTable y WhatsApp", "i": "menú digital con QR y pedidos para llevar por WhatsApp, sin comisiones"}, {"n": "Micaela Mar & Leña", "c": "Mérida", "t": "999 518 1702", "d": "+529995181702", "v": "están en el Centro y reciben a muchos turistas", "i": "menú digital bilingüe con QR para turistas"}, {"n": "La Chaya Maya", "c": "Mérida", "t": "999 129 8643", "d": "+529991298643", "v": "tienen dos sucursales con reservaciones por correo", "i": "una sola app de reservaciones para ambas sucursales"}, {"n": "Bruna", "c": "Guadalajara", "t": "33 2003 0904", "d": "+523320030904", "v": "piden reservar con 10 días de anticipación", "i": "lista de espera y reservaciones en línea"}, {"n": "Casa Oaxaca El Restaurante", "c": "Oaxaca", "t": "951 516 8889", "d": "+529515168889", "v": "abren todos los días y reciben a muchos turistas", "i": "menú digital bilingüe y reservaciones para turistas"}, {"n": "El Lingote", "c": "Monterrey", "t": "81 8191 7717", "d": "+528181917717", "v": "están junto al Museo del Acero y reciben grupos", "i": "reservaciones en línea y cotizador de eventos/grupos"}, {"n": "Alcalde", "c": "Guadalajara", "t": "33 3615 7400", "d": "+523336157400", "v": "tienen muchos clientes que regresan", "i": "app de lealtad y lista de espera para clientes frecuentes"}, {"n": "Limosneros", "c": "CDMX", "t": "56 1957 2331", "d": "+525619572331", "v": "están en el Centro Histórico y reciben a muchos turistas", "i": "un menú digital bilingüe con QR"}, {"n": "Arroyo", "c": "CDMX", "t": "55 5573 1097", "d": "+525555731097", "v": "reciben grupos y eventos grandes en Tlalpan", "i": "un cotizador de eventos y reservaciones en línea"}, {"n": "Em", "c": "CDMX", "t": "55 3543 3275", "d": "+525535433275", "v": "piden contactarlos con 48 horas de anticipación", "i": "una lista de espera y reservaciones en línea"}, {"n": "Atocha", "c": "León", "t": "477 854 5866", "d": "+524778545866", "v": "tienen sucursales en León y Querétaro", "i": "una sola app de reservaciones para ambas sucursales"}, {"n": "Taberna El Quillo", "c": "Querétaro", "t": "442 688 1630", "d": "+524426881630", "v": "forman parte de Grupo Santa Sed", "i": "un menú digital y pedidos para llevar por WhatsApp"}, {"n": "La Habichuela", "c": "Cancún", "t": "998 884 3158", "d": "+529988843158", "v": "reciben a muchos turistas en Cancún", "i": "un menú digital bilingüe y reservaciones en línea"}, {"n": "Blue Gecko Cantina", "c": "Cancún", "t": "998 840 6935", "d": "+529988406935", "v": "atienden a turistas en Cancún", "i": "un menú digital bilingüe con QR"}, {"n": "Peter's", "c": "Cancún", "t": "998 251 9310", "d": "+529982519310", "v": "toman reservaciones por teléfono y correo", "i": "las reservaciones en línea con confirmación automática"}, {"n": "Chih'ua", "c": "Chihuahua", "t": "614 414 0222", "d": "+526144140222", "v": "tienen varias sucursales en Chihuahua", "i": "una sola app de pedidos y reservaciones para todas sus sucursales"}, {"n": "Los Ahijados", "c": "Saltillo", "t": "844 295 6709", "d": "+528442956709", "v": "toman reservaciones por teléfono", "i": "las reservaciones en línea y un menú digital"}, {"n": "The Mezquite", "c": "Torreón", "t": "871 186 4411", "d": "+528711864411", "v": "ya reciben reservaciones en línea", "i": "una app de lealtad para sus clientes frecuentes"}, {"n": "Boca", "c": "Morelia", "t": "443 204 0104", "d": "+524432040104", "v": "toman reservaciones por teléfono", "i": "las reservaciones en línea con confirmación automática"}, {"n": "Casa San Diego", "c": "Morelia", "t": "443 343 0660", "d": "+524433430660", "v": "toman reservaciones por correo y teléfono", "i": "las reservaciones en línea y un menú digital"}, {"n": "El Gallito", "c": "Culiacán", "t": "667 730 1058", "d": "+526677301058", "v": "sirven desayunos todos los días", "i": "un menú digital con pedidos por WhatsApp"}, {"n": "Santa Fe Restaurante", "c": "Culiacán", "t": "667 716 2995", "d": "+526677162995", "v": "aceptan reservaciones", "i": "las reservaciones en línea con confirmación automática"}, {"n": "Casa Cuina", "c": "Culiacán", "t": "667 275 2871", "d": "+526672752871", "v": "atienden a sus clientes por Facebook", "i": "un menú digital con pedidos por WhatsApp"}, {"n": "OM India", "c": "Querétaro", "t": "442 565 7034", "d": "+524425657034", "v": "tienen un restaurante de cocina india en Querétaro", "i": "un menú digital con pedidos para llevar por WhatsApp"}, {"n": "ROCK'N PARK", "c": "Querétaro", "t": "442 231 4299", "d": "+524422314299", "v": "tienen pizza, mariscos y comida mexicana en un mismo lugar", "i": "un menú digital con QR y pedidos por WhatsApp"}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+let st=store.get('llamadas.st',{}), notes=store.get('llamadas.notes',{}), pick=store.get('llamadas.pick',0), filt='todos';
+const S={int:'Interesado',luego:'Llamar después',nc:'No contestó',no:'No le interesa'};
+const m=s=>'<mark>'+esc(s)+'</mark>';
+function steps(){
+ const r=D[pick]||D[0];
+ const P=[
+  ['Saludo','Hola, buenas tardes. ¿Hablo a '+m(r.n)+'? Qué tal, soy Jese Morales. ¿Me comunica con el dueño o el encargado, por favor? Es rápido, un minuto.','Si no está: pregunta a qué hora lo encuentras y cómo se llama. Anótalo abajo.'],
+  ['El gancho','Le llamo porque ayudo a restaurantes de '+m(r.c)+' a recibir pedidos y reservaciones directo en su celular, sin pagar el 30% de comisión de las apps de delivery. Vi que '+m(r.v)+', y se me ocurrió algo para ustedes.','Pausa corta. Deja que reaccione.'],
+  ['La pregunta','Una pregunta rápida: hoy, ¿cómo les llegan los pedidos y las reservaciones? ¿Por WhatsApp, por teléfono, por apps?','Escucha y repite lo que te diga: "Ah, o sea que todo les llega por mensaje…". Eso le muestra que entendiste.'],
+  ['La idea','Lo que hago es '+m(r.i)+'. Es una app con su logo y sus colores que el cliente abre desde un link o un QR, sin descargar nada, y el pedido les llega ordenado a su WhatsApp. Ya tengo una funcionando para Burger Steak.','Si ya dijo un problema en el paso 3, conéctalo aquí: "justo para eso sirve".'],
+  ['El cierre','Le propongo algo: le preparo una demo gratis con su menú y se la mando por WhatsApp para que la vea con calma. Si no le gusta, no pasa nada. ¿A qué número se la mando?','Anota el número y el nombre. Manda la demo el mismo día.'],
+  ['Despedida','Perfecto, hoy mismo se la mando. Muchas gracias, que tenga buena tarde.','Marca la tarjeta como Interesado.']
+ ];
+ $('steps').innerHTML=P.map((p,i)=>`<div class="step"><div class="num">${i+1}</div><div><h3>${p[0]}</h3><p class="say">${p[1]}</p><p class="note">${esc(p[2])}</p></div></div>`).join('');
+}
+const O=[
+ ['"No me interesa"','Claro, sin problema. Solo por curiosidad: ¿pagan comisión en apps como Uber Eats o Rappi? … Si algún día quieren dejar de pagarla, con gusto les ayudo. ¿Le dejo mi WhatsApp?'],
+ ['"¿Cuánto cuesta?"','Desde 3 mil pesos de instalación y unos 300 al mes; es menos que la comisión de unos cuantos pedidos en apps. Pero primero vea la demo, es gratis y sin compromiso.'],
+ ['"Ya tenemos Facebook / Instagram"','¡Qué bien! La app se pone justo ahí, en su Facebook e Instagram. Así la gente ve el menú y pide en dos toques, en lugar de preguntar todo por mensaje.'],
+ ['"Ya tenemos app o usamos Rappi"','¿Cuánto les cobran por pedido? La mía es suya: sin comisión por pedido. Muchos restaurantes usan las dos: las apps para clientes nuevos y la suya para los que ya los conocen.'],
+ ['"Mándeme información por correo"','Con gusto. ¿Le parece si mejor le mando la demo con su menú por WhatsApp? Es más fácil de ver que un PDF. ¿A qué número?'],
+ ['"El dueño no está" / "Está ocupado"','No se preocupe. ¿A qué hora lo puedo encontrar? ¿Y cómo se llama? … Gracias, le llamo entonces.'],
+ ['"No tengo tiempo ahorita"','Entiendo, es hora de trabajo. ¿Le mando la demo por WhatsApp y la ve cuando pueda? Solo dígame a qué número.']
+];
+$('objs').innerHTML=O.map(o=>`<details class="obj"><summary>${esc(o[0])}</summary><p>${esc(o[1])}</p></details>`).join('');
+$('pick').innerHTML=D.map((r,i)=>`<option value="${i}">${esc(r.n)} · ${esc(r.c)}</option>`).join('');
+$('pick').value=pick;
+$('pick').addEventListener('change',e=>{pick=+e.target.value;store.set('llamadas.pick',pick);steps()});
+function chips(){const F=[['todos','Todos'],['pend','Sin llamar'],...Object.entries(S)];$('chips').innerHTML=F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${esc(l)}</button>`).join('')}
+function list(){
+ const rows=D.map((r,i)=>({...r,i})).filter(r=>filt==='todos'||(filt==='pend'?!st[r.n]:st[r.n]===filt));
+ $('list').innerHTML=rows.length?rows.map(r=>`<div class="row" data-s="${esc(st[r.n]||'')}">
+  <div class="rtop"><div><h3>${esc(r.n)}</h3><div class="sub">${esc(r.c)}</div></div><a class="tel" href="tel:${esc(r.d)}">${esc(r.t)}</a></div>
+  <div class="btns"><a class="b call" href="tel:${esc(r.d)}" style="display:inline-flex;align-items:center;text-decoration:none">Llamar</a><button class="b" data-g="${r.i}">Ver guion</button>
+  ${Object.entries(S).map(([k,l])=>`<button class="b" data-k="${k}" data-n="${esc(r.n)}" aria-pressed="${st[r.n]===k}">${l}</button>`).join('')}</div>
+  <textarea data-note="${esc(r.n)}" placeholder="Notas: nombre del dueño, WhatsApp, a qué hora llamar…">${esc(notes[r.n]||'')}</textarea></div>`).join(''):'<p class="note">Nada en este filtro.</p>';
+ const c=k=>Object.values(st).filter(v=>v===k).length;
+ $('stats').innerHTML=`<span><b>${D.length-Object.keys(st).length}</b> sin llamar</span><span><b>${c('int')}</b> interesados</span><span><b>${c('luego')}</b> llamar después</span>`;
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.f;chips();list()});
+$('list').addEventListener('click',e=>{
+ const g=e.target.closest('[data-g]'),k=e.target.closest('[data-k]');
+ if(g){pick=+g.dataset.g;$('pick').value=pick;store.set('llamadas.pick',pick);steps();$('guion').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ if(k){const n=k.dataset.n;if(st[n]===k.dataset.k)delete st[n];else st[n]=k.dataset.k;store.set('llamadas.st',st);list()}
+});
+$('list').addEventListener('input',e=>{const t=e.target.closest('[data-note]');if(!t)return;notes[t.dataset.note]=t.value;store.set('llamadas.notes',notes)});
+steps();chips();list();
+}
+</script></body></html>
