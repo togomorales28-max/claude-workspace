@@ -208,7 +208,7 @@ const desdeHash = () => { const h = location.hash.slice(1); if (['pedidos', 'men
 addEventListener('hashchange', () => { desdeHash(); pintar(); });
 desdeHash();
 // Si ya se abre como app instalada, el botón "Instalar app" sobra.
-if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('inst').hidden = true;
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone || /SonAlitasPanel/.test(navigator.userAgent)) $('inst').hidden = true;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 pintar();
 }
