@@ -3,15 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1b1b">
 <title>Instalar Panel SonAlitas</title>
-<link rel="manifest" href="manifest-panel.webmanifest">
-<link rel="icon" type="image/png" href="icons/favicon.png">
-<link rel="apple-touch-icon" href="icons/panel-apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icons/favicon.png">
+<link rel="apple-touch-icon" href="../icons/panel-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Panel SonAlitas">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="../estilos.css">
 <style>
 body{background:#1b1b1b;color:#fff}
 .wrap{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px 40px}
@@ -40,7 +40,7 @@ body{background:#1b1b1b;color:#fff}
 </style></head><body>
 <div class="wrap">
   <div class="hero">
-    <img src="icons/panel-192.png" alt="">
+    <img src="../icons/panel-192.png" alt="">
     <h1 class="disp">PANEL SONALITAS<small>para el restaurante</small></h1>
     <p>Recibe los pedidos de tus clientes en tu celular, con alerta, y llévalos de la cocina a la entrega.</p>
   </div>
@@ -48,7 +48,7 @@ body{background:#1b1b1b;color:#fff}
   <div class="cta">
     <button class="btn" id="instalar" hidden>⬇️ Instalar ahora</button>
     <a class="btn" id="apk" href="sonalitas-panel.apk" download hidden>🤖 Descargar APK para Android</a>
-    <a class="btn ghost" href="panel.html">Abrir el panel en la web</a>
+    <a class="btn ghost" href="./">Abrir el panel (administrador)</a>
   </div>
   <p class="ok" id="listo" hidden>✓ El panel ya está instalado en este dispositivo.</p>
 
@@ -72,7 +72,7 @@ body{background:#1b1b1b;color:#fff}
   <div class="box">
     <h2>Instalar en otro dispositivo</h2>
     <div class="qr">
-      <img src="icons/qr-instalar.svg" alt="Código QR para abrir esta página">
+      <img src="../icons/qr-instalar.svg" alt="Código QR para abrir esta página">
       <p class="muted">Escanéalo con la cámara del otro celular.</p>
       <button class="btn sec" id="copiar" style="width:100%">Copiar enlace</button>
     </div>

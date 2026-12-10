@@ -3,16 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1b1b">
 <title>Panel SonAlitas</title>
-<link rel="manifest" href="manifest-panel.webmanifest">
-<link rel="icon" type="image/png" href="icons/favicon.png">
-<link rel="apple-touch-icon" href="icons/panel-apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icons/favicon.png">
+<link rel="apple-touch-icon" href="../icons/panel-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Panel SonAlitas">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="../estilos.css">
 <style>
 body{background:#f1eeea;padding-bottom:84px}
 .top{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:15}
@@ -65,18 +65,54 @@ main{max-width:980px;margin:0 auto;padding:14px}
 .tg.off{background:#ffe9e5;border-color:#f3b3a9;color:var(--red2)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px}
 h2.sec{font-size:20px;margin:6px 0 12px}
+.acceso{position:fixed;inset:0;z-index:50;background:#1b1b1b;color:#fff;overflow:auto}
+.acceso .in{max-width:440px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top)) 18px 40px}
+.acceso .logo{text-align:center}.acceso .logo img{width:88px;height:88px;border-radius:22px}
+.acceso h1{font-size:28px;text-align:center;margin-top:12px}.acceso h1 small{display:block;font:400 21px Yellowtail,cursive;color:#ff8a7a}
+.acceso .box{background:#fff;color:var(--ink);border-radius:20px;padding:16px;margin-top:18px}
+.acceso .seg button{min-height:44px}
+.acceso .demo-btn{width:100%;margin-top:16px;min-height:58px;font-size:17px;background:#ffd23d;color:#1b1b1b}
+.acceso .apk{display:grid;gap:8px;margin-top:16px}
+.acceso .ghost{background:#ffffff14;color:#fff;border:1px solid #ffffff30}
+.acceso .nota{font-size:13px;color:#ffffffa0;text-align:center;margin-top:14px;line-height:1.45}
+.acceso .o{display:flex;align-items:center;gap:10px;color:#ffffff90;font-size:13px;margin-top:18px}.acceso .o::before,.acceso .o::after{content:"";flex:1;height:1px;background:#ffffff30}
+.chip-demo{background:#ffd23d;color:#1b1b1b;font:800 11px Inter,sans-serif;border-radius:6px;padding:3px 7px;margin-left:8px;vertical-align:4px;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){.order[data-e=nuevo]{animation:none}.sw i,.sw i::after{transition:none}}
 </style></head><body>
-<div class="demo">Demostración del panel · Haz un pedido en <a href="index.html" target="_blank" rel="noopener">la tienda</a> y aparece aquí al instante</div>
+<section class="acceso" id="acceso" hidden>
+ <div class="in">
+  <div class="logo"><img src="../icons/panel-192.png" alt=""></div>
+  <h1 class="disp">PANEL SONALITAS<small>administrador</small></h1>
+  <button class="btn demo-btn" id="entrarDemo">🎁 Entrar en modo demo (gratis)</button>
+  <p class="nota" style="margin-top:8px">Sin registrarte: prueba el panel con pedidos de ejemplo.</p>
+  <div class="o">o con tu cuenta</div>
+  <div class="box">
+   <div class="seg" role="group" aria-label="Acceso"><button id="tLogin" aria-pressed="true">Iniciar sesión</button><button id="tAlta" aria-pressed="false">Crear cuenta</button></div>
+   <form id="fAcceso" novalidate>
+    <label class="field" id="lNombre" hidden>Tu nombre<input id="aNombre" autocomplete="name"></label>
+    <label class="field">Correo<input id="aCorreo" type="email" autocomplete="email" inputmode="email"></label>
+    <label class="field">Contraseña<input id="aPass" type="password" autocomplete="current-password" minlength="6"></label>
+    <div class="err" id="aErr" role="alert"></div>
+    <button class="btn block" id="aEnviar" type="submit">Iniciar sesión</button>
+   </form>
+  </div>
+  <div class="apk">
+   <a class="btn ghost" href="sonalitas-panel.apk" download id="dlApk">🤖 Descargar la app para Android (APK)</a>
+   <a class="btn ghost" href="instalar.html">📲 Instalar en este celular</a>
+  </div>
+  <p class="nota">Versión de prueba: las cuentas se guardan solo en este dispositivo.</p>
+ </div>
+</section>
+<div class="demo">Demostración del panel · Haz un pedido en <a href="../" target="_blank" rel="noopener">la tienda</a> y aparece aquí al instante</div>
 <header class="top">
-  <div class="row"><div class="brand disp">SONALITAS<small>panel</small></div><button class="sw" id="abierta" aria-pressed="true"><span id="abtxt">Tienda abierta</span><i></i></button></div>
+  <div class="row"><div class="brand disp">SONALITAS<small>panel</small><span class="chip-demo" id="chipDemo" hidden>Demo</span></div><button class="sw" id="abierta" aria-pressed="true"><span id="abtxt">Tienda abierta</span><i></i></button></div>
   <div class="alerts"><button class="pill" id="sonido" aria-pressed="false">🔔 Activar alertas</button><button class="pill" id="pantalla" aria-pressed="false">💡 Pantalla encendida</button><a class="pill" id="inst" href="instalar.html">📲 Instalar app</a></div>
 </header>
 <main id="view"></main>
 <nav class="tabs" aria-label="Secciones"><button data-tab="pedidos" aria-current="page"><span>🧾</span>Pedidos</button><button data-tab="menu"><span>🍔</span>Menú</button><button data-tab="ajustes"><span>⚙️</span>Ajustes</button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="datos.js"></script>
+<script src="../datos.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -111,7 +147,7 @@ function avisarNuevos() {
   beep(); toast(`🔔 Nuevo pedido #${nuevos[0].folio} · ${money(nuevos[0].total)}`);
   try {
     if (alertas && Notification.permission === 'granted') {
-      const t = `Nuevo pedido #${nuevos[0].folio}`, o = { body: `${nuevos[0].nombre} · ${money(nuevos[0].total)}`, icon: 'icons/panel-192.png', badge: 'icons/panel-192.png', tag: 'pedido-' + nuevos[0].id, vibrate: [200, 100, 200] };
+      const t = `Nuevo pedido #${nuevos[0].folio}`, o = { body: `${nuevos[0].nombre} · ${money(nuevos[0].total)}`, icon: '../icons/panel-192.png', badge: '../icons/panel-192.png', tag: 'pedido-' + nuevos[0].id, vibrate: [200, 100, 200] };
       navigator.serviceWorker?.ready.then(r => r.showNotification(t, o)).catch(() => new Notification(t, o));
     }
   } catch (e) {}
@@ -128,7 +164,7 @@ function pedidos() {
   const cnt = k => db.pedidos.filter(p => F[k].includes(p.estado)).length;
   const lista = db.pedidos.filter(p => F[filtro].includes(p.estado));
   $('view').innerHTML = `<div class="filters">${[['activos', 'Activos'], ['nuevo', 'Nuevos'], ['preparando', 'En cocina'], ['listos', 'Listos'], ['historial', 'Historial']].map(([k, l]) => `<button data-f="${k}" aria-pressed="${filtro === k}">${l}${k !== 'historial' && cnt(k) ? `<b>${cnt(k)}</b>` : ''}</button>`).join('')}</div>
-  ${lista.length ? `<div class="grid">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">Nada por aquí.<br><br>${filtro === 'historial' ? '' : 'Haz un pedido en <a href="index.html" target="_blank" rel="noopener">la tienda</a> o crea uno de prueba en Ajustes.'}</div>`}`;
+  ${lista.length ? `<div class="grid">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">Nada por aquí.<br><br>${filtro === 'historial' ? '' : 'Haz un pedido en <a href="../" target="_blank" rel="noopener">la tienda</a> o crea uno de prueba en Ajustes.'}</div>`}`;
 }
 function tarjeta(p) {
   const maps = p.ubic ? `https://maps.google.com/?q=${p.ubic.join(',')}` : p.dir ? `https://maps.google.com/?q=${encodeURIComponent(p.dir + ', Nogales, Sonora')}` : '';
@@ -163,6 +199,10 @@ function ajustes() {
     <label class="field">Entrega (min)<input type="number" min="1" max="240" data-aj="entrega" value="${a.entrega}"></label>
     <label class="field">Costo de envío ($)<input type="number" min="0" data-aj="envio" value="${a.envio}"></label></div></div>
   <div class="card"><b>WhatsApp del negocio</b><label class="field">Número que recibe los avisos<input data-aj="whatsapp" value="${esc(a.whatsapp)}" inputmode="tel"></label><p style="margin:6px 0 0;font-size:13px;color:var(--mute)">Con código de país, sin espacios. México: 52 + 10 dígitos.</p></div>
+  <div class="card"><b>Tu cuenta</b><p style="margin:6px 0 10px;color:var(--mute);font-size:14px">${sesion?.demo ? 'Estás en <b>modo demo</b> (gratis).' : 'Sesión de <b>' + esc(sesion?.nombre || '') + '</b> · ' + esc(sesion?.correo || '')}</p>
+    <button class="btn sec block" id="salir">Cerrar sesión</button></div>
+  <div class="card"><b>App del panel</b><p style="margin:6px 0 10px;color:var(--mute);font-size:14px">Instálala en el celular del restaurante para recibir los pedidos con alerta.</p>
+    <div class="acts"><a class="btn dark" href="sonalitas-panel.apk" download>🤖 Descargar APK (Android)</a><a class="btn sec" href="instalar.html">📲 Otras formas de instalar</a></div></div>
   <div class="card"><b>Modo de prueba</b><p style="margin:6px 0 10px;color:var(--mute);font-size:14px">Crea un pedido de ejemplo para ver cómo suena la alerta y pasarlo por todas las etapas.</p>
     <div class="acts"><button class="btn" id="prueba">Crear pedido de prueba</button><button class="btn sec" id="borrar">Borrar todos los pedidos</button></div></div>`;
   document.querySelectorAll('[data-aj]').forEach(inp => inp.onchange = () => { const k = inp.dataset.aj; db.ajustes[k] = k === 'whatsapp' ? inp.value.replace(/\D/g, '') : Math.max(0, +inp.value || 0); guardar(); toast('Cambios guardados'); });
@@ -173,6 +213,7 @@ function ajustes() {
       subtotal: 424, envio: db.ajustes.envio, total: 424 + db.ajustes.envio });
     db.folio = folio; guardar(); tab = 'pedidos'; filtro = 'activos'; pintar(); avisarNuevos();
   };
+  $('salir').onclick = () => { localStorage.removeItem(SES); sesion = null; acceso(); };
   $('borrar').onclick = () => { if ($('borrar').dataset.ok) { db.pedidos = []; guardar(); toast('Pedidos borrados'); delete $('borrar').dataset.ok; $('borrar').textContent = 'Borrar todos los pedidos'; } else { $('borrar').dataset.ok = 1; $('borrar').textContent = 'Toca otra vez para confirmar'; } };
 }
 function pintar() {
@@ -203,6 +244,44 @@ $('pantalla').onclick = async () => {
 };
 DB.alCambiar(() => { const antes = JSON.stringify(db); db = DB.leer(); if (JSON.stringify(db) === antes) return; avisarNuevos(); if (!document.activeElement || !document.activeElement.matches('input')) pintar(); });
 setInterval(() => tab === 'pedidos' && !document.activeElement?.matches('input') && pintar(), 30000);
+// ---- Acceso: iniciar sesión, crear cuenta o entrar en modo demo ----
+// Versión de prueba sin servidor: las cuentas se guardan en este dispositivo (contraseña con SHA-256).
+const SES = 'sonalitas.sesion', CTAS = 'sonalitas.cuentas';
+let sesion = JSON.parse(localStorage.getItem(SES) || 'null'), alta = false;
+const cuentas = () => JSON.parse(localStorage.getItem(CTAS) || '[]');
+const hash = async t => { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return btoa(unescape(encodeURIComponent(t))); } };
+function acceso() {
+  $('acceso').hidden = !!sesion; $('chipDemo').hidden = !sesion?.demo;
+  document.body.style.overflow = sesion ? '' : 'hidden';
+  if (/SonAlitasPanel/.test(navigator.userAgent)) $('dlApk').hidden = true;
+  if (!sesion && typeof modo === 'function') { $('aPass').value = ''; modo(false); }
+}
+function modo(a) {
+  alta = a; $('tLogin').setAttribute('aria-pressed', !a); $('tAlta').setAttribute('aria-pressed', a);
+  $('lNombre').hidden = !a; $('aEnviar').textContent = a ? 'Crear cuenta' : 'Iniciar sesión'; $('aErr').textContent = '';
+  $('aPass').autocomplete = a ? 'new-password' : 'current-password';
+}
+$('tLogin').onclick = () => modo(false); $('tAlta').onclick = () => modo(true);
+const entrar = s => { sesion = s; localStorage.setItem(SES, JSON.stringify(s)); acceso(); tab = 'pedidos'; pintar(); toast(s.demo ? '¡Bienvenido! Estás en modo demo' : `¡Hola, ${s.nombre}!`); };
+$('entrarDemo').onclick = () => entrar({ demo: true, nombre: 'Demo', correo: '' });
+$('fAcceso').onsubmit = async e => {
+  e.preventDefault();
+  const nombre = $('aNombre').value.trim(), correo = $('aCorreo').value.trim().toLowerCase(), pass = $('aPass').value, err = t => $('aErr').textContent = t;
+  if (alta && !nombre) return err('Escribe tu nombre.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return err('Escribe un correo válido.');
+  if (pass.length < 6) return err('La contraseña debe tener al menos 6 caracteres.');
+  const l = cuentas(), h = await hash(pass), c = l.find(x => x.correo === correo);
+  if (alta) {
+    if (c) return err('Ya hay una cuenta con ese correo. Inicia sesión.');
+    l.push({ nombre, correo, h }); localStorage.setItem(CTAS, JSON.stringify(l)); entrar({ nombre, correo });
+  } else {
+    if (!c) return err('No encontramos esa cuenta. Toca “Crear cuenta”.');
+    if (c.h !== h) return err('Contraseña incorrecta.');
+    entrar({ nombre: c.nombre, correo });
+  }
+};
+acceso();
+
 // Pestaña desde el enlace (#menu, #ajustes): para los accesos directos de la app instalada.
 const desdeHash = () => { const h = location.hash.slice(1); if (['pedidos', 'menu', 'ajustes'].includes(h)) tab = h; };
 addEventListener('hashchange', () => { desdeHash(); pintar(); });

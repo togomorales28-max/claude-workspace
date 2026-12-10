@@ -14,7 +14,7 @@ import android.webkit.WebViewClient;
 /** Panel de SonAlitas: abre el panel web dentro de la app.
  *  Los enlaces de WhatsApp, teléfono y mapas se abren en su app. */
 public class MainActivity extends Activity {
-  private static final String PANEL = "https://togomorales28-max.github.io/claude-workspace/sonalitas/panel.html";
+  private static final String PANEL = "https://sonalitas.github.io/admin/";
   private WebView web;
 
   @Override protected void onCreate(Bundle b) {
