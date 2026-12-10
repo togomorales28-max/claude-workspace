@@ -67,7 +67,7 @@ const MENU = [
     { id: 'jamaica', n: 'Agua de jamaica', d: '', p: 40 },
     { id: 'horchata', n: 'Horchata', d: '', p: 40 },
     { id: 'te', n: 'Té helado', d: '', p: 35 },
-    { id: 'refresco', n: 'Refresco', d: '', p: 36, grupos: [una('Elige tu refresco', ['Coca-Cola', 'Coca-Cola sin azúcar', 'Fanta', 'Sprite'])] } ] }
+    { id: 'refresco', n: 'Refresco', d: '', p: 36, grupos: [una('Elige tu refresco', ['Coca-Cola', 'Coca-Cola sin azúcar', 'Fanta fresa', 'Fanta naranja', 'Sprite'])] } ] }
 ];
 
 const ICONS = {
