@@ -37,14 +37,6 @@ const MENU = [
   { cat: 'Ensaladas', icon: 'salad', items: [
     { id: 'ensbon', n: 'Ensalada de boneless', d: 'Balance con mucho sabor.', p: 155, grupos: [salsa] },
     { id: 'enspech', n: 'Ensalada de pechuga', d: 'Balance con mucho sabor.', p: 150 } ] },
-  { cat: 'Caldos', icon: 'soup', items: [
-    { id: 'marinera', n: 'Sopa Marinera', top: true, d: 'Caldo de mariscos con camarón, pulpo y más.', p: 125 },
-    { id: 'marinera2', n: '2 Sopas Marineras', promo: true, d: 'Promoción: 2 sopas marineras.', p: 235 },
-    { id: 'cahucam', n: 'Cahuamanta con camarón', d: '', p: 120 },
-    { id: 'cahuamanta', n: 'Cahuamanta', d: '', p: 105 },
-    { id: 'sopacam', n: 'Sopa de camarón', d: '', p: 155 },
-    { id: 'albondigas', n: 'Albóndigas', d: '', p: 150 },
-    { id: 'consome', n: 'Consomé bichi', d: '', p: 30 } ] },
   { cat: 'Para los peques', icon: 'kids', items: [
     { id: 'peques', n: 'Combo Peques', d: '1 hamburguesa mini de carne o pollo, papas fritas, 1 jugo de frutas y 1 nieve.', p: 100,
       grupos: [una('¿De carne o de pollo?', ['Carne', 'Pollo'])] },
@@ -71,7 +63,6 @@ const MENU = [
 ];
 
 const ICONS = {
-  soup: '<svg viewBox="0 0 60 60"><path d="M22 10c-3 4 3 6 0 10M30 8c-3 4 3 6 0 10M38 10c-3 4 3 6 0 10" stroke="#c9c2b8" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M6 28h48c0 13-11 22-24 22S6 41 6 28z" fill="#fff"/><path d="M9 28h42c-1 9-10 16-21 16S10 37 9 28z" fill="#f08a3c"/><path d="M20 32c2-3 6-3 7 0-1 3-5 3-7 0z" fill="#ffb3a0"/><path d="M33 34c2-3 6-3 7 0-1 3-5 3-7 0z" fill="#ffb3a0"/><circle cx="29" cy="38" r="2" fill="#5fa83a"/></svg>',
   wing: '<svg viewBox="0 0 60 60"><path d="M9 33c0-13 15-20 27-18 9 2 16 8 18 15 2 6-3 11-9 10-5 0-7-3-11-3-6 0-10 6-17 5-5-1-8-4-8-9z" fill="#ffd9a0"/><path d="M15 29c4-6 12-9 20-7" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="26" cy="32" r="1.8" fill="#c2401a"/><circle cx="36" cy="28" r="1.6" fill="#c2401a"/></svg>',
   burger: '<svg viewBox="0 0 60 60"><path d="M9 27c0-11 10-16 21-16s21 5 21 16z" fill="#ffc46b"/><rect x="7" y="28" width="46" height="6" rx="3" fill="#86c34f"/><rect x="8" y="34" width="44" height="5" rx="2.5" fill="#ffd23d"/><rect x="8" y="38" width="44" height="7" rx="3.5" fill="#7a3415"/><path d="M9 45h42c0 5-4 8-9 8H18c-5 0-9-3-9-8z" fill="#ffc46b"/><circle cx="23" cy="19" r="1.5" fill="#fff"/><circle cx="32" cy="16" r="1.5" fill="#fff"/><circle cx="39" cy="20" r="1.5" fill="#fff"/></svg>',
   fries: '<svg viewBox="0 0 60 60"><g fill="#ffd84d"><rect x="16" y="9" width="5" height="25" rx="2"/><rect x="23" y="6" width="5" height="28" rx="2"/><rect x="30" y="8" width="5" height="26" rx="2"/><rect x="37" y="11" width="5" height="23" rx="2"/></g><path d="M13 28h34l-4 23H17z" fill="#fff"/><path d="M13 28h34l-1 5H14z" fill="#e2412f"/><path d="M20 37h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm-12 7h4v4h-4zm8 0h4v4h-4z" fill="#e2412f"/></svg>',
