@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1b1b">
+<title>Panel SonAlitas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+body{background:#f1eeea;padding-bottom:84px}
+.top{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:15}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font-size:22px}.brand small{font:400 18px Yellowtail,cursive;color:#ff8a7a;margin-left:6px}
+.sw{display:flex;align-items:center;gap:10px;background:#ffffff14;border:0;border-radius:99px;padding:6px 8px 6px 14px;font-weight:700;color:#fff;min-height:44px}
+.sw i{width:46px;height:28px;border-radius:99px;background:#555;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-pressed=true] i{background:var(--ok)}.sw[aria-pressed=true] i::after{transform:translateX(18px)}
+.alerts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{border:1px solid #ffffff30;background:transparent;color:#fff;border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;min-height:38px}
+.pill[aria-pressed=true]{background:#fff;color:var(--ink)}
+.demo{background:#ffd23d;color:#1b1b1b;font-size:13px;font-weight:600;text-align:center;padding:7px 10px}
+.demo a{color:#1b1b1b}
+main{max-width:980px;margin:0 auto;padding:14px}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.filters button{flex:none;border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px;min-height:42px}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filters b{display:inline-block;min-width:22px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;padding:1px 6px;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.order{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;border-top:6px solid var(--line)}
+.order[data-e=nuevo]{border-top-color:var(--red);animation:flash 1.2s 3}
+.order[data-e=preparando]{border-top-color:var(--warn)}
+.order[data-e=listo],.order[data-e=camino]{border-top-color:var(--ok)}
+.order[data-e=cancelado]{opacity:.6}
+@keyframes flash{50%{box-shadow:0 0 0 6px #e2412f40}}
+.oh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.oh h3{font-size:22px}
+.badge{font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--bg)}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+.its{margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:12px;font-size:15px}
+.its div{padding:3px 0}.its small{display:block;color:var(--mute);font-size:13px}
+.cust{font-size:14px;line-height:1.55}
+.cust a{color:var(--red2);font-weight:600}
+.acts{display:grid;gap:8px;margin-top:12px}
+.acts .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts .btn{min-height:46px;font-size:15px}
+.reject{display:none;margin-top:8px}.reject.on{display:block}
+.empty{text-align:center;color:var(--mute);padding:50px 10px;background:var(--paper);border-radius:18px;border:1px dashed var(--line)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{border:0;background:none;min-height:62px;font-weight:700;font-size:13px;color:var(--mute);display:grid;place-items:center;gap:2px}
+.tabs button span{font-size:20px}
+.tabs button[aria-current=page]{color:var(--red)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.mi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mi:last-child{border-bottom:0}
+.mi div{flex:1}.mi small{display:block;color:var(--mute)}
+.tg{flex:none;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font-weight:700;font-size:13px;padding:8px 10px;min-height:40px}
+.tg.off{background:#ffe9e5;border-color:#f3b3a9;color:var(--red2)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px}
+h2.sec{font-size:20px;margin:6px 0 12px}
+@media(prefers-reduced-motion:reduce){.order[data-e=nuevo]{animation:none}.sw i,.sw i::after{transition:none}}
+</style></head><body>
+<div class="demo">Demostración del panel · Haz un pedido en <a href="index.html" target="_blank" rel="noopener">la tienda</a> y aparece aquí al instante</div>
+<header class="top">
+  <div class="row"><div class="brand disp">SONALITAS<small>panel</small></div><button class="sw" id="abierta" aria-pressed="true"><span id="abtxt">Tienda abierta</span><i></i></button></div>
+  <div class="alerts"><button class="pill" id="sonido" aria-pressed="false">🔔 Activar alertas</button><button class="pill" id="pantalla" aria-pressed="false">💡 Pantalla encendida</button></div>
+</header>
+<main id="view"></main>
+<nav class="tabs" aria-label="Secciones"><button data-tab="pedidos" aria-current="page"><span>🧾</span>Pedidos</button><button data-tab="menu"><span>🍔</span>Menú</button><button data-tab="ajustes"><span>⚙️</span>Ajustes</button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="datos.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let db = DB.leer(), tab = 'pedidos', filtro = 'activos', vistos = new Set(db.pedidos.map(p => p.id)), alertas = false, wake = null, ctx = null;
+const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); };
+const hora = t => new Date(t).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+const hace = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ahora' : `hace ${m} min`; };
+const guardar = () => DB.guardar(db);
+const wa = (tel, txt) => 'https://wa.me/52' + String(tel).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(txt);
+
+function mensaje(p) {
+  const hola = `¡Hola ${p.nombre}!`, n = `#${p.folio}`, s = NEGOCIO.nombre;
+  const m = {
+    nuevo: `${hola} Recibimos tu pedido ${n} en ${s} 🍗 En un momento lo confirmamos.`,
+    preparando: `${hola} Confirmamos tu pedido ${n} en ${s} ✅ Total: ${money(p.total)}. Estará listo en ~${db.ajustes.prep} min.`,
+    listo: `${hola} Tu pedido ${n} está listo para recoger en ${s} ✅`,
+    camino: `${hola} Tu pedido ${n} ya va en camino 🛵${p.pago === 'efectivo' ? ` Total a pagar: ${money(p.total)}.` : ''}`,
+    entregado: `¡Gracias por tu compra, ${p.nombre}! Esperamos que disfrutes tu pedido ${n} 🍗 — ${s}`,
+    cancelado: `${hola} Lo sentimos, cancelamos tu pedido ${n}${p.motivo ? ': ' + p.motivo : ''}.`
+  }[p.estado];
+  return m + ' Cualquier duda, responde a este mensaje.';
+}
+function beep() {
+  if (!alertas) return;
+  try { ctx = ctx || new AudioContext(); [0, .18, .36].forEach((d, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = i === 2 ? 1046 : 880; g.gain.setValueAtTime(.0001, ctx.currentTime + d); g.gain.exponentialRampToValueAtTime(.35, ctx.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + d + .16); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + .18); }); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function avisarNuevos() {
+  const nuevos = db.pedidos.filter(p => !vistos.has(p.id));
+  nuevos.forEach(p => vistos.add(p.id));
+  if (!nuevos.length) return;
+  beep(); toast(`🔔 Nuevo pedido #${nuevos[0].folio} · ${money(nuevos[0].total)}`);
+  try { if (alertas && Notification.permission === 'granted') new Notification(`Nuevo pedido #${nuevos[0].folio}`, { body: `${nuevos[0].nombre} · ${money(nuevos[0].total)}` }); } catch (e) {}
+}
+function cabecera() {
+  const a = db.ajustes.abierta;
+  $('abierta').setAttribute('aria-pressed', a); $('abtxt').textContent = a ? 'Tienda abierta' : 'Tienda cerrada';
+  const n = db.pedidos.filter(p => p.estado === 'nuevo').length;
+  document.title = (n ? `(${n}) ` : '') + 'Panel SonAlitas';
+}
+
+function pedidos() {
+  const F = { activos: ['nuevo', 'preparando', 'listo', 'camino'], nuevo: ['nuevo'], preparando: ['preparando'], listos: ['listo', 'camino'], historial: ['entregado', 'cancelado'] };
+  const cnt = k => db.pedidos.filter(p => F[k].includes(p.estado)).length;
+  const lista = db.pedidos.filter(p => F[filtro].includes(p.estado));
+  $('view').innerHTML = `<div class="filters">${[['activos', 'Activos'], ['nuevo', 'Nuevos'], ['preparando', 'En cocina'], ['listos', 'Listos'], ['historial', 'Historial']].map(([k, l]) => `<button data-f="${k}" aria-pressed="${filtro === k}">${l}${k !== 'historial' && cnt(k) ? `<b>${cnt(k)}</b>` : ''}</button>`).join('')}</div>
+  ${lista.length ? `<div class="grid">${lista.map(tarjeta).join('')}</div>` : `<div class="empty">Nada por aquí.<br><br>${filtro === 'historial' ? '' : 'Haz un pedido en <a href="index.html" target="_blank" rel="noopener">la tienda</a> o crea uno de prueba en Ajustes.'}</div>`}`;
+}
+function tarjeta(p) {
+  const maps = p.ubic ? `https://maps.google.com/?q=${p.ubic.join(',')}` : p.dir ? `https://maps.google.com/?q=${encodeURIComponent(p.dir + ', Nogales, Sonora')}` : '';
+  const sig = { nuevo: ['Aceptar y preparar', 'preparando'], preparando: [p.modo === 'domicilio' ? 'Listo · Mandar a domicilio' : 'Marcar listo', p.modo === 'domicilio' ? 'camino' : 'listo'], listo: ['Entregado', 'entregado'], camino: ['Entregado', 'entregado'] }[p.estado];
+  return `<article class="order" data-e="${p.estado}">
+    <div class="oh"><h3 class="disp">#${p.folio}</h3><span class="badge">${ETAPAS[p.estado]}</span></div>
+    <div class="meta">${hora(p.hora)} · ${hace(p.hora)} · ${p.modo === 'domicilio' ? '🛵 A domicilio' : '🏃 Pasa a recoger'}</div>
+    <div class="its">${p.items.map(i => `<div><b>${i.q}×</b> ${esc(i.n)} <span style="float:right">${money(i.total)}</span>${i.ops.map(o => `<small>${esc(o)}</small>`).join('')}${i.nota ? `<small>“${esc(i.nota)}”</small>` : ''}</div>`).join('')}
+      <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:800">Total ${money(p.total)}${p.envio ? ` <small style="display:inline;font-weight:500">(incluye envío ${money(p.envio)})</small>` : ''}</div></div>
+    <div class="cust"><b>${esc(p.nombre)}</b> · <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a><br>
+      ${p.pago === 'efectivo' ? `💵 Efectivo · ${p.paga ? `Paga con ${money(p.paga)} · Cambio ${money(p.paga - p.total)}` : 'Paga exacto'}` : `🏦 Transferencia${p.comprob ? ' · comprobante: ' + esc(p.comprob) : ' · sin comprobante'}`}
+      ${p.dir ? `<br>📍 ${esc(p.dir)}${p.ref ? ' · ' + esc(p.ref) : ''}` : ''}${maps ? ` · <a href="${maps}" target="_blank" rel="noopener">${p.ubic ? 'Ver ubicación' : 'Buscar en Maps'}</a>` : ''}
+      ${p.estado === 'cancelado' && p.motivo ? `<br>Motivo: ${esc(p.motivo)}` : ''}</div>
+    <div class="acts">
+      ${sig ? `<button class="btn" data-mv="${p.id}" data-to="${sig[1]}">${sig[0]}</button>` : ''}
+      <div class="two"><a class="btn wa" href="${wa(p.tel, mensaje(p))}" target="_blank" rel="noopener">Avisar por WhatsApp</a>${['nuevo', 'preparando'].includes(p.estado) ? `<button class="btn sec" data-rej="${p.id}">Cancelar</button>` : `<a class="btn sec" href="tel:${esc(p.tel)}">Llamar</a>`}</div>
+      <div class="reject" id="rj-${p.id}"><label class="field" style="margin:0">Motivo de cancelación<input id="mt-${p.id}" placeholder="Ej. se nos terminó el boneless"></label><button class="btn dark block" style="margin-top:8px" data-cancel="${p.id}">Confirmar cancelación</button></div>
+    </div></article>`;
+}
+
+function menu() {
+  const ag = db.ajustes.agotados;
+  $('view').innerHTML = `<h2 class="sec disp">Menú</h2><p style="margin:-4px 0 14px;color:var(--mute)">Toca para marcar un platillo como agotado: desaparece de la tienda al instante.</p>
+  ${MENU.map(c => `<div class="card"><b>${esc(c.cat)}</b>${c.items.map(i => `<div class="mi"><div>${esc(i.n)}<small>${money(i.p)}${i.grupos ? ' · ' + i.grupos.map(g => esc(g.titulo)).join(', ') : ''}</small></div>
+    <button class="tg${ag.includes(i.id) ? ' off' : ''}" data-ag="${i.id}" aria-pressed="${ag.includes(i.id)}">${ag.includes(i.id) ? 'Agotado' : 'Disponible'}</button></div>`).join('')}</div>`).join('')}`;
+}
+function ajustes() {
+  const a = db.ajustes;
+  $('view').innerHTML = `<h2 class="sec disp">Ajustes</h2>
+  <div class="card"><b>Tiempos y envío</b><div class="cols">
+    <label class="field">Preparación (min)<input type="number" min="1" max="240" data-aj="prep" value="${a.prep}"></label>
+    <label class="field">Entrega (min)<input type="number" min="1" max="240" data-aj="entrega" value="${a.entrega}"></label>
+    <label class="field">Costo de envío ($)<input type="number" min="0" data-aj="envio" value="${a.envio}"></label></div></div>
+  <div class="card"><b>WhatsApp del negocio</b><label class="field">Número que recibe los avisos<input data-aj="whatsapp" value="${esc(a.whatsapp)}" inputmode="tel"></label><p style="margin:6px 0 0;font-size:13px;color:var(--mute)">Con código de país, sin espacios. México: 52 + 10 dígitos.</p></div>
+  <div class="card"><b>Modo de prueba</b><p style="margin:6px 0 10px;color:var(--mute);font-size:14px">Crea un pedido de ejemplo para ver cómo suena la alerta y pasarlo por todas las etapas.</p>
+    <div class="acts"><button class="btn" id="prueba">Crear pedido de prueba</button><button class="btn sec" id="borrar">Borrar todos los pedidos</button></div></div>`;
+  document.querySelectorAll('[data-aj]').forEach(inp => inp.onchange = () => { const k = inp.dataset.aj; db.ajustes[k] = k === 'whatsapp' ? inp.value.replace(/\D/g, '') : Math.max(0, +inp.value || 0); guardar(); toast('Cambios guardados'); });
+  $('prueba').onclick = () => {
+    const folio = db.folio + 1;
+    db.pedidos.unshift({ id: 'p' + Date.now(), folio, hora: Date.now(), estado: 'nuevo', nombre: 'María (prueba)', tel: '6311234567', modo: 'domicilio', pago: 'efectivo', paga: 500, comprob: '', dir: 'Calle de prueba 123, col. Centro', ref: 'Casa azul, portón negro', ubic: null,
+      items: [{ n: 'SonAlitas', q: 1, ops: ['Con alitas', 'Mango Habanero'], nota: '', total: 179 }, { n: 'Papas 631', q: 1, ops: ['Buffalo'], nota: 'Extra ranch', total: 155 }, { n: 'Limonada chamoyada', q: 2, ops: [], nota: '', total: 90 }],
+      subtotal: 424, envio: db.ajustes.envio, total: 424 + db.ajustes.envio });
+    db.folio = folio; guardar(); tab = 'pedidos'; filtro = 'activos'; pintar(); avisarNuevos();
+  };
+  $('borrar').onclick = () => { if ($('borrar').dataset.ok) { db.pedidos = []; guardar(); toast('Pedidos borrados'); delete $('borrar').dataset.ok; $('borrar').textContent = 'Borrar todos los pedidos'; } else { $('borrar').dataset.ok = 1; $('borrar').textContent = 'Toca otra vez para confirmar'; } };
+}
+function pintar() {
+  cabecera();
+  document.querySelectorAll('.tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ({ pedidos, menu, ajustes })[tab]();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; scrollTo(0, 0); return pintar(); }
+  const f = e.target.closest('[data-f]'); if (f) { filtro = f.dataset.f; return pintar(); }
+  const mv = e.target.closest('[data-mv]');
+  if (mv) { const p = db.pedidos.find(x => x.id === mv.dataset.mv); p.estado = mv.dataset.to; guardar(); toast(`#${p.folio}: ${ETAPAS[p.estado]} · avísale por WhatsApp`); return pintar(); }
+  const rj = e.target.closest('[data-rej]'); if (rj) return $('rj-' + rj.dataset.rej).classList.toggle('on');
+  const cn = e.target.closest('[data-cancel]');
+  if (cn) { const p = db.pedidos.find(x => x.id === cn.dataset.cancel); const m = $('mt-' + p.id).value.trim(); if (!m) return toast('Escribe el motivo de cancelación.'); p.estado = 'cancelado'; p.motivo = m; guardar(); return pintar(); }
+  const ag = e.target.closest('[data-ag]');
+  if (ag) { const id = ag.dataset.ag, l = db.ajustes.agotados; db.ajustes.agotados = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; guardar(); return pintar(); }
+});
+$('abierta').onclick = () => { db.ajustes.abierta = !db.ajustes.abierta; guardar(); pintar(); toast(db.ajustes.abierta ? 'Tienda abierta: ya puedes recibir pedidos' : 'Tienda cerrada'); };
+$('sonido').onclick = () => {
+  alertas = !alertas; $('sonido').setAttribute('aria-pressed', alertas); $('sonido').textContent = alertas ? '🔔 Alertas activas' : '🔔 Activar alertas';
+  if (alertas) { beep(); try { Notification.permission === 'default' && Notification.requestPermission(); } catch (e) {} }
+};
+$('pantalla').onclick = async () => {
+  try { if (wake) { await wake.release(); wake = null; } else { wake = await navigator.wakeLock.request('screen'); } } catch (e) { return toast('No disponible en este navegador.'); }
+  $('pantalla').setAttribute('aria-pressed', !!wake);
+};
+DB.alCambiar(() => { const antes = JSON.stringify(db); db = DB.leer(); if (JSON.stringify(db) === antes) return; avisarNuevos(); if (!document.activeElement || !document.activeElement.matches('input')) pintar(); });
+setInterval(() => tab === 'pedidos' && !document.activeElement?.matches('input') && pintar(), 30000);
+pintar();
+}
+</script>
+</body></html>
