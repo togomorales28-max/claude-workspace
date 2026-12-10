@@ -30,3 +30,4 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-150%);z-index:60;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;transition:transform .25s ease;max-width:92vw}
 .toast.on{transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+[hidden]{display:none!important}

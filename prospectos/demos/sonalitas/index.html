@@ -3,6 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e2412f">
 <title>SonAlitas · Pide en línea</title>
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<meta name="description" content="Pide en línea en SonAlitas, Nogales, Sonora.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
@@ -122,7 +124,7 @@ function tienda() {
   </div>
   <main>${secs.length ? secs.map(c => `<section class="sec" id="${slug(c.cat)}"><h2 class="disp">${esc(c.cat)}</h2>
     ${c.items.map(i => { const off = agotado(i.id); return `<button class="item${off ? ' off' : ''}" data-item="${i.id}"${off ? ' disabled' : ''}>
-      <div><h3>${esc(i.n)} ${i.top ? '<span class="tag red">Lo más pedido</span>' : ''}${i.nueva ? '<span class="tag">Nueva</span>' : ''}</h3>
+      <div><h3>${esc(i.n)} ${i.top ? '<span class="tag red">Lo más pedido</span>' : ''}${i.nueva ? '<span class="tag">Nueva</span>' : ''}${i.promo ? '<span class="tag red">Promo</span>' : ''}</h3>
       ${i.d ? `<p>${esc(i.d)}</p>` : ''}<div class="pr">${money(i.p)}${off ? ' · agotado' : ''}</div></div>
       <div class="pic">${ICONS[c.icon]}</div></button>`; }).join('')}</section>`).join('')
     : `<p class="empty">No encontramos “${esc(q)}”.</p>`}</main>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1b1b">
+<title>Instalar Panel SonAlitas</title>
+<link rel="manifest" href="manifest-panel.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/panel-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel SonAlitas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+body{background:#1b1b1b;color:#fff}
+.wrap{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px 40px}
+.hero{text-align:center}
+.hero img{width:104px;height:104px;border-radius:26px;box-shadow:0 10px 30px #0006}
+.hero h1{font-size:30px;margin-top:16px}
+.hero h1 small{display:block;font:400 22px Yellowtail,cursive;color:#ff8a7a}
+.hero p{color:#ffffffc0;margin-top:8px;line-height:1.5}
+.cta{display:grid;gap:10px;margin-top:22px}
+.cta .btn{min-height:56px;font-size:17px}
+.ghost{background:#ffffff14;color:#fff;border:1px solid #ffffff30}
+.box{background:var(--paper);color:var(--ink);border-radius:20px;padding:18px;margin-top:16px}
+.box h2{font-size:18px}
+.box ol{margin:10px 0 0;padding-left:20px;line-height:1.6}
+.box li{margin:4px 0}
+.seg2{display:flex;gap:6px;margin-top:10px}
+.seg2 button{flex:1;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px;font-weight:700;min-height:42px}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qr{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}
+.qr img{width:200px;height:200px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--line)}
+.ok{color:#7ad19a;font-weight:700;text-align:center;margin-top:14px}
+.muted{color:var(--mute);font-size:14px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.feat div{background:#ffffff10;border-radius:14px;padding:12px;font-size:14px;line-height:1.35}
+.feat b{display:block;font-size:20px;margin-bottom:4px}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <img src="icons/panel-192.png" alt="">
+    <h1 class="disp">PANEL SONALITAS<small>para el restaurante</small></h1>
+    <p>Recibe los pedidos de tus clientes en tu celular, con alerta, y llévalos de la cocina a la entrega.</p>
+  </div>
+
+  <div class="cta">
+    <button class="btn" id="instalar" hidden>⬇️ Instalar ahora</button>
+    <a class="btn" id="apk" href="sonalitas-panel.apk" download hidden>🤖 Descargar APK para Android</a>
+    <a class="btn ghost" href="panel.html">Abrir el panel en la web</a>
+  </div>
+  <p class="ok" id="listo" hidden>✓ El panel ya está instalado en este dispositivo.</p>
+
+  <div class="feat">
+    <div><b>🔔</b>Alerta con sonido y vibración en cada pedido</div>
+    <div><b>✅</b>Aceptar, marcar listo y entregado</div>
+    <div><b>💬</b>Avisa al cliente por WhatsApp en un toque</div>
+    <div><b>🍗</b>Abre o cierra la tienda y marca agotados</div>
+  </div>
+
+  <div class="box">
+    <h2>Cómo instalarlo</h2>
+    <div class="seg2" role="group" aria-label="Tu teléfono">
+      <button data-os="android" aria-pressed="true">Android</button>
+      <button data-os="samsung" aria-pressed="false">Samsung Internet</button>
+      <button data-os="ios" aria-pressed="false">iPhone</button>
+    </div>
+    <ol id="pasos"></ol>
+  </div>
+
+  <div class="box">
+    <h2>Instalar en otro dispositivo</h2>
+    <div class="qr">
+      <img src="icons/qr-instalar.svg" alt="Código QR para abrir esta página">
+      <p class="muted">Escanéalo con la cámara del otro celular.</p>
+      <button class="btn sec" id="copiar" style="width:100%">Copiar enlace</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); };
+const PASOS = {
+  android: ['Abre esta página en <b>Chrome</b>.', 'Toca <b>“Instalar ahora”</b> arriba. Si no aparece, toca el menú <b>⋮</b> arriba a la derecha.', 'Elige <b>“Instalar app”</b> (o “Agregar a pantalla principal”).', 'Confirma con <b>“Instalar”</b>. El panel aparece con tus apps.', 'O descarga la <b>APK</b> y ábrela; si te lo pide, permite instalar apps de esta fuente.'],
+  samsung: ['Toca el menú <b>≡</b> abajo a la derecha.', 'Elige <b>“Agregar página a”</b> → <b>“Pantalla de inicio”</b>.', 'Confirma con <b>“Agregar”</b>.'],
+  ios: ['Abre esta página en <b>Safari</b>.', 'Toca el botón <b>Compartir</b> (cuadro con flecha ↑).', 'Elige <b>“Agregar a pantalla de inicio”</b>.', 'Toca <b>“Agregar”</b>. El panel abre como app.']
+};
+const ua = navigator.userAgent;
+let os = /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /SamsungBrowser/i.test(ua) ? 'samsung' : 'android';
+function pintar() {
+  document.querySelectorAll('[data-os]').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === os));
+  $('pasos').innerHTML = PASOS[os].map(p => `<li>${p}</li>`).join('');
+}
+document.querySelectorAll('[data-os]').forEach(b => b.onclick = () => { os = b.dataset.os; pintar(); });
+pintar();
+
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (instalada) $('listo').hidden = false;
+let ev = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; $('instalar').hidden = false; });
+addEventListener('appinstalled', () => { $('instalar').hidden = true; $('listo').hidden = false; toast('¡Listo! El panel quedó instalado.'); });
+$('instalar').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; $('instalar').hidden = true; };
+
+// El botón de la APK solo aparece si el archivo está publicado y el teléfono no es iPhone.
+if (os !== 'ios') fetch('sonalitas-panel.apk', { method: 'HEAD' }).then(r => { if (r.ok) $('apk').hidden = false; }).catch(() => {});
+
+$('copiar').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Enlace copiado'); } catch (e) { toast(location.href); } };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body></html>

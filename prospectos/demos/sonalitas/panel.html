@@ -3,6 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1b1b">
 <title>Panel SonAlitas</title>
+<link rel="manifest" href="manifest-panel.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/panel-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel SonAlitas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
@@ -17,6 +24,7 @@ body{background:#f1eeea;padding-bottom:84px}
 .sw[aria-pressed=true] i{background:var(--ok)}.sw[aria-pressed=true] i::after{transform:translateX(18px)}
 .alerts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .pill{border:1px solid #ffffff30;background:transparent;color:#fff;border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;min-height:38px}
+.pill{text-decoration:none;display:inline-flex;align-items:center}
 .pill[aria-pressed=true]{background:#fff;color:var(--ink)}
 .demo{background:#ffd23d;color:#1b1b1b;font-size:13px;font-weight:600;text-align:center;padding:7px 10px}
 .demo a{color:#1b1b1b}
@@ -62,7 +70,7 @@ h2.sec{font-size:20px;margin:6px 0 12px}
 <div class="demo">Demostración del panel · Haz un pedido en <a href="index.html" target="_blank" rel="noopener">la tienda</a> y aparece aquí al instante</div>
 <header class="top">
   <div class="row"><div class="brand disp">SONALITAS<small>panel</small></div><button class="sw" id="abierta" aria-pressed="true"><span id="abtxt">Tienda abierta</span><i></i></button></div>
-  <div class="alerts"><button class="pill" id="sonido" aria-pressed="false">🔔 Activar alertas</button><button class="pill" id="pantalla" aria-pressed="false">💡 Pantalla encendida</button></div>
+  <div class="alerts"><button class="pill" id="sonido" aria-pressed="false">🔔 Activar alertas</button><button class="pill" id="pantalla" aria-pressed="false">💡 Pantalla encendida</button><a class="pill" id="inst" href="instalar.html">📲 Instalar app</a></div>
 </header>
 <main id="view"></main>
 <nav class="tabs" aria-label="Secciones"><button data-tab="pedidos" aria-current="page"><span>🧾</span>Pedidos</button><button data-tab="menu"><span>🍔</span>Menú</button><button data-tab="ajustes"><span>⚙️</span>Ajustes</button></nav>
@@ -101,7 +109,12 @@ function avisarNuevos() {
   nuevos.forEach(p => vistos.add(p.id));
   if (!nuevos.length) return;
   beep(); toast(`🔔 Nuevo pedido #${nuevos[0].folio} · ${money(nuevos[0].total)}`);
-  try { if (alertas && Notification.permission === 'granted') new Notification(`Nuevo pedido #${nuevos[0].folio}`, { body: `${nuevos[0].nombre} · ${money(nuevos[0].total)}` }); } catch (e) {}
+  try {
+    if (alertas && Notification.permission === 'granted') {
+      const t = `Nuevo pedido #${nuevos[0].folio}`, o = { body: `${nuevos[0].nombre} · ${money(nuevos[0].total)}`, icon: 'icons/panel-192.png', badge: 'icons/panel-192.png', tag: 'pedido-' + nuevos[0].id, vibrate: [200, 100, 200] };
+      navigator.serviceWorker?.ready.then(r => r.showNotification(t, o)).catch(() => new Notification(t, o));
+    }
+  } catch (e) {}
 }
 function cabecera() {
   const a = db.ajustes.abierta;
@@ -190,6 +203,13 @@ $('pantalla').onclick = async () => {
 };
 DB.alCambiar(() => { const antes = JSON.stringify(db); db = DB.leer(); if (JSON.stringify(db) === antes) return; avisarNuevos(); if (!document.activeElement || !document.activeElement.matches('input')) pintar(); });
 setInterval(() => tab === 'pedidos' && !document.activeElement?.matches('input') && pintar(), 30000);
+// Pestaña desde el enlace (#menu, #ajustes): para los accesos directos de la app instalada.
+const desdeHash = () => { const h = location.hash.slice(1); if (['pedidos', 'menu', 'ajustes'].includes(h)) tab = h; };
+addEventListener('hashchange', () => { desdeHash(); pintar(); });
+desdeHash();
+// Si ya se abre como app instalada, el botón "Instalar app" sobra.
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('inst').hidden = true;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 pintar();
 }
 </script>
