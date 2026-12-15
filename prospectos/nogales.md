@@ -62,3 +62,14 @@ Ya contactados: SonAlitas (demo enviada: sonalitas.github.io), Taquería San Fra
 | 12 | Mádera Restaurante | Cocina de autor | 631 158 4623 | Blvd. Nogales 2000 397 |
 | 13 | El Changarro Desayunos Mexicanos | Desayunos | 631 134 1368 | Imuris 1774 C, col. Kalitea |
 | 14 | Las Tlayudas del Istmo | Oaxaqueña | 631 102 5459 | Blvd. San Carlos 45 |
+
+## Más restaurantes establecidos (lista 4)
+
+| # | Restaurante | Comida | Teléfono | Dirección |
+|---|---|---|---|---|
+| 1 | Burger House Hector's | Hamburguesas, hot dogs, alitas | 631 314 6000 | Av. Tecnológico 550, col. Granjas |
+| 2 | Restaurant Tai Wah | Comida china | 631 312 1619 | Álvaro Obregón 598, Fundo Legal |
+| 3 | Restaurante Los Girasoles | Mexicana e internacional | 631 314 7585 | Calle Bayardo 40, col. Granja |
+| 4 | Mi Fondita 2 | Comida casera, pozole | 631 104 0203 | Calle Elías 1772, col. 5 de Mayo |
+| 5 | Restaurant Bar El Garage de la Hermosillo | Mexicana e internacional | 631 129 7366 | Cjon. Hermosillo 655, col. Kennedy |
+| 6 | Doxmo Jardín Restaurante | Mexicana e internacional | 631 104 2898 | Díaz 113, Centro |
