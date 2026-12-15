@@ -25,3 +25,21 @@ Negocios chicos y medianos, locales (sin cadenas). Números de directorios y Fac
 | 19 | Cafetería Leos | Cafetería | 631 312 2022 | Circunvalación San Juan Este 1 |
 
 Ya contactados: SonAlitas (demo enviada: sonalitas.github.io), Taquería San Francisco.
+
+## Más restaurantes (lista 2)
+
+| # | Restaurante | Comida | Teléfono | Dirección |
+|---|---|---|---|---|
+| 20 | Taquería El Kora | Tacos | 631 313 2293 | Calle Elías 1110 |
+| 21 | Taquería Lupita's | Tacos | 631 312 3293 | Álvaro Obregón 599 |
+| 22 | Birriería El Kora | Birria | 631 164 7655 | Álvaro Obregón 413 |
+| 23 | Birriería El Chano | Birria | 631 313 2659 | Calle Horcasitas |
+| 24 | Birriería Las Lomas | Birria | 631 688 1841 | — |
+| 25 | Mariscos Mar y Mar | Mariscos | 631 314 3796 | Carretera internacional km 7.5 |
+| 26 | La Rosca de Guamuchil | Mariscos y carnes asadas | 631 192 3391 | Zona Industrial |
+| 27 | Mádera Restaurante | Cocina de autor | 631 158 4623 | Blvd. Nogales 2000 397 |
+| 28 | Dantés Restaurant | Mexicana e internacional | 631 313 1717 | Álvaro Obregón 1726-B |
+| 29 | Rocos Restaurant | Internacional | 631 314 0585 | Priv. Álvaro Obregón 4141 |
+| 30 | Las Marías Restaurant | Restaurante | 631 106 7055 / 631 312 8600 | López Mateos 170, Centro |
+| 31 | El Marcos Restaurante-Bar | Restaurante-bar | 631 313 8082 | Blvd. El Greco 26 |
+| — | NogAlitas | Alitas | 631 102 0721 | Av. de los Maestros 383 |
