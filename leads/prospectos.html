@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prospectos de restaurantes</title>
+<meta name="claude:search" content="Lista de restaurantes de México con su número de WhatsApp y un mensaje de venta personalizado para cada uno. Cada tarjeta tiene un botón que abre WhatsApp con el mensaje ya escrito, un campo para editarlo y una casilla para marcarlo como enviado. Funciona como un mini CRM o lista de prospección para enviar mensajes en frío.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14161a,#eef1f4);--mute:light-dark(#5b6470,#9aa4b0);--card:light-dark(#f4f6f8,#171c23);--line:light-dark(#dde2e7,#2a313b);--wa:#1faa59;--waD:#128c4a;--hi:light-dark(#0a5cff,#7fa8ff);--warn:light-dark(#b26a00,#ffb400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(5vw,16px);max-width:1240px;margin:0 auto}
+header{background:var(--wa);color:#fff}
+header .band{padding-block:clamp(24px,4vw,48px)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;max-width:62ch;opacity:.95}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px}
+.stats b{font-size:32px;display:block;line-height:1}
+.stats span{font-size:14px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding-block:20px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+select,input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input[type=search]{flex:1 1 200px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;padding-block:20px 48px}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+article.sent{opacity:.6}
+h2{font-size:20px;margin:0;line-height:1.2}
+.meta{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin-right:4px}
+.tag.Baja{color:var(--warn);border-color:var(--warn)}
+.note{font-size:14px;color:var(--mute);margin:0}
+textarea{font:inherit;font-size:16px;width:100%;min-height:170px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+a.send{flex:1 1 180px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;background:var(--wa);color:#fff;font-weight:800;text-decoration:none}
+a.send:hover{background:var(--waD)}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+a:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--hi);outline-offset:2px}
+label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+label.chk input{width:22px;height:22px;accent-color:var(--wa)}
+.src{font-size:13px;color:var(--hi)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:24px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="band">
+<h1>Prospectos de restaurantes</h1>
+<p>Toca «Enviar por WhatsApp»: se abre el chat de ese restaurante con el mensaje ya escrito y solo tienes que darle enviar. Si cambias el texto aquí, se envía tu versión.</p>
+<div class="stats"><div><b id="sTot">0</b><span>números</span></div><div><b id="sSent">0</b><span>enviados</span></div><div><b id="sLeft">0</b><span>pendientes</span></div></div>
+<div class="bar"><i id="prog"></i></div>
+</div></header>
+<div class="band tools">
+<input type="search" id="q" placeholder="Buscar restaurante o ciudad" aria-label="Buscar">
+<select id="fEdo" aria-label="Estado"><option value="">Todos los estados</option></select>
+<select id="fSt" aria-label="Estatus"><option value="">Todos</option><option value="p">Pendientes</option><option value="s">Enviados</option></select>
+</div>
+<main class="band" id="list"></main>
+<footer><div class="band">Los números salen de páginas y perfiles públicos de cada restaurante (enlace «fuente» en cada tarjeta). Los marcados «Baja» son más viejos o de directorio: confírmalos. Para que WhatsApp no bloquee tu número, envía pocos mensajes al día. Tus cambios en los mensajes y las marcas de «enviado» se guardan solo en este navegador.</div></footer>
+<script>
+{
+const D=[{"id": "fonda-las-delicias", "n": "Fonda Las Delicias", "c": "Coyoacán (Culhuacán)", "e": "CDMX", "w": "+52 55 2305 3261", "d": "525523053261", "t": "Fonda", "k": "Media", "o": "Pedidos por WhatsApp; entrega antes de 1 PM", "f": "https://fonda-las-delicias.webnode.mx/", "m": "Hola, buen día 👋 Vi que en Fonda Las Delicias reciben pedidos por WhatsApp y entregan antes de la 1 PM. Justo a esa hora es cuando más mensajes llegan y más fácil se pierde uno. Hago microapps para fondas: el cliente abre un link, elige del menú del día y a ustedes les llega el pedido completo por WhatsApp, sin ir y venir preguntando. ¿Le puedo mandar un ejemplo armado con su menú? Son 2 minutos para verlo."}, {"id": "fonda-italiana", "n": "Fonda Italiana", "c": "Coyoacán", "e": "CDMX", "w": "+52 56 1497 4625", "d": "525614974625", "t": "Fonda italiana", "k": "Alta", "o": "Pedidos con 24 h de anticipación", "f": "https://fondaitaliana.com/", "m": "Hola, buen día 👋 Vi que en Fonda Italiana los pedidos se hacen por WhatsApp con 24 horas de anticipación y que llegan a CDMX y parte del Edomex. Apuntar fecha, zona y platillo de cada cliente a mano toma su tiempo. Hago microapps donde el cliente elige el día, su zona y su pedido, y a ustedes les llega todo ordenado por WhatsApp. ¿Le mando un ejemplo con su menú para que lo vea?"}, {"id": "central-1123", "n": "Central 1123", "c": "San José Insurgentes", "e": "CDMX", "w": "+52 55 6230 9852", "d": "525562309852", "t": "Menú del día", "k": "Media", "o": "También en DiDi Food / Uber Eats", "f": "https://foodandpleasure.com/menu-del-dia-a-domicilio/", "m": "Hola, buen día 👋 Vi que en Central 1123 venden por WhatsApp y también por DiDi Food y Uber Eats. Esas apps se quedan con hasta un 30% de cada pedido. Hago microapps para que sus clientes de siempre les pidan directo, con su menú del día y sin comisión. ¿Le mando un ejemplo con su menú? Son 2 minutos para verlo."}, {"id": "fonda-fina", "n": "Fonda Fina", "c": "Roma Norte", "e": "CDMX", "w": "+52 55 5533 9002", "d": "525555339002", "t": "Restaurante (más formal)", "k": "Alta", "o": "WhatsApp para reservas; no es tan chico", "f": "https://fondafina.mx/en/", "m": "Hola, buen día 👋 Vi que en Fonda Fina las reservas se piden por WhatsApp con 24 horas de anticipación y que cada una se confirma a mano. Además tienen Pick & Go. Hago microapps donde el cliente aparta mesa o pide para recoger desde un link, y a ustedes les llega todo listo para confirmar en un clic. ¿Le mando un ejemplo armado para Fonda Fina?"}, {"id": "los-grandes", "n": "Los Grandes", "c": "Guadalajara", "e": "Jalisco", "w": "+52 33 0274 8021", "d": "523302748021", "t": "Comida mexicana", "k": "Alta", "o": "Sitio propio con botón de WhatsApp; envío desde $30", "f": "https://losgrandes.com.mx/", "m": "Hola, buen día 👋 Vi en su página que en Los Grandes reciben pedidos por WhatsApp de 11:15 a 23:00 y que el envío dentro de 3 km sale desde $30. Hago microapps donde el cliente arma su pedido, ve el costo de envío y lo manda completo a su WhatsApp, sin preguntas de ida y vuelta. ¿Le mando un ejemplo con su menú? Son 2 minutos para verlo."}, {"id": "pixi-food", "n": "Pixi Food", "c": "Guadalajara", "e": "Jalisco", "w": "+52 33 3613 7793", "d": "523336137793", "t": "Comida rápida", "k": "Baja", "o": "Dato de directorio; verificar", "f": "https://gastroranking.mx/r/pixi-food_174757/", "m": "Hola, buen día 👋 Encontré Pixi Food en Guadalajara y vi que atienden por WhatsApp. Hago microapps para negocios de comida: un link con su menú y fotos donde el cliente elige y les llega el pedido completo por WhatsApp. Así contestan menos preguntas y venden más rápido. ¿Le mando un ejemplo armado para Pixi?"}, {"id": "los-tarascos-leones", "n": "Los Tarascos Leones", "c": "Monterrey (Cumbres)", "e": "Nuevo León", "w": "+52 81 1248 6428", "d": "528112486428", "t": "Taquería", "k": "Alta", "o": "Pedidos por WhatsApp", "f": "https://lostarascos.com.mx/tacos-en-leones/", "m": "Hola, buen día 👋 Vi que en Los Tarascos Leones atienden en comedor, para llevar y también pedidos por WhatsApp. Cuando se junta la hora pico, contestar chats y despachar al mismo tiempo cuesta. Hago microapps donde el cliente arma su orden de tacos desde un link y les llega lista por WhatsApp. ¿Le mando un ejemplo con su menú? Son 2 minutos."}, {"id": "taquer-a-regia", "n": "Taquería Regia", "c": "Monterrey (Cumbres)", "e": "Nuevo León", "w": "+52 81 1939 6255", "d": "528119396255", "t": "Taquería", "k": "Media", "o": "WhatsApp de informes; pedidos al 81 8357 3442", "f": "https://www.findglocal.com/MX/Monterrey/499030096801536/Taqueria-Regia", "m": "Hola, buen día 👋 Vi que Taquería Regia maneja un número para pedidos y este WhatsApp para informes. Muchos clientes terminan preguntando el menú por aquí y luego tienen que llamar al otro número. Hago microapps donde el cliente ve el menú, arma su pedido y lo manda en un solo paso. ¿Le mando un ejemplo armado para la Regia?"}, {"id": "taquer-a-orinoco-san-jer-nimo", "n": "Taquería Orinoco (San Jerónimo)", "c": "Monterrey", "e": "Nuevo León", "w": "+52 81 8315 3617", "d": "528183153617", "t": "Taquería", "k": "Alta", "o": "Varias sucursales", "f": "https://taqueriaorinoco.com/", "m": "Hola, buen día 👋 Vi que en Orinoco San Jerónimo tienen el botón de 'pide por WhatsApp'. Hago microapps que se conectan a ese mismo WhatsApp: el cliente arma su orden desde un link con el menú y les llega completa, sin escribir ni preguntar precios. ¿Le mando un ejemplo para la sucursal San Jerónimo? Son 2 minutos para verlo."}, {"id": "taquer-a-orinoco-tec", "n": "Taquería Orinoco (TEC)", "c": "Monterrey", "e": "Nuevo León", "w": "+52 81 2723 9468", "d": "528127239468", "t": "Taquería", "k": "Alta", "o": "Misma marca que la fila anterior", "f": "https://taqueriaorinoco.com/", "m": "Hola, buen día 👋 Vi que Orinoco TEC recibe pedidos por WhatsApp. Con tanto estudiante pidiendo a la misma hora, los chats se juntan rápido. Hago microapps donde el cliente arma su orden desde un link y les llega lista por WhatsApp, sin ida y vuelta. ¿Le mando un ejemplo para la sucursal TEC?"}, {"id": "tacos-del-enano", "n": "Tacos del Enano", "c": "Monterrey (Centro)", "e": "Nuevo León", "w": "+52 81 8257 5904", "d": "528182575904", "t": "Taquería", "k": "Media", "o": "Promueve menú por WhatsApp", "f": "https://www.milenio.com/virales/rosca-de-tacos-monterrey-dia-de-reyes-donde-comprar-precios", "m": "Hola, buen día 👋 Vi que en Tacos del Enano comparten su menú por WhatsApp. Hago microapps que convierten ese menú en un link donde el cliente elige sus tacos y les manda el pedido completo por WhatsApp, sin fotos de menú ni preguntas de precios. ¿Le mando un ejemplo con su menú? Son 2 minutos."}, {"id": "taquer-a-la-mexicana", "n": "Taquería La Mexicana", "c": "Monterrey (Centro)", "e": "Nuevo León", "w": "+52 81 8343 3334", "d": "528183433334", "t": "Taquería", "k": "Alta", "o": "10 sucursales: no es chico", "f": "https://taquerialamexicana.com.mx/contacto", "m": "Hola, buen día 👋 Vi que en La Mexicana usan este WhatsApp para pedidos, sucursales, horarios y facturas, con reparto de 8:00 a 14:15. Son muchos temas en un solo chat. Hago microapps donde el cliente pide, ve su sucursal más cercana o solicita factura desde un link, y a ustedes les llega solo lo que hay que atender. ¿Le mando un ejemplo armado para La Mexicana?"}, {"id": "la-cocina-de-wero", "n": "La Cocina de Wero", "c": "Mérida", "e": "Yucatán", "w": "+52 999 998 6585", "d": "529999986585", "t": "Cocina casera", "k": "Media", "o": "Pedidos por WhatsApp (Facebook)", "f": "https://www.facebook.com/lacocinadewero/", "m": "Hola, buen día 👋 Vi en su Facebook que en La Cocina de Wero se ordena por WhatsApp. Hago microapps para cocinas como la suya: un link con su menú donde el cliente elige y les llega el pedido completo por WhatsApp, sin estar mandando fotos del menú cada día. ¿Le mando un ejemplo con su menú? Son 2 minutos para verlo."}, {"id": "cocina-econ-mica-la-casita", "n": "Cocina Económica La Casita", "c": "Mérida", "e": "Yucatán", "w": "+52 999 216 1195", "d": "529992161195", "t": "Cocina económica", "k": "Media", "o": "Llamada y WhatsApp (Facebook)", "f": "https://www.facebook.com/tresguisoslacasita/", "m": "Hola, buen día 👋 Vi que en La Casita toman pedidos por llamada y WhatsApp. Cuando el menú de guisos cambia cada día, es mucho mensaje explicando qué hay. Hago microapps donde actualizan los guisos del día en segundos y el cliente pide desde un link, con el pedido completo llegando a su WhatsApp. ¿Le mando un ejemplo armado para La Casita?"}, {"id": "la-racha-m-rida", "n": "La Racha Mérida", "c": "Mérida", "e": "Yucatán", "w": "+52 999 154 5021", "d": "529991545021", "t": "Restaurante", "k": "Alta", "o": "WhatsApp + Rappi + DiDi", "f": "https://larachamerida.com/", "m": "Hola, buen día 👋 Vi que en La Racha venden por WhatsApp, Rappi y DiDi. Esas apps se quedan con hasta un 30% de cada pedido. Hago microapps para que sus clientes frecuentes les pidan directo, con su menú y sin comisión, y el pedido llega completo a este WhatsApp. ¿Le mando un ejemplo con su menú? Son 2 minutos."}, {"id": "la-luchita", "n": "La Luchita", "c": "Mérida", "e": "Yucatán", "w": "+52 999 551 6869", "d": "529995516869", "t": "Cocina económica", "k": "Baja", "o": "Publicación de 2022; verificar", "f": "https://www.facebook.com/laluchitamid/", "m": "Hola, buen día 👋 Vi que en La Luchita reciben pedidos por WhatsApp. Hago microapps para cocinas económicas: un link con el menú del día donde el cliente elige y les llega el pedido completo, sin contestar uno por uno qué hay hoy. ¿Siguen tomando pedidos por aquí? Si sí, le mando un ejemplo con su menú."}, {"id": "la-antojer-a", "n": "La Antojería", "c": "San Pablo Anicano", "e": "Puebla", "w": "+52 221 573 2233", "d": "522215732233", "t": "Antojitos", "k": "Media", "o": "Llamadas y WhatsApp; sin pedidos en línea (oportunidad)", "f": "https://www.laantojeria.com.mx/", "m": "Hola, buen día 👋 Vi en su página que en La Antojería por ahora no reciben pedidos en línea y que el envío a domicilio tiene costo extra. Hago microapps que resuelven justo eso: un link con sus antojitos donde el cliente pide, ve el costo de envío y les llega todo por WhatsApp, sin pagar comisiones a apps. ¿Le mando un ejemplo armado para La Antojería?"}, {"id": "brissa-antojitos", "n": "Brissa Antojitos", "c": "Puebla", "e": "Puebla", "w": "+52 222 407 9602", "d": "522224079602", "t": "Antojitos", "k": "Baja", "o": "Fuente de 2021; puede no ser WhatsApp", "f": "https://www.poblanerias.com/2021/08/puebla-en-100-6-lugares-para-pedir-antojitos-poblanos-a-domicilio/", "m": "Hola, buen día 👋 Vi que en Brissa Antojitos se puede pedir por DiDi Food o con pedido previo para recoger. Hago microapps para que sus clientes les pidan directo para recoger, con su menú y sin la comisión de las apps, y el pedido les llega completo por WhatsApp. ¿Siguen tomando pedidos en este número? Si sí, le mando un ejemplo."}];
+const KEY='prospectos-wa-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=id=>S[id]||(S[id]={});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg=r=>st(r.id).m??r.m;
+const href=r=>'https://wa.me/'+r.d+'?text='+encodeURIComponent(msg(r));
+const $=id=>document.getElementById(id);
+[...new Set(D.map(r=>r.e))].forEach(e=>{const o=document.createElement('option');o.value=e;o.textContent=e;$('fEdo').append(o)});
+function stats(){const s=D.filter(r=>st(r.id).s).length;$('sTot').textContent=D.length;$('sSent').textContent=s;$('sLeft').textContent=D.length-s;$('prog').style.width=(s/D.length*100)+'%'}
+function render(){
+ const q=$('q').value.trim().toLowerCase(),e=$('fEdo').value,f=$('fSt').value;
+ const L=D.filter(r=>(!q||(r.n+' '+r.c+' '+r.e).toLowerCase().includes(q))&&(!e||r.e===e)&&(!f||(f==='s')===!!st(r.id).s));
+ $('list').innerHTML=L.length?L.map(r=>`<article id="c-${esc(r.id)}" class="${st(r.id).s?'sent':''}" data-id="${esc(r.id)}">
+<div><h2>${esc(r.n)}</h2><div class="meta">${esc(r.c)}, ${esc(r.e)} · ${esc(r.w)}</div></div>
+<div><span class="tag">${esc(r.t)}</span><span class="tag ${esc(r.k)}">Confianza ${esc(r.k.toLowerCase())}</span></div>
+<p class="note">${esc(r.o)}</p>
+<textarea id="m-${esc(r.id)}" aria-label="Mensaje para ${esc(r.n)}">${esc(msg(r))}</textarea>
+<div class="row"><a class="send" id="w-${esc(r.id)}" href="${esc(href(r))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+<button data-a="copy">Copiar</button><button data-a="reset">Restaurar</button></div>
+<div class="row" style="justify-content:space-between"><label class="chk"><input type="checkbox" data-a="sent" ${st(r.id).s?'checked':''}>Ya lo envié</label><a class="src" href="${esc(r.f)}" target="_blank" rel="noopener">fuente</a></div>
+</article>`).join(''):'<div class="empty">Nada coincide con el filtro.</div>';
+ stats();
+}
+const byId=id=>D.find(r=>r.id===id);
+$('list').addEventListener('input',ev=>{const a=ev.target.closest('article');if(!a||ev.target.tagName!=='TEXTAREA')return;const r=byId(a.dataset.id);st(r.id).m=ev.target.value;save();$('w-'+r.id).href=href(r)});
+$('list').addEventListener('change',ev=>{if(ev.target.dataset.a!=='sent')return;const a=ev.target.closest('article');st(a.dataset.id).s=ev.target.checked?Date.now():0;save();a.classList.toggle('sent',ev.target.checked);stats();if($('fSt').value)render()});
+$('list').addEventListener('click',async ev=>{
+ const b=ev.target.closest('button,a.send');if(!b)return;const a=b.closest('article');const r=byId(a.dataset.id);
+ if(b.classList.contains('send')){if(!st(r.id).s){st(r.id).s=Date.now();save();a.classList.add('sent');a.querySelector('[data-a=sent]').checked=true;stats()}return}
+ if(b.dataset.a==='copy'){try{await navigator.clipboard.writeText(msg(r));b.textContent='Copiado'}catch(e){b.textContent='No se pudo'}setTimeout(()=>b.textContent='Copiar',1500)}
+ if(b.dataset.a==='reset'){delete st(r.id).m;save();a.querySelector('textarea').value=r.m;$('w-'+r.id).href=href(r)}
+});
+['q','fEdo','fSt'].forEach(i=>$(i).addEventListener('input',render));
+render();
+}
+</script>
+</body>
+</html>
