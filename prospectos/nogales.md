@@ -73,3 +73,19 @@ Ya contactados: SonAlitas (demo enviada: sonalitas.github.io), Taquería San Fra
 | 4 | Mi Fondita 2 | Comida casera, pozole | 631 104 0203 | Calle Elías 1772, col. 5 de Mayo |
 | 5 | Restaurant Bar El Garage de la Hermosillo | Mexicana e internacional | 631 129 7366 | Cjon. Hermosillo 655, col. Kennedy |
 | 6 | Doxmo Jardín Restaurante | Mexicana e internacional | 631 104 2898 | Díaz 113, Centro |
+
+## Lista 5
+
+Con teléfono:
+
+| # | Restaurante | Comida | Teléfono | Dirección |
+|---|---|---|---|---|
+| 1 | La Llorona Restaurant-Cantina | Mexicana | 631 158 1596 / 631 198 4822 | Hermosillo 564 |
+| 2 | La Rústica Coffee & Friends | Cafetería | 631 125 2493 | Plaza Puerta del Sur, Nuevo Nogales |
+| 3 | Restaurant Bar Trocadero | Cortes | 631 313 0507 | Carretera internacional km 5, El Greco |
+| 4 | Rin Rin Pizza | Pizza | 631 312 1919 | Av. Obregón 761, Centro |
+
+Sin teléfono publicado (venden a domicilio; buscar su WhatsApp en Facebook o Instagram):
+Magma Burguers, Dino's Burguer, Gordo Burger, Muñeco Fries, Diavolo, Bambinos Pizza, Shalom Pizza,
+Carnitas Encinas, Taquería Gora, Las 2 Maras, La Tortería Nogales, Canapas Tortas Ahogadas, Luna Eva,
+Kitchen en Casa, El Berde, Food Truck Lobos, Washa que Perche.
