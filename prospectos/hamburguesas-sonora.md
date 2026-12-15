@@ -22,3 +22,19 @@ Sin cadenas. Números de directorios y Facebook: confirmar antes.
 | 16 | Hamburguesas al Carbón Homies | Chihuahua | 614 154 6208 |
 | 17 | Calaconas al Carbón | Chihuahua | 614 395 0776 |
 | 18 | Carbon's Burger | Chihuahua | 614 430 3430 |
+
+## Lista 2
+
+| # | Negocio | Ciudad | Teléfono / WhatsApp |
+|---|---|---|---|
+| 19 | Tik Tok Burger Boutique (al carbón, desde 2011) | Hermosillo | 662 267 0001 |
+| 20 | American Burger Company | Hermosillo | 662 513 1055 |
+| 21 | Super Smash Burgers | Hermosillo | 662 226 5761 |
+| 22 | La Burgueria | Hermosillo | 662 101 6001 |
+| 23 | Meche's Burgers | Hermosillo | 662 666 9726 |
+| 8b | Hamburguesas Norteñas (celular) | Hermosillo | 662 174 2301 |
+| 24 | Flash Burger | Los Mochis | 668 818 9900 |
+| 25 | La Choza Burgers & More | Los Mochis | 668 177 1818 |
+| 26 | Hamburguesas Regias | Culiacán | 667 760 4365 |
+| 27 | Hamburguesas el Pilón | Agua Prieta | 633 109 9953 |
+| 28 | La Estación HA | Agua Prieta | 633 124 5856 |
