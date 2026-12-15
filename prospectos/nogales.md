@@ -43,3 +43,22 @@ Ya contactados: SonAlitas (demo enviada: sonalitas.github.io), Taquería San Fra
 | 30 | Las Marías Restaurant | Restaurante | 631 106 7055 / 631 312 8600 | López Mateos 170, Centro |
 | 31 | El Marcos Restaurante-Bar | Restaurante-bar | 631 313 8082 | Blvd. El Greco 26 |
 | — | NogAlitas | Alitas | 631 102 0721 | Av. de los Maestros 383 |
+
+## Restaurantes establecidos, tamaño mediano (lista 3)
+
+| # | Restaurante | Comida | Teléfono | Dirección |
+|---|---|---|---|---|
+| 1 | Las Marías Restaurant | Carne asada y cocina mexicana | 631 106 7055 / 631 312 8600 | López Mateos 170, Centro |
+| 2 | Restaurant El Tule | Carne asada, adobada, carnitas | 631 313 5673 | Plutarco Elías Calles 896, Centro |
+| 3 | Toscanos Restaurante | Italiana | 631 314 9165 | Hermosillo 655, col. Granjas |
+| 4 | Las Mesitas Restaurant | Mexicana | 631 313 1818 | — |
+| 5 | Mariscos El Chaparro | Mariscos | 631 313 0567 | Maclovio Herrera 990 A |
+| 6 | Pescados y Mariscos ABIU | Mariscos | 631 320 0164 | Jesús García Corona 52, Lomas de Nogales |
+| 7 | Mariscos El Caracol | Mariscos | 631 312 1986 | Pierson 91, Centro |
+| 8 | La Rosca de Guamuchil | Mariscos y carnes asadas | 631 192 3391 | Zona Industrial |
+| 9 | El Ensueño Restaurant | Cocina tradicional | 631 316 0457 | Regina Oeste 19, Lomas de Fátima |
+| 10 | Dantés Restaurant | Mexicana e internacional | 631 313 1717 | Álvaro Obregón 1726-B, col. Moderna |
+| 11 | Rocos Restaurant | Internacional | 631 314 0585 | Priv. Álvaro Obregón 4141 |
+| 12 | Mádera Restaurante | Cocina de autor | 631 158 4623 | Blvd. Nogales 2000 397 |
+| 13 | El Changarro Desayunos Mexicanos | Desayunos | 631 134 1368 | Imuris 1774 C, col. Kalitea |
+| 14 | Las Tlayudas del Istmo | Oaxaqueña | 631 102 5459 | Blvd. San Carlos 45 |
