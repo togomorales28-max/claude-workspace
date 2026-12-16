@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140c08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>Chezz Burger · Pide en línea</title>
+<style>
+  :root{
+    --bg:#140c08; --wood:#2a1810; --card:#22150e; --line:#3a2619;
+    --red:#e3261b; --red2:#ff3b2f; --yellow:#ffc21a; --cream:#fff4e3; --muted:#c7ad94;
+    --green:#7cc242; --radius:18px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100dvh;overscroll-behavior-y:none;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 60px),
+      linear-gradient(180deg,#1c110b,#140c08 40%)}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+  input,textarea,select{font-size:16px}
+  .wrap{max-width:560px;margin:0 auto;padding-bottom:120px}
+
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:rgba(20,12,8,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
+  .top{display:flex;align-items:center;gap:12px}
+  .logo{width:46px;height:46px;border-radius:50%;background:#000;border:2px solid var(--yellow);
+    display:grid;place-items:center;font-weight:900;font-size:8px;letter-spacing:.3px;line-height:1;text-align:center;color:var(--cream)}
+  .logo b{display:block;color:var(--red2);font-size:10px}
+  .brand h1{margin:0;font-size:20px;font-weight:900;letter-spacing:.3px}
+  .brand h1 span{color:var(--yellow)}
+  .status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .dot.off{background:#888;box-shadow:none}
+  .cartBtn{margin-left:auto;position:relative;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+  .badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--red);font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+  .badge:empty{display:none}
+
+  /* hero */
+  .hero{margin:16px;border-radius:24px;overflow:hidden;position:relative;min-height:220px;
+    background:radial-gradient(circle at 75% 40%,rgba(255,120,20,.45),transparent 60%),linear-gradient(135deg,#3a1a0c,#1a0d07);
+    border:1px solid var(--line);display:flex;align-items:center}
+  .hero img{position:absolute;right:-20px;bottom:-10px;width:62%;max-width:270px;border-radius:20px;
+    -webkit-mask-image:radial-gradient(circle at 55% 50%,#000 55%,transparent 72%);mask-image:radial-gradient(circle at 55% 50%,#000 55%,transparent 72%)}
+  .hero .txt{position:relative;padding:22px;max-width:62%}
+  .pill{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;border-radius:99px}
+  .hero h2{font-size:28px;line-height:1.02;margin:10px 0 6px;font-weight:900}
+  .hero h2 em{font-style:normal;color:var(--yellow)}
+  .hero p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .cta{background:var(--yellow);color:#1a0d07;font-weight:900;padding:12px 18px;border-radius:14px;font-size:15px}
+  .cta:active{transform:scale(.97)}
+
+  /* daily combo */
+  .sec{padding:4px 16px 0}
+  .sec h3{font-size:19px;margin:22px 0 10px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .sec h3 small{font-size:12px;color:var(--muted);font-weight:600;margin-left:auto}
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;scroll-snap-type:x mandatory}
+  .days::-webkit-scrollbar{display:none}
+  .day{flex:0 0 auto;padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--muted)}
+  .day.today{border-color:var(--yellow);color:var(--yellow)}
+  .day.sel{background:var(--red);border-color:var(--red);color:#fff}
+  .dailyBox{margin-top:12px;border-radius:var(--radius);border:2px dashed rgba(255,194,26,.5);padding:14px;
+    background:linear-gradient(135deg,rgba(227,38,27,.18),rgba(255,194,26,.06))}
+  .dailyHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .ninety{font-size:40px;font-weight:900;color:var(--yellow);line-height:1}
+  .ninety sup{font-size:16px}
+  .dailyHead p{margin:0;font-size:13px;color:var(--muted)}
+  .dailyHead b{color:var(--cream)}
+  .dailyList{display:grid;gap:8px}
+  .dailyItem{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.3);border-radius:12px;padding:10px 12px}
+  .dailyItem .n{font-weight:800;flex:1}
+  .dailyItem .was{color:var(--muted);text-decoration:line-through;font-size:12px}
+  .add{background:var(--red);color:#fff;font-weight:900;border-radius:10px;padding:8px 12px;font-size:13px;white-space:nowrap}
+  .add:disabled{background:#4a3326;color:#a08a78}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+
+  /* tabs */
+  .tabs{position:sticky;top:68px;z-index:15;background:rgba(20,12,8,.95);backdrop-filter:blur(10px);
+    display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;margin-top:14px;border-bottom:1px solid var(--line)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--muted)}
+  .tab.on{background:var(--cream);color:#1a0d07;border-color:var(--cream)}
+
+  /* menu */
+  .cat{scroll-margin-top:130px}
+  .cat h4{font-size:18px;margin:22px 0 4px;font-weight:900}
+  .cat .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .grid{display:grid;gap:10px}
+  .item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;text-align:left;width:100%}
+  .item:active{transform:scale(.99)}
+  .thumb{width:74px;height:74px;border-radius:14px;flex:0 0 74px;background:#3a2214 center/cover no-repeat;display:grid;place-items:center;font-size:34px}
+  .info{flex:1;min-width:0}
+  .info b{display:block;font-size:16px}
+  .info span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+  .tag{display:inline-block;font-size:10.5px;font-weight:800;color:#1a0d07;background:var(--yellow);border-radius:6px;padding:2px 6px;margin-top:6px}
+  .tag.r{background:var(--red);color:#fff}
+  .price{text-align:right}
+  .price b{display:block;font-size:17px;color:var(--yellow)}
+  .price small{display:block;font-size:11px;color:var(--muted)}
+  .plus{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--red);font-weight:900;margin-top:6px;font-size:18px}
+
+  /* loyalty */
+  .loyal{margin:24px 16px 0;border-radius:var(--radius);padding:16px;background:linear-gradient(135deg,#2c1a0f,#1d110a);border:1px solid var(--line)}
+  .loyal h3{margin:0 0 4px;font-size:17px}
+  .loyal p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+  .stamps{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+  .stamp{aspect-ratio:1;border-radius:50%;border:2px dashed #5a3e2b;display:grid;place-items:center;font-size:14px}
+  .stamp.on{border:2px solid var(--yellow);background:rgba(255,194,26,.15)}
+
+  footer{padding:28px 16px;text-align:center;color:var(--muted);font-size:12px}
+
+  /* floating cart bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + var(--safe-b));
+    transform:translateY(130%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  .bar.show{transform:none}
+  .bar button{width:100%;max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--red);color:#fff;
+    border-radius:16px;padding:15px 18px;font-weight:900;font-size:16px;box-shadow:0 10px 30px rgba(227,38,27,.45)}
+  .bar .cnt{background:rgba(0,0,0,.25);border-radius:9px;padding:2px 9px}
+  .bar .tot{margin-left:auto}
+
+  /* sheets */
+  .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:92dvh;overflow:auto;background:#1b110b;
+    border-radius:24px 24px 0 0;border-top:1px solid var(--line);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+    padding:0 0 calc(16px + var(--safe-b))}
+  .sheet.on{transform:none}
+  .sheet .in{max-width:560px;margin:0 auto;padding:0 18px}
+  .grab{width:44px;height:5px;border-radius:3px;background:#4a3326;margin:10px auto 6px}
+  .sheetHero{height:180px;border-radius:18px;background:#3a2214 center/cover no-repeat;display:grid;place-items:center;font-size:80px;margin:8px 0 14px}
+  .sheet h2{margin:0;font-size:24px;font-weight:900}
+  .sheet .desc{color:var(--muted);font-size:14px;margin:6px 0 14px}
+  .optT{font-weight:900;font-size:14px;margin:16px 0 8px;display:flex;justify-content:space-between}
+  .optT small{color:var(--muted);font-weight:600}
+  .opt{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);margin-bottom:8px;width:100%;text-align:left}
+  .opt.on{border-color:var(--yellow);background:rgba(255,194,26,.08)}
+  .opt .r{width:20px;height:20px;border-radius:50%;border:2px solid #6b4c37;flex:0 0 20px}
+  .opt.on .r{border:6px solid var(--yellow)}
+  .opt.chk .r{border-radius:6px}
+  .opt.chk.on .r{border:0;background:var(--yellow);position:relative}
+  .opt.chk.on .r::after{content:"✓";color:#1a0d07;font-weight:900;font-size:14px;position:absolute;inset:0;display:grid;place-items:center}
+  .opt .l{flex:1}
+  .opt .l small{display:block;color:var(--muted);font-size:12px}
+  .opt .p{font-weight:800;color:var(--yellow);font-size:14px}
+  textarea,input,select{width:100%;background:var(--card);border:1.5px solid var(--line);color:var(--cream);border-radius:14px;padding:12px 14px;font-family:inherit;outline:none}
+  textarea:focus,input:focus,select:focus{border-color:var(--yellow)}
+  .foot{position:sticky;bottom:0;background:#1b110b;padding:12px 0 0;display:flex;gap:10px;align-items:center;margin-top:14px}
+  .qty{display:flex;align-items:center;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+  .qty button{width:42px;height:48px;font-size:22px;font-weight:900}
+  .qty span{min-width:22px;text-align:center;font-weight:900}
+  .big{flex:1;background:var(--red);color:#fff;font-weight:900;border-radius:14px;height:50px;font-size:16px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+  .big:disabled{opacity:.5}
+  .big.w{justify-content:center;gap:8px;background:#25d366;color:#06301a}
+
+  .line{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .line .q{font-weight:900;color:var(--yellow);min-width:28px}
+  .line .d{flex:1}
+  .line .d small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .line .x{color:var(--muted);font-size:12px;text-decoration:underline;margin-top:4px}
+  .sum{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;color:var(--muted)}
+  .sum.t{font-size:19px;color:var(--cream);font-weight:900;padding-top:10px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg .opt{justify-content:center;font-weight:800;margin:0}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--muted)}
+  .empty{text-align:center;padding:40px 0;color:var(--muted)}
+  .empty div{font-size:60px}
+
+  /* tracker */
+  .steps{margin:16px 0}
+  .step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;opacity:.4;transition:opacity .3s}
+  .step.on{opacity:1}
+  .step .ic{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:20px;border:1px solid var(--line)}
+  .step.on .ic{background:var(--yellow);border-color:var(--yellow)}
+  .step b{display:block}
+  .step small{color:var(--muted)}
+
+  .toast{position:fixed;left:50%;bottom:100px;z-index:60;transform:translate(-50%,20px);opacity:0;background:var(--cream);color:#1a0d07;font-weight:800;
+    padding:12px 18px;border-radius:14px;transition:all .25s;pointer-events:none;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo"><div><b>CHEZZ</b>BURGER</div></div>
+    <div class="brand">
+      <h1>Chezz <span>Burger</span></h1>
+      <div class="status"><i class="dot" id="dot"></i><span id="openTxt">Abierto</span></div>
+    </div>
+    <button class="cartBtn" id="cartBtn" aria-label="Ver carrito">🛒<span class="badge" id="badge"></span></button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="txt">
+      <span class="pill" id="heroPill">🔥 Combo del día</span>
+      <h2>Hamburguesa, papas y refresco <em>$99</em></h2>
+      <p id="heroSub">Pide desde tu cel y recoge sin filas.</p>
+      <button class="cta" id="heroCta">Pedir ahora</button>
+    </div>
+    <img src="img/burger.jpg" alt="Hamburguesa Chezz">
+  </section>
+
+  <section class="sec">
+    <h3>🗓️ Combos del día <small>$99 c/u</small></h3>
+    <div class="days" id="days"></div>
+    <div class="dailyBox">
+      <div class="dailyHead">
+        <div class="ninety">$99<sup>c/u</sup></div>
+        <p><b>Hamburguesa + papas a la francesa + refresco.</b><br><span id="dailyHint"></span></p>
+      </div>
+      <div class="dailyList" id="dailyList"></div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs"></nav>
+  <section class="sec" id="menu"></section>
+
+  <section class="loyal">
+    <h3>⭐ Tarjeta Chezz</h3>
+    <p>Cada hamburguesa = 1 sello. Junta <b>10</b> y la siguiente Chezz Burger va por la casa.</p>
+    <div class="stamps" id="stamps"></div>
+  </section>
+
+  <footer>
+    Chezz Burger · Pedidos para recoger y a domicilio<br>
+    Precios en MXN, sujetos a cambio sin previo aviso.
+  </footer>
+</div>
+
+<div class="bar" id="bar"><button id="barBtn"><span class="cnt" id="barCnt">0</span> Ver mi pedido <span class="tot" id="barTot">$0</span></button></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======= CONFIGURACIÓN DEL NEGOCIO ======= */
+const WHATSAPP = "526441926445";      // ← poner aquí el número de WhatsApp de la sucursal (52 + 10 dígitos)
+const ENVIO = 25;                     // costo de envío a domicilio
+const COMBO_EXTRA = 35;               // la orden sola → combo (+papas a la francesa + refresco)
+const GAJO_EXTRA = 20;                // cambiar papas a la francesa por papas gajo
+const DIARIO = 99;                    // precio del combo del día
+const HORARIO = {abre: 13, cierra: 23}; // 1:00 pm – 11:00 pm
+
+/* ======= MENÚ (tomado del menú de la sucursal) ======= */
+const IMG = {burger:"img/burger.jpg", wings:"img/wings.jpg", boneless:"img/boneless.jpg", gajo:"img/gajo.jpg"};
+const MENU = [
+  {cat:"Hamburguesas de res", sub:"Todas incluyen papas a la francesa en combo. Cámbialas a papas gajo por solo $20 más.", items:[
+    {id:"chezz",   n:"Chezz Burger",      p:105, d:"La clásica de la casa: carne a la parrilla, queso, lechuga, jitomate y cebolla morada.", tag:"La original"},
+    {id:"super",   n:"Super Chezz",       p:135, d:"Doble carne, doble queso. Para el hambre en serio.", tag:"🔥 Más pedida"},
+    {id:"guac",    n:"Guacamole",         p:125, d:"Con guacamole fresco y todo lo de la clásica."},
+    {id:"tocino",  n:"Tocino",            p:120, d:"Tocino crujiente y queso derretido."},
+    {id:"guactoc", n:"Guacamole Tocino",  p:140, d:"Lo mejor de las dos: guacamole + tocino."},
+    {id:"blue",    n:"Blue Cheese",       p:124, d:"Con aderezo de queso azul."},
+    {id:"pepp",    n:"Pepperoni",         p:115, d:"Con pepperoni y queso gratinado."},
+    {id:"bbq",     n:"BBQ",               p:124, d:"Bañada en salsa BBQ ahumada."},
+    {id:"buffalo", n:"Buffalo Ranch",     p:115, d:"Salsa búfalo picosita con aderezo ranch."},
+    {id:"pastor",  n:"Al Pastor",         p:135, d:"Carne al pastor con piña. Mexicana de corazón.", tag:"Sabor de aquí"},
+    {id:"champ",   n:"Champiñón",         p:120, d:"Champiñones salteados y queso."},
+    {id:"hawai",   n:"Hawaiana Burger",   p:115, d:"Con piña y jamón."},
+  ]},
+  {cat:"Chicken", sub:"Pechuga empanizada, crujiente por fuera y jugosa por dentro.", items:[
+    {id:"chick",    n:"Chicken Burger",     p:115, d:"Pechuga crujiente, lechuga y aderezo."},
+    {id:"chickguac",n:"Chicken Guacamole",  p:135, d:"Pechuga crujiente con guacamole."},
+    {id:"chicktoc", n:"Chicken Tocino",     p:120, d:"Pechuga crujiente con tocino."},
+    {id:"spicy",    n:"Spicy Chicken",      p:125, d:"Pechuga picante para los valientes.", tag:"🌶️ Picante"},
+  ]},
+  {cat:"Alitas y Boneless", sub:"Con zanahoria, apio y aderezo.", items:[
+    {id:"wings",    n:"Hot Wings",   p:119, d:"Alitas bañadas en salsa, con zanahoria, apio y aderezo.", img:"wings", simple:true, tag:"🔥 Hot"},
+    {id:"boneless", n:"Boneless",    p:97,  d:"Trozos de pechuga sin hueso bañados en salsa, con verduras y aderezo.", img:"boneless", simple:true},
+  ]},
+  {cat:"Complementos", sub:"", items:[
+    {id:"gajo",     n:"Papas Gajo",          p:55, d:"Papas gajo doraditas con queso amarillo.", img:"gajo", simple:true},
+    {id:"francesa", n:"Papas a la francesa", p:40, d:"Las de siempre, recién hechas.", e:"🍟", simple:true},
+    {id:"aros",     n:"Aros de cebolla",     p:65, d:"Crujientes y dorados.", e:"🧅", simple:true},
+    {id:"nuggets",  n:"Chicken Nuggets",     p:70, d:"Ideales para los peques (y los no tan peques).", e:"🍗", simple:true},
+  ]},
+  {cat:"Bebidas", sub:"", items:[
+    {id:"refresco", n:"Refresco",     p:25, d:"Mediano $25 · Grande $28.", e:"🥤", simple:true, sizes:[["Mediano",25],["Grande",28]]},
+    {id:"te",       n:"Té helado",    p:25, d:"Bien frío.", e:"🧋", simple:true},
+    {id:"agua",     n:"Agua natural", p:20, d:"", e:"💧", simple:true},
+  ]},
+  {cat:"Aderezos y salsas", sub:"Porción de 2 oz.", items:[
+    {id:"sbuf",  n:"Salsa Buffalo",  p:8, d:"2 oz", e:"🌶️", simple:true},
+    {id:"ranch", n:"Aderezo Ranch",  p:8, d:"2 oz", e:"🥛", simple:true},
+    {id:"sbbq",  n:"Aderezo BBQ",    p:8, d:"2 oz", e:"🍯", simple:true},
+    {id:"queso", n:"Queso Amarillo", p:7, d:"2 oz", e:"🧀", simple:true},
+  ]},
+];
+const BYID = {}; MENU.forEach(c=>c.items.forEach(i=>BYID[i.id]=i));
+BYID.phily = {id:"phily", n:"Phily", p:0, d:"Estilo Philly: carne, cebolla, pimiento y queso.", onlyDaily:true};
+
+// 0=Domingo ... 6=Sábado. Chezz Burger aplica todos los días.
+const DAILY = {1:["spicy","pepp","guactoc"],2:["bbq","tocino","phily"],3:["blue","buffalo","chickguac"],4:["guac","champ"],5:["pastor","chick"]};
+const DAYS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const DAYS_L = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const REFRESCOS = ["Coca-Cola","Coca-Cola Sin Azúcar","Sprite","Fanta","Manzanita","Té helado"];
+const EXTRAS = [["sbuf","Salsa Buffalo 2oz",8],["ranch","Aderezo Ranch 2oz",8],["sbbq","Aderezo BBQ 2oz",8],["queso","Queso Amarillo 2oz",7]];
+
+/* ======= ESTADO ======= */
+const $ = s=>document.querySelector(s);
+const money = n=>"$"+n.toLocaleString("es-MX");
+const today = new Date().getDay();
+let selDay = today;
+let cart = JSON.parse(localStorage.getItem("chezz.cart")||"[]");
+let sellos = +localStorage.getItem("chezz.sellos")||0;
+const save = ()=>{localStorage.setItem("chezz.cart",JSON.stringify(cart)); renderCart();};
+const dailyIds = d => [...(DAILY[d]||[]), "chezz"];
+
+/* ======= HEADER / HERO ======= */
+(function(){
+  const h = new Date().getHours(), open = h>=HORARIO.abre && h<HORARIO.cierra;
+  $("#dot").classList.toggle("off",!open);
+  $("#openTxt").textContent = open ? `Abierto · cierra ${HORARIO.cierra-12}:00 pm` : `Cerrado · abre ${HORARIO.abre-12}:00 pm (puedes dejar tu pedido)`;
+  const names = dailyIds(today).map(id=>BYID[id].n);
+  $("#heroPill").textContent = `🔥 Hoy ${DAYS_L[today]}`;
+  $("#heroSub").textContent = names.join(" · ");
+  $("#heroCta").onclick = ()=>$("#days").scrollIntoView({behavior:"smooth",block:"center"});
+})();
+
+/* ======= COMBOS DEL DÍA ======= */
+function renderDaily(){
+  $("#days").innerHTML = [1,2,3,4,5,6,0].map(d=>
+    `<button class="day ${d===today?'today':''} ${d===selDay?'sel':''}" data-d="${d}">${d===today?'Hoy':DAYS[d]}</button>`).join("");
+  $("#days").querySelectorAll(".day").forEach(b=>b.onclick=()=>{selDay=+b.dataset.d; renderDaily();});
+  const isToday = selDay===today;
+  $("#dailyHint").textContent = isToday ? "Válido hoy. ¡Aprovecha!" : `Disponible el ${DAYS_L[selDay]}.`;
+  $("#dailyList").innerHTML = dailyIds(selDay).map(id=>{
+    const it = BYID[id], normal = it.p ? it.p+COMBO_EXTRA : 0;
+    return `<div class="dailyItem"><span class="n">${it.n}${id==="chezz"?' <small style="color:var(--muted);font-weight:600">· todos los días</small>':''}</span>
+      ${normal?`<span class="was">${money(normal)}</span>`:""}
+      <button class="add" data-id="${id}" ${isToday?"":"disabled"}>${isToday?"+ $99":DAYS[selDay]}</button></div>`;
+  }).join("");
+  $("#dailyList").querySelectorAll(".add").forEach(b=>b.onclick=()=>openItem(b.dataset.id,true));
+}
+
+/* ======= MENÚ ======= */
+function renderMenu(){
+  $("#tabs").innerHTML = MENU.map((c,i)=>`<button class="tab ${i===0?'on':''}" data-i="${i}">${c.cat}</button>`).join("");
+  $("#menu").innerHTML = MENU.map((c,i)=>`<div class="cat" id="cat${i}"><h4>${c.cat}</h4>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="grid">${
+    c.items.map(it=>{
+      const pic = it.img? `style="background-image:url(${IMG[it.img]})"` : (it.e? "" : `style="background-image:url(${IMG.burger})"`);
+      const daily = dailyIds(today).includes(it.id);
+      return `<button class="item" data-id="${it.id}">
+        <div class="thumb" ${pic}>${it.e||""}</div>
+        <div class="info"><b>${it.n}</b><span>${it.d}</span>
+          ${daily?'<span class="tag r">Hoy combo $99</span>':it.tag?`<span class="tag">${it.tag}</span>`:""}</div>
+        <div class="price"><b>${money(it.p)}</b>${it.simple?"":`<small>Combo ${money(it.p+COMBO_EXTRA)}</small>`}<span class="plus">+</span></div>
+      </button>`;}).join("")}</div></div>`).join("");
+  $("#menu").querySelectorAll(".item").forEach(b=>b.onclick=()=>openItem(b.dataset.id,false));
+  $("#tabs").querySelectorAll(".tab").forEach(t=>t.onclick=()=>$("#cat"+t.dataset.i).scrollIntoView({behavior:"smooth"}));
+  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){
+    const i=e.target.id.slice(3); $("#tabs").querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.i===i));
+    $("#tabs").querySelector(`[data-i="${i}"]`).scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+  }}),{rootMargin:"-140px 0px -60% 0px"});
+  MENU.forEach((c,i)=>io.observe($("#cat"+i)));
+}
+
+/* ======= SHEET ======= */
+function openSheet(html){ $("#sheetIn").innerHTML = html; $("#sheet").scrollTop=0; $("#sheet").classList.add("on"); $("#scrim").classList.add("on"); }
+function closeSheet(){ $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
+$("#scrim").onclick = closeSheet;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+
+function openItem(id, asDaily){
+  const it = BYID[id];
+  const st = {mode: asDaily?"daily":"combo", gajo:false, ref:REFRESCOS[0], extras:{}, size:0, qty:1, note:""};
+  if(it.simple) st.mode="sola";
+  const pic = it.img ? `style="background-image:url(${IMG[it.img]})"` : it.e ? "" : `style="background-image:url(${IMG.burger})"`;
+  const priceOf = ()=>{
+    let p = it.sizes ? it.sizes[st.size][1] : st.mode==="daily" ? DIARIO : st.mode==="combo" ? it.p+COMBO_EXTRA : it.p;
+    if(st.mode!=="sola" && st.gajo) p += GAJO_EXTRA;
+    EXTRAS.forEach(([k,,v])=>{ if(st.extras[k]) p+=v; });
+    return p;
+  };
+  const draw = ()=>{
+    const burger = !it.simple;
+    openSheet(`
+      <div class="sheetHero" ${pic}>${it.e||""}</div>
+      <h2>${it.n}${st.mode==="daily"?' <span class="pill">Combo del día</span>':''}</h2>
+      <p class="desc">${it.d}</p>
+      ${it.sizes?`<div class="optT">Tamaño</div>${it.sizes.map(([n,v],i)=>`<button class="opt ${st.size===i?'on':''}" data-size="${i}"><i class="r"></i><span class="l">${n}</span><span class="p">${money(v)}</span></button>`).join("")}`:""}
+      ${burger && st.mode!=="daily"?`
+        <div class="optT">¿Cómo la quieres? <small>Obligatorio</small></div>
+        <button class="opt ${st.mode==='combo'?'on':''}" data-mode="combo"><i class="r"></i><span class="l">En combo<small>+ papas a la francesa + refresco</small></span><span class="p">${money(it.p+COMBO_EXTRA)}</span></button>
+        <button class="opt ${st.mode==='sola'?'on':''}" data-mode="sola"><i class="r"></i><span class="l">Sola</span><span class="p">${money(it.p)}</span></button>`:""}
+      ${burger && st.mode!=="sola"?`
+        <div class="optT">Papas</div>
+        <button class="opt ${!st.gajo?'on':''}" data-gajo="0"><i class="r"></i><span class="l">A la francesa</span><span class="p">Incluidas</span></button>
+        <button class="opt ${st.gajo?'on':''}" data-gajo="1"><i class="r"></i><span class="l">Cambiar a Papas Gajo<small>¡La mejor mejora por $20!</small></span><span class="p">+${money(GAJO_EXTRA)}</span></button>
+        <div class="optT">Refresco</div>
+        <select id="refSel">${REFRESCOS.map(r=>`<option ${r===st.ref?'selected':''}>${r}</option>`).join("")}</select>`:""}
+      ${burger || id==="wings" || id==="boneless" || id==="gajo" ? `
+        <div class="optT">Agrega aderezos <small>Opcional</small></div>
+        ${EXTRAS.map(([k,n,v])=>`<button class="opt chk ${st.extras[k]?'on':''}" data-ex="${k}"><i class="r"></i><span class="l">${n}</span><span class="p">+${money(v)}</span></button>`).join("")}`:""}
+      <div class="optT">Instrucciones especiales</div>
+      <textarea id="note" rows="2" placeholder="Ej. sin cebolla, término medio, extra salsa…">${st.note}</textarea>
+      <div class="foot">
+        <div class="qty"><button data-q="-1" aria-label="Menos">−</button><span>${st.qty}</span><button data-q="1" aria-label="Más">+</button></div>
+        <button class="big" id="addBtn"><span>Agregar</span><span>${money(priceOf()*st.qty)}</span></button>
+      </div>`);
+    const S = $("#sheetIn");
+    S.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode; keep(); draw();});
+    S.querySelectorAll("[data-gajo]").forEach(b=>b.onclick=()=>{st.gajo=b.dataset.gajo==="1"; keep(); draw();});
+    S.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{st.size=+b.dataset.size; keep(); draw();});
+    S.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{st.extras[b.dataset.ex]=!st.extras[b.dataset.ex]; keep(); draw();});
+    S.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{st.qty=Math.max(1,st.qty+ +b.dataset.q); keep(); draw();});
+    $("#addBtn").onclick = ()=>{
+      keep();
+      const det = [];
+      if(it.sizes) det.push(it.sizes[st.size][0]);
+      if(!it.simple){
+        if(st.mode==="daily") det.push("Combo del día");
+        else det.push(st.mode==="combo"?"Combo":"Sola");
+        if(st.mode!=="sola"){ det.push(st.gajo?"Papas Gajo":"Papas a la francesa"); det.push(st.ref); }
+      }
+      EXTRAS.forEach(([k,n])=>{ if(st.extras[k]) det.push("+ "+n); });
+      if(st.note.trim()) det.push("Nota: "+st.note.trim());
+      cart.push({id, n:it.n, det, unit:priceOf(), qty:st.qty, burger:!it.simple});
+      save(); closeSheet(); toast(`✓ ${it.n} agregada`);
+    };
+  };
+  const keep = ()=>{ const n=$("#note"); if(n) st.note=n.value; const r=$("#refSel"); if(r) st.ref=r.value; };
+  draw();
+}
+
+/* ======= CARRITO ======= */
+const subtotal = ()=>cart.reduce((s,l)=>s+l.unit*l.qty,0);
+const count = ()=>cart.reduce((s,l)=>s+l.qty,0);
+function renderCart(){
+  const c = count();
+  $("#badge").textContent = c||"";
+  $("#barCnt").textContent = c; $("#barTot").textContent = money(subtotal());
+  $("#bar").classList.toggle("show", c>0 && !$("#sheet").classList.contains("on"));
+}
+new MutationObserver(renderCart).observe($("#sheet"),{attributes:true,attributeFilter:["class"]});
+
+function openCart(){
+  if(!cart.length){ openSheet(`<div class="empty"><div>🍔</div><p>Tu pedido está vacío.<br>¡Ve por una Chezz!</p></div><button class="big" style="width:100%;justify-content:center" onclick="closeSheet()">Ver menú</button>`); return; }
+  const ck = JSON.parse(localStorage.getItem("chezz.cliente")||"{}");
+  const st = {tipo: ck.tipo||"recoger", pago: ck.pago||"Efectivo"};
+  const draw = ()=>{
+    const env = st.tipo==="domicilio"?ENVIO:0;
+    openSheet(`
+      <h2>Tu pedido</h2>
+      ${cart.map((l,i)=>`<div class="line"><span class="q">${l.qty}×</span><div class="d"><b>${l.n}</b><small>${l.det.join(" · ")}</small><button class="x" data-rm="${i}">Quitar</button></div><b>${money(l.unit*l.qty)}</b></div>`).join("")}
+      <div class="optT" style="margin-top:20px">¿Cómo lo quieres?</div>
+      <div class="seg">
+        <button class="opt ${st.tipo==='recoger'?'on':''}" data-t="recoger">🏃 Recoger</button>
+        <button class="opt ${st.tipo==='domicilio'?'on':''}" data-t="domicilio">🛵 A domicilio</button>
+      </div>
+      <div style="margin-top:12px">
+        <div class="field"><label>Nombre</label><input id="fNom" autocomplete="name" value="${ck.nombre||""}" placeholder="¿A nombre de quién?"></div>
+        <div class="field"><label>Teléfono</label><input id="fTel" type="tel" inputmode="tel" autocomplete="tel" value="${ck.tel||""}" placeholder="10 dígitos"></div>
+        ${st.tipo==="domicilio"?`<div class="field"><label>Dirección</label><textarea id="fDir" rows="2" placeholder="Calle, número, colonia y referencias">${ck.dir||""}</textarea></div>`:""}
+        <div class="field"><label>Forma de pago</label><select id="fPago">${["Efectivo","Tarjeta","Transferencia"].map(p=>`<option ${p===st.pago?'selected':''}>${p}</option>`).join("")}</select></div>
+      </div>
+      <div class="sum"><span>Subtotal</span><span>${money(subtotal())}</span></div>
+      ${env?`<div class="sum"><span>Envío</span><span>${money(env)}</span></div>`:""}
+      <div class="sum t"><span>Total</span><span>${money(subtotal()+env)}</span></div>
+      <div class="foot"><button class="big w" id="sendBtn">Enviar pedido por WhatsApp</button></div>`);
+    const S=$("#sheetIn");
+    const keep=()=>{ ck.nombre=$("#fNom").value; ck.tel=$("#fTel").value; if($("#fDir")) ck.dir=$("#fDir").value; st.pago=ck.pago=$("#fPago").value; ck.tipo=st.tipo; };
+    S.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{keep(); cart.splice(+b.dataset.rm,1); save(); cart.length?draw():openCart();});
+    S.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{keep(); st.tipo=b.dataset.t; draw();});
+    $("#sendBtn").onclick=()=>{
+      keep();
+      if(!ck.nombre.trim()) return bad("#fNom","Escribe tu nombre");
+      if(ck.tel.replace(/\D/g,"").length<10) return bad("#fTel","Teléfono de 10 dígitos");
+      if(st.tipo==="domicilio" && !(ck.dir||"").trim()) return bad("#fDir","Escribe tu dirección");
+      localStorage.setItem("chezz.cliente",JSON.stringify(ck));
+      const folio = "CH-"+Math.random().toString(36).slice(2,6).toUpperCase();
+      const msg = [
+        `🍔 *NUEVO PEDIDO CHEZZ BURGER* · ${folio}`, "",
+        ...cart.map(l=>`*${l.qty}× ${l.n}* — ${money(l.unit*l.qty)}\n   ${l.det.join(" · ")}`), "",
+        `Subtotal: ${money(subtotal())}`, env?`Envío: ${money(env)}`:null, `*TOTAL: ${money(subtotal()+env)}*`, "",
+        `👤 ${ck.nombre}`, `📞 ${ck.tel}`,
+        st.tipo==="domicilio"?`🛵 A domicilio: ${ck.dir}`:"🏃 Paso a recoger",
+        `💳 Pago: ${st.pago}`
+      ].filter(x=>x!==null).join("\n");
+      window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank");
+      const b = cart.filter(l=>l.burger).reduce((s,l)=>s+l.qty,0);
+      sellos += b; localStorage.setItem("chezz.sellos",sellos); renderStamps();
+      localStorage.setItem("chezz.last",JSON.stringify(cart));
+      cart=[]; save(); track(folio, st.tipo, b);
+    };
+  };
+  draw();
+}
+function bad(sel,msg){ const el=$(sel); el.style.borderColor="var(--red2)"; el.focus(); toast(msg); }
+
+/* ======= SEGUIMIENTO ======= */
+function track(folio, tipo, b){
+  const steps = [["📩","Pedido enviado","Lo recibimos por WhatsApp"],["👨‍🍳","En la plancha","Preparando tu orden"],
+    tipo==="domicilio"?["🛵","En camino","Tu repartidor va para allá"]:["🛍️","Listo para recoger","Te esperamos en el mostrador"],["😋","¡Buen provecho!","Gracias por elegir Chezz"]];
+  openSheet(`<h2>¡Pedido ${folio} enviado! 🎉</h2>
+    <p class="desc">${b?`Ganaste <b style="color:var(--yellow)">${b} sello${b>1?"s":""}</b> en tu Tarjeta Chezz.`:"Confirma el mensaje en WhatsApp para que lo recibamos."}</p>
+    <div class="steps">${steps.map((s,i)=>`<div class="step" id="st${i}"><div class="ic">${s[0]}</div><div><b>${s[1]}</b><small>${s[2]}</small></div></div>`).join("")}</div>
+    <button class="big" style="width:100%;justify-content:center" onclick="closeSheet()">Listo</button>`);
+  steps.forEach((_,i)=>setTimeout(()=>{const e=$("#st"+i); if(e) e.classList.add("on");}, 400+i*1600));
+}
+
+/* ======= LEALTAD ======= */
+function renderStamps(){
+  const n = sellos % 10;
+  $("#stamps").innerHTML = Array.from({length:10},(_,i)=>`<div class="stamp ${i<n?'on':''}">${i<n?"🍔":i===9?"🎁":""}</div>`).join("");
+  if(sellos>=10 && n===0) toast("🎁 ¡Tienes una Chezz Burger gratis! Muéstralo en caja");
+}
+
+function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),2200); }
+
+$("#cartBtn").onclick = openCart; $("#barBtn").onclick = openCart;
+renderDaily(); renderMenu(); renderStamps(); renderCart();
+</script>
+</body>
+</html>
