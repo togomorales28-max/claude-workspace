@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140c08">
+<meta name="robots" content="noindex">
+<title>Panel Chezz Burger · Modo prueba</title>
+<style>
+  :root{--bg:#140c08;--card:#22150e;--line:#3a2619;--red:#e3261b;--yellow:#ffc21a;--cream:#fff4e3;--muted:#c7ad94;--green:#3fbf5f;--blue:#3b8bea}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+  input,select{font-size:16px;font-family:inherit;width:100%;background:var(--card);border:1.5px solid var(--line);color:var(--cream);border-radius:12px;padding:11px 12px;outline:none}
+  input:focus,select:focus{border-color:var(--yellow)}
+  .demo{background:repeating-linear-gradient(45deg,#ffc21a 0 14px,#f5b400 14px 28px);color:#1a0d07;font-weight:800;font-size:13px;text-align:center;padding:8px 12px;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  header{position:sticky;top:0;z-index:10;background:rgba(20,12,8,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:900px;margin:0 auto}
+  .top h1{margin:0;font-size:18px;font-weight:900}
+  .top h1 span{color:var(--yellow)}
+  .top a{margin-left:auto;color:var(--muted);font-size:13px;text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:10px}
+  nav{display:flex;gap:6px;padding:0 16px 10px;max-width:900px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+  nav button{flex:0 0 auto;padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--muted);position:relative}
+  nav button.on{background:var(--cream);color:#1a0d07}
+  nav .n{background:var(--red);color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;margin-left:4px}
+  nav .n:empty{display:none}
+  main{max-width:900px;margin:0 auto;padding:16px 16px 80px}
+  h2{font-size:20px;margin:6px 0 12px}
+  .muted{color:var(--muted);font-size:13px}
+  .chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .chips button{padding:7px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+  .chips button.on{border-color:var(--yellow);color:var(--yellow)}
+  .orders{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .ord{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .ord.nuevo{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+  .oh{display:flex;align-items:center;gap:8px}
+  .oh b{font-size:16px}
+  .st{margin-left:auto;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;padding:4px 8px;border-radius:7px}
+  .st.nuevo{background:var(--red);color:#fff}.st.preparando{background:var(--yellow);color:#1a0d07}
+  .st.listo{background:var(--blue);color:#fff}.st.entregado{background:var(--green);color:#06301a}.st.cancelado{background:#555;color:#ddd}
+  .ord ul{margin:0;padding:0;list-style:none;font-size:14px}
+  .ord li{padding:4px 0;border-bottom:1px dashed var(--line)}
+  .ord li small{display:block;color:var(--muted);font-size:12px}
+  .cli{font-size:13px;color:var(--muted);line-height:1.5}
+  .cli b{color:var(--cream)}
+  .tot{display:flex;justify-content:space-between;font-weight:900;font-size:17px}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .btn{flex:1;padding:11px 10px;border-radius:11px;font-weight:800;font-size:14px;background:var(--red);color:#fff;text-align:center;text-decoration:none}
+  .btn.y{background:var(--yellow);color:#1a0d07}.btn.g{background:#25d366;color:#06301a}.btn.s{background:transparent;border:1px solid var(--line);color:var(--muted);flex:0 0 auto}
+  .empty{text-align:center;padding:50px 10px;color:var(--muted)}
+  .empty div{font-size:56px}
+  .cat{margin:18px 0 6px;font-weight:900}
+  .row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .row .nm{flex:1;min-width:0}
+  .row .nm small{display:block;color:var(--muted);font-size:12px}
+  .row input{width:92px;text-align:right}
+  .row.off .nm{opacity:.5}
+  .sw{position:relative;width:48px;height:28px;border-radius:14px;background:#4a3326;flex:0 0 48px;transition:background .2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+  .sw.on{background:var(--green)}.sw.on::after{transform:translateX(20px)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .kpi small{color:var(--muted);font-size:12px;font-weight:700}
+  .kpi b{display:block;font-size:26px;margin-top:4px}
+  .bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .bar .l{width:140px;flex:0 0 140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .t{flex:1;height:12px;background:var(--card);border-radius:6px;overflow:hidden}
+  .bar .f{height:100%;background:var(--yellow);border-radius:6px}
+  .bar .v{width:40px;text-align:right;font-weight:800}
+  .field{margin-bottom:12px}.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .box h3{margin:0 0 10px;font-size:16px}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,20px);opacity:0;background:var(--cream);color:#1a0d07;font-weight:800;padding:12px 18px;border-radius:14px;transition:all .25s;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="demo">🧪 MODO PRUEBA · Entraste sin contraseña. Los datos solo se guardan en este celular o computadora.</div>
+<header>
+  <div class="top">
+    <h1>Panel <span>Chezz Burger</span></h1>
+    <a href="../" target="_blank">Ver tienda ↗</a>
+  </div>
+  <nav id="nav">
+    <button data-v="pedidos" class="on">📋 Pedidos<span class="n" id="nNew"></span></button>
+    <button data-v="menu">🍔 Menú</button>
+    <button data-v="ventas">📈 Ventas</button>
+    <button data-v="ajustes">⚙️ Ajustes</button>
+  </nav>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script src="../data.js"></script>
+<script>
+const $ = s=>document.querySelector(s);
+const money = n=>"$"+(+n).toLocaleString("es-MX");
+const get = (k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+const put = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const ago = t=>{ const m=Math.round((Date.now()-t)/60000); return m<1?"ahora":m<60?`hace ${m} min`:`hace ${Math.floor(m/60)} h`; };
+const isToday = t=>new Date(t).toDateString()===new Date().toDateString();
+let view = "pedidos", filtro = "activos", lastCount = get("chezz.orders",[]).length;
+
+const STATUS = {nuevo:"Nuevo", preparando:"Preparando", listo:"Listo", entregado:"Entregado", cancelado:"Cancelado"};
+const NEXT = {nuevo:["preparando","👨‍🍳 Preparar"], preparando:["listo","✅ Marcar listo"], listo:["entregado","🤝 Entregado"]};
+
+function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),2400); }
+function beep(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(); [0,.18].forEach(d=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.2,a.currentTime+d); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d+.15); o.start(a.currentTime+d); o.stop(a.currentTime+d+.16); }); }catch(e){} }
+
+/* ===== PEDIDOS ===== */
+function vPedidos(){
+  const all = get("chezz.orders",[]);
+  const list = all.filter(o=> filtro==="activos" ? ["nuevo","preparando","listo"].includes(o.status) : filtro==="hoy" ? isToday(o.fecha) : true);
+  $("#main").innerHTML = `
+    <h2>Pedidos</h2>
+    <div class="chips">
+      ${[["activos","En curso"],["hoy","De hoy"],["todos","Todos"]].map(([k,l])=>`<button data-f="${k}" class="${filtro===k?'on':''}">${l}</button>`).join("")}
+    </div>
+    ${list.length? `<div class="orders">${list.map(o=>{
+      const nx = NEXT[o.status];
+      const nxLabel = o.status==="preparando" && o.tipo==="domicilio" ? "🛵 Mandar" : nx&&nx[1];
+      const stLabel = o.status==="listo" && o.tipo==="domicilio" ? "En camino" : STATUS[o.status];
+      const tel = (o.tel||"").replace(/\D/g,"");
+      const aviso = encodeURIComponent(o.tipo==="domicilio" ? `¡Hola ${o.nombre}! Tu pedido ${o.folio} de Chezz Burger ya va en camino 🛵🍔` : `¡Hola ${o.nombre}! Tu pedido ${o.folio} de Chezz Burger ya está listo para recoger 🍔`);
+      return `<div class="ord ${o.status}">
+        <div class="oh"><b>${o.folio}</b><span class="muted">${ago(o.fecha)}</span><span class="st ${o.status}">${stLabel}</span></div>
+        <ul>${o.items.map(l=>`<li><b>${l.qty}× ${l.n}</b><small>${l.det.join(" · ")}</small></li>`).join("")}</ul>
+        <div class="cli">👤 <b>${o.nombre}</b> · 📞 ${o.tel}<br>${o.tipo==="domicilio"?`🛵 ${o.dir}`:"🏃 Pasa a recoger"} · 💳 ${o.pago}</div>
+        <div class="tot"><span>Total</span><span>${money(o.total)}</span></div>
+        <div class="acts">
+          ${nx?`<button class="btn ${o.status==='nuevo'?'':'y'}" data-go="${o.folio}" data-to="${nx[0]}">${nxLabel}</button>`:""}
+          ${o.status==="listo"&&tel?`<a class="btn g" target="_blank" href="https://wa.me/52${tel.slice(-10)}?text=${aviso}">Avisar 💬</a>`:""}
+          ${["nuevo","preparando"].includes(o.status)?`<button class="btn s" data-go="${o.folio}" data-to="cancelado">Cancelar</button>`:""}
+        </div>
+      </div>`;}).join("")}</div>`
+    : `<div class="empty"><div>🍔</div><p>${filtro==="activos"?"No hay pedidos en curso.":"Todavía no hay pedidos."}<br>Haz un pedido de prueba en la tienda o carga ejemplos en ⚙️ Ajustes.</p></div>`}`;
+  $("#main").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filtro=b.dataset.f; render();});
+  $("#main").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    const os=get("chezz.orders",[]), o=os.find(x=>x.folio===b.dataset.go);
+    if(b.dataset.to==="cancelado" && !confirm(`¿Cancelar el pedido ${o.folio}?`)) return;
+    o.status=b.dataset.to; put("chezz.orders",os); toast(`${o.folio}: ${STATUS[o.status]}`); render();
+  });
+}
+
+/* ===== MENÚ ===== */
+function vMenu(){
+  const ovr = get("chezz.menu",{});
+  $("#main").innerHTML = `<h2>Menú y precios</h2>
+    <p class="muted">Cambia precios o apaga lo que se acabó. La tienda se actualiza al recargarla.</p>
+    ${MENU.map(c=>`<div class="cat">${c.cat}</div>${c.items.map(it=>{
+      const o=ovr[it.id]||{}, off=!!o.off;
+      return `<div class="row ${off?'off':''}"><div class="nm"><b>${it.n}</b><small>${off?"Agotado":"Disponible"}${!it.simple?` · combo ${money((+o.p||it.base)+COMBO_EXTRA)}`:""}</small></div>
+        <input type="number" inputmode="numeric" min="1" value="${o.p||it.base}" data-p="${it.id}" aria-label="Precio de ${it.n}">
+        <button class="sw ${off?'':'on'}" data-off="${it.id}" aria-label="Disponible"></button></div>`;}).join("")}`).join("")}
+    <div style="margin-top:16px"><button class="btn s" id="resetMenu" style="width:100%">Volver a precios originales</button></div>`;
+  const set=(id,k,v)=>{ const o=get("chezz.menu",{}); o[id]=Object.assign(o[id]||{},{[k]:v}); put("chezz.menu",o); };
+  $("#main").querySelectorAll("[data-p]").forEach(i=>i.onchange=()=>{ const v=+i.value; if(v>0){ set(i.dataset.p,"p",v); toast("Precio guardado"); vMenu(); } });
+  $("#main").querySelectorAll("[data-off]").forEach(b=>b.onclick=()=>{ const o=get("chezz.menu",{}); set(b.dataset.off,"off",!(o[b.dataset.off]||{}).off); vMenu(); });
+  $("#resetMenu").onclick=()=>{ if(confirm("¿Regresar todo el menú a los precios originales?")){ localStorage.removeItem("chezz.menu"); toast("Menú original"); vMenu(); } };
+}
+
+/* ===== VENTAS ===== */
+function vVentas(){
+  const os = get("chezz.orders",[]).filter(o=>isToday(o.fecha) && o.status!=="cancelado");
+  const total = os.reduce((s,o)=>s+o.total,0);
+  const top = {}; os.forEach(o=>o.items.forEach(l=>top[l.n]=(top[l.n]||0)+l.qty));
+  const tops = Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,6), max = tops[0]?tops[0][1]:1;
+  const dom = os.filter(o=>o.tipo==="domicilio").length;
+  const gajo = os.reduce((s,o)=>s+o.items.filter(l=>l.det.includes("Papas Gajo")).reduce((a,l)=>a+l.qty,0),0);
+  $("#main").innerHTML = `<h2>Ventas de hoy</h2>
+    <div class="kpis">
+      <div class="kpi"><small>Vendido</small><b>${money(total)}</b></div>
+      <div class="kpi"><small>Pedidos</small><b>${os.length}</b></div>
+      <div class="kpi"><small>Ticket promedio</small><b>${money(os.length?Math.round(total/os.length):0)}</b></div>
+      <div class="kpi"><small>A domicilio / recoger</small><b>${dom} / ${os.length-dom}</b></div>
+      <div class="kpi"><small>Mejoras a Papas Gajo</small><b>${gajo} <span class="muted">(+${money(gajo*GAJO_EXTRA)})</span></b></div>
+    </div>
+    <div class="box"><h3>Lo más vendido</h3>
+      ${tops.length?tops.map(([n,q])=>`<div class="bar"><span class="l">${n}</span><span class="t"><span class="f" style="width:${q/max*100}%;display:block"></span></span><span class="v">${q}</span></div>`).join(""):'<p class="muted">Sin ventas hoy todavía.</p>'}
+    </div>`;
+}
+
+/* ===== AJUSTES ===== */
+function vAjustes(){
+  const c = Object.assign({}, BASE_CFG, get("chezz.config",{}));
+  const hrs = Array.from({length:24},(_,h)=>h);
+  const lbl = h=>`${h%12||12}:00 ${h<12?"am":"pm"}`;
+  $("#main").innerHTML = `<h2>Ajustes</h2>
+    <div class="box"><h3>Negocio</h3>
+      <div class="field"><label>WhatsApp donde llegan los pedidos (10 dígitos)</label><input id="aWa" type="tel" inputmode="tel" value="${String(c.WHATSAPP).replace(/^52/,"")}"></div>
+      <div class="field"><label>Costo de envío a domicilio</label><input id="aEnv" type="number" inputmode="numeric" min="0" value="${c.ENVIO}"></div>
+      <div class="grid2">
+        <div class="field"><label>Abre</label><select id="aAbre">${hrs.map(h=>`<option value="${h}" ${h==c.ABRE?'selected':''}>${lbl(h)}</option>`).join("")}</select></div>
+        <div class="field"><label>Cierra</label><select id="aCierra">${hrs.map(h=>`<option value="${h}" ${h==c.CIERRA?'selected':''}>${lbl(h)}</option>`).join("")}</select></div>
+      </div>
+      <button class="btn" id="aSave" style="width:100%">Guardar</button>
+    </div>
+    <div class="box"><h3>Datos de prueba</h3>
+      <p class="muted">Carga pedidos de ejemplo para ver cómo se ve el panel con movimiento.</p>
+      <div class="acts"><button class="btn y" id="aDemo">Cargar 6 pedidos de ejemplo</button><button class="btn s" id="aClear">Borrar pedidos</button></div>
+    </div>
+    <p class="muted">Modo prueba: no hay contraseña y todo se guarda solo en este navegador. Para usarlo en el negocio con varios celulares se necesita conectar una base de datos y poner contraseña.</p>`;
+  $("#aSave").onclick=()=>{
+    const wa=$("#aWa").value.replace(/\D/g,"");
+    if(wa.length!==10) return toast("El WhatsApp debe tener 10 dígitos");
+    put("chezz.config",{WHATSAPP:"52"+wa, ENVIO:Math.max(0,+$("#aEnv").value||0), ABRE:+$("#aAbre").value, CIERRA:+$("#aCierra").value});
+    toast("Ajustes guardados");
+  };
+  $("#aDemo").onclick=()=>{ put("chezz.orders",[...demoOrders(),...get("chezz.orders",[])]); toast("Pedidos de ejemplo cargados"); lastCount=get("chezz.orders",[]).length; };
+  $("#aClear").onclick=()=>{ if(confirm("¿Borrar todos los pedidos de prueba?")){ localStorage.removeItem("chezz.orders"); lastCount=0; toast("Pedidos borrados"); } };
+}
+
+function demoOrders(){
+  const L=(id,qty,det,unit)=>({id,n:BYID[id].n,qty,det,unit,burger:!BYID[id].simple});
+  const now=Date.now(), m=60000, f=()=>"CH-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  const mk=(mins,items,nombre,tel,tipo,pago,status,dir)=>{ const sub=items.reduce((s,l)=>s+l.unit*l.qty,0), env=tipo==="domicilio"?+(get("chezz.config",{}).ENVIO??BASE_CFG.ENVIO):0;
+    return {folio:f(),fecha:now-mins*m,items,subtotal:sub,envio:env,total:sub+env,nombre,tel,dir:dir||"",tipo,pago,status}; };
+  return [
+    mk(2,[L("super",2,["Combo","Papas Gajo","Coca-Cola"],190),L("wings",1,["+ Aderezo Ranch 2oz"],127)],"Mariana López","6441234567","domicilio","Efectivo","nuevo","Calle Guerrero 214, Col. Centro, casa azul"),
+    mk(6,[L("chezz",3,["Combo del día","Papas a la francesa","Sprite"],99)],"Luis Fernández","6449876543","recoger","Tarjeta","nuevo"),
+    mk(14,[L("pastor",1,["Combo","Papas a la francesa","Manzanita"],170),L("aros",1,[],65)],"Ana Ruiz","6441112233","recoger","Transferencia","preparando"),
+    mk(25,[L("chickguac",2,["Combo","Papas Gajo","Coca-Cola Sin Azúcar"],190)],"Jorge Valenzuela","6445556677","domicilio","Efectivo","listo","Av. Sonora 88, Fracc. Las Palmas"),
+    mk(48,[L("boneless",2,["+ Salsa Buffalo 2oz"],105),L("gajo",1,[],55)],"Sofía Castro","6443334455","recoger","Tarjeta","entregado"),
+    mk(70,[L("bbq",1,["Sola"],124),L("refresco",1,["Grande"],28)],"Pedro Álvarez","6447778899","recoger","Efectivo","entregado"),
+  ];
+}
+
+/* ===== NAV ===== */
+const VIEWS = {pedidos:vPedidos, menu:vMenu, ventas:vVentas, ajustes:vAjustes};
+function render(){
+  $("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  $("#nNew").textContent = get("chezz.orders",[]).filter(o=>o.status==="nuevo").length||"";
+  VIEWS[view]();
+}
+$("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.v; render(); scrollTo(0,0);});
+
+// Avisa cuando entra un pedido nuevo (desde la tienda en otra pestaña de este mismo navegador)
+function check(){
+  const n = get("chezz.orders",[]).length;
+  if(n>lastCount){ beep(); toast("🔔 ¡Nuevo pedido!"); }
+  if(n!==lastCount){ lastCount=n; if(view==="pedidos"||view==="ventas") render(); else $("#nNew").textContent=get("chezz.orders",[]).filter(o=>o.status==="nuevo").length||""; }
+}
+addEventListener("storage", e=>{ if(e.key==="chezz.orders") check(); });
+setInterval(()=>{ if(view==="pedidos") vPedidos(); }, 30000); // refresca "hace X min"
+render();
+</script>
+</body>
+</html>
