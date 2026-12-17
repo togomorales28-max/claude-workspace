@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920, DUR = 16;
+const c = document.getElementById('c'), x = c.getContext('2d');
+const BG = '#0B0B14', LIME = '#C6FF3D', VIO = '#7B5CFF', PINK = '#FF4D8D', WHITE = '#F5F5FA', MUTED = '#9A9AB0';
+const F = (w, s) => `${w} ${s}px Inter, "Noto Color Emoji", sans-serif`;
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, s, d) => clamp((t - s) / d);
+const outCubic = p => 1 - Math.pow(1 - p, 3);
+const outQuint = p => 1 - Math.pow(1 - p, 5);
+const outBack = p => { const k = 1.70158; return 1 + (k + 1) * Math.pow(p - 1, 3) + k * Math.pow(p - 1, 2); };
+const inCubic = p => p * p * p;
+const lerp = (a, b, p) => a + (b - a) * p;
+
+function rr(px, py, w, h, r) { x.beginPath(); x.roundRect(px, py, w, h, r); }
+
+function text(str, px, py, opt = {}) {
+  x.save();
+  x.font = F(opt.w || 800, opt.s || 100);
+  x.textAlign = opt.align || 'center';
+  x.textBaseline = 'middle';
+  x.globalAlpha *= opt.a ?? 1;
+  x.translate(px, py);
+  if (opt.rot) x.rotate(opt.rot);
+  if (opt.sc !== undefined) x.scale(opt.sc, opt.sc);
+  if (opt.ls) x.letterSpacing = opt.ls + 'px';
+  if (opt.glow) { x.shadowColor = opt.glow; x.shadowBlur = 40; }
+  x.fillStyle = opt.c || WHITE;
+  x.fillText(str, 0, 0);
+  x.restore();
+}
+
+function background(t) {
+  x.fillStyle = BG; x.fillRect(0, 0, W, H);
+  // drifting glow blobs
+  const blobs = [[VIO, 300 + Math.sin(t * .6) * 120, 500 + Math.cos(t * .4) * 160, 620],
+                 [PINK, 820 + Math.cos(t * .5) * 120, 1350 + Math.sin(t * .7) * 140, 520],
+                 [LIME, 540 + Math.sin(t * .3) * 260, 1000 + Math.cos(t * .5) * 300, 380]];
+  for (const [col, bx, by, r] of blobs) {
+    const g = x.createRadialGradient(bx, by, 0, bx, by, r);
+    g.addColorStop(0, col + '40'); g.addColorStop(1, col + '00');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  // perspective-free moving grid
+  x.save(); x.strokeStyle = 'rgba(255,255,255,0.045)'; x.lineWidth = 2;
+  const off = (t * 40) % 90;
+  for (let gx = 0; gx <= W; gx += 90) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+  for (let gy = -90 + off; gy <= H; gy += 90) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+  x.restore();
+}
+
+// ---------- SCENE 1: hook ----------
+function scene1(t) {
+  const words = [['¿Tu', WHITE], ['negocio', WHITE], ['todavía', WHITE], ['no tiene', WHITE], ['WEB?', LIME]];
+  const ys = [560, 690, 820, 950, 1130];
+  words.forEach(([w, col], i) => {
+    const st = 0.1 + i * 0.28;
+    const p = prog(t, st, 0.35);
+    if (p <= 0) return;
+    const last = i === 4;
+    const sc = last ? lerp(2.4, 1, outBack(p)) : 1;
+    const shake = last && t > st + .35 && t < st + .7 ? Math.sin(t * 90) * 10 * (1 - prog(t, st + .35, .35)) : 0;
+    text(w, 540 + shake, ys[i] + (last ? 0 : lerp(60, 0, outCubic(p))), {
+      s: last ? 230 : 120, w: 900, c: col, a: outCubic(p), sc, glow: last ? LIME : null, ls: -3
+    });
+  });
+  // tag
+  const tp = prog(t, 0, .3);
+  x.save(); x.globalAlpha = tp;
+  rr(390, 380, 300, 74, 37); x.fillStyle = PINK; x.fill();
+  text('ATENCIÓN 👀', 540, 418, { s: 36, w: 800, c: '#fff', ls: 2 });
+  x.restore();
+}
+
+// ---------- SCENE 2: phone builds ----------
+function scene2(t) {
+  const lt = t - 2.6;
+  const hp = prog(lt, 0, .35);
+  text('Yo te la hago.', 540, 330, { s: 112, w: 900, a: outCubic(hp), sc: lerp(.8, 1, outBack(hp)), ls: -3 });
+  const sp = prog(lt, .25, .35);
+  text('MICROAPPS  +  WEBS', 540, 450, { s: 54, w: 800, c: LIME, a: sp, ls: 6 });
+
+  // phone
+  const pp = outQuint(prog(lt, .3, .7));
+  const px = 290, pw = 500, ph = 980, py = lerp(1950, 560, pp);
+  x.save();
+  x.shadowColor = VIO; x.shadowBlur = 80;
+  rr(px, py, pw, ph, 70); x.fillStyle = '#16162A'; x.fill();
+  x.shadowBlur = 0;
+  x.lineWidth = 10; x.strokeStyle = '#2E2E4A'; x.stroke();
+  rr(px + 22, py + 22, pw - 44, ph - 44, 52); x.fillStyle = '#F7F7FB'; x.fill();
+  x.clip();
+  // notch
+  rr(px + pw / 2 - 70, py + 38, 140, 34, 17); x.fillStyle = '#111'; x.fill();
+
+  const ix = px + 50, iw = pw - 100;
+  const blocks = [
+    [1.0, () => { rr(ix, py + 100, iw, 70, 18); x.fillStyle = VIO; x.fill();
+                  text('Tu Negocio', ix + 30, py + 135, { s: 34, w: 800, align: 'left', c: '#fff' }); }],
+    [1.3, () => { const g = x.createLinearGradient(ix, py + 190, ix + iw, py + 450);
+                  g.addColorStop(0, PINK); g.addColorStop(1, VIO);
+                  rr(ix, py + 195, iw, 250, 24); x.fillStyle = g; x.fill();
+                  text('🛍️', ix + iw / 2, py + 320, { s: 110 }); }],
+    [1.6, () => { rr(ix, py + 470, iw, 30, 10); x.fillStyle = '#1A1A2E'; x.fill();
+                  rr(ix, py + 515, iw * .7, 24, 10); x.fillStyle = '#C9C9D6'; x.fill();
+                  rr(ix, py + 552, iw * .85, 24, 10); x.fillStyle = '#C9C9D6'; x.fill(); }],
+    [1.9, () => { for (let k = 0; k < 2; k++) { rr(ix + k * (iw / 2 + 10), py + 600, iw / 2 - 10, 140, 20);
+                  x.fillStyle = k ? '#FFE3EE' : '#E9E3FF'; x.fill();
+                  text(k ? '📅' : '🍔', ix + k * (iw / 2 + 10) + (iw / 2 - 10) / 2, py + 670, { s: 64 }); } }],
+    [2.2, () => { rr(ix, py + 775, iw, 90, 45); x.fillStyle = LIME; x.fill();
+                  text('Pedir por WhatsApp', ix + iw / 2, py + 820, { s: 30, w: 800, c: '#0B0B14' }); }],
+  ];
+  for (const [st, draw] of blocks) {
+    const bp = prog(lt, st, .3);
+    if (bp <= 0) continue;
+    x.save(); x.globalAlpha = bp;
+    x.translate(0, lerp(40, 0, outBack(bp)));
+    draw(); x.restore();
+  }
+  // tap ripple on button
+  const rp = prog(lt, 2.6, .4);
+  if (rp > 0 && rp < 1) {
+    x.beginPath(); x.arc(ix + iw / 2, py + 820, lerp(10, 200, outCubic(rp)), 0, Math.PI * 2);
+    x.strokeStyle = `rgba(11,11,20,${1 - rp})`; x.lineWidth = 8; x.stroke();
+  }
+  x.restore();
+}
+
+// ---------- SCENE 3: what I build ----------
+function scene3(t) {
+  const lt = t - 5.6;
+  const hp = prog(lt, 0, .35);
+  text('¿Qué te puedo crear?', 540, 360, { s: 90, w: 900, a: hp, sc: lerp(.85, 1, outBack(hp)), ls: -2 });
+  const items = [
+    ['🍔', 'Menú digital', 'con QR', VIO],
+    ['📅', 'Reservas', 'y citas online', PINK],
+    ['🛒', 'Catálogo', '+ WhatsApp', LIME],
+    ['🚀', 'Landing page', 'que vende', '#3DD6FF'],
+  ];
+  items.forEach(([ico, title, sub, col], i) => {
+    const p = prog(lt, .45 + i * .4, .45);
+    if (p <= 0) return;
+    const y = 560 + i * 250;
+    const fromLeft = i % 2 === 0;
+    const xo = lerp(fromLeft ? -900 : 900, 0, outQuint(p));
+    x.save(); x.translate(xo, 0); x.globalAlpha = clamp(p * 2);
+    rr(110, y, 860, 205, 40); x.fillStyle = 'rgba(255,255,255,0.07)'; x.fill();
+    x.lineWidth = 4; x.strokeStyle = col; x.stroke();
+    rr(145, y + 32, 140, 140, 32); x.fillStyle = col + '33'; x.fill();
+    text(ico, 215, y + 104, { s: 80 });
+    text(title, 330, y + 80, { s: 64, w: 800, align: 'left', ls: -1 });
+    text(sub, 330, y + 145, { s: 42, w: 600, align: 'left', c: MUTED });
+    x.restore();
+  });
+}
+
+// ---------- SCENE 4: benefits ----------
+function scene4(t) {
+  const lt = t - 9.6;
+  const lines = [['RÁPIDO', '⚡', LIME], ['A TU MEDIDA', '🎯', PINK], ['PRECIO JUSTO', '💸', '#3DD6FF']];
+  lines.forEach(([w, ico, col], i) => {
+    const st = .1 + i * .65;
+    const p = prog(lt, st, .3);
+    if (p <= 0) return;
+    const y = 640 + i * 280;
+    const sc = lerp(3, 1, outCubic(p));
+    // flash
+    if (p < 1) { x.fillStyle = `rgba(255,255,255,${(1 - p) * .12})`; x.fillRect(0, 0, W, H); }
+    x.save(); x.globalAlpha = p;
+    // bar behind
+    const bw = lerp(0, 900, outQuint(prog(lt, st + .15, .4)));
+    x.save(); x.translate(540, y); x.rotate(-0.03);
+    rr(-bw / 2, -85, bw, 170, 24); x.fillStyle = col; x.fill();
+    x.restore();
+    text(w, 540, y + 4, { s: w.length > 8 ? 104 : 140, w: 900, c: prog(lt, st + .25, .1) > .5 ? BG : WHITE, sc, rot: -0.03, ls: -3 });
+    x.restore();
+    const ip = prog(lt, st + .35, .3);
+    if (ip > 0) text(ico, 940, y - 90, { s: 90, sc: outBack(ip), rot: .2 });
+  });
+}
+
+// ---------- SCENE 5: CTA ----------
+function scene5(t) {
+  const lt = t - 12.6;
+  const p1 = prog(lt, 0, .4);
+  text('¿Lo hacemos?', 540, 520, { s: 130, w: 900, a: p1, sc: lerp(.7, 1, outBack(p1)), ls: -4 });
+  const p2 = prog(lt, .35, .4);
+  text('Tu micro-app o web lista', 540, 660, { s: 58, w: 600, c: MUTED, a: p2 });
+  text('en días, no en meses.', 540, 735, { s: 58, w: 600, c: MUTED, a: p2 });
+
+  const p3 = prog(lt, .8, .45);
+  if (p3 > 0) {
+    const pulse = 1 + Math.sin(lt * 7) * .035 * prog(lt, 1.3, .2);
+    x.save(); x.translate(540, 950); x.scale(outBack(p3) * pulse, outBack(p3) * pulse);
+    x.shadowColor = LIME; x.shadowBlur = 60;
+    rr(-390, -100, 780, 200, 100); x.fillStyle = LIME; x.fill();
+    x.shadowBlur = 0;
+    text('Escríbeme por DM 💬', 0, 4, { s: 64, w: 900, c: BG, ls: -1 });
+    x.restore();
+  }
+  const p4 = prog(lt, 1.3, .4);
+  text('Escribe "QUIERO MI APP"', 540, 1160, { s: 54, w: 800, c: WHITE, a: p4 });
+  text('y te paso precios 👇', 540, 1235, { s: 54, w: 800, c: LIME, a: p4 });
+  // bouncing arrow toward bio
+  const p5 = prog(lt, 1.8, .3);
+  if (p5 > 0) text('⬇', 540, 1380 + Math.abs(Math.sin(lt * 5)) * 30, { s: 90, a: p5, c: WHITE });
+}
+
+// ---------- transition wipe ----------
+function wipe(t, at) {
+  const p = prog(t, at - .22, .44);
+  if (p <= 0 || p >= 1) return;
+  const e = p < .5 ? outCubic(p * 2) : 1 - outCubic((p - .5) * 2);
+  const dir = p < .5 ? 0 : 1;
+  x.save(); x.fillStyle = LIME;
+  const w = e * W * 1.2;
+  x.beginPath();
+  if (dir === 0) { x.moveTo(-200, 0); x.lineTo(w, 0); x.lineTo(w - 200, H); x.lineTo(-200, H); }
+  else { x.moveTo(W + 200, 0); x.lineTo(W - w + 200, 0); x.lineTo(W - w, H); x.lineTo(W + 200, H); }
+  x.fill(); x.restore();
+}
+
+const cuts = [2.6, 5.6, 9.6, 12.6];
+function render(t) {
+  x.clearRect(0, 0, W, H);
+  background(t);
+  if (t < cuts[0]) scene1(t);
+  else if (t < cuts[1]) scene2(t);
+  else if (t < cuts[2]) scene3(t);
+  else if (t < cuts[3]) scene4(t);
+  else scene5(t);
+  cuts.forEach(cu => wipe(t, cu));
+  // progress bar on top
+  x.fillStyle = 'rgba(255,255,255,0.15)'; x.fillRect(0, 0, W, 10);
+  x.fillStyle = LIME; x.fillRect(0, 0, W * (t / DUR), 10);
+}
+window.render = render; window.DUR = DUR;
+render(0);
+</script></body></html>
