@@ -1,0 +1,81 @@
+{
+  "dur": 32.785,
+  "cortes": [
+    2.371,
+    7.63,
+    18.267,
+    22.181
+  ],
+  "eventos": {
+    "gancho": {
+      "inicio": 0.25,
+      "dur": 1.871,
+      "texto": "¿Tu negocio todavía no tiene web?"
+    },
+    "hago": {
+      "inicio": 2.621,
+      "dur": 1.872,
+      "texto": "Tranquilo, yo te la hago."
+    },
+    "que": {
+      "inicio": 4.713,
+      "dur": 2.667,
+      "texto": "Microapps y webs, hechas para tu negocio."
+    },
+    "titulo": {
+      "inicio": 7.88,
+      "dur": 1.119,
+      "texto": "¿Y qué te puedo crear?"
+    },
+    "menu": {
+      "inicio": 9.219,
+      "dur": 2.233,
+      "texto": "Un menú digital con código cu erre."
+    },
+    "reservas": {
+      "inicio": 11.672,
+      "dur": 1.885,
+      "texto": "Reservas y citas online."
+    },
+    "catalogo": {
+      "inicio": 13.777,
+      "dur": 2.22,
+      "texto": "Un catálogo conectado a WhatsApp."
+    },
+    "landing": {
+      "inicio": 16.218,
+      "dur": 1.799,
+      "texto": "O una página que vende por ti."
+    },
+    "rapido": {
+      "inicio": 18.517,
+      "dur": 0.604,
+      "texto": "Rápido."
+    },
+    "medida": {
+      "inicio": 19.34,
+      "dur": 0.854,
+      "texto": "A tu medida."
+    },
+    "precio": {
+      "inicio": 20.415,
+      "dur": 1.517,
+      "texto": "Y a un precio justo."
+    },
+    "hacemos": {
+      "inicio": 22.431,
+      "dur": 0.75,
+      "texto": "¿Lo hacemos?"
+    },
+    "dias": {
+      "inicio": 23.401,
+      "dur": 3.626,
+      "texto": "Tu app o tu web, lista en días, no en meses."
+    },
+    "dm": {
+      "inicio": 27.247,
+      "dur": 3.938,
+      "texto": "Escríbeme por mensaje \"quiero mi app\", y te paso precios."
+    }
+  }
+}

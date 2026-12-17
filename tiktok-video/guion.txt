@@ -1,0 +1,19 @@
+# Guion del video "Microapps y webs" (con tu voz)
+# Formato:  escena | id | texto
+# El video se ajusta solo a lo que dura cada frase: cada escena empieza cuando empieza su primera frase.
+# Las líneas que empiezan por # se ignoran. Si cambias el texto, vuelve a ejecutar hacer_video.sh
+
+1 | gancho    | ¿Tu negocio todavía no tiene web?
+2 | hago      | Tranquilo, yo te la hago.
+2 | que       | Microapps y webs, hechas para tu negocio.
+3 | titulo    | ¿Y qué te puedo crear?
+3 | menu      | Un menú digital con código cu erre.
+3 | reservas  | Reservas y citas online.
+3 | catalogo  | Un catálogo conectado a WhatsApp.
+3 | landing   | O una página que vende por ti.
+4 | rapido    | Rápido.
+4 | medida    | A tu medida.
+4 | precio    | Y a un precio justo.
+5 | hacemos   | ¿Lo hacemos?
+5 | dias      | Tu app o tu web, lista en días, no en meses.
+5 | dm        | Escríbeme por mensaje "quiero mi app", y te paso precios.
