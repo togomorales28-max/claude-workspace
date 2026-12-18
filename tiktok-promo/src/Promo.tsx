@@ -13,12 +13,13 @@ import {DemoShop} from './scenes/DemoShop';
 import {S5Close} from './scenes/S5Close';
 import capsAld from './captions-ald.json';
 import capsClaude from './captions-claude.json';
+import capsMiVoz from './captions-mivoz.json';
 
-export type PromoProps = {voice: 'ald' | 'claude'; audio: boolean};
+export type PromoProps = {voice: 'ald' | 'claude' | 'mivoz'; audio: boolean};
 
 export const Promo: React.FC<PromoProps> = ({voice, audio}) => {
   useLocalFonts();
-  const caps = voice === 'claude' ? capsClaude : capsAld;
+  const caps = voice === 'mivoz' ? capsMiVoz : voice === 'claude' ? capsClaude : capsAld;
   return (
     <AbsoluteFill style={{background: C.ink, fontFamily: F.sans, ['--mono' as string]: F.mono}}>
       <Sequence from={S.hook[0]} durationInFrames={126}>

@@ -216,7 +216,9 @@ def read_mono(p):
     w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
     return x[:N] if len(x) >= N else np.pad(x, (0, N - len(x)))
 
-for tag, vdir in [('ald', 'out_es_MX-ald-medium'), ('claude', 'out_es_MX-claude-high')]:
+only = sys.argv[1:]
+for tag, vdir in [('ald', 'out_es_MX-ald-medium'), ('claude', 'out_es_MX-claude-high'), ('mivoz', 'out_mivoz')]:
+    if only and tag not in only: continue
     v = read_mono(f'{vdir}/voice.wav')
     # ecualización ligera de la voz: corte de graves + presencia
     v = hp(v, 90) + 0.25 * bp(v, 2500, 6000)

@@ -3,6 +3,7 @@
 Video vertical 1080×1920, 30 fps, 35 s, hecho con Remotion (animación programática).
 
 ## Archivos finales
+- `out/promo-tiktok-mi-voz.mp4` — **con tu voz clonada (versión principal)**
 - `out/promo-tiktok-voz-masculina.mp4` — voz neuronal es-MX masculina
 - `out/promo-tiktok-voz-femenina.mp4` — voz neuronal es-MX femenina
 
@@ -28,3 +29,14 @@ ffmpeg -i out/video-ald.mp4 -i public/mix-ald.wav -map 0:v -map 1:a -c:v libx264
   -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart out/promo-tiktok-voz-masculina.mp4
 ```
 Para cambiar textos de la narración, edita `LINES` en `build_voice.py`; los subtítulos se re-sincronizan solos.
+
+## Con tu voz clonada
+`audio-src/build_myvoice.py` usa tu paquete `mi-voz-clonada` (Chatterbox multilingüe). Cada frase tiene su
+propia energía según el guion (gancho 0.60, problema 0.45, solución 0.55, demos 0.60, cierre 0.65), se generan
+hasta 5 tomas, se revisan con Whisper y se elige la mejor que cabe en su escena.
+```bash
+python audio-src/build_myvoice.py <ruta>/mi-voz-clonada      # desde audio-src/, con el entorno de Chatterbox
+cp audio-src/out_mivoz/captions.json src/captions-mivoz.json
+(cd audio-src && python3 build_music.py mivoz)
+npx remotion render src/index.ts Promo out/video-mivoz.mp4 --props='{"voice":"mivoz","audio":false}' --muted
+```

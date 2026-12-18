@@ -1,2 +1,6 @@
 node_modules/
 out/video-*.mp4
+# audio crudo de la voz clonada (privado; el resultado está en el MP4 final)
+audio-src/out_mivoz/tomas/
+audio-src/out_mivoz/*.wav
+public/mix-mivoz.wav
