@@ -1,0 +1,23 @@
+{
+  "name": "nogales-npc",
+  "private": true,
+  "scripts": {
+    "audio": "python3 scripts/tts.py && python3 scripts/audio.py",
+    "render": "bash scripts/render.sh"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.170.0",
+    "typescript": "^7.1.2"
+  }
+}

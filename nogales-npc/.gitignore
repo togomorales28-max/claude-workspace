@@ -1,0 +1,4 @@
+node_modules/
+out/video_silent.mp4
+audio/raw_*.wav
+audio/mix_raw.wav

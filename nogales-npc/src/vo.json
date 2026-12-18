@@ -1,0 +1,42 @@
+[
+ {
+  "text": "En Nogales, Sonora, todos son NPC, excepto yo.",
+  "file": "audio/vo_0.wav",
+  "dur": 3.562
+ },
+ {
+  "text": "Todos los días hacen fila para cruzar a Estados Unidos.",
+  "file": "audio/vo_1.wav",
+  "dur": 4.052
+ },
+ {
+  "text": "Todos dicen que van al Oxxo, pero nunca regresan rápido.",
+  "file": "audio/vo_2.wav",
+  "dur": 3.0
+ },
+ {
+  "text": "Y cuando llueve, toda la ciudad se convierte en un mapa de parkour.",
+  "file": "audio/vo_3.wav",
+  "dur": 4.557
+ },
+ {
+  "text": "Pero yo soy diferente.",
+  "file": "audio/vo_4.wav",
+  "dur": 1.535
+ },
+ {
+  "text": "Mientras todos esperan para cruzar la línea, yo entreno para desbloquear Arizona.",
+  "file": "audio/vo_5.wav",
+  "dur": 4.624
+ },
+ {
+  "text": "¡Huss, huss, huss!",
+  "file": "audio/vo_6.wav",
+  "dur": 0.794
+ },
+ {
+  "text": "Finalmente llegué a la frontera, pero me faltaba desbloquear la visa.",
+  "file": "audio/vo_7.wav",
+  "dur": 4.677
+ }
+]
