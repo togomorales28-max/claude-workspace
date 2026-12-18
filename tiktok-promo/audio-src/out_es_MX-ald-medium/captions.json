@@ -1,0 +1,422 @@
+{
+ "voice": "es_MX-ald-medium",
+ "lines": [
+  {
+   "text": "¿Tienes un negocio, pero todavía gestionas todo por mensajes?",
+   "start": 0.3,
+   "end": 3.802
+  },
+  {
+   "text": "Responder clientes, organizar citas y tomar pedidos puede quitarte demasiado tiempo.",
+   "start": 4.15,
+   "end": 9.105
+  },
+  {
+   "text": "Yo desarrollo páginas web y microapps personalizadas que hacen que tu negocio funcione mejor.",
+   "start": 9.35,
+   "end": 15.459
+  },
+  {
+   "text": "Desde restaurantes que reciben pedidos en línea, hasta barberías con citas automáticas, y negocios con páginas web profesionales.",
+   "start": 16.3,
+   "end": 24.996
+  },
+  {
+   "text": "Tu negocio merece dar el siguiente paso. Escríbeme, y hagamos realidad tu proyecto.",
+   "start": 27.45,
+   "end": 33.472
+  }
+ ],
+ "words": [
+  {
+   "text": "¿Tienes",
+   "start": 0.3,
+   "end": 0.62,
+   "line": 0
+  },
+  {
+   "text": "un",
+   "start": 0.62,
+   "end": 0.74,
+   "line": 0
+  },
+  {
+   "text": "negocio,",
+   "start": 0.74,
+   "end": 1.16,
+   "line": 0
+  },
+  {
+   "text": "pero",
+   "start": 1.36,
+   "end": 1.46,
+   "line": 0
+  },
+  {
+   "text": "todavía",
+   "start": 1.46,
+   "end": 1.96,
+   "line": 0
+  },
+  {
+   "text": "gestionas",
+   "start": 1.96,
+   "end": 2.62,
+   "line": 0
+  },
+  {
+   "text": "todo",
+   "start": 2.62,
+   "end": 2.82,
+   "line": 0
+  },
+  {
+   "text": "por",
+   "start": 2.82,
+   "end": 3.02,
+   "line": 0
+  },
+  {
+   "text": "mensajes?",
+   "start": 3.02,
+   "end": 3.62,
+   "line": 0
+  },
+  {
+   "text": "Responder",
+   "start": 4.15,
+   "end": 4.69,
+   "line": 1
+  },
+  {
+   "text": "clientes,",
+   "start": 4.69,
+   "end": 5.31,
+   "line": 1
+  },
+  {
+   "text": "organizar",
+   "start": 5.39,
+   "end": 5.99,
+   "line": 1
+  },
+  {
+   "text": "citas",
+   "start": 5.99,
+   "end": 6.31,
+   "line": 1
+  },
+  {
+   "text": "y",
+   "start": 6.31,
+   "end": 6.43,
+   "line": 1
+  },
+  {
+   "text": "tomar",
+   "start": 6.43,
+   "end": 6.73,
+   "line": 1
+  },
+  {
+   "text": "pedidos",
+   "start": 6.73,
+   "end": 7.21,
+   "line": 1
+  },
+  {
+   "text": "puede",
+   "start": 7.21,
+   "end": 7.53,
+   "line": 1
+  },
+  {
+   "text": "quitarte",
+   "start": 7.53,
+   "end": 8.15,
+   "line": 1
+  },
+  {
+   "text": "demasiado",
+   "start": 8.15,
+   "end": 8.37,
+   "line": 1
+  },
+  {
+   "text": "tiempo.",
+   "start": 8.37,
+   "end": 9.01,
+   "line": 1
+  },
+  {
+   "text": "Yo",
+   "start": 9.35,
+   "end": 9.47,
+   "line": 2
+  },
+  {
+   "text": "desarrollo",
+   "start": 9.47,
+   "end": 9.95,
+   "line": 2
+  },
+  {
+   "text": "páginas",
+   "start": 9.95,
+   "end": 10.63,
+   "line": 2
+  },
+  {
+   "text": "web",
+   "start": 10.63,
+   "end": 10.89,
+   "line": 2
+  },
+  {
+   "text": "y",
+   "start": 10.89,
+   "end": 11.17,
+   "line": 2
+  },
+  {
+   "text": "microapps",
+   "start": 11.17,
+   "end": 11.99,
+   "line": 2
+  },
+  {
+   "text": "personalizadas",
+   "start": 11.99,
+   "end": 12.77,
+   "line": 2
+  },
+  {
+   "text": "que",
+   "start": 12.77,
+   "end": 13.07,
+   "line": 2
+  },
+  {
+   "text": "hacen",
+   "start": 13.07,
+   "end": 13.39,
+   "line": 2
+  },
+  {
+   "text": "que",
+   "start": 13.39,
+   "end": 13.65,
+   "line": 2
+  },
+  {
+   "text": "tu",
+   "start": 13.65,
+   "end": 13.81,
+   "line": 2
+  },
+  {
+   "text": "negocio",
+   "start": 13.81,
+   "end": 14.27,
+   "line": 2
+  },
+  {
+   "text": "funcione",
+   "start": 14.27,
+   "end": 14.85,
+   "line": 2
+  },
+  {
+   "text": "mejor.",
+   "start": 14.85,
+   "end": 15.21,
+   "line": 2
+  },
+  {
+   "text": "Desde",
+   "start": 16.3,
+   "end": 16.52,
+   "line": 3
+  },
+  {
+   "text": "restaurantes",
+   "start": 16.52,
+   "end": 17.44,
+   "line": 3
+  },
+  {
+   "text": "que",
+   "start": 17.44,
+   "end": 17.56,
+   "line": 3
+  },
+  {
+   "text": "reciben",
+   "start": 17.56,
+   "end": 18.1,
+   "line": 3
+  },
+  {
+   "text": "pedidos",
+   "start": 18.1,
+   "end": 18.68,
+   "line": 3
+  },
+  {
+   "text": "en",
+   "start": 18.68,
+   "end": 18.88,
+   "line": 3
+  },
+  {
+   "text": "línea,",
+   "start": 18.88,
+   "end": 19.22,
+   "line": 3
+  },
+  {
+   "text": "hasta",
+   "start": 19.4,
+   "end": 19.62,
+   "line": 3
+  },
+  {
+   "text": "barberías",
+   "start": 19.62,
+   "end": 20.18,
+   "line": 3
+  },
+  {
+   "text": "con",
+   "start": 20.18,
+   "end": 20.52,
+   "line": 3
+  },
+  {
+   "text": "citas",
+   "start": 20.52,
+   "end": 21.0,
+   "line": 3
+  },
+  {
+   "text": "automáticas,",
+   "start": 21.0,
+   "end": 21.82,
+   "line": 3
+  },
+  {
+   "text": "y",
+   "start": 22.04,
+   "end": 22.26,
+   "line": 3
+  },
+  {
+   "text": "negocios",
+   "start": 22.26,
+   "end": 22.68,
+   "line": 3
+  },
+  {
+   "text": "con",
+   "start": 22.68,
+   "end": 23.0,
+   "line": 3
+  },
+  {
+   "text": "páginas",
+   "start": 23.0,
+   "end": 23.62,
+   "line": 3
+  },
+  {
+   "text": "web",
+   "start": 23.62,
+   "end": 23.82,
+   "line": 3
+  },
+  {
+   "text": "profesionales.",
+   "start": 23.82,
+   "end": 24.9,
+   "line": 3
+  },
+  {
+   "text": "Tu",
+   "start": 27.45,
+   "end": 27.55,
+   "line": 4
+  },
+  {
+   "text": "negocio",
+   "start": 27.55,
+   "end": 28.01,
+   "line": 4
+  },
+  {
+   "text": "merece",
+   "start": 28.01,
+   "end": 28.45,
+   "line": 4
+  },
+  {
+   "text": "dar",
+   "start": 28.45,
+   "end": 28.67,
+   "line": 4
+  },
+  {
+   "text": "el",
+   "start": 28.67,
+   "end": 28.83,
+   "line": 4
+  },
+  {
+   "text": "siguiente",
+   "start": 28.83,
+   "end": 29.11,
+   "line": 4
+  },
+  {
+   "text": "paso.",
+   "start": 29.11,
+   "end": 29.75,
+   "line": 4
+  },
+  {
+   "text": "Escríbeme,",
+   "start": 30.35,
+   "end": 31.03,
+   "line": 4
+  },
+  {
+   "text": "y",
+   "start": 31.27,
+   "end": 31.53,
+   "line": 4
+  },
+  {
+   "text": "hagamos",
+   "start": 31.53,
+   "end": 31.91,
+   "line": 4
+  },
+  {
+   "text": "realidad",
+   "start": 31.91,
+   "end": 32.21,
+   "line": 4
+  },
+  {
+   "text": "tu",
+   "start": 32.21,
+   "end": 32.71,
+   "line": 4
+  },
+  {
+   "text": "proyecto.",
+   "start": 32.71,
+   "end": 33.23,
+   "line": 4
+  }
+ ]
+}
