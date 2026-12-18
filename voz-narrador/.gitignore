@@ -1,0 +1,3 @@
+# Muestras de voz y audios generados: se quedan solo en local
+*.wav
+*.mp3
