@@ -1,0 +1,2 @@
+Hola, esta es mi voz clonada.
+Escribe aquí tu guion y el programa lo leerá con tu voz.

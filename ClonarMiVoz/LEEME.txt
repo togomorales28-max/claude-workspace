@@ -1,0 +1,41 @@
+CLONAR MI VOZ - leer cualquier guion con tu voz
+================================================
+
+REQUISITOS
+- Python 3.10 a 3.13 (https://www.python.org/downloads/)
+  En Windows marca "Add Python to PATH" al instalar.
+- Unos 6 GB libres (librerías + modelo).
+- Funciona sin tarjeta gráfica; con NVIDIA va mucho más rápido.
+
+PASO 1 - Instalar (solo una vez)
+- Windows: doble clic en  instalar_windows.bat
+- Mac/Linux: en la terminal  ./instalar_mac_linux.sh
+
+PASO 2 - Grabar tu voz
+- Graba con el celular o la PC entre 10 y 60 segundos leyendo
+  cualquier texto, con tu tono normal (o el tono que quieras copiar).
+- Sin música, sin eco, sin ruido. Mejor varias frases distintas.
+- Pon el archivo (o varios) en la carpeta  mi_voz
+
+PASO 3 - Escribir el guion
+- Abre  guion.txt  y escribe lo que quieres que diga tu voz.
+
+PASO 4 - Generar
+- Windows: doble clic en  clonar_windows.bat
+- Mac/Linux:  ./clonar_mac_linux.sh
+- El audio sale en  salida/narracion.wav
+- La primera vez descarga el modelo (~1.8 GB), después es rápido.
+
+OPCIONES (añádelas al comando, ej.  clonar_windows.bat --velocidad 1.2)
+  -g otro_guion.txt       usar otro archivo de guion
+  -o salida/video2.wav    nombre del audio de salida
+  --velocidad 1.2         más rápido (0.5 a 2.0)
+  --por-linea             un audio por cada línea del guion
+  --idioma en             otros idiomas: en, pt, fr, it, de...
+  "texto directo"         sin usar guion.txt
+
+CONSEJOS
+- Si suena raro, graba una muestra más limpia o más larga.
+- Escribe los números con letras ("doscientos") para mejor pronunciación.
+- Licencia del modelo XTTS-v2: uso NO comercial (Coqui Public Model License).
+- Usa solo tu voz o la de alguien que te dé permiso.
