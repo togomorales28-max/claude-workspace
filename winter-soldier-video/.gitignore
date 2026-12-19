@@ -1,0 +1,12 @@
+node_modules/
+build/
+out/stills/
+out/test.mp4
+out/render.log
+public/audio/mix_raw.wav
+tools/voices/*.onnx
+tools/voices/mi_voz/
+tools/voices/piper_backup/
+out/*.log
+out/provisional_*.mp4
+out/master.mp4

@@ -1,0 +1,1343 @@
+{
+ "offsets": {
+  "s1": 0.05,
+  "s2": 7.702,
+  "s3": 16.736,
+  "s4": 26.769,
+  "s5": 37.368,
+  "s6": 50.8,
+  "s7": 60.247
+ },
+ "blocks": [
+  {
+   "scene": "s1",
+   "start": 0.05,
+   "end": 1.25,
+   "words": [
+    {
+     "t": "Hay",
+     "s": 0.05,
+     "hl": false
+    },
+    {
+     "t": "un",
+     "s": 0.23,
+     "hl": false
+    },
+    {
+     "t": "quarterback",
+     "s": 0.35,
+     "hl": false
+    },
+    {
+     "t": "en",
+     "s": 0.87,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 1.25,
+   "end": 2.69,
+   "words": [
+    {
+     "t": "la",
+     "s": 1.25,
+     "hl": false
+    },
+    {
+     "t": "NFL",
+     "s": 1.39,
+     "hl": true
+    },
+    {
+     "t": "al",
+     "s": 2.29,
+     "hl": false
+    },
+    {
+     "t": "que",
+     "s": 2.57,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 2.69,
+   "end": 3.71,
+   "words": [
+    {
+     "t": "llaman",
+     "s": 2.69,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 2.99,
+     "hl": false
+    },
+    {
+     "t": "Soldado",
+     "s": 3.17,
+     "hl": false
+    },
+    {
+     "t": "del",
+     "s": 3.57,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 3.71,
+   "end": 4.17,
+   "words": [
+    {
+     "t": "Invierno.",
+     "s": 3.71,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 4.17,
+   "end": 5.23,
+   "words": [
+    {
+     "t": "Y",
+     "s": 4.17,
+     "hl": false
+    },
+    {
+     "t": "cuando",
+     "s": 4.57,
+     "hl": false
+    },
+    {
+     "t": "veas",
+     "s": 4.75,
+     "hl": false
+    },
+    {
+     "t": "lo",
+     "s": 5.11,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 5.23,
+   "end": 5.99,
+   "words": [
+    {
+     "t": "que",
+     "s": 5.23,
+     "hl": false
+    },
+    {
+     "t": "hace",
+     "s": 5.37,
+     "hl": false
+    },
+    {
+     "t": "bajo",
+     "s": 5.59,
+     "hl": false
+    },
+    {
+     "t": "la",
+     "s": 5.81,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 5.99,
+   "end": 6.33,
+   "words": [
+    {
+     "t": "nieve,",
+     "s": 5.99,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 6.33,
+   "end": 7.45,
+   "words": [
+    {
+     "t": "entenderás",
+     "s": 6.33,
+     "hl": false
+    },
+    {
+     "t": "por",
+     "s": 7.09,
+     "hl": false
+    },
+    {
+     "t": "qué.",
+     "s": 7.27,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 7.702,
+   "end": 8.522,
+   "words": [
+    {
+     "t": "Buffalo",
+     "s": 7.702,
+     "hl": false
+    },
+    {
+     "t": "es",
+     "s": 7.902,
+     "hl": false
+    },
+    {
+     "t": "uno",
+     "s": 8.242,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 8.382,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 8.522,
+   "end": 9.422,
+   "words": [
+    {
+     "t": "esos",
+     "s": 8.522,
+     "hl": false
+    },
+    {
+     "t": "lugares",
+     "s": 8.642,
+     "hl": false
+    },
+    {
+     "t": "donde",
+     "s": 9.022,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 9.302,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 9.422,
+   "end": 10.862,
+   "words": [
+    {
+     "t": "invierno",
+     "s": 9.422,
+     "hl": false
+    },
+    {
+     "t": "puede",
+     "s": 9.722,
+     "hl": false
+    },
+    {
+     "t": "convertirse",
+     "s": 9.922,
+     "hl": false
+    },
+    {
+     "t": "en",
+     "s": 10.622,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 10.862,
+   "end": 11.682,
+   "words": [
+    {
+     "t": "el",
+     "s": 10.862,
+     "hl": false
+    },
+    {
+     "t": "peor",
+     "s": 10.962,
+     "hl": false
+    },
+    {
+     "t": "enemigo",
+     "s": 11.202,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 11.602,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 11.682,
+   "end": 12.302,
+   "words": [
+    {
+     "t": "un",
+     "s": 11.682,
+     "hl": false
+    },
+    {
+     "t": "quarterback.",
+     "s": 11.782,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 12.542,
+   "end": 13.302,
+   "words": [
+    {
+     "t": "El",
+     "s": 12.542,
+     "hl": false
+    },
+    {
+     "t": "balón",
+     "s": 12.642,
+     "hl": false
+    },
+    {
+     "t": "se",
+     "s": 12.882,
+     "hl": false
+    },
+    {
+     "t": "vuelve",
+     "s": 13.022,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 13.302,
+   "end": 14.482,
+   "words": [
+    {
+     "t": "difícil",
+     "s": 13.302,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 13.622,
+     "hl": false
+    },
+    {
+     "t": "controlar",
+     "s": 13.802,
+     "hl": false
+    },
+    {
+     "t": "y",
+     "s": 14.242,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 14.482,
+   "end": 15.862,
+   "words": [
+    {
+     "t": "cada",
+     "s": 14.482,
+     "hl": false
+    },
+    {
+     "t": "lanzamiento",
+     "s": 14.702,
+     "hl": false
+    },
+    {
+     "t": "representa",
+     "s": 15.222,
+     "hl": false
+    },
+    {
+     "t": "un",
+     "s": 15.542,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 15.862,
+   "end": 16.322,
+   "words": [
+    {
+     "t": "desafío.",
+     "s": 15.862,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 16.736,
+   "end": 17.976,
+   "words": [
+    {
+     "t": "Pero",
+     "s": 16.736,
+     "hl": false
+    },
+    {
+     "t": "Josh",
+     "s": 16.896,
+     "hl": false
+    },
+    {
+     "t": "Allen",
+     "s": 17.256,
+     "hl": false
+    },
+    {
+     "t": "tiene",
+     "s": 17.656,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 17.976,
+   "end": 19.516,
+   "words": [
+    {
+     "t": "una",
+     "s": 17.976,
+     "hl": false
+    },
+    {
+     "t": "combinación",
+     "s": 18.216,
+     "hl": false
+    },
+    {
+     "t": "poco",
+     "s": 18.876,
+     "hl": false
+    },
+    {
+     "t": "común.",
+     "s": 19.096,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 19.776,
+   "end": 22.556,
+   "words": [
+    {
+     "t": "Mide",
+     "s": 19.776,
+     "hl": false
+    },
+    {
+     "t": "aproximadamente",
+     "s": 20.056,
+     "hl": false
+    },
+    {
+     "t": "1,96 m,",
+     "s": 20.736,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 22.556,
+   "end": 23.636,
+   "words": [
+    {
+     "t": "pesa",
+     "s": 22.556,
+     "hl": false
+    },
+    {
+     "t": "más",
+     "s": 22.816,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 22.936,
+     "hl": false
+    },
+    {
+     "t": "100 kg",
+     "s": 23.116,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 23.636,
+   "end": 24.676,
+   "words": [
+    {
+     "t": "y",
+     "s": 23.636,
+     "hl": false
+    },
+    {
+     "t": "posee",
+     "s": 23.936,
+     "hl": false
+    },
+    {
+     "t": "uno",
+     "s": 24.356,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 24.516,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 24.676,
+   "end": 25.796,
+   "words": [
+    {
+     "t": "los",
+     "s": 24.676,
+     "hl": false
+    },
+    {
+     "t": "brazos",
+     "s": 24.796,
+     "hl": false
+    },
+    {
+     "t": "más",
+     "s": 25.156,
+     "hl": false
+    },
+    {
+     "t": "potentes",
+     "s": 25.336,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 25.796,
+   "end": 26.376,
+   "words": [
+    {
+     "t": "de",
+     "s": 25.796,
+     "hl": false
+    },
+    {
+     "t": "la",
+     "s": 25.976,
+     "hl": false
+    },
+    {
+     "t": "liga.",
+     "s": 26.096,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 26.769,
+   "end": 27.389,
+   "words": [
+    {
+     "t": "Con",
+     "s": 26.769,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 26.909,
+     "hl": false
+    },
+    {
+     "t": "tiempo,",
+     "s": 27.009,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 27.389,
+   "end": 29.569,
+   "words": [
+    {
+     "t": "NFL",
+     "s": 27.389,
+     "hl": true
+    },
+    {
+     "t": "Films",
+     "s": 28.169,
+     "hl": false
+    },
+    {
+     "t": "empezó",
+     "s": 28.909,
+     "hl": false
+    },
+    {
+     "t": "a",
+     "s": 29.529,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 29.569,
+   "end": 30.949,
+   "words": [
+    {
+     "t": "llamarlo",
+     "s": 29.569,
+     "hl": false
+    },
+    {
+     "t": "The",
+     "s": 30.049,
+     "hl": false
+    },
+    {
+     "t": "Winter",
+     "s": 30.209,
+     "hl": true
+    },
+    {
+     "t": "Soldier.",
+     "s": 30.509,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 31.309,
+   "end": 32.669,
+   "words": [
+    {
+     "t": "Una",
+     "s": 31.309,
+     "hl": false
+    },
+    {
+     "t": "referencia",
+     "s": 31.449,
+     "hl": false
+    },
+    {
+     "t": "al",
+     "s": 32.069,
+     "hl": false
+    },
+    {
+     "t": "personaje",
+     "s": 32.209,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 32.669,
+   "end": 33.229,
+   "words": [
+    {
+     "t": "de",
+     "s": 32.669,
+     "hl": false
+    },
+    {
+     "t": "Marvel,",
+     "s": 32.869,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 33.229,
+   "end": 34.249,
+   "words": [
+    {
+     "t": "por",
+     "s": 33.229,
+     "hl": false
+    },
+    {
+     "t": "su",
+     "s": 33.669,
+     "hl": false
+    },
+    {
+     "t": "fuerza,",
+     "s": 33.869,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 34.549,
+   "end": 35.769,
+   "words": [
+    {
+     "t": "su",
+     "s": 34.549,
+     "hl": false
+    },
+    {
+     "t": "potente",
+     "s": 34.629,
+     "hl": false
+    },
+    {
+     "t": "brazo",
+     "s": 35.029,
+     "hl": false
+    },
+    {
+     "t": "y",
+     "s": 35.509,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 35.769,
+   "end": 36.909,
+   "words": [
+    {
+     "t": "los",
+     "s": 35.769,
+     "hl": false
+    },
+    {
+     "t": "inviernos",
+     "s": 35.869,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 36.409,
+     "hl": false
+    },
+    {
+     "t": "Buffalo.",
+     "s": 36.549,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 37.368,
+   "end": 38.228,
+   "words": [
+    {
+     "t": "Pero",
+     "s": 37.368,
+     "hl": false
+    },
+    {
+     "t": "en",
+     "s": 37.528,
+     "hl": false
+    },
+    {
+     "t": "diciembre",
+     "s": 37.648,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 38.088,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 38.228,
+   "end": 39.828,
+   "words": [
+    {
+     "t": "2024",
+     "s": 38.228,
+     "hl": true
+    },
+    {
+     "t": "hizo",
+     "s": 39.008,
+     "hl": false
+    },
+    {
+     "t": "algo",
+     "s": 39.428,
+     "hl": false
+    },
+    {
+     "t": "que",
+     "s": 39.668,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 39.828,
+   "end": 40.808,
+   "words": [
+    {
+     "t": "parecía",
+     "s": 39.828,
+     "hl": false
+    },
+    {
+     "t": "imposible.",
+     "s": 40.248,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 40.988,
+   "end": 41.688,
+   "words": [
+    {
+     "t": "Bajo",
+     "s": 40.988,
+     "hl": false
+    },
+    {
+     "t": "la",
+     "s": 41.208,
+     "hl": false
+    },
+    {
+     "t": "nieve,",
+     "s": 41.348,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 41.888,
+   "end": 42.608,
+   "words": [
+    {
+     "t": "lanzó",
+     "s": 41.888,
+     "hl": false
+    },
+    {
+     "t": "un",
+     "s": 42.228,
+     "hl": false
+    },
+    {
+     "t": "pase",
+     "s": 42.228,
+     "hl": false
+    },
+    {
+     "t": "a",
+     "s": 42.408,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 42.608,
+   "end": 43.048,
+   "words": [
+    {
+     "t": "Amari",
+     "s": 42.608,
+     "hl": false
+    },
+    {
+     "t": "Cooper,",
+     "s": 42.788,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 43.408,
+   "end": 44.288,
+   "words": [
+    {
+     "t": "recibió",
+     "s": 43.408,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 43.868,
+     "hl": false
+    },
+    {
+     "t": "balón",
+     "s": 43.928,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 44.188,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 44.288,
+   "end": 45.328,
+   "words": [
+    {
+     "t": "vuelta",
+     "s": 44.288,
+     "hl": false
+    },
+    {
+     "t": "mediante",
+     "s": 44.508,
+     "hl": false
+    },
+    {
+     "t": "un",
+     "s": 44.968,
+     "hl": false
+    },
+    {
+     "t": "lateral",
+     "s": 45.028,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 45.328,
+   "end": 46.308,
+   "words": [
+    {
+     "t": "y",
+     "s": 45.328,
+     "hl": false
+    },
+    {
+     "t": "se",
+     "s": 45.648,
+     "hl": false
+    },
+    {
+     "t": "lanzó",
+     "s": 45.768,
+     "hl": false
+    },
+    {
+     "t": "hacia",
+     "s": 46.148,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 46.308,
+   "end": 47.308,
+   "words": [
+    {
+     "t": "la",
+     "s": 46.308,
+     "hl": false
+    },
+    {
+     "t": "zona",
+     "s": 46.448,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 46.708,
+     "hl": false
+    },
+    {
+     "t": "anotación.",
+     "s": 46.868,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 50.8,
+   "end": 51.86,
+   "words": [
+    {
+     "t": "Esa",
+     "s": 50.8,
+     "hl": false
+    },
+    {
+     "t": "noche",
+     "s": 50.96,
+     "hl": false
+    },
+    {
+     "t": "se",
+     "s": 51.12,
+     "hl": false
+    },
+    {
+     "t": "convirtió",
+     "s": 51.32,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 51.86,
+   "end": 53.0,
+   "words": [
+    {
+     "t": "en",
+     "s": 51.86,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 51.98,
+     "hl": false
+    },
+    {
+     "t": "primer",
+     "s": 52.1,
+     "hl": false
+    },
+    {
+     "t": "quarterback",
+     "s": 52.32,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 53.0,
+   "end": 53.94,
+   "words": [
+    {
+     "t": "de",
+     "s": 53.0,
+     "hl": false
+    },
+    {
+     "t": "la",
+     "s": 53.3,
+     "hl": false
+    },
+    {
+     "t": "historia",
+     "s": 53.4,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 53.7,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 53.94,
+   "end": 55.46,
+   "words": [
+    {
+     "t": "la",
+     "s": 53.94,
+     "hl": false
+    },
+    {
+     "t": "NFL",
+     "s": 54.06,
+     "hl": true
+    },
+    {
+     "t": "en",
+     "s": 54.46,
+     "hl": false
+    },
+    {
+     "t": "conseguir",
+     "s": 55.12,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 55.46,
+   "end": 56.72,
+   "words": [
+    {
+     "t": "un",
+     "s": 55.46,
+     "hl": false
+    },
+    {
+     "t": "touchdown",
+     "s": 55.7,
+     "hl": true
+    },
+    {
+     "t": "por",
+     "s": 56.04,
+     "hl": false
+    },
+    {
+     "t": "pase,",
+     "s": 56.4,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 56.96,
+   "end": 58.14,
+   "words": [
+    {
+     "t": "uno",
+     "s": 56.96,
+     "hl": false
+    },
+    {
+     "t": "por",
+     "s": 57.12,
+     "hl": false
+    },
+    {
+     "t": "carrera",
+     "s": 57.32,
+     "hl": false
+    },
+    {
+     "t": "y",
+     "s": 57.94,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 58.14,
+   "end": 59.24,
+   "words": [
+    {
+     "t": "uno",
+     "s": 58.14,
+     "hl": false
+    },
+    {
+     "t": "por",
+     "s": 58.26,
+     "hl": false
+    },
+    {
+     "t": "recepción",
+     "s": 58.46,
+     "hl": false
+    },
+    {
+     "t": "en",
+     "s": 59.02,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 59.24,
+   "end": 59.8,
+   "words": [
+    {
+     "t": "un",
+     "s": 59.24,
+     "hl": false
+    },
+    {
+     "t": "mismo",
+     "s": 59.34,
+     "hl": false
+    },
+    {
+     "t": "partido.",
+     "s": 59.54,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 60.247,
+   "end": 60.567,
+   "words": [
+    {
+     "t": "Por",
+     "s": 60.247,
+     "hl": false
+    },
+    {
+     "t": "eso,",
+     "s": 60.347,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 60.767,
+   "end": 61.827,
+   "words": [
+    {
+     "t": "cuando",
+     "s": 60.767,
+     "hl": false
+    },
+    {
+     "t": "empieza",
+     "s": 60.987,
+     "hl": false
+    },
+    {
+     "t": "a",
+     "s": 61.387,
+     "hl": false
+    },
+    {
+     "t": "nevar",
+     "s": 61.607,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 61.827,
+   "end": 62.367,
+   "words": [
+    {
+     "t": "en",
+     "s": 61.827,
+     "hl": false
+    },
+    {
+     "t": "Buffalo,",
+     "s": 61.967,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 62.607,
+   "end": 63.867,
+   "words": [
+    {
+     "t": "despierta",
+     "s": 62.607,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 63.167,
+     "hl": false
+    },
+    {
+     "t": "Soldado",
+     "s": 63.267,
+     "hl": false
+    },
+    {
+     "t": "del",
+     "s": 63.747,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 63.867,
+   "end": 64.227,
+   "words": [
+    {
+     "t": "Invierno.",
+     "s": 63.867,
+     "hl": false
+    }
+   ]
+  }
+ ]
+}
