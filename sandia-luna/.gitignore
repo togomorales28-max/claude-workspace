@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+out/still_*
+out/montage.jpg
+out/onda*.png
+out/video_sin_mezcla.mp4
+voz/_tmp.wav
+voz/rapido.wav
+voz/mezcla_bruta.wav
+# Tu voz: no se sube al repositorio público
+mi_voz/
+voz/
+public/mezcla.wav
+out/*.mp4
