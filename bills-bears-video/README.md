@@ -4,6 +4,22 @@
 Producción 100 % programática: **Remotion + React + Three.js (@react-three/fiber) + GSAP**.
 1080×1920 · 60 fps · 50 s · H.264 · audio AAC a −14 LUFS.
 
+## Entregable
+- **`out/bills-bears-superbowl_FINAL.mp4`**: listo para publicar (1080×1920, 60 fps, H.264 High, AAC 256 kbps, −14 LUFS, faststart, 74 MB).
+- Narración con **tu voz clonada** (Chatterbox, a partir de `referencia_15s.wav`).
+
+## Narración con tu voz
+```bash
+# requiere: pip install chatterbox-tts faster-whisper "setuptools<81"
+# coloca tu referencia en tools/voices/mi_voz/referencia_15s.wav (no se sube al repositorio)
+python tools/voz_clonada.py            # o --solo s3,s7 para rehacer escenas concretas
+tools/trim.sh && python3 tools/fit_clone.py && python3 tools/align.py
+python3 tools/audio.py && ffmpeg -y -i public/audio/mix_raw.wav -af "loudnorm=I=-14:TP=-1.0:LRA=9" -ar 48000 public/audio/mix.wav
+npm run render
+```
+Las animaciones clave (contadores, fichas, marcador, cuadro de playoffs, textos) y los efectos se disparan con la
+palabra exacta que dice la voz (`src/lib/cues.ts` y `cue()` en `tools/audio.py`): si regrabas, todo se resincroniza solo.
+
 ## Estructura
 
 ```
