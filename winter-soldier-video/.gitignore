@@ -10,3 +10,4 @@ tools/voices/piper_backup/
 out/*.log
 out/provisional_*.mp4
 out/master.mp4
+out/s5.mp4
