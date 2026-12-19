@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { EQ, escena, frase, tPalabra } from "../datos";
 import { Boleto, Campo, Casco, Chispas, Corona, Entorno, Polvo, Reflector, Tribunas, Trofeo, rnd } from "./modelos";
 import { Jaguar3D, Leon3D, Vikingo3D } from "./criaturas";
+import { CascoReal } from "./casco";
 
 /** Luz principal con sombras suaves sobre el campo. */
 const LuzSombra: React.FC<{ pos: V3; color?: string; intensidad?: number; centro?: V3 }> = ({ pos, color = "#ffffff", intensidad = 2, centro = [0, 0, 0] }) => (
@@ -51,16 +52,16 @@ const TOMAS: Record<number, Toma[]> = {
     { de: [[-8, 3, 12], [-3.5, 3.2, 6]], a: [[-6, 3.5, 12], [-3.5, 3.2, 6]] },
   ],
   3: [
-    { de: [[0, 1.2, 7], [0, 1.2, 0]], a: [[0, 1.4, 5.5], [0, 1.2, 0]] },
-    { de: [[-4, 1.0, 3], [-1.6, 1.2, 0]], a: [[-3.2, 1.0, 2.4], [-1.6, 1.2, 0]] },
-    { de: [[4, 1.0, 3], [1.6, 1.2, 0]], a: [[3.2, 1.0, 2.4], [1.6, 1.2, 0]] },
+    { de: [[0, 1.6, 9], [0, 1.6, 0]], a: [[0, 1.7, 7.8], [0, 1.6, 0]] },
+    { de: [[-4.6, 2.0, 7.0], [-1.0, 1.7, 0]], a: [[-3.8, 1.9, 6.6], [-1.0, 1.7, 0]] },
+    { de: [[4.6, 2.0, 7.0], [1.0, 1.7, 0]], a: [[3.8, 1.9, 6.6], [1.0, 1.7, 0]] },
     { de: [[0, 3.4, 9.5], [0, 3.2, 0]], a: [[0, 3.4, 8.2], [0, 3.2, 0]] },
     { de: [[2.5, 2.5, 9], [0, 2.4, 0]], a: [[-2.5, 2.8, 9], [0, 2.6, 0]] },
   ],
   4: [
-    { de: [[0, 0.3, 7.5], [0, 0.3, 0]], a: [[0, 0.3, 4.6], [0, 0.3, 0]], fov: 32 },
-    { de: [[3, 0.6, 4], [0, 0.2, 0]], a: [[2, 0.4, 3.4], [0, 0.2, 0]], fov: 32 },
-    { de: [[0, 0.4, 4.2], [0, 0.2, 0]], a: [[0, 0.4, 3.6], [0, 0.2, 0]], fov: 32 },
+    { de: [[0, 0.6, 10], [0, 0.6, 0]], a: [[0, 0.6, 7.2], [0, 0.6, 0]], fov: 32 },
+    { de: [[5.6, 0.9, 4.2], [0, 0.55, 0]], a: [[4.6, 0.8, 4.6], [0, 0.55, 0]], fov: 32 },
+    { de: [[-5.2, 1.0, 4.8], [0, 0.55, 0]], a: [[-4.4, 0.9, 5.2], [0, 0.55, 0]], fov: 32 },
     { de: [[0, 1.5, 9], [1.5, 0.4, 0]], a: [[0.5, 1.5, 8], [1.5, 0.4, 0]] },
     { de: [[-2, 1.2, 8], [0, 0.6, -2]], a: [[-1, 1.0, 7], [0, 0.6, -2]] },
     { de: [[0, 2, 10], [0, 0.8, -2]], a: [[0, 1.6, 8.5], [0, 0.8, -2]] },
@@ -76,8 +77,8 @@ const TOMAS: Record<number, Toma[]> = {
     { de: [[0, 2.3, 13], [0, 1.5, 0]], a: [[0, 2.1, 11.5], [0, 1.5, 0]] },
   ],
   6: [
-    { de: [[0, 0.3, 5.5], [0, 0.2, 0]], a: [[0, 0.3, 4.4], [0, 0.2, 0]], fov: 34 },
-    { de: [[-1.6, 0.8, 4.6], [0, 0.2, 0]], a: [[-0.8, 0.6, 4.4], [0, 0.2, 0]], fov: 34 },
+    { de: [[4.8, 1.1, 8.6], [0, 0.65, 0]], a: [[3.8, 1.0, 8.4], [0, 0.65, 0]], fov: 34 },
+    { de: [[-4.8, 1.2, 8.2], [0, 0.65, 0]], a: [[-3.6, 1.1, 8.6], [0, 0.65, 0]], fov: 34 },
     { de: [[0, 1.2, 9], [0, 0.8, 0]], a: [[0, 1.0, 8], [0, 0.8, 0]] },
     { de: [[0, 1.0, 7.5], [0, 0.8, 0]], a: [[0, 1.0, 7], [0, 0.8, 0]] },
     { de: [[0, 1.2, 8], [0, 0.8, 0]], a: [[0.8, 1.4, 8.5], [0, 0.8, 0]] },
@@ -146,7 +147,7 @@ const E1: React.FC<{ t: number; local: number }> = ({ t, local }) => {
         const aparece = interpolate(local, [1.2 + i * 0.35, 1.9 + i * 0.35], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.6)) });
         return (
           <group key={ab} position={[Math.cos(a) * r, -1.2 + aparece * 2.2, -Math.sin(a) * r * 0.6 - 1]} rotation={[0, -a + Math.PI / 2 + Math.PI, 0]} scale={0.75 * aparece + 0.001}>
-            <Casco c1={e.c1} c2={e.c2} mascara={e.mascara} />
+            <CascoReal {...e} abrev={ab} />
             <pointLight position={[0, 1.5, 1.5]} intensity={6 * aparece} color={e.c1} distance={4} />
           </group>
         );
@@ -210,15 +211,15 @@ const E3: React.FC<{ t: number; local: number; tBoleto: number; tCond: number }>
     <group>
       <fog attach="fog" args={["#05040a", 8, 45]} />
       <ambientLight intensity={0.12} />
-      <spotLight position={[-6, 6, 4]} angle={0.5} penumbra={0.8} intensity={420} color="#FB4F14" distance={20} />
-      <spotLight position={[6, 6, 4]} angle={0.5} penumbra={0.8} intensity={380} color="#c9d1d6" distance={20} />
+      <spotLight position={[-6, 6, 4]} angle={0.5} penumbra={0.8} intensity={180} color="#FB4F14" distance={20} />
+      <spotLight position={[6, 6, 4]} angle={0.5} penumbra={0.8} intensity={170} color="#c9d1d6" distance={20} />
       <directionalLight position={[0, 6, 8]} intensity={0.8} />
       <Estadio t={t} luz={0.6} color="#0b2a18" reflectores={["#ff9a6b", "#e8eef2"]} />
       <group position={[-1.7 - acerca, 1.2, 0]} rotation={[0, Math.PI / 2 - 0.25, 0]}>
-        <Casco c1={EQ.DEN.c1} c2={EQ.DEN.c2} mascara={EQ.DEN.mascara} />
+        <CascoReal {...EQ.DEN} abrev="DEN" />
       </group>
       <group position={[1.7 + acerca, 1.2, 0]} rotation={[0, -Math.PI / 2 + 0.25, 0]}>
-        <Casco c1={EQ.LV.c1} c2={EQ.LV.c2} mascara={EQ.LV.mascara} />
+        <CascoReal {...EQ.LV} abrev="LV" />
       </group>
       <group position={[0, 3.4 + Math.sin(t * 1.6) * 0.08, 0.6]} rotation={[0.05, Math.sin(t * 0.9) * 0.18, 0]} scale={boleto * 0.9 + 0.001}>
         <Boleto progreso={progreso} />
@@ -245,14 +246,14 @@ const E4: React.FC<{ t: number; local: number; tGB: number; tLions: number }> = 
         <meshStandardMaterial color="#0b0f14" roughness={0.3} metalness={0.5} />
       </mesh>
       <group position={[0 - gb * 1.4, 0.15, 0]} rotation={[0, -0.5 + local * 0.12, 0]} scale={0.95}>
-        <Casco c1={EQ.MIA.c1} c2={EQ.MIA.c2} mascara={EQ.MIA.mascara} brillo={luz} />
+        <CascoReal {...EQ.MIA} abrev="MIA" brillo={luz} />
       </group>
       <group position={[2.2, 0.15 - (1 - gb) * 3, -0.6]} rotation={[0, -Math.PI / 2 - 0.4, 0]} scale={0.9}>
-        <Casco c1={EQ.GB.c1} c2={EQ.GB.c2} mascara={EQ.GB.mascara} brillo={gb} />
+        <CascoReal {...EQ.GB} abrev="GB" brillo={gb} />
         <pointLight position={[0, 2, 1]} intensity={12 * gb} color="#FFB612" distance={5} />
       </group>
       <group position={[0, 0.8, -4]} scale={1.2 * det + 0.001} rotation={[0, 0.3, 0]}>
-        <Casco c1={EQ.DET.c1} c2={EQ.DET.c2} mascara={EQ.DET.mascara} brillo={det} />
+        <CascoReal {...EQ.DET} abrev="DET" brillo={det} />
         <pointLight position={[0, 2, 2]} intensity={25 * det} color="#3aa7ff" distance={8} />
       </group>
       <Polvo t={t} n={250} area={8} color="#9ff3ff" />
@@ -306,7 +307,7 @@ const E6: React.FC<{ t: number; local: number; tChoque: number }> = ({ t, local,
       <spotLight position={[7, 5, 4]} angle={0.5} penumbra={0.7} intensity={500} color="#9b4dff" distance={25} />
       {miami > 0.01 && (
         <group position={[0, 0.15, 0]} rotation={[0, -0.3 + local * 0.2, 0]} scale={miami}>
-          <Casco c1={EQ.MIA.c1} c2={EQ.MIA.c2} mascara={EQ.MIA.mascara} />
+          <CascoReal {...EQ.MIA} abrev="MIA" />
           <pointLight position={[1.5, 1, 2]} intensity={10} color="#FC4C02" distance={6} />
         </group>
       )}
@@ -314,10 +315,10 @@ const E6: React.FC<{ t: number; local: number; tChoque: number }> = ({ t, local,
         <>
           <Estadio t={t} luz={0.6} color="#0a1f2a" tribuna="#3b2f7a" reflectores={["#3aa7ff", "#b07bff"]} />
           <group position={[-x, 0.9, 0]} rotation={[0, Math.PI / 2, 0.08]}>
-            <Casco c1={EQ.DET.c1} c2={EQ.DET.c2} mascara={EQ.DET.mascara} />
+            <CascoReal {...EQ.DET} abrev="DET" />
           </group>
           <group position={[x, 0.9, 0]} rotation={[0, -Math.PI / 2, -0.08]}>
-            <Casco c1={EQ.MIN.c1} c2={EQ.MIN.c2} mascara={EQ.MIN.mascara} />
+            <CascoReal {...EQ.MIN} abrev="MIN" />
           </group>
           <Chispas t={local} t0={tChoque} origen={[0, 0.6, 0.3]} color="#fff2c4" n={400} />
           {local > tChoque && local < tChoque + 0.25 && <pointLight position={[0, 1, 1.5]} intensity={200} color="#ffffff" distance={10} />}
