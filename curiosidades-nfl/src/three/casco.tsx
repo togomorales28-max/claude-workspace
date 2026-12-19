@@ -1,5 +1,4 @@
-// Casco de fútbol americano realista, procedural. Emblemas ORIGINALES por equipo
-// (no reproducen logos oficiales: son marcas registradas).
+// Casco de fútbol americano realista, procedural. Colores, franjas y careta de cada equipo, sin logos.
 import { useMemo } from "react";
 import * as THREE from "three";
 import { campo, mallar, Prim } from "./sdf";
@@ -42,214 +41,21 @@ const carcasa = () => {
   return g;
 };
 
-/* ---------- emblemas originales ---------- */
-type Emblema = (c: CanvasRenderingContext2D, c1: string, c2: string) => void;
-const contorno = (c: CanvasRenderingContext2D, color: string, w: number) => {
-  c.lineJoin = "round";
-  c.strokeStyle = color;
-  c.lineWidth = w;
-  c.stroke();
-};
-const texto = (c: CanvasRenderingContext2D, t: string, x: number, y: number, tam: number, relleno: string, borde: string) => {
-  c.font = `900 ${tam}px Arial Black, Arial`;
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  c.lineJoin = "round";
-  c.lineWidth = tam * 0.16;
-  c.strokeStyle = borde;
-  c.strokeText(t, x, y);
-  c.fillStyle = relleno;
-  c.fillText(t, x, y);
+/* ---------- diseño de casco por equipo: colores, franja y careta (sin logos) ---------- */
+type Diseno = { casco: string; mascara: string; franja?: { centro: string; borde?: string; ancho?: number } ; mate?: boolean };
+export const DISENO: Record<string, Diseno> = {
+  JAX: { casco: "#0b0b0d", mascara: "#0b0b0d" },
+  HOU: { casco: "#03202F", mascara: "#03202F" },
+  DEN: { casco: "#0A2343", mascara: "#0A2343", franja: { centro: "#FB4F14", borde: "#ffffff" } },
+  LV: { casco: "#A5ACAF", mascara: "#8f969a", franja: { centro: "#000000", ancho: 0.1 } },
+  MIA: { casco: "#f4f6f7", mascara: "#008E97", franja: { centro: "#008E97", borde: "#FC4C02" } },
+  GB: { casco: "#FFB612", mascara: "#203731", franja: { centro: "#ffffff", borde: "#203731" } },
+  DET: { casco: "#B0B7BC", mascara: "#0076B6" },
+  MIN: { casco: "#4F2683", mascara: "#4F2683" },
 };
 
-const EMBLEMAS: Record<string, Emblema> = {
-  // Jacksonville: huella de felino con garras
-  JAX: (c, c1, c2) => {
-    const dedo = (x: number, y: number, rx: number, ry: number, a: number) => {
-      c.beginPath();
-      c.ellipse(x, y, rx, ry, a, 0, Math.PI * 2);
-      c.fillStyle = c2;
-      c.fill();
-      contorno(c, "#101820", 14);
-      c.fill();
-    };
-    c.beginPath();
-    c.moveTo(256, 250);
-    c.bezierCurveTo(340, 250, 390, 330, 360, 390);
-    c.bezierCurveTo(330, 440, 180, 440, 150, 390);
-    c.bezierCurveTo(120, 330, 170, 250, 256, 250);
-    c.fillStyle = c1;
-    c.fill();
-    contorno(c, "#101820", 16);
-    c.fillStyle = c1;
-    c.fill();
-    dedo(150, 210, 38, 52, -0.4);
-    dedo(215, 160, 38, 54, -0.1);
-    dedo(300, 160, 38, 54, 0.1);
-    dedo(365, 210, 38, 52, 0.4);
-    c.fillStyle = "#f4f4f4";
-    for (const [x, y, a] of [[150, 140, -0.4], [215, 92, -0.1], [300, 92, 0.1], [365, 140, 0.4]] as const) {
-      c.save();
-      c.translate(x, y);
-      c.rotate(a);
-      c.beginPath();
-      c.moveTo(-10, 10);
-      c.quadraticCurveTo(0, -40, 14, -46);
-      c.quadraticCurveTo(8, -10, 10, 12);
-      c.closePath();
-      c.fill();
-      c.restore();
-    }
-  },
-  // Houston: estrella solitaria con monograma
-  HOU: (c, c1, c2) => {
-    c.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 ? 90 : 210;
-      const a = -Math.PI / 2 + (i * Math.PI) / 5;
-      c.lineTo(256 + Math.cos(a) * r, 266 + Math.sin(a) * r);
-    }
-    c.closePath();
-    c.fillStyle = c2;
-    c.fill();
-    contorno(c, "#ffffff", 16);
-    texto(c, "H", 256, 280, 150, "#ffffff", c1);
-  },
-  // Denver: herradura en llamas
-  DEN: (c, c1, c2) => {
-    c.lineCap = "round";
-    c.beginPath();
-    c.arc(256, 230, 140, Math.PI * 0.85, Math.PI * 2.15);
-    c.lineWidth = 78;
-    c.strokeStyle = "#ffffff";
-    c.stroke();
-    c.lineWidth = 58;
-    c.strokeStyle = c1;
-    c.stroke();
-    c.fillStyle = c2;
-    for (let i = 0; i < 7; i++) {
-      const a = Math.PI * 0.9 + (i / 6) * Math.PI * 1.2;
-      c.beginPath();
-      c.arc(256 + Math.cos(a) * 140, 230 + Math.sin(a) * 140, 9, 0, Math.PI * 2);
-      c.fill();
-    }
-    texto(c, "D", 256, 250, 130, c2, "#ffffff");
-  },
-  // Las Vegas: escudo con daga
-  LV: (c, c1, c2) => {
-    c.beginPath();
-    c.moveTo(256, 60);
-    c.lineTo(420, 120);
-    c.quadraticCurveTo(420, 360, 256, 460);
-    c.quadraticCurveTo(92, 360, 92, 120);
-    c.closePath();
-    c.fillStyle = "#111";
-    c.fill();
-    contorno(c, c1, 20);
-    c.fillStyle = c1;
-    c.beginPath();
-    c.moveTo(256, 110);
-    c.lineTo(276, 330);
-    c.lineTo(256, 380);
-    c.lineTo(236, 330);
-    c.closePath();
-    c.fill();
-    c.fillRect(196, 316, 120, 22);
-    c.fillRect(246, 338, 20, 60);
-    texto(c, "LV", 256, 230, 86, "#ffffff", "#111");
-  },
-  // Miami: ola y sol
-  MIA: (c, c1, c2) => {
-    c.beginPath();
-    c.arc(300, 210, 120, 0, Math.PI * 2);
-    c.fillStyle = c2;
-    c.fill();
-    contorno(c, "#ffffff", 14);
-    c.fillStyle = c2;
-    c.fill();
-    c.beginPath();
-    c.moveTo(60, 380);
-    c.bezierCurveTo(140, 200, 300, 180, 330, 290);
-    c.bezierCurveTo(270, 250, 220, 300, 250, 340);
-    c.bezierCurveTo(330, 340, 400, 330, 450, 380);
-    c.closePath();
-    c.fillStyle = c1;
-    c.fill();
-    contorno(c, "#ffffff", 16);
-    c.fillStyle = c1;
-    c.fill();
-  },
-  // Green Bay: escudo dorado con monograma
-  GB: (c, c1, c2) => {
-    c.beginPath();
-    c.moveTo(256, 70);
-    c.lineTo(420, 130);
-    c.quadraticCurveTo(410, 370, 256, 450);
-    c.quadraticCurveTo(102, 370, 92, 130);
-    c.closePath();
-    c.fillStyle = c2;
-    c.fill();
-    contorno(c, "#ffffff", 18);
-    texto(c, "GB", 256, 260, 140, c1, "#ffffff");
-  },
-  // Detroit: tres zarpazos
-  DET: (c, c1, c2) => {
-    c.fillStyle = c2;
-    c.strokeStyle = "#ffffff";
-    for (let k = 0; k < 3; k++) {
-      c.save();
-      c.translate(150 + k * 95, 256);
-      c.rotate(0.35);
-      c.beginPath();
-      c.moveTo(0, -200);
-      c.quadraticCurveTo(46, 0, 0, 200);
-      c.quadraticCurveTo(14, 0, 0, -200);
-      c.closePath();
-      c.lineWidth = 16;
-      c.stroke();
-      c.fill();
-      c.restore();
-    }
-  },
-  // Minnesota: cuerno de batalla
-  MIN: (c, c1, c2) => {
-    c.beginPath();
-    c.moveTo(80, 330);
-    c.quadraticCurveTo(220, 380, 360, 230);
-    c.quadraticCurveTo(400, 180, 430, 110);
-    c.lineTo(470, 140);
-    c.quadraticCurveTo(440, 210, 400, 270);
-    c.quadraticCurveTo(250, 450, 70, 390);
-    c.closePath();
-    c.fillStyle = c2;
-    c.fill();
-    contorno(c, "#ffffff", 16);
-    c.fillStyle = c2;
-    c.fill();
-    c.strokeStyle = c1;
-    c.lineWidth = 14;
-    for (const x of [180, 260, 330]) {
-      c.beginPath();
-      c.moveTo(x, 300 + (x - 180) * -0.4);
-      c.lineTo(x + 30, 370 + (x - 180) * -0.6);
-      c.stroke();
-    }
-  },
-};
-
-const texturaEmblema = (abrev: string, c1: string, c2: string) => {
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = 512;
-  const c = cv.getContext("2d")!;
-  (EMBLEMAS[abrev] ?? ((cc: CanvasRenderingContext2D) => texto(cc, abrev, 256, 256, 160, "#fff", "#000")))(c, c1, c2);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.NoColorSpace;
-  t.anisotropy = 8;
-  return t;
-};
-
-/* ---------- material de pintura con franja, emblema y acolchado interior ---------- */
-const materialCasco = (c1: string, c2: string, mascara: string, emblema: THREE.Texture, brillo: number) => {
+/* ---------- material de pintura con franja y acolchado interior ---------- */
+const materialCasco = (d: Diseno, brillo: number) => {
   const m = new THREE.MeshPhysicalMaterial({
     color: "#ffffff",
     metalness: 0.15,
@@ -260,10 +66,11 @@ const materialCasco = (c1: string, c2: string, mascara: string, emblema: THREE.T
     side: THREE.DoubleSide,
   });
   const u = {
-    uC1: { value: new THREE.Color(c1) },
-    uC2: { value: new THREE.Color(c2) },
-    uBlanco: { value: new THREE.Color(mascara === "#e9eef0" ? "#ffffff" : "#f2f2f2") },
-    uLogo: { value: emblema },
+    uC1: { value: new THREE.Color(d.casco) },
+    uC2: { value: new THREE.Color(d.franja?.centro ?? d.casco) },
+    uBlanco: { value: new THREE.Color(d.franja?.borde ?? d.franja?.centro ?? d.casco) },
+    uAncho: { value: d.franja?.ancho ?? 0.08 },
+    uHay: { value: d.franja ? 1 : 0 },
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -271,7 +78,7 @@ const materialCasco = (c1: string, c2: string, mascara: string, emblema: THREE.T
       .replace("#include <common>", "#include <common>\nvarying vec3 vP;\nvarying vec3 vN;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvP = position;\nvN = objectNormal;");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vP;\nvarying vec3 vN;\nuniform vec3 uC1;\nuniform vec3 uC2;\nuniform vec3 uBlanco;\nuniform sampler2D uLogo;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vP;\nvarying vec3 vN;\nuniform vec3 uC1;\nuniform vec3 uC2;\nuniform vec3 uBlanco;\nuniform float uAncho;\nuniform float uHay;")
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
@@ -286,14 +93,7 @@ const materialCasco = (c1: string, c2: string, mascara: string, emblema: THREE.T
   float filete = (smoothstep(0.095,0.1,ax) - smoothstep(0.125,0.13,ax)) * arriba;
   col = mix(col, uC2, franja);
   col = mix(col, uBlanco, filete);
-  // emblema a ambos lados, mirando hacia delante
-  vec2 uv = vec2(0.5 + (vP.z + 0.12)/0.8, 0.5 + (vP.y - 0.1)/0.8);
-  float lado = smoothstep(0.5, 0.75, abs(n.x));
-  if (uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) {
-    vec4 L = texture2D(uLogo, uv);
-    L.rgb = pow(L.rgb, vec3(2.2));
-    col = mix(col, L.rgb, L.a * lado);
-  }
+
   if (interior) col = vec3(0.025, 0.025, 0.03);
   diffuseColor.rgb = col;
 }`,
@@ -303,7 +103,7 @@ const materialCasco = (c1: string, c2: string, mascara: string, emblema: THREE.T
         "#include <roughnessmap_fragment>\nif (dot(normalize(vN), normalize(vP - vec3(0.,-0.2,0.))) < 0.0) roughnessFactor = 0.95;",
       );
   };
-  m.customProgramCacheKey = () => "casco";
+  m.customProgramCacheKey = () => "casco2";
   return m;
 };
 
@@ -340,9 +140,10 @@ const careta = () => {
 export const CascoReal: React.FC<{ c1: string; c2: string; mascara: string; abrev: string; brillo?: number }> = ({ c1, c2, mascara, abrev, brillo = 1 }) => {
   const geo = useMemo(() => carcasa(), []);
   const barras = useMemo(() => careta(), []);
-  const mat = useMemo(() => materialCasco(c1, c2, mascara, texturaEmblema(abrev, c1, c2), 1), [c1, c2, mascara, abrev]);
+  const d = DISENO[abrev] ?? { casco: c1, mascara, franja: { centro: c2 } };
+  const mat = useMemo(() => materialCasco(d, 1), [abrev]);
   mat.envMapIntensity = 1.2 * Math.max(0.05, brillo);
-  const metal = useMemo(() => new THREE.MeshPhysicalMaterial({ color: mascara, metalness: 0.35, roughness: 0.35, clearcoat: 0.6 }), [mascara]);
+  const metal = useMemo(() => new THREE.MeshPhysicalMaterial({ color: d.mascara, metalness: 0.35, roughness: 0.35, clearcoat: 0.6 }), [abrev]);
   const goma = useMemo(() => new THREE.MeshStandardMaterial({ color: "#151517", roughness: 0.85 }), []);
   const clip = useMemo(() => new THREE.MeshStandardMaterial({ color: "#d8dde3", metalness: 0.8, roughness: 0.3 }), []);
   return (
