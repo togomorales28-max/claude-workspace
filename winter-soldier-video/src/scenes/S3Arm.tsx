@@ -72,14 +72,24 @@ const PhysicalHud: React.FC<{ t: number }> = ({ t }) => {
   const ka = easeInOutCubic(prog(t, A, A + 1.4));
   const card: React.CSSProperties = { background: "rgba(6,14,28,0.82)", border: "2px solid rgba(191,230,255,0.35)", boxShadow: `0 0 40px ${C.iceGlow}33`, padding: "16px 26px 8px" };
   return (
-    <div style={{ position: "absolute", top: 180, left: 60, right: 60, display: "flex", gap: 30 }}>
-      {/* regla de estatura */}
-      <div style={{ ...card, width: 300, height: 860, position: "relative", padding: 0, opacity: prog(t, H - 0.1, H + 0.2) }}>
-        {[...Array(21)].map((_, i) => (<div key={i} style={{ position: "absolute", left: 0, width: i % 5 === 0 ? 70 : 36, height: 3, background: "rgba(220,235,255,0.6)", bottom: 20 + i * 40 }} />))}
-        <div style={{ position: "absolute", left: 90, right: 20, bottom: 20, height: `${kh * 784}px`, background: `linear-gradient(0deg, ${C.navy}, ${C.iceGlow})`, opacity: 0.9 }} />
-        <div style={{ position: "absolute", left: 80, right: 10, bottom: 20 + kh * 784 - 4, height: 6, background: C.yellow, boxShadow: `0 0 20px ${C.yellow}` }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 40 + (1 - kh) * 700, textAlign: "center", fontFamily: FONT_DISPLAY, fontSize: 120, color: C.yellow, textShadow: "0 6px 20px rgba(0,0,0,0.8)" }}>1,96 M</div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 150 + (1 - kh) * 700, textAlign: "center", fontFamily: FONT_COND, fontWeight: 700, fontSize: 44, color: C.silver, letterSpacing: 4 }}>6'5"</div>
+    <>
+    {/* cabecera: quién y cuánto mide */}
+    <div style={{ position: "absolute", top: 150, left: 60, right: 60, opacity: prog(t, H - 0.1, H + 0.25), transform: `translateY(${(1 - kh) * -30}px)` }}>
+      <Kicker bg={C.red} color="#fff">Josh Allen · QB #17</Kicker>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 24, marginTop: 8 }}>
+        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 150, color: C.yellow, lineHeight: 0.9, textShadow: "0 6px 20px rgba(0,0,0,0.8)" }}>1,96 M</div>
+        <div style={{ fontFamily: FONT_COND, fontWeight: 700, fontSize: 56, color: C.silver, letterSpacing: 4 }}>6'5"</div>
+      </div>
+    </div>
+    <div style={{ position: "absolute", top: 380, left: 60, right: 60, display: "flex", gap: 30 }}>
+      {/* regla de estatura con figura estilizada del #17 (de espaldas, sin rostro) */}
+      <div style={{ ...card, width: 430, height: 800, position: "relative", padding: 0, opacity: prog(t, H - 0.1, H + 0.2), overflow: "hidden" }}>
+        {[...Array(21)].map((_, i) => (<div key={i} style={{ position: "absolute", left: 0, width: i % 5 === 0 ? 60 : 30, height: 3, background: "rgba(220,235,255,0.6)", bottom: 20 + i * 37 }} />))}
+        <div style={{ position: "absolute", left: 78, right: 12, bottom: 20, height: 740, clipPath: `inset(${(1 - kh) * 100}% 0 0 0)` }}>
+          <PlayerBack />
+        </div>
+        <div style={{ position: "absolute", left: 70, right: 0, bottom: 20 + kh * 740 - 3, height: 6, background: C.yellow, boxShadow: `0 0 20px ${C.yellow}` }} />
+        <div style={{ position: "absolute", left: 70, right: 0, bottom: 20 + kh * 740 - 30, height: 30, background: `linear-gradient(0deg, transparent, ${C.yellow}55)` }} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 30, flex: 1 }}>
         {t >= W && (
@@ -103,5 +113,43 @@ const PhysicalHud: React.FC<{ t: number }> = ({ t }) => {
         )}
       </div>
     </div>
+    </>
   );
 };
+
+/** Jugador estilizado #17 de espaldas: uniforme genérico, sin logos ni rostro. */
+const PlayerBack: React.FC = () => (
+  <svg viewBox="0 0 160 400" width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <linearGradient id="jer" x1="0" x2="1"><stop offset="0" stopColor="#b9c4d0" /><stop offset="0.5" stopColor="#f6f9fc" /><stop offset="1" stopColor="#b9c4d0" /></linearGradient>
+      <linearGradient id="hel" x1="0" x2="1"><stop offset="0" stopColor="#9aa7b5" /><stop offset="0.45" stopColor="#f3f7fb" /><stop offset="1" stopColor="#8794a3" /></linearGradient>
+      <linearGradient id="pan" x1="0" x2="1"><stop offset="0" stopColor="#aeb9c6" /><stop offset="0.5" stopColor="#f1f4f8" /><stop offset="1" stopColor="#aeb9c6" /></linearGradient>
+    </defs>
+    {/* brazos */}
+    <path d="M14 112 Q6 160 10 228 L26 230 Q28 170 34 122 Z" fill="#0b1b3c" />
+    <path d="M146 112 Q154 160 150 228 L134 230 Q132 170 126 122 Z" fill="#0b1b3c" />
+    <ellipse cx="18" cy="236" rx="10" ry="12" fill="#1c2633" />
+    <ellipse cx="142" cy="236" rx="10" ry="12" fill="#1c2633" />
+    {/* piernas */}
+    <rect x="36" y="290" width="34" height="80" rx="8" fill="#0d2a66" />
+    <rect x="90" y="290" width="34" height="80" rx="8" fill="#0d2a66" />
+    <rect x="36" y="318" width="34" height="7" fill={C.red} /><rect x="90" y="318" width="34" height="7" fill={C.red} />
+    <rect x="30" y="366" width="44" height="22" rx="9" fill="#141b24" />
+    <rect x="86" y="366" width="44" height="22" rx="9" fill="#141b24" />
+    {/* pantalón */}
+    <path d="M32 200 L128 200 L130 300 L90 300 L80 250 L70 300 L30 300 Z" fill="url(#pan)" />
+    <path d="M31 210 L35 298 L41 298 L37 210 Z" fill={C.red} /><path d="M129 210 L125 298 L119 298 L123 210 Z" fill={C.red} />
+    <rect x="31" y="198" width="98" height="8" fill="#0d2a66" />
+    {/* jersey con hombreras */}
+    <path d="M18 80 Q80 62 142 80 L156 118 L134 126 L130 202 L30 202 L26 126 L4 118 Z" fill="url(#jer)" />
+    <path d="M8 108 L154 108" stroke="#fff" strokeWidth="4" opacity="0.0" />
+    <path d="M6 112 L28 120" stroke={C.red} strokeWidth="6" /><path d="M154 112 L132 120" stroke={C.red} strokeWidth="6" />
+    <text x="80" y="104" textAnchor="middle" fontFamily="Bebas" fontSize="19" letterSpacing="2" fill="#0d2a66">ALLEN</text>
+    <text x="80" y="186" textAnchor="middle" fontFamily="Bebas" fontSize="86" fill="#1f5fd0" stroke={C.red} strokeWidth="2.5">17</text>
+    {/* cuello y casco (vista trasera) */}
+    <rect x="68" y="56" width="24" height="18" rx="4" fill="#0b1b3c" />
+    <ellipse cx="80" cy="34" rx="27" ry="31" fill="url(#hel)" />
+    <rect x="76" y="3" width="8" height="60" rx="3" fill={C.red} />
+    <path d="M54 50 Q80 66 106 50" stroke="#0d2a66" strokeWidth="5" fill="none" />
+  </svg>
+);

@@ -16,6 +16,7 @@ export const C = {
   ice: "#BFE6FF",
   iceGlow: "#7CC8FF",
   red: "#D50A0A",
+  orange: "#FF6A13",
 };
 
 export const FONT_DISPLAY = "Bebas";

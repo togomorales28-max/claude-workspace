@@ -53,7 +53,7 @@ export const S7Wake: React.FC = () => {
         <pointLight position={[0, 0.5, -4]} intensity={broke ? 80 + glow * 220 : 0} color={C.red} distance={20} />
         {/* número 17 detrás de la pared */}
         <group position={[0, 0.4, -3.5]} scale={lerp(0.85, 1, glow)}>
-          <Text3D text="17" size={5.2} depth={1.0} material={frozenMetal("#e9f1f8")} />
+          <Text3D text="17" size={5.2} depth={1.0} material={frozenMetal("#2a6fe0")} />
           <mesh position={[0, 0, -0.8]}><planeGeometry args={[14, 14]} /><meshBasicMaterial color={C.red} transparent opacity={0.08 + glow * 0.25} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></mesh>
         </group>
         <IceWall t={t} />

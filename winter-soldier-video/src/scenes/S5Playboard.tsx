@@ -31,17 +31,20 @@ const Board: React.FC = () => {
     g.fillStyle = "rgba(240,245,255,0.55)";
     for (let z = 5; z <= 25; z += 5) { g.fillRect(0, zy(z) - 3, 2048, 6); g.font = `${2.4 * px}px Bebas`; g.fillText(String(z), 4 * px, zy(z) + 0.9 * px); g.fillText(String(z), 2048 - 4 * px, zy(z) + 0.9 * px); }
     for (let z = 1; z < 28; z++) if (z % 5) { g.fillRect(1024 - 6.2 * px, zy(z) - 2, 0.8 * px, 4); g.fillRect(1024 + 5.4 * px, zy(z) - 2, 0.8 * px, 4); }
+    // banda lateral izquierda (x = -11) y derecha (x = 11)
+    g.fillStyle = "rgba(240,245,255,0.9)"; g.fillRect((20 - 11) * px - 7, 0, 14, 2048); g.fillRect((20 + 11) * px - 7, 0, 14, 2048);
+    g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(0, 0, (20 - 11) * px - 7, 2048); g.fillRect((20 + 11) * px + 7, 0, 2048, 2048);
     g.strokeStyle = "rgba(124,200,255,0.9)"; g.lineWidth = 6; g.setLineDash([24, 16]); g.beginPath(); g.moveTo(0, zy(7)); g.lineTo(2048, zy(7)); g.stroke();
   }), []);
   return (<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 8]}><planeGeometry args={[40, 40]} /><meshStandardMaterial map={tex} roughness={0.95} /></mesh>);
 };
 
 /** Ficha de jugador (O ataque / X defensa / número). */
-const Token: React.FC<{ p: V2; label: string; off: boolean; glow?: number }> = ({ p, label, off, glow = 0 }) => {
-  const tex = textTexture("tok" + label + off, 256, 256, (g) => {
+const Token: React.FC<{ p: V2; label: string; off: boolean; glow?: number; numColor?: string }> = ({ p, label, off, glow = 0, numColor }) => {
+  const tex = textTexture("tok" + label + off + (numColor ?? ""), 256, 256, (g) => {
     g.fillStyle = off ? "#0A1730" : "#c9d3de"; g.beginPath(); g.arc(128, 128, 128, 0, 7); g.fill();
     g.strokeStyle = off ? C.red : "#5d6b7a"; g.lineWidth = 22; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.stroke();
-    g.fillStyle = off ? "#fff" : "#0A1730"; g.font = `${label.length > 1 ? 130 : 160}px Bebas`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, 128, 140);
+    g.fillStyle = numColor ?? (off ? "#fff" : "#0A1730"); g.font = `${label.length > 1 ? 130 : 160}px Bebas`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, 128, 140);
   });
   return (
     <group position={[p[0], 0.2, p[1]]}>
@@ -59,6 +62,13 @@ const Chalk: React.FC<{ pts: [number, number, number][]; k: number; color: strin
   return <mesh geometry={geo}><meshBasicMaterial color={color} toneMapped={false} transparent opacity={0.95} /></mesh>;
 };
 
+/** Pilón naranja de la esquina de la end zone. */
+const Pylon: React.FC<{ x: number; z: number; hit: number }> = ({ x, z, hit }) => (
+  <group position={[x, 0.55, z]} rotation={[0, 0, -0.35 * hit]}>
+    <mesh><boxGeometry args={[0.45, 1.1, 0.45]} /><meshStandardMaterial color={C.orange} emissive={C.orange} emissiveIntensity={0.45 + hit * 1.5} roughness={0.5} /></mesh>
+  </group>
+);
+
 // Formación ilustrativa: 1ª y gol desde la 7 (línea de golpeo z=7).
 const OL: V2[] = [[-2.4, 7.7], [-1.2, 7.7], [0, 7.7], [1.2, 7.7], [2.4, 7.7]];
 const DEF0: V2[] = [[-3, 6.2], [-1, 6.2], [1, 6.2], [3, 6.2], [-4.5, 3.8], [0, 3.6], [4.5, 3.8], [-9, 5.6], [9.5, 5.6], [-3.5, 0.8], [4, 0.8]];
@@ -69,8 +79,8 @@ export const S5Playboard: React.FC = () => {
   const SNAP = PASS - 1.1;
   const catchT = PASS + 0.75, latEnd = LAT + 0.45, tdT = DIVE + 0.9;
   // trayectorias
-  const qb0: V2 = [0, 12], qbDrop: V2 = [0, 13], qbLat: V2 = [-1.2, 4.6], qbTD: V2 = [0.4, -1.2];
-  const coop0: V2 = [-9, 7.8], coopCatch: V2 = [-3.2, 2.6];
+  const qb0: V2 = [0, 12], qbDrop: V2 = [0, 13], qbLat: V2 = [-3.6, 4.2], qbTD: V2 = [-10.4, -0.2];
+  const coop0: V2 = [-9, 7.8], coopCatch: V2 = [-4.6, 2.4];
   const qb: V2 = t < SNAP ? qb0 : t < PASS ? mix(qb0, qbDrop, easeOutCubic(prog(t, SNAP, PASS))) : t < LAT ? mix(qbDrop, qbLat, easeInOutCubic(prog(t, PASS + 0.1, LAT))) : t < DIVE ? qbLat : mix(qbLat, qbTD, easeInOutCubic(prog(t, DIVE, tdT)));
   const coop: V2 = t < SNAP ? coop0 : mix(coop0, coopCatch, easeInOutCubic(prog(t, SNAP, catchT)));
   const swarm = easeInOutCubic(prog(t, catchT - 0.2, LAT + 0.2));
@@ -87,8 +97,8 @@ export const S5Playboard: React.FC = () => {
   const L = t - 37.2;
   const descend = easeInOutCubic(prog(L, 0, 3));
   const follow = easeInOutCubic(prog(t, PASS - 0.5, DIVE));
-  const camPos: [number, number, number] = [lerp(0, -2, follow), lerp(34, 15, descend) - follow * 3, lerp(40, 24, descend) - follow * 9];
-  const camLook: [number, number, number] = [lerp(0, -1.2, follow), 0, lerp(6, 1.2, follow)];
+  const camPos: [number, number, number] = [lerp(0, -6, follow), lerp(34, 15, descend) + follow * 2.5, lerp(40, 24, descend) - follow * 5.5];
+  const camLook: [number, number, number] = [lerp(0, -7.2, follow), 0, lerp(6, 1.4, follow)];
   const sh = shake(t, td ? 0.2 * (1 - prog(t, tdT, tdT + 0.7)) : 0);
   return (
     <AbsoluteFill>
@@ -101,12 +111,14 @@ export const S5Playboard: React.FC = () => {
         <directionalLight position={[6, 20, 10]} intensity={2.2} color="#eaf3ff" />
         <pointLight position={[0, 6, -4]} intensity={td ? 60 : 10} color={td ? C.red : C.iceGlow} distance={30} />
         <Board />
+        {/* pilones naranjas en las esquinas de la zona de anotación */}
+        {[[-11, 0], [-11, -10], [11, 0], [11, -10]].map(([x, z], i) => (<Pylon key={i} x={x} z={z} hit={i === 0 ? (t >= tdT ? 1 - prog(t, tdT, tdT + 1.2) : 0) : 0} />))}
         <group visible={t > 37.8}>
           {OL.map((p, i) => (<Token key={"o" + i} p={p} label="O" off />))}
           <Token p={[3.6, 8.0]} label="O" off />
           <Token p={[9.8, 7.8]} label="O" off />
           <Token p={[1.6, 12]} label="O" off />
-          <Token p={qb} label="17" off glow={0.6} />
+          <Token p={qb} label="17" off glow={0.6} numColor="#4d8dff" />
           <Token p={coop} label="O" off glow={t > catchT && t < LAT + 0.3 ? 0.6 : 0} />
           {def.map((p, i) => (<Token key={"d" + i} p={p} label="X" off={false} />))}
           <group position={ball} rotation={[0, t * 2, Math.PI / 2.4]}><Ball scale={0.55} /></group>
@@ -114,10 +126,10 @@ export const S5Playboard: React.FC = () => {
           <Chalk pts={[[coop0[0], 0.45, coop0[1]], [-7, 0.45, 5.6], [-5, 0.45, 3.6], [coopCatch[0], 0.45, coopCatch[1]]]} k={prog(t, SNAP, catchT)} color="#ffffff" width={0.09} />
           <Chalk pts={[[qbDrop[0], 1.1, qbDrop[1]], [(qbDrop[0] + coopCatch[0]) / 2, 5, (qbDrop[1] + coopCatch[1]) / 2], [coopCatch[0], 1.1, coopCatch[1]]]} k={prog(t, PASS, catchT)} color={C.yellow} />
           <Chalk pts={[[coopCatch[0], 1.0, coopCatch[1]], [(coopCatch[0] + qbLat[0]) / 2, 2.2, (coopCatch[1] + qbLat[1]) / 2], [qbLat[0], 1.0, qbLat[1]]]} k={prog(t, LAT, latEnd)} color={C.red} dashed />
-          <Chalk pts={[[qbLat[0], 0.45, qbLat[1]], [-0.6, 0.45, 2], [qbTD[0], 0.45, qbTD[1]]]} k={prog(t, DIVE, tdT)} color={C.iceGlow} width={0.16} />
+          <Chalk pts={[[qbLat[0], 0.45, qbLat[1]], [-6.5, 0.45, 3.2], [-9.4, 0.45, 1.2], [qbTD[0], 0.45, qbTD[1]]]} k={prog(t, DIVE, tdT)} color={C.iceGlow} width={0.16} />
           <Label3D text="ALLEN" sub="QB #17" color={C.red} position={[qb[0] + 2.2, 2.6, qb[1]]} scale={1.05} opacity={prog(t, 38.2, 38.6)} />
           <Label3D text="COOPER" sub="RECEPTOR" color={C.silver} position={[coop[0] - 1.2, 2.6, coop[1]]} scale={1.05} opacity={prog(t, SNAP, SNAP + 0.4) * (1 - prog(t, LAT + 0.6, LAT + 1))} />
-          {td && <Burst k={prog(t, tdT, tdT + 1.4)} origin={[qbTD[0], 0.4, qbTD[1]]} color="#eaf6ff" count={500} speed={9} size={0.2} seed={77} gravity={5} />}
+          {td && <Burst k={prog(t, tdT, tdT + 1.4)} origin={[-11, 0.6, 0]} color="#eaf6ff" count={500} speed={9} size={0.2} seed={77} gravity={5} />}
         </group>
         <Particles t={t} count={2500} area={[40, 30, 40]} center={[0, 14, 8]} size={0.14} fall={2.2} drift={0.9} seed={51} />
       </ThreeCanvas>
@@ -131,6 +143,13 @@ export const S5Playboard: React.FC = () => {
         t >= (a as number) && t < (a as number) + 1.6 ? (
           <div key={label as string} style={{ position: "absolute", top: 300, right: 70, transform: `scale(${easeOutBack(prog(t, a as number, (a as number) + 0.3))})`, opacity: 1 - prog(t, (a as number) + 1.3, (a as number) + 1.6), fontFamily: FONT_DISPLAY, fontSize: 120, color: col as string, textShadow: "0 8px 30px rgba(0,0,0,0.8)" }}>{label as string}</div>) : null
       ))}
+      {t >= DIVE + 0.2 && (
+        <div style={{ position: "absolute", top: 1480, left: 0, right: 0, textAlign: "center", opacity: prog(t, DIVE + 0.2, DIVE + 0.5) * (1 - prog(t, 50.2, 50.55)), transform: `translateY(${(1 - easeOutCubic(prog(t, DIVE + 0.2, DIVE + 0.6))) * 30}px)` }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 18, background: "rgba(6,14,28,0.85)", border: `3px solid ${C.orange}`, padding: "10px 28px", fontFamily: FONT_DISPLAY, fontSize: 64, color: "#fff", letterSpacing: 2 }}>
+            <span style={{ width: 26, height: 52, background: C.orange, boxShadow: `0 0 20px ${C.orange}` }} />SE LANZA AL <span style={{ color: C.orange }}>PILÓN IZQUIERDO</span>
+          </span>
+        </div>
+      )}
       {td && (
         <div style={{ position: "absolute", top: 400, left: 0, right: 0, textAlign: "center", transform: `scale(${easeOutExpo(prog(t, tdT, tdT + 0.4)) * 0.2 + 0.8})`, opacity: prog(t, tdT, tdT + 0.15) }}>
           <div style={{ fontFamily: FONT_DISPLAY, fontSize: 200, lineHeight: 0.85, background: "linear-gradient(180deg,#fff,#cfe2f5 50%,#7f96ad 52%,#fff)", WebkitBackgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 30px ${C.red})` }}>TOUCHDOWN</div>
