@@ -1,0 +1,49 @@
+{
+  "title": "Todos en Nogales son NPC excepto yo",
+  "fps": 30,
+  "leadIn": 0.15,
+  "notes": "Cada item es una linea de dialogo (type=line) o un silencio/beat (type=beat). 'sub' es el subtitulo (palabras entre *asteriscos* se resaltan en amarillo). 'tts' es el texto que se le pasa a la voz. 'gap' son los segundos de silencio despues del item.",
+  "items": [
+    { "type": "line", "id": "n01", "scene": "hook", "speaker": "beto", "sub": "Llevo tres días sospechando que todos en *Nogales* son *NPC*.", "tts": "Llevo tres días sospechando, que todos en Nogales son, ene pe cé.", "gap": 0.25 },
+    { "type": "line", "id": "n02", "scene": "hook", "speaker": "beto", "sub": "Y no, no estoy loco. *Miren.*", "tts": "Y no, no estoy loco. Miren.", "gap": 0.3 },
+
+    { "type": "line", "id": "n03", "scene": "street", "speaker": "beto", "sub": "Esto es Nogales, Sonora. Cerros, subidas *imposibles*...", "tts": "Esto es Nogales, Sonora. Cerros, subidas imposibles...", "gap": 0.15 },
+    { "type": "line", "id": "n04", "scene": "street", "speaker": "beto", "sub": "...y puro *NPC*.", "tts": "y puro, ene pe cé.", "gap": 0.35 },
+
+    { "type": "line", "id": "n05", "scene": "tienda", "speaker": "beto", "sub": "Don Chuy, el de la tiendita, tiene *un solo diálogo*.", "tts": "Don Chuy, el de la tiendita, tiene un solo diálogo.", "gap": 0.25 },
+    { "type": "line", "id": "c01", "scene": "tienda", "speaker": "chuy", "sub": "¿Qué le damos, joven?", "tts": "¿Qué le damos, joven?", "gap": 0.2 },
+    { "type": "line", "id": "b01", "scene": "tienda", "speaker": "beto", "sub": "Una coca.", "tts": "Una coca.", "gap": 0.25 },
+    { "type": "line", "id": "c02", "scene": "tienda", "speaker": "chuy", "sub": "¿Qué le damos, joven?", "tts": "¿Qué le damos, joven?", "gap": 0.45 },
+    { "type": "line", "id": "b02", "scene": "tienda", "speaker": "beto", "sub": "...una *coca*.", "tts": "una coca.", "gap": 0.35 },
+    { "type": "line", "id": "c03", "scene": "tienda", "speaker": "chuy", "sub": "¿Qué le damos, joven?", "tts": "¿Qué le damos, joven?", "gap": 0.1 },
+    { "type": "beat", "id": "crickets1", "scene": "tienda", "dur": 1.4 },
+
+    { "type": "line", "id": "n06", "scene": "dogos", "speaker": "beto", "sub": "El de los dogos hace la *misma ruta* diario.", "tts": "El de los dogos, hace la misma ruta diario.", "gap": 0.3 },
+    { "type": "line", "id": "n07", "scene": "dogos", "speaker": "beto", "sub": "Le escondí el carrito...", "tts": "Le escondí el carrito...", "gap": 0.9 },
+    { "type": "line", "id": "n08", "scene": "dogos", "speaker": "beto", "sub": "...y siguió *caminando*.", "tts": "y siguió caminando.", "gap": 0.6 },
+    { "type": "line", "id": "n09", "scene": "dogos", "speaker": "beto", "sub": "Y todavía me *cobró*.", "tts": "Y todavía me cobró.", "gap": 0.4 },
+
+    { "type": "line", "id": "n10", "scene": "subida", "speaker": "beto", "sub": "Los carros en la subida nomás se quedan ahí...", "tts": "Los carros en la subida, nomás se quedan ahí...", "gap": 1.1 },
+    { "type": "line", "id": "n11", "scene": "subida", "speaker": "beto", "sub": "...pitando. Desde el *2009*.", "tts": "pitando. Desde el dos mil nueve.", "gap": 0.45 },
+
+    { "type": "line", "id": "n12", "scene": "tia", "speaker": "beto", "sub": "Y mi tía... mi tía es *otro nivel*.", "tts": "Y mi tía... mi tía es otro nivel.", "gap": 0.2 },
+    { "type": "line", "id": "t01", "scene": "tia", "speaker": "tia", "sub": "¡Mijo! ¿Ya *comiste*?", "tts": "¡Mijo! ¿Ya comiste?", "gap": 0.2 },
+    { "type": "line", "id": "b03", "scene": "tia", "speaker": "beto", "sub": "Sí, tía.", "tts": "Sí, tía.", "gap": 0.35 },
+    { "type": "line", "id": "t02", "scene": "tia", "speaker": "tia", "sub": "¡Mijo! ¿Ya *comiste*?", "tts": "¡Mijo! ¿Ya comiste?", "gap": 0.3 },
+    { "type": "line", "id": "n13", "scene": "tia", "speaker": "beto", "sub": "Me lo pregunta en *todas las misiones*.", "tts": "Me lo pregunta en todas las misiones.", "gap": 0.4 },
+
+    { "type": "line", "id": "n14", "scene": "cerro", "speaker": "beto", "sub": "Así que hice la *prueba definitiva*.", "tts": "Así que hice, la prueba definitiva.", "gap": 0.35 },
+    { "type": "line", "id": "b04", "scene": "cerro", "speaker": "beto_shout", "sub": "¡¿Alguien más aquí es *REAL*?!", "tts": "¡¿Alguien más aquí es real?!", "gap": 0.2 },
+    { "type": "beat", "id": "silence1", "scene": "cerro", "dur": 1.5 },
+
+    { "type": "beat", "id": "freeze", "scene": "freeze", "dur": 0.9 },
+    { "type": "line", "id": "x01", "scene": "freeze", "speaker": "chorus", "sub": "*JUGADOR DETECTADO.*", "tts": "Jugador detectado.", "gap": 0.6 },
+    { "type": "line", "id": "n15", "scene": "freeze", "speaker": "beto", "sub": "...ok. Eso no me lo *esperaba*.", "tts": "ok. Eso no me lo esperaba.", "gap": 0.4 },
+
+    { "type": "line", "id": "n16", "scene": "reveal", "speaker": "beto", "sub": "Esperen... ¿por qué tengo un *número* arriba de la cabeza?", "tts": "Esperen... ¿por qué tengo un número, arriba de la cabeza?", "gap": 0.45 },
+    { "type": "line", "id": "s01", "scene": "reveal", "speaker": "system", "sub": "*REINICIANDO NOGALES...*", "tts": "Reiniciando Nogales.", "gap": 0.5 },
+
+    { "type": "beat", "id": "reboot", "scene": "loop", "dur": 0.6 },
+    { "type": "line", "id": "n17", "scene": "loop", "speaker": "beto", "sub": "Neta, les juro que...", "tts": "Neta, les juro que...", "gap": 0.05 }
+  ]
+}

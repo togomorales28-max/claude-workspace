@@ -1,0 +1,449 @@
+{
+ "fps": 30,
+ "total": 74.357,
+ "totalFrames": 2231,
+ "scenes": {
+  "hook": {
+   "startFrame": 0,
+   "endFrame": 233
+  },
+  "street": {
+   "startFrame": 233,
+   "endFrame": 406
+  },
+  "tienda": {
+   "startFrame": 406,
+   "endFrame": 817
+  },
+  "dogos": {
+   "startFrame": 817,
+   "endFrame": 1093
+  },
+  "subida": {
+   "startFrame": 1093,
+   "endFrame": 1303
+  },
+  "tia": {
+   "startFrame": 1303,
+   "endFrame": 1605
+  },
+  "cerro": {
+   "startFrame": 1605,
+   "endFrame": 1833
+  },
+  "freeze": {
+   "startFrame": 1833,
+   "endFrame": 2004
+  },
+  "reveal": {
+   "startFrame": 2004,
+   "endFrame": 2166
+  },
+  "loop": {
+   "startFrame": 2166,
+   "endFrame": 2231
+  }
+ },
+ "items": [
+  {
+   "id": "n01",
+   "scene": "hook",
+   "type": "line",
+   "start": 0.15,
+   "speaker": "beto",
+   "sub": "Llevo tres días sospechando que todos en *Nogales* son *NPC*.",
+   "file": "audio/vo/n01.wav",
+   "dur": 4.046,
+   "speech": 4.046,
+   "startFrame": 4,
+   "durFrames": 121
+  },
+  {
+   "id": "n02",
+   "scene": "hook",
+   "type": "line",
+   "start": 4.446,
+   "speaker": "beto",
+   "sub": "Y no, no estoy loco. *Miren.*",
+   "file": "audio/vo/n02.wav",
+   "dur": 3.033,
+   "speech": 3.033,
+   "startFrame": 133,
+   "durFrames": 91
+  },
+  {
+   "id": "n03",
+   "scene": "street",
+   "type": "line",
+   "start": 7.779,
+   "speaker": "beto",
+   "sub": "Esto es Nogales, Sonora. Cerros, subidas *imposibles*...",
+   "file": "audio/vo/n03.wav",
+   "dur": 3.747,
+   "speech": 3.747,
+   "startFrame": 233,
+   "durFrames": 112
+  },
+  {
+   "id": "n04",
+   "scene": "street",
+   "type": "line",
+   "start": 11.676,
+   "speaker": "beto",
+   "sub": "...y puro *NPC*.",
+   "file": "audio/vo/n04.wav",
+   "dur": 1.511,
+   "speech": 1.511,
+   "startFrame": 350,
+   "durFrames": 45
+  },
+  {
+   "id": "n05",
+   "scene": "tienda",
+   "type": "line",
+   "start": 13.537,
+   "speaker": "beto",
+   "sub": "Don Chuy, el de la tiendita, tiene *un solo diálogo*.",
+   "file": "audio/vo/n05.wav",
+   "dur": 3.235,
+   "speech": 3.235,
+   "startFrame": 406,
+   "durFrames": 97
+  },
+  {
+   "id": "c01",
+   "scene": "tienda",
+   "type": "line",
+   "start": 17.021,
+   "speaker": "chuy",
+   "sub": "¿Qué le damos, joven?",
+   "file": "audio/vo/c01.wav",
+   "dur": 1.581,
+   "speech": 1.581,
+   "startFrame": 511,
+   "durFrames": 47
+  },
+  {
+   "id": "b01",
+   "scene": "tienda",
+   "type": "line",
+   "start": 18.802,
+   "speaker": "beto",
+   "sub": "Una coca.",
+   "file": "audio/vo/b01.wav",
+   "dur": 1.312,
+   "speech": 1.312,
+   "startFrame": 564,
+   "durFrames": 39
+  },
+  {
+   "id": "c02",
+   "scene": "tienda",
+   "type": "line",
+   "start": 20.365,
+   "speaker": "chuy",
+   "sub": "¿Qué le damos, joven?",
+   "file": "audio/vo/c01.wav",
+   "dur": 1.581,
+   "speech": 1.581,
+   "startFrame": 611,
+   "durFrames": 47
+  },
+  {
+   "id": "b02",
+   "scene": "tienda",
+   "type": "line",
+   "start": 22.396,
+   "speaker": "beto",
+   "sub": "...una *coca*.",
+   "file": "audio/vo/b02.wav",
+   "dur": 1.421,
+   "speech": 1.421,
+   "startFrame": 672,
+   "durFrames": 43
+  },
+  {
+   "id": "c03",
+   "scene": "tienda",
+   "type": "line",
+   "start": 24.167,
+   "speaker": "chuy",
+   "sub": "¿Qué le damos, joven?",
+   "file": "audio/vo/c01.wav",
+   "dur": 1.581,
+   "speech": 1.581,
+   "startFrame": 725,
+   "durFrames": 47
+  },
+  {
+   "id": "crickets1",
+   "scene": "tienda",
+   "type": "beat",
+   "start": 25.848,
+   "dur": 1.4,
+   "startFrame": 775,
+   "durFrames": 42
+  },
+  {
+   "id": "n06",
+   "scene": "dogos",
+   "type": "line",
+   "start": 27.248,
+   "speaker": "beto",
+   "sub": "El de los dogos hace la *misma ruta* diario.",
+   "file": "audio/vo/n06.wav",
+   "dur": 2.522,
+   "speech": 2.522,
+   "startFrame": 817,
+   "durFrames": 76
+  },
+  {
+   "id": "n07",
+   "scene": "dogos",
+   "type": "line",
+   "start": 30.07,
+   "speaker": "beto",
+   "sub": "Le escondí el carrito...",
+   "file": "audio/vo/n07.wav",
+   "dur": 1.687,
+   "speech": 1.687,
+   "startFrame": 902,
+   "durFrames": 51
+  },
+  {
+   "id": "n08",
+   "scene": "dogos",
+   "type": "line",
+   "start": 32.657,
+   "speaker": "beto",
+   "sub": "...y siguió *caminando*.",
+   "file": "audio/vo/n08.wav",
+   "dur": 1.35,
+   "speech": 1.35,
+   "startFrame": 980,
+   "durFrames": 40
+  },
+  {
+   "id": "n09",
+   "scene": "dogos",
+   "type": "line",
+   "start": 34.607,
+   "speaker": "beto",
+   "sub": "Y todavía me *cobró*.",
+   "file": "audio/vo/n09.wav",
+   "dur": 1.419,
+   "speech": 1.419,
+   "startFrame": 1038,
+   "durFrames": 43
+  },
+  {
+   "id": "n10",
+   "scene": "subida",
+   "type": "line",
+   "start": 36.426,
+   "speaker": "beto",
+   "sub": "Los carros en la subida nomás se quedan ahí...",
+   "file": "audio/vo/n10.wav",
+   "dur": 2.752,
+   "speech": 2.752,
+   "startFrame": 1093,
+   "durFrames": 83
+  },
+  {
+   "id": "n11",
+   "scene": "subida",
+   "type": "line",
+   "start": 40.278,
+   "speaker": "beto",
+   "sub": "...pitando. Desde el *2009*.",
+   "file": "audio/vo/n11.wav",
+   "dur": 2.715,
+   "speech": 2.715,
+   "startFrame": 1208,
+   "durFrames": 81
+  },
+  {
+   "id": "n12",
+   "scene": "tia",
+   "type": "line",
+   "start": 43.443,
+   "speaker": "beto",
+   "sub": "Y mi tía... mi tía es *otro nivel*.",
+   "file": "audio/vo/n12.wav",
+   "dur": 1.943,
+   "speech": 1.943,
+   "startFrame": 1303,
+   "durFrames": 58
+  },
+  {
+   "id": "t01",
+   "scene": "tia",
+   "type": "line",
+   "start": 45.586,
+   "speaker": "tia",
+   "sub": "¡Mijo! ¿Ya *comiste*?",
+   "file": "audio/vo/t01.wav",
+   "dur": 1.241,
+   "speech": 1.241,
+   "startFrame": 1368,
+   "durFrames": 37
+  },
+  {
+   "id": "b03",
+   "scene": "tia",
+   "type": "line",
+   "start": 47.026,
+   "speaker": "beto",
+   "sub": "Sí, tía.",
+   "file": "audio/vo/b03.wav",
+   "dur": 1.846,
+   "speech": 1.846,
+   "startFrame": 1411,
+   "durFrames": 55
+  },
+  {
+   "id": "t02",
+   "scene": "tia",
+   "type": "line",
+   "start": 49.222,
+   "speaker": "tia",
+   "sub": "¡Mijo! ¿Ya *comiste*?",
+   "file": "audio/vo/t01.wav",
+   "dur": 1.241,
+   "speech": 1.241,
+   "startFrame": 1477,
+   "durFrames": 37
+  },
+  {
+   "id": "n13",
+   "scene": "tia",
+   "type": "line",
+   "start": 50.763,
+   "speaker": "beto",
+   "sub": "Me lo pregunta en *todas las misiones*.",
+   "file": "audio/vo/n13.wav",
+   "dur": 2.338,
+   "speech": 2.338,
+   "startFrame": 1523,
+   "durFrames": 70
+  },
+  {
+   "id": "n14",
+   "scene": "cerro",
+   "type": "line",
+   "start": 53.5,
+   "speaker": "beto",
+   "sub": "Así que hice la *prueba definitiva*.",
+   "file": "audio/vo/n14.wav",
+   "dur": 2.732,
+   "speech": 2.732,
+   "startFrame": 1605,
+   "durFrames": 82
+  },
+  {
+   "id": "b04",
+   "scene": "cerro",
+   "type": "line",
+   "start": 56.582,
+   "speaker": "beto_shout",
+   "sub": "¡¿Alguien más aquí es *REAL*?!",
+   "file": "audio/vo/b04.wav",
+   "dur": 4.832,
+   "speech": 2.832,
+   "startFrame": 1697,
+   "durFrames": 85
+  },
+  {
+   "id": "silence1",
+   "scene": "cerro",
+   "type": "beat",
+   "start": 59.614,
+   "dur": 1.5,
+   "startFrame": 1788,
+   "durFrames": 45
+  },
+  {
+   "id": "freeze",
+   "scene": "freeze",
+   "type": "beat",
+   "start": 61.114,
+   "dur": 0.9,
+   "startFrame": 1833,
+   "durFrames": 27
+  },
+  {
+   "id": "x01",
+   "scene": "freeze",
+   "type": "line",
+   "start": 62.014,
+   "speaker": "chorus",
+   "sub": "*JUGADOR DETECTADO.*",
+   "file": "audio/vo/x01.wav",
+   "dur": 2.018,
+   "speech": 2.018,
+   "startFrame": 1860,
+   "durFrames": 61
+  },
+  {
+   "id": "n15",
+   "scene": "freeze",
+   "type": "line",
+   "start": 64.632,
+   "speaker": "beto",
+   "sub": "...ok. Eso no me lo *esperaba*.",
+   "file": "audio/vo/n15.wav",
+   "dur": 1.752,
+   "speech": 1.752,
+   "startFrame": 1939,
+   "durFrames": 53
+  },
+  {
+   "id": "n16",
+   "scene": "reveal",
+   "type": "line",
+   "start": 66.785,
+   "speaker": "beto",
+   "sub": "Esperen... ¿por qué tengo un *número* arriba de la cabeza?",
+   "file": "audio/vo/n16.wav",
+   "dur": 3.127,
+   "speech": 3.127,
+   "startFrame": 2004,
+   "durFrames": 94
+  },
+  {
+   "id": "s01",
+   "scene": "reveal",
+   "type": "line",
+   "start": 70.362,
+   "speaker": "system",
+   "sub": "*REINICIANDO NOGALES...*",
+   "file": "audio/vo/s01.wav",
+   "dur": 1.322,
+   "speech": 1.322,
+   "startFrame": 2111,
+   "durFrames": 40
+  },
+  {
+   "id": "reboot",
+   "scene": "loop",
+   "type": "beat",
+   "start": 72.184,
+   "dur": 0.6,
+   "startFrame": 2166,
+   "durFrames": 18
+  },
+  {
+   "id": "n17",
+   "scene": "loop",
+   "type": "line",
+   "start": 72.784,
+   "speaker": "beto",
+   "sub": "Neta, les juro que...",
+   "file": "audio/vo/n17.wav",
+   "dur": 1.522,
+   "speech": 1.522,
+   "startFrame": 2184,
+   "durFrames": 46
+  }
+ ]
+}

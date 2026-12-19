@@ -1,0 +1,5 @@
+node_modules
+voices/*.onnx
+.cache
+out/*.mp4
+!out/nogales-npc-final.mp4

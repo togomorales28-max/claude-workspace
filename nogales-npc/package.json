@@ -1,0 +1,35 @@
+{
+  "name": "nogales-npc",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "voices": "python3 scripts/gen_voices.py",
+    "audio": "python3 scripts/gen_audio.py",
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts NogalesNPC",
+    "render": "remotion render src/index.ts NogalesNPC out/nogales-npc.mp4",
+    "typecheck": "tsc -p .",
+    "master": "ffmpeg -y -i out/nogales-npc.mp4 -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart -af loudnorm=I=-14:TP=-1.5:LRA=9 -c:a aac -b:a 192k -ar 48000 out/nogales-npc-final.mp4"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/media-utils": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2"
+  }
+}
