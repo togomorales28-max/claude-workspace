@@ -50,7 +50,7 @@ export const DISENO: Record<string, Diseno> = {
   LV: { casco: "#A5ACAF", mascara: "#8f969a", franja: { centro: "#000000", ancho: 0.1 } },
   MIA: { casco: "#f4f6f7", mascara: "#008E97", franja: { centro: "#008E97", borde: "#FC4C02" } },
   GB: { casco: "#FFB612", mascara: "#203731", franja: { centro: "#ffffff", borde: "#203731" } },
-  DET: { casco: "#B0B7BC", mascara: "#0076B6" },
+  DET: { casco: "#0076B6", mascara: "#c3c8cc" },
   MIN: { casco: "#4F2683", mascara: "#4F2683" },
 };
 

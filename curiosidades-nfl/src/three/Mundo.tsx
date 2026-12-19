@@ -53,8 +53,8 @@ const TOMAS: Record<number, Toma[]> = {
   ],
   3: [
     { de: [[0, 1.6, 9], [0, 1.6, 0]], a: [[0, 1.7, 7.8], [0, 1.6, 0]] },
-    { de: [[-4.6, 2.0, 7.0], [-1.0, 1.7, 0]], a: [[-3.8, 1.9, 6.6], [-1.0, 1.7, 0]] },
-    { de: [[4.6, 2.0, 7.0], [1.0, 1.7, 0]], a: [[3.8, 1.9, 6.6], [1.0, 1.7, 0]] },
+    { de: [[-3.2, 2.0, 7.6], [-0.3, 1.7, 0]], a: [[-2.6, 1.9, 7.2], [-0.3, 1.7, 0]] },
+    { de: [[3.2, 2.0, 7.6], [0.3, 1.7, 0]], a: [[2.6, 1.9, 7.2], [0.3, 1.7, 0]] },
     { de: [[0, 3.4, 9.5], [0, 3.2, 0]], a: [[0, 3.4, 8.2], [0, 3.2, 0]] },
     { de: [[2.5, 2.5, 9], [0, 2.4, 0]], a: [[-2.5, 2.8, 9], [0, 2.6, 0]] },
   ],
@@ -96,6 +96,11 @@ const Camara: React.FC<{ id: number; local: number; temblor: number; pos?: V3; m
   const toma = lista[i];
   const p = pos ?? lerp3(toma.de[0], toma.a[0], k);
   const m = mira ?? lerp3(toma.de[1], toma.a[1], k);
+  // escenas de cascos: cámara más separada para que se vea el casco completo
+  const lejos = id === 3 ? 1.6 : id === 6 ? 1.6 : id === 4 ? 1.45 : 1;
+  if (lejos !== 1) {
+    for (let c = 0; c < 3; c++) p[c] = m[c] + (p[c] - m[c]) * lejos;
+  }
   const s = temblor;
   const sh: V3 = [(rnd(local * 60) - 0.5) * s, (rnd(local * 60 + 3) - 0.5) * s, 0];
   useLayoutEffect(() => {
@@ -215,10 +220,10 @@ const E3: React.FC<{ t: number; local: number; tBoleto: number; tCond: number }>
       <spotLight position={[6, 6, 4]} angle={0.5} penumbra={0.8} intensity={170} color="#c9d1d6" distance={20} />
       <directionalLight position={[0, 6, 8]} intensity={0.8} />
       <Estadio t={t} luz={0.6} color="#0b2a18" reflectores={["#ff9a6b", "#e8eef2"]} />
-      <group position={[-1.7 - acerca, 1.2, 0]} rotation={[0, Math.PI / 2 - 0.25, 0]}>
+      <group position={[-1.35 - acerca, 1.2, 0]} rotation={[0, Math.PI / 2 - 0.25, 0]}>
         <CascoReal {...EQ.DEN} abrev="DEN" />
       </group>
-      <group position={[1.7 + acerca, 1.2, 0]} rotation={[0, -Math.PI / 2 + 0.25, 0]}>
+      <group position={[1.35 + acerca, 1.2, 0]} rotation={[0, -Math.PI / 2 + 0.25, 0]}>
         <CascoReal {...EQ.LV} abrev="LV" />
       </group>
       <group position={[0, 3.4 + Math.sin(t * 1.6) * 0.08, 0.6]} rotation={[0.05, Math.sin(t * 0.9) * 0.18, 0]} scale={boleto * 0.9 + 0.001}>
