@@ -1,0 +1,16 @@
+{
+  "_nota": "Rellena con datos OFICIALES (NFL.com / ESPN box score) cuando acabe el partido. Deja null lo que no tengas: el video mostrara 'POR CONFIRMAR'. Luego: python render.py",
+  "marcador_chi": null,
+  "marcador_buf": null,
+  "estadisticas": [
+    {"etiqueta": "YARDAS TOTALES", "chi": null, "buf": null},
+    {"etiqueta": "PÉRDIDAS DE BALÓN", "chi": null, "buf": null},
+    {"etiqueta": "CAPTURAS (SACKS)", "chi": null, "buf": null}
+  ],
+  "jugada_decisiva": null,
+  "tabla_nfc_norte": [
+    {"equipo": "CHICAGO", "record": "12-2"},
+    {"equipo": "DETROIT", "record": "10-3"},
+    {"equipo": "MINNESOTA", "record": "10-3"}
+  ]
+}
