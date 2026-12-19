@@ -225,6 +225,10 @@ place(sfx, whoosh(0.75, True, 400, 5000), PASS, 0.7); place(sfx, clack(), PASS +
 place(sfx, whoosh(0.45, False), LAT, 0.7); place(sfx, clack(), LAT + 0.45, 0.5)
 place(sfx, riser(0.9), DIVE, 0.6); place(sfx, explosion(2.5), DIVE + 0.9, 0.7)
 place(sfx, lp(crowd(5, 1.0, 9), 2500) * np.linspace(1, 0.2, 5 * SR)[:, None], DIVE + 0.9, 0.6)
+# repetición en cámara lenta: rebobinado + impacto grave con el pilón
+RP = DIVE + 1.2
+place(sfx, whoosh(0.5, False), RP - 0.15, 0.55)
+place(sfx, lp(explosion(2.0), 700), 49.3, 0.65)
 place(sfx, lp(crowd(13, 0.35, 8), 1500), 37.2, 0.35)
 # Escena 6: impactos de hielo
 place(sfx, impact(1.6), 50.6, 0.6)

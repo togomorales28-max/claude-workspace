@@ -9,7 +9,7 @@ import { S1Storm } from "./scenes/S1Storm";
 import { S2Buffalo } from "./scenes/S2Buffalo";
 import { S3Arm } from "./scenes/S3Arm";
 import { S4Archive } from "./scenes/S4Archive";
-import { S5Playboard } from "./scenes/S5Playboard";
+import { S5Play3D } from "./scenes/S5Play3D";
 import { S6Record } from "./scenes/S6Record";
 import { S7Wake } from "./scenes/S7Wake";
 
@@ -34,7 +34,7 @@ export const Main: React.FC = () => {
       {t >= 6 && t < 16.5 && <S2Buffalo />}
       {t >= 16.5 && t < 26.6 && <S3Arm />}
       {t >= 26.6 && t < 37.2 && <S4Archive />}
-      {t >= 37.2 && t < 50.6 && <S5Playboard />}
+      {t >= 37.2 && t < 50.6 && <S5Play3D />}
       {t >= 50.6 && t < 60 && <S6Record />}
       {t >= 60 && <S7Wake />}
       <FilmLook />
