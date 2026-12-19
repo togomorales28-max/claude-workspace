@@ -7,6 +7,8 @@ import { Text3D } from "../three/Text3D";
 import { Burst, Particles } from "../three/World";
 import { frozenMetal, iceMaterial, frostTexture } from "../three/ice";
 import { S1Storm } from "./S1Storm";
+import { Player, KIT_ICE } from "../three/Player";
+import { easeInOutCubic } from "../lib/time";
 import { C, FONT_COND, FONT_DISPLAY } from "../lib/theme";
 import { cue } from "../lib/cues";
 import { easeInExpo, easeOutExpo, lerp, prog, rng, shake, useTime } from "../lib/time";
@@ -33,6 +35,31 @@ const IceWall: React.FC<{ t: number }> = ({ t }) => {
   })}</>);
 };
 
+/** Mundo blanco helado: Allen de espaldas con el uniforme de hielo y casco azul. */
+const WhiteWorld: React.FC<{ t: number; a: number }> = ({ t, a }) => {
+  const L = t - a;
+  const k = easeInOutCubic(prog(L, 0, 2.6));
+  return (
+    <AbsoluteFill>
+      <ThreeCanvas width={1080} height={1920} camera={{ fov: 38, position: [0, 1.4, 4] }}>
+        <color attach="background" args={["#dfe8f2"]} />
+        <Fog color="#dfe8f2" near={5} far={22} />
+        <Env intensity={0.55} />
+        <Cam pos={[lerp(0.8, 0.3, k), lerp(1.0, 1.5, k), lerp(3.9, 3.0, k)]} look={[0, lerp(1.6, 1.85, k), 0]} fov={38} />
+        <hemisphereLight args={["#ffffff", "#9fb3cc", 0.55]} />
+        <directionalLight position={[2.5, 4, 4]} intensity={1.5} color="#ffffff" />
+        <spotLight position={[-1.5, 4, -4]} intensity={60} angle={0.6} penumbra={1} color="#7cc8ff" />
+        <spotLight position={[2, 3, -3]} intensity={40} angle={0.6} penumbra={1} color="#2a63e6" />
+        <mesh rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[80, 80]} /><meshStandardMaterial color="#f4f7fb" roughness={0.9} bumpMap={frostTexture()} bumpScale={0.6} /></mesh>
+        <group position={[0, 0, -9]}><Text3D text="17" size={4.2} depth={0.8} material={iceMaterial("#cfe6ff", 0.55)} /></group>
+        <Player kit={KIT_ICE} num="17" name="ALLEN" pose={{ phase: 0, amp: 0, crouch: 0, dive: 0, t }} position={[0, 0, 0]} heading={Math.PI + Math.sin(L * 0.6) * 0.05} />
+        <Particles t={t} count={1600} area={[10, 8, 10]} center={[0, 2, 0]} size={0.035} fall={0.9} drift={0.4} seed={171} color="#9fb4cc" opacity={0.85} />
+        <Particles t={t} count={300} area={[4, 3, 2]} center={[0.3, 1.5, 2.4]} size={0.05} fall={0.6} drift={0.3} seed={172} color="#b8c8da" opacity={0.6} />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
+
 export const S7Wake: React.FC = () => {
   const t = useTime();
   const k = prog(t, 60, BREAK);
@@ -42,9 +69,11 @@ export const S7Wake: React.FC = () => {
   const glow = easeOutExpo(prog(t, WAKE, WAKE + 0.8));
   const sh = shake(t, broke ? 0.35 * Math.exp(-(t - BREAK) * 4) : 0);
   const loopK = prog(t, 64.2, 64.85);
+  const WHITE = WAKE - 0.35;           // el hielo lo cubre todo
+  const wk = prog(t, WHITE, WHITE + 0.45);
   return (
     <AbsoluteFill>
-      <ThreeCanvas width={1080} height={1920} camera={{ fov: 46, position: [0, 0, 14] }}>
+      {wk < 1 && <ThreeCanvas width={1080} height={1920} camera={{ fov: 46, position: [0, 0, 14] }}>
         <color attach="background" args={["#020610"]} />
         <Fog color="#06101f" near={10} far={60} />
         <Env intensity={1.4} />
@@ -67,11 +96,16 @@ export const S7Wake: React.FC = () => {
         {broke && <Burst k={prog(t, BREAK, BREAK + 1.8)} origin={[0, 0.3, 0.5]} color="#eef8ff" count={900} speed={14} size={0.14} seed={99} gravity={6} />}
         <LightBeam position={[0, 14, -3]} target={[0, -4, -3]} opacity={0.08 + glow * 0.1} length={20} radius={6} color="#ffd6d6" />
         <Particles t={t} count={2000} area={[24, 24, 20]} center={[0, 2, 0]} size={0.07} fall={2} drift={1} seed={95} />
-      </ThreeCanvas>
+      </ThreeCanvas>}
+      {t >= WHITE && <WhiteWorld t={t} a={WHITE} />}
+      {/* congelación: ola blanca que cubre la pantalla desde el centro */}
+      {t >= WHITE - 0.05 && t < WHITE + 0.9 && (
+        <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 48%, #ffffff ${wk * 120 - 20}%, rgba(215,235,255,0.9) ${wk * 120}%, rgba(255,255,255,0) ${wk * 120 + 25}%)`, opacity: 1 - prog(t, WHITE + 0.45, WHITE + 0.9) }} />
+      )}
       {t > WAKE - 0.1 && (
         <div style={{ position: "absolute", top: 220, left: 0, right: 0, textAlign: "center", opacity: prog(t, WAKE - 0.1, WAKE + 0.3) * (1 - loopK) }}>
-          <div style={{ fontFamily: FONT_COND, fontWeight: 700, fontSize: 52, letterSpacing: 14, color: C.ice }}>DESPIERTA</div>
-          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 150, lineHeight: 0.88, background: "linear-gradient(180deg,#ffffff 0%,#cfe2f5 45%,#7f96ad 52%,#e9f3fb 100%)", WebkitBackgroundClip: "text", color: "transparent", filter: `drop-shadow(0 0 26px ${C.red})` }}>THE WINTER SOLDIER</div>
+          <div style={{ fontFamily: FONT_COND, fontWeight: 700, fontSize: 52, letterSpacing: 14, color: "#1f4fd1" }}>DESPIERTA</div>
+          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 150, lineHeight: 0.88, background: "linear-gradient(180deg,#2a63e6 0%,#1f4fd1 46%,#0d2a7a 52%,#3d77f0 100%)", WebkitBackgroundClip: "text", color: "transparent", filter: "drop-shadow(0 6px 0 rgba(255,255,255,0.9))" }}>THE WINTER SOLDIER</div>
         </div>
       )}
       {/* ventisca que devuelve al inicio (bucle) */}
