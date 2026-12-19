@@ -141,6 +141,11 @@ add(sfx, riser(E["crack"] - E["l15"]), E["l15"], .5)
 add(sfx, ice_crack(), E["crack"], 1.3)
 add(sfx, whoosh(.5), 0, 0)
 
+# público durante las jugadas recreadas (sube con la acción)
+for t0, d in ((E["pass1"] - .3, E["td1"] - .75 - E["pass1"] + .3), (E["l9"], 2.4), (E["l9"] + 2.7, E["td2"] - .75 - E["l9"] - 2.7)):
+    n = int(d * SR); x = bp(rng.standard_normal(n), 350, 2200) * np.linspace(.2, 1, n) ** 1.5 * .35
+    add(sfx, x, t0)
+add(sfx, boom(70, .25), E["pass1"], .4); add(sfx, boom(70, .25), E["l9"] + .3, .4); add(sfx, boom(70, .25), E["l9"] + 3.1, .4)
 # transiciones
 for s in ("s2", "s3", "s4", "s5", "s6", "s7"):
     add(sfx, whoosh(.9), E[s] - .55, .55); add(sfx, boom(48, .9), E[s], .55)
