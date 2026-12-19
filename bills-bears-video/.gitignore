@@ -1,0 +1,7 @@
+node_modules/
+build/
+out/stills/
+out/test.mp4
+out/render.log
+public/audio/mix_raw.wav
+tools/voices/*.onnx

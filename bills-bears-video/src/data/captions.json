@@ -1,0 +1,994 @@
+{
+ "offsets": {
+  "s1": 0.05,
+  "s2": 4.25,
+  "s3": 10.02,
+  "s4": 18.45,
+  "s5": 27.65,
+  "s6": 36.1,
+  "s7": 44.0
+ },
+ "blocks": [
+  {
+   "scene": "s1",
+   "start": 0.05,
+   "end": 0.71,
+   "words": [
+    {
+     "t": "¿Y",
+     "s": 0.05,
+     "hl": false
+    },
+    {
+     "t": "si",
+     "s": 0.13,
+     "hl": false
+    },
+    {
+     "t": "te",
+     "s": 0.25,
+     "hl": false
+    },
+    {
+     "t": "dijera",
+     "s": 0.39,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 0.71,
+   "end": 2.01,
+   "words": [
+    {
+     "t": "que",
+     "s": 0.71,
+     "hl": false
+    },
+    {
+     "t": "mañana",
+     "s": 0.83,
+     "hl": false
+    },
+    {
+     "t": "podríamos",
+     "s": 1.11,
+     "hl": false
+    },
+    {
+     "t": "estar",
+     "s": 1.75,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 2.01,
+   "end": 3.27,
+   "words": [
+    {
+     "t": "viendo",
+     "s": 2.01,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 2.27,
+     "hl": false
+    },
+    {
+     "t": "Super",
+     "s": 2.47,
+     "hl": true
+    },
+    {
+     "t": "Bowl...",
+     "s": 2.71,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s1",
+   "start": 3.27,
+   "end": 4.09,
+   "words": [
+    {
+     "t": "2",
+     "s": 3.27,
+     "hl": true
+    },
+    {
+     "t": "meses",
+     "s": 3.53,
+     "hl": false
+    },
+    {
+     "t": "antes?",
+     "s": 3.71,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 4.25,
+   "end": 5.39,
+   "words": [
+    {
+     "t": "Buffalo",
+     "s": 4.25,
+     "hl": false
+    },
+    {
+     "t": "y",
+     "s": 4.53,
+     "hl": false
+    },
+    {
+     "t": "Chicago",
+     "s": 4.69,
+     "hl": false
+    },
+    {
+     "t": "llegan",
+     "s": 5.03,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 5.39,
+   "end": 6.61,
+   "words": [
+    {
+     "t": "con",
+     "s": 5.39,
+     "hl": false
+    },
+    {
+     "t": "exactamente",
+     "s": 5.49,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 6.03,
+     "hl": false
+    },
+    {
+     "t": "mismo",
+     "s": 6.39,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 6.61,
+   "end": 7.07,
+   "words": [
+    {
+     "t": "récord.",
+     "s": 6.61,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 7.07,
+   "end": 8.89,
+   "words": [
+    {
+     "t": "11",
+     "s": 7.07,
+     "hl": true
+    },
+    {
+     "t": "victorias",
+     "s": 7.77,
+     "hl": false
+    },
+    {
+     "t": "y",
+     "s": 8.49,
+     "hl": false
+    },
+    {
+     "t": "solamente",
+     "s": 8.63,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s2",
+   "start": 8.89,
+   "end": 9.87,
+   "words": [
+    {
+     "t": "2",
+     "s": 8.89,
+     "hl": true
+    },
+    {
+     "t": "derrotas.",
+     "s": 9.31,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 10.02,
+   "end": 11.4,
+   "words": [
+    {
+     "t": "Chicago",
+     "s": 10.02,
+     "hl": false
+    },
+    {
+     "t": "lleva",
+     "s": 10.44,
+     "hl": false
+    },
+    {
+     "t": "8",
+     "s": 10.58,
+     "hl": true
+    },
+    {
+     "t": "victorias",
+     "s": 10.86,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 11.4,
+   "end": 12.28,
+   "words": [
+    {
+     "t": "consecutivas.",
+     "s": 11.4,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 12.68,
+   "end": 13.82,
+   "words": [
+    {
+     "t": "La",
+     "s": 12.68,
+     "hl": false
+    },
+    {
+     "t": "racha",
+     "s": 12.86,
+     "hl": false
+    },
+    {
+     "t": "activa",
+     "s": 13.16,
+     "hl": false
+    },
+    {
+     "t": "más",
+     "s": 13.62,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 13.82,
+   "end": 14.78,
+   "words": [
+    {
+     "t": "larga",
+     "s": 13.82,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 14.24,
+     "hl": false
+    },
+    {
+     "t": "toda",
+     "s": 14.42,
+     "hl": false
+    },
+    {
+     "t": "la",
+     "s": 14.6,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 14.78,
+   "end": 15.08,
+   "words": [
+    {
+     "t": "NFL.",
+     "s": 14.78,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 15.54,
+   "end": 17.06,
+   "words": [
+    {
+     "t": "Y",
+     "s": 15.54,
+     "hl": false
+    },
+    {
+     "t": "mañana",
+     "s": 15.7,
+     "hl": false
+    },
+    {
+     "t": "podría",
+     "s": 15.98,
+     "hl": false
+    },
+    {
+     "t": "asegurar",
+     "s": 16.4,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s3",
+   "start": 17.06,
+   "end": 17.82,
+   "words": [
+    {
+     "t": "su",
+     "s": 17.06,
+     "hl": false
+    },
+    {
+     "t": "lugar",
+     "s": 17.26,
+     "hl": false
+    },
+    {
+     "t": "en",
+     "s": 17.48,
+     "hl": false
+    },
+    {
+     "t": "playoffs.",
+     "s": 17.64,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 18.45,
+   "end": 19.49,
+   "words": [
+    {
+     "t": "Pero",
+     "s": 18.45,
+     "hl": false
+    },
+    {
+     "t": "Buffalo",
+     "s": 18.61,
+     "hl": false
+    },
+    {
+     "t": "viene",
+     "s": 18.99,
+     "hl": false
+    },
+    {
+     "t": "de",
+     "s": 19.25,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 19.49,
+   "end": 20.41,
+   "words": [
+    {
+     "t": "hacer",
+     "s": 19.49,
+     "hl": false
+    },
+    {
+     "t": "algo",
+     "s": 19.71,
+     "hl": false
+    },
+    {
+     "t": "brutal.",
+     "s": 19.95,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 20.41,
+   "end": 21.81,
+   "words": [
+    {
+     "t": "Perdía",
+     "s": 20.41,
+     "hl": false
+    },
+    {
+     "t": "30",
+     "s": 20.87,
+     "hl": true
+    },
+    {
+     "t": "a",
+     "s": 21.33,
+     "hl": false
+    },
+    {
+     "t": "13",
+     "s": 21.45,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 21.81,
+   "end": 23.31,
+   "words": [
+    {
+     "t": "contra",
+     "s": 21.81,
+     "hl": false
+    },
+    {
+     "t": "Green",
+     "s": 22.59,
+     "hl": false
+    },
+    {
+     "t": "Bay",
+     "s": 22.93,
+     "hl": false
+    },
+    {
+     "t": "y",
+     "s": 23.11,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 23.31,
+   "end": 24.735,
+   "words": [
+    {
+     "t": "terminó",
+     "s": 23.31,
+     "hl": false
+    },
+    {
+     "t": "ganando",
+     "s": 23.69,
+     "hl": false
+    },
+    {
+     "t": "40",
+     "s": 24.11,
+     "hl": true
+    },
+    {
+     "t": "a",
+     "s": 24.422,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s4",
+   "start": 24.735,
+   "end": 25.672,
+   "words": [
+    {
+     "t": "37.",
+     "s": 24.735,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 27.65,
+   "end": 28.37,
+   "words": [
+    {
+     "t": "Y",
+     "s": 27.65,
+     "hl": false
+    },
+    {
+     "t": "aquí",
+     "s": 27.77,
+     "hl": false
+    },
+    {
+     "t": "viene",
+     "s": 27.97,
+     "hl": false
+    },
+    {
+     "t": "lo",
+     "s": 28.25,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 28.37,
+   "end": 28.83,
+   "words": [
+    {
+     "t": "interesante.",
+     "s": 28.37,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 29.45,
+   "end": 30.93,
+   "words": [
+    {
+     "t": "Como",
+     "s": 29.45,
+     "hl": false
+    },
+    {
+     "t": "pertenecen",
+     "s": 29.67,
+     "hl": false
+    },
+    {
+     "t": "a",
+     "s": 30.25,
+     "hl": false
+    },
+    {
+     "t": "conferencias",
+     "s": 30.33,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 30.93,
+   "end": 31.37,
+   "words": [
+    {
+     "t": "diferentes,",
+     "s": 30.93,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 31.67,
+   "end": 32.65,
+   "words": [
+    {
+     "t": "si",
+     "s": 31.67,
+     "hl": false
+    },
+    {
+     "t": "vuelven",
+     "s": 31.75,
+     "hl": false
+    },
+    {
+     "t": "a",
+     "s": 32.03,
+     "hl": false
+    },
+    {
+     "t": "enfrentarse",
+     "s": 32.11,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 32.65,
+   "end": 33.89,
+   "words": [
+    {
+     "t": "esta",
+     "s": 32.65,
+     "hl": false
+    },
+    {
+     "t": "temporada",
+     "s": 32.85,
+     "hl": false
+    },
+    {
+     "t": "después",
+     "s": 33.25,
+     "hl": false
+    },
+    {
+     "t": "del",
+     "s": 33.61,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 33.89,
+   "end": 34.33,
+   "words": [
+    {
+     "t": "sábado...",
+     "s": 33.89,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 34.33,
+   "end": 35.27,
+   "words": [
+    {
+     "t": "tendría",
+     "s": 34.33,
+     "hl": false
+    },
+    {
+     "t": "que",
+     "s": 34.75,
+     "hl": false
+    },
+    {
+     "t": "ser",
+     "s": 34.93,
+     "hl": false
+    },
+    {
+     "t": "en",
+     "s": 35.11,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s5",
+   "start": 35.27,
+   "end": 35.946,
+   "words": [
+    {
+     "t": "el",
+     "s": 35.27,
+     "hl": false
+    },
+    {
+     "t": "Super",
+     "s": 35.39,
+     "hl": true
+    },
+    {
+     "t": "Bowl.",
+     "s": 35.61,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 36.1,
+   "end": 37.42,
+   "words": [
+    {
+     "t": "Uno",
+     "s": 36.1,
+     "hl": false
+    },
+    {
+     "t": "quiere",
+     "s": 36.24,
+     "hl": false
+    },
+    {
+     "t": "conquistar",
+     "s": 36.46,
+     "hl": false
+    },
+    {
+     "t": "su",
+     "s": 37.28,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 37.42,
+   "end": 38.02,
+   "words": [
+    {
+     "t": "división.",
+     "s": 37.42,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 38.28,
+   "end": 39.5,
+   "words": [
+    {
+     "t": "El",
+     "s": 38.28,
+     "hl": false
+    },
+    {
+     "t": "otro",
+     "s": 38.38,
+     "hl": false
+    },
+    {
+     "t": "quiere",
+     "s": 38.58,
+     "hl": false
+    },
+    {
+     "t": "prolongar",
+     "s": 38.88,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 39.5,
+   "end": 40.62,
+   "words": [
+    {
+     "t": "su",
+     "s": 39.5,
+     "hl": false
+    },
+    {
+     "t": "racha",
+     "s": 39.66,
+     "hl": false
+    },
+    {
+     "t": "y",
+     "s": 39.98,
+     "hl": false
+    },
+    {
+     "t": "asegurar",
+     "s": 40.12,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 40.62,
+   "end": 41.26,
+   "words": [
+    {
+     "t": "los",
+     "s": 40.62,
+     "hl": false
+    },
+    {
+     "t": "playoffs.",
+     "s": 40.76,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 41.5,
+   "end": 42.66,
+   "words": [
+    {
+     "t": "Pero",
+     "s": 41.5,
+     "hl": false
+    },
+    {
+     "t": "solamente",
+     "s": 41.64,
+     "hl": false
+    },
+    {
+     "t": "uno",
+     "s": 42.04,
+     "hl": false
+    },
+    {
+     "t": "puede",
+     "s": 42.4,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s6",
+   "start": 42.66,
+   "end": 43.8,
+   "words": [
+    {
+     "t": "llevarse",
+     "s": 42.66,
+     "hl": false
+    },
+    {
+     "t": "la",
+     "s": 43.22,
+     "hl": false
+    },
+    {
+     "t": "victoria.",
+     "s": 43.34,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 44.0,
+   "end": 44.96,
+   "words": [
+    {
+     "t": "Te",
+     "s": 44.0,
+     "hl": false
+    },
+    {
+     "t": "quedan",
+     "s": 44.1,
+     "hl": false
+    },
+    {
+     "t": "5",
+     "s": 44.36,
+     "hl": true
+    },
+    {
+     "t": "segundos",
+     "s": 44.58,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 44.96,
+   "end": 46.42,
+   "words": [
+    {
+     "t": "para",
+     "s": 44.96,
+     "hl": false
+    },
+    {
+     "t": "dejar",
+     "s": 45.32,
+     "hl": false
+    },
+    {
+     "t": "tu",
+     "s": 45.6,
+     "hl": false
+    },
+    {
+     "t": "predicción.",
+     "s": 45.78,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 46.42,
+   "end": 47.78,
+   "words": [
+    {
+     "t": "¿Buffalo",
+     "s": 46.42,
+     "hl": false
+    },
+    {
+     "t": "o",
+     "s": 46.78,
+     "hl": false
+    },
+    {
+     "t": "Chicago?",
+     "s": 47.14,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 48.1,
+   "end": 48.98,
+   "words": [
+    {
+     "t": "Y",
+     "s": 48.1,
+     "hl": false
+    },
+    {
+     "t": "dime",
+     "s": 48.2,
+     "hl": false
+    },
+    {
+     "t": "el",
+     "s": 48.36,
+     "hl": false
+    },
+    {
+     "t": "marcador",
+     "s": 48.52,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "scene": "s7",
+   "start": 48.98,
+   "end": 49.58,
+   "words": [
+    {
+     "t": "exacto.",
+     "s": 48.98,
+     "hl": false
+    }
+   ]
+  }
+ ]
+}
