@@ -230,9 +230,7 @@ export const S5Play3D: React.FC = () => {
       {/* rótulos */}
       <Reveal t={t} a={37.4} b={50.55} style={{ top: 150, left: 60 }}>
         <Kicker>1 dic 2024 · Bills vs 49ers · Nieve</Kicker>
-      </Reveal>
-      <Reveal t={t} a={37.7} b={50.55} style={{ top: 220, left: 60 }}>
-        <span style={{ fontFamily: FONT_COND, fontWeight: 700, fontSize: 36, letterSpacing: 4, color: C.silver, textShadow: "0 2px 10px rgba(0,0,0,0.9)" }}>RECREACIÓN 3D ILUSTRATIVA</span>
+        <div style={{ marginTop: 12 }}><span style={{ fontFamily: FONT_COND, fontWeight: 700, fontSize: 34, letterSpacing: 4, color: "#e6edf5", background: "rgba(6,14,28,0.72)", padding: "4px 14px 0" }}>RECREACIÓN 3D ILUSTRATIVA</span></div>
       </Reveal>
       {!replay && [["PASE", PASS, C.yellow], ["LATERAL", LAT, C.red], ["CARRERA", LATEND, C.iceGlow]].map(([label, a, col]) => (
         t >= (a as number) && t < (a as number) + 1.4 ? (

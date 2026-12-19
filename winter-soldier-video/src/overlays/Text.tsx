@@ -8,7 +8,7 @@ export const Reveal: React.FC<{ t: number; a: number; b: number; children: React
   const o = 1 - prog(t, b - 0.25, b);
   if (t < a || t > b) return null;
   return (
-    <div style={{ position: "absolute", clipPath: `inset(0 ${dir > 0 ? (1 - i) * 100 : 0}% 0 ${dir < 0 ? (1 - i) * 100 : 0}%)`, opacity: o, transform: `translateX(${(1 - i) * -40 * dir}px)`, ...style }}>
+    <div style={{ position: "absolute", ...(i < 0.999 ? { clipPath: `inset(0 ${dir > 0 ? (1 - i) * 100 : 0}% 0 ${dir < 0 ? (1 - i) * 100 : 0}%)`, transform: `translateX(${(1 - i) * -40 * dir}px)` } : {}), opacity: o, ...style }}>
       {children}
     </div>
   );
