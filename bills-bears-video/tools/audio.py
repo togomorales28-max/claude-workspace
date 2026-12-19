@@ -10,6 +10,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SR, DUR = 48000, 50.0
 N = int(SR * DUR)
 rng = np.random.default_rng(2026)
+_CAP = json.load(open(ROOT / "src/data/captions.json"))
+def cue(scene, word, nth=0):
+    """Segundo en que la voz dice `word` (mismo criterio que src/lib/cues.ts)."""
+    cl = lambda x: x.strip("¿?¡!.,…").lower()
+    hits = [w["s"] for b in _CAP["blocks"] if b["scene"] == scene for w in b["words"] if cl(w["t"]) == cl(word)]
+    return hits[nth]
+HIT = cue("s1", "2") - 0.02
+W11, L2 = cue("s2", "11"), cue("s2", "2")
+CHIP0 = cue("s3", "lleva")
+SB_SHOW, SB_SPIN, SB_LAND = cue("s4", "Perdía") - 0.2, cue("s4", "contra"), cue("s4", "40") + 0.1
+R0, SBW = cue("s5", "si"), cue("s5", "Super")
 
 def buf(): return np.zeros((N, 2), np.float32)
 def at(t): return int(t * SR)
@@ -161,7 +172,7 @@ for k in range(8): place(drums, tom(60), 36 + k * 1.0, 0.9); place(drums, sub_bo
 # Escena 7: congelado → solo pad filtrado + reloj
 place(music, lp(pad_chord(CHORDS[0], 5.4, 0.2), 500), 44.0, 0.6)
 # Pausa dramática (2.95–3.25): silencio de la música
-fade = np.ones(N, np.float32); a0, a1, a2 = at(2.85), at(3.0), at(3.25)
+fade = np.ones(N, np.float32); a0, a1, a2 = at(HIT - 0.4), at(HIT - 0.25), at(HIT)
 fade[a0:a1] = np.linspace(1, 0, a1 - a0); fade[a1:a2] = 0
 music *= fade[:, None]; drums *= fade[:, None]
 
@@ -171,7 +182,7 @@ place(sfx, sub_boom(2.5, 45, 25), 0.0, 0.5)                       # apertura
 for i, a in enumerate([1.0, 1.16, 1.32, 1.48]): place(sfx, clunk(), a, 0.8, [-0.6, -0.2, 0.2, 0.6][i])
 place(sfx, whoosh(0.55), 1.4, 0.6, -0.5); place(sfx, whoosh(0.55), 1.45, 0.6, 0.5)   # cascos
 place(sfx, impact(1.2), 2.25, 0.5)                                 # cascos se plantan
-place(sfx, sub_boom(3.0, 62, 24), 3.25, 1.3); place(sfx, impact(1.6), 3.25, 0.7)  # GOLPE DE BAJO
+place(sfx, sub_boom(3.0, 62, 24), HIT, 1.3); place(sfx, impact(1.6), HIT, 0.7)  # GOLPE DE BAJO
 # Cortes de escena
 for c in [4.0, 36.0, 44.0]: place(sfx, whoosh(0.5), c - 0.5, 0.9); place(sfx, impact(1.4), c, 0.75)
 place(sfx, whoosh(0.5), 9.5, 0.9); place(sfx, impact(1.4), 10.0, 0.8)
@@ -179,30 +190,30 @@ for c in [18.0, 28.0]: place(sfx, riser(1.6), c - 1.6, 0.8); place(sfx, explosio
 # Escena 2
 place(sfx, blip(880), 4.55, 0.5, -0.3); place(sfx, blip(1320), 4.85, 0.5, 0.3)
 place(sfx, riser(1.2) * 0.6, 5.2, 0.6)
-place(sfx, whoosh(0.4, False), 6.9, 0.8, -0.6); place(sfx, whoosh(0.4, False), 7.02, 0.8, 0.6)
-for i in range(11): place(sfx, tick(2400 + i * 60), 7.07 + i * 0.075, 0.35)
-place(sfx, impact(1.0), 8.15, 0.6); place(sfx, blip(1600, 0.25), 8.89, 0.5)
+place(sfx, whoosh(0.4, False), W11 - 0.17, 0.8, -0.6); place(sfx, whoosh(0.4, False), W11 - 0.05, 0.8, 0.6)
+for i in range(11): place(sfx, tick(2400 + i * 60), W11 + i * 0.075, 0.35)
+place(sfx, impact(1.0), W11 + 1.08, 0.6); place(sfx, blip(1600, 0.25), L2, 0.5)
 # Escena 3: fichas + pisadas del oso
-for i in range(8): place(sfx, clack(), 10.55 + i * 0.3 + 0.38, 0.9, -0.6 + i * 0.17); place(sfx, tick(3000 + i * 150), 10.55 + i * 0.3 + 0.25, 0.25)
+for i in range(8): place(sfx, clack(), CHIP0 + i * 0.3 + 0.38, 0.9, -0.6 + i * 0.17); place(sfx, tick(3000 + i * 150), CHIP0 + i * 0.3 + 0.25, 0.25)
 ph = lambda L: L * 0.9
 for k in range(1, 30):
     tstep = 10 + (k * 0.5) / 0.9  # dos apoyos por ciclo
     if tstep < 18: place(sfx, stomp(), tstep, 0.55)
 place(sfx, whoosh(0.4), 11.6, 0.5); place(sfx, whoosh(0.4), 13.6, 0.5); place(sfx, whoosh(0.4), 15.6, 0.5)
-place(sfx, impact(1.2), 15.5, 0.5)
+place(sfx, impact(1.2), cue("s3", "Y"), 0.5)
 # Escena 4: viento, cascos, marcador, estadio
 place(sfx, wind(10), 18, 0.18)
 for k in range(1, 60):
     th = 18 + k / (1.7 * 2)
     if th < 28: place(sfx, hoof(), th, 0.4, (-0.3 if k % 2 else 0.3))
-place(sfx, power_on(), 20.3, 0.7)
-for k in range(int((24.65 - 21.85) / 0.05)): place(sfx, tick(1800 + (k % 5) * 200), 21.85 + k * 0.05, 0.22)
-place(sfx, buzzer(1.3), 24.65, 0.6); place(sfx, impact(1.6), 24.65, 0.8)
-place(sfx, crowd(4.0, 1.0, 1) * np.minimum(1, np.linspace(0, 6, int(4.0 * SR)))[:, None] * np.linspace(1, 0.3, int(4.0 * SR))[:, None], 24.65, 0.55)
+place(sfx, power_on(), SB_SHOW, 0.7)
+for k in range(int((SB_LAND - SB_SPIN) / 0.05)): place(sfx, tick(1800 + (k % 5) * 200), SB_SPIN + k * 0.05, 0.22)
+place(sfx, buzzer(1.3), SB_LAND, 0.6); place(sfx, impact(1.6), SB_LAND, 0.8)
+place(sfx, crowd(4.0, 1.0, 1) * np.minimum(1, np.linspace(0, 6, int(4.0 * SR)))[:, None] * np.linspace(1, 0.3, int(4.0 * SR))[:, None], SB_LAND, 0.55)
 place(sfx, crowd(10, 0.25, 2), 18, 0.35)
 # Escena 5
-for i in range(4): place(sfx, blip(660 * 2 ** (i / 4), 0.3), 31.5 + i * 0.875, 0.45)
-place(sfx, shimmer(2.5), 35.0, 0.8); place(sfx, impact(1.4), 35.0, 0.6)
+for i in range(4): place(sfx, blip(660 * 2 ** (i / 4), 0.3), R0 + i * (SBW - R0) / 4, 0.45)
+place(sfx, shimmer(2.5), SBW, 0.8); place(sfx, impact(1.4), SBW, 0.6)
 # Escena 6: estadio, cámara lenta
 place(sfx, lp(crowd(8, 0.9, 5), 1800), 36, 0.45)
 for c in [38.0, 41.2, 42.0]: place(sfx, whoosh(0.45), c - 0.4, 0.5)

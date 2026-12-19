@@ -4,6 +4,7 @@ import { ThreeCanvas } from "@remotion/three";
 import * as THREE from "three";
 import { Cam, Env, LightBeam } from "../three/common";
 import { Particles, Trophy } from "../three/World";
+import { cue } from "../lib/cues";
 import { C, FONT_COND, FONT_DISPLAY } from "../lib/theme";
 import { easeInOutCubic, easeOutBack, easeOutExpo, lerp, prog, useTime } from "../lib/time";
 import { Kicker, Reveal } from "../overlays/Text";
@@ -42,9 +43,10 @@ const ROUNDS = ["RONDA 1", "RONDA DIVISIONAL", "FINAL DE CONFERENCIA"];
 export const S5Bracket: React.FC = () => {
   const t = useTime();
   const L = t - 28;
-  const draw = easeInOutCubic(prog(t, 31.5, 35.0));
+  const R0 = cue("s5", "si"), SB = cue("s5", "Super", 0);
+  const draw = easeInOutCubic(prog(t, R0, SB));
   const nodeOn = (i: number) => (draw >= i / 4 ? 1 : 0);
-  const arrive = easeOutExpo(prog(t, 35.0, 35.6));
+  const arrive = easeOutExpo(prog(t, SB, SB + 0.6));
   const cams: [number, number, number][] = [[0, -6, 18], [3, -2, 18.5], [-3, -1, 18], [0, 3, 11]];
   const k = L < 2 ? prog(L, 0, 2) : L < 4 ? prog(L, 2, 4) : L < 6 ? prog(L, 4, 6) : prog(L, 6, 8);
   const shot = Math.min(3, Math.floor(L / 2));
@@ -83,7 +85,7 @@ export const S5Bracket: React.FC = () => {
 
 const BracketHud: React.FC<{ t: number }> = ({ t }) => {
   const side = (label: string, sub: string, c1: string, c2: string, left: boolean) => {
-    const k = easeOutExpo(prog(t, 29.3, 29.8));
+    const k = easeOutExpo(prog(t, cue("s5", "conferencias"), cue("s5", "conferencias") + 0.5));
     return (
       <div style={{ position: "absolute", top: 330, [left ? "left" : "right"]: 60, textAlign: left ? "left" : "right", transform: `translateX(${(1 - k) * (left ? -300 : 300)}px)`, opacity: k } as React.CSSProperties}>
         <div style={{ fontFamily: FONT_DISPLAY, fontSize: 170, color: "#fff", lineHeight: 0.85, textShadow: `0 0 40px ${c1}` }}>{label}</div>
@@ -91,8 +93,9 @@ const BracketHud: React.FC<{ t: number }> = ({ t }) => {
       </div>
     );
   };
-  const sb = easeOutBack(prog(t, 35.0, 35.4));
-  const roundIdx = Math.min(2, Math.floor(prog(t, 31.5, 35.0) * 3));
+  const R0 = cue("s5", "si"), SB = cue("s5", "Super", 0);
+  const sb = easeOutBack(prog(t, SB, SB + 0.4));
+  const roundIdx = Math.min(2, Math.floor(prog(t, R0, SB) * 3));
   return (
     <>
       <Reveal t={t} a={28.15} b={35.95} style={{ top: 180, left: 0, right: 0, textAlign: "center" }}>
@@ -100,10 +103,10 @@ const BracketHud: React.FC<{ t: number }> = ({ t }) => {
       </Reveal>
       {side("AFC", "BUFFALO", C.bufBlue, "#8fb4ff", true)}
       {side("NFC", "CHICAGO", C.chiOrange, C.chiOrange, false)}
-      {t > 31.5 && t < 35.0 && (
+      {t > R0 && t < SB && (
         <div style={{ position: "absolute", top: 560, left: 0, right: 0, textAlign: "center", fontFamily: FONT_COND, fontWeight: 700, fontSize: 50, letterSpacing: 8, color: "#cfd8ea" }}>{ROUNDS[roundIdx]}</div>
       )}
-      {t > 35.0 && (
+      {t > SB && (
         <div style={{ position: "absolute", top: 860, left: 0, right: 0, textAlign: "center", transform: `scale(${sb})` }}>
           <div style={{ fontFamily: FONT_DISPLAY, fontSize: 190, color: C.yellow, lineHeight: 0.85, textShadow: "0 0 60px rgba(255,214,10,0.6)" }}>SUPER BOWL</div>
           <div style={{ fontFamily: FONT_COND, fontWeight: 700, fontSize: 46, letterSpacing: 5, color: "#fff" }}>EL ÚNICO REENCUENTRO POSIBLE</div>

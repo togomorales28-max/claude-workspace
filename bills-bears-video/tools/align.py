@@ -7,9 +7,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 import importlib.util
 spec = importlib.util.spec_from_file_location("n", ROOT/"tools/narration.py")
 # Leer LINES sin ejecutar el generador
-src = (ROOT/"tools/narration.py").read_text()
+# Fuente del guion: voz clonada (tools/voz_clonada.py) o Piper (tools/narration.py)
+import sys
+SRC = "voz_clonada" if "--piper" not in sys.argv else "narration"
+src = (ROOT/f"tools/{SRC}.py").read_text()
 LINES = eval(src[src.index("LINES = {")+8: src.index("}\n", src.index("LINES = {"))+1])
-OFFSETS = {"s1":0.05,"s2":4.25,"s3":10.02,"s4":18.45,"s5":27.65,"s6":36.10,"s7":44.0}
+LINES = {k: (v[0] if isinstance(v, tuple) else v) for k, v in LINES.items()}
+OFFSETS = json.load(open(ROOT/"tools/offsets.json")) if (ROOT/"tools/offsets.json").exists() and SRC == "voz_clonada" else {"s1":0.05,"s2":4.25,"s3":10.02,"s4":18.45,"s5":27.65,"s6":36.10,"s7":44.0}
 # Texto que se MUESTRA (igual nº de palabras que lo hablado). "" = se funde con la anterior.
 DISPLAY = {
  "Súper":"Super","Bóul...":"Bowl...","Bóul.":"Bowl.","Búfalo":"Buffalo","¿Búfalo":"¿Buffalo",
@@ -46,6 +50,8 @@ for k, text in LINES.items():
         w = words[i]
         if norm(w)=="treinta" and i+2 < len(words) and norm(words[i+1])=="y" and norm(words[i+2]).startswith("siete"):
             disp.append(("37"+re.sub(r"[\wáéíóú]","",words[i+2]), times[i][0], times[i+2][1])); i += 3; continue
+        if norm(w)=="ene" and i+2 < len(words) and norm(words[i+1])=="efe" and norm(words[i+2]).startswith("ele"):
+            disp.append(("NFL"+re.sub(r"[\wáéíóú]","",words[i+2]), times[i][0], times[i+2][1])); i += 3; continue
         disp.append((DISPLAY.get(w, w), times[i][0], times[i][1])); i += 1
     # bloques de ≤4 palabras, cortando en puntuación
     off, cur, groups = OFFSETS[k], [], []

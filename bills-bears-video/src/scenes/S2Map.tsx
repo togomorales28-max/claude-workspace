@@ -5,6 +5,7 @@ import { Cam, Env, LightBeam } from "../three/common";
 import { CITIES, MapArc, USMap } from "../three/USMap";
 import { Label3D } from "../three/Label3D";
 import { Particles } from "../three/World";
+import { cue } from "../lib/cues";
 import { C, FONT_COND, FONT_DISPLAY } from "../lib/theme";
 import { easeInOutCubic, easeOutBack, easeOutExpo, lerp, prog, useTime } from "../lib/time";
 import { Counter, Kicker, Reveal } from "../overlays/Text";
@@ -69,21 +70,22 @@ export const S2Map: React.FC = () => {
 
 /** Tarjetas de récord con contadores (11-2 y 11-2). */
 const RecordCards: React.FC<{ t: number }> = ({ t }) => {
-  if (t < 6.9) return null;
+  const W = cue("s2", "11"), Lz = cue("s2", "2");
+  if (t < W - 0.17) return null;
   const card = (name: string, c1: string, c2: string, i: number) => {
-    const k = easeOutExpo(prog(t, 6.9 + i * 0.12, 7.5 + i * 0.12));
-    const slam = easeOutBack(prog(t, 8.05, 8.4));
+    const k = easeOutExpo(prog(t, W - 0.17 + i * 0.12, W + 0.43 + i * 0.12));
+    const slam = easeOutBack(prog(t, W + 0.98, W + 1.33));
     const y = i === 0 ? lerp(0, 36, slam) : lerp(0, -36, slam);
     return (
       <div style={{ transform: `translateX(${(1 - k) * (i === 0 ? -1100 : 1100)}px) translateY(${y}px) skewX(-8deg)`, background: `linear-gradient(100deg, ${c1} 0%, ${c1} 62%, ${c2} 62.2%, ${c2} 100%)`, boxShadow: `0 20px 60px rgba(0,0,0,0.6), 0 0 50px ${c1}88`, padding: "26px 50px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", width: 860, border: "3px solid rgba(255,255,255,0.18)" }}>
         <span style={{ fontFamily: FONT_DISPLAY, fontSize: 150, color: "#fff", lineHeight: 0.9, transform: "skewX(8deg)" }}>{name}</span>
         <span style={{ fontFamily: FONT_DISPLAY, fontSize: 190, color: C.yellow, lineHeight: 0.9, transform: "skewX(8deg)", textShadow: "0 0 40px rgba(255,214,10,0.55)" }}>
-          <Counter t={t} a={7.07} b={7.9} from={0} to={11} />-<span style={{ display: "inline-block", opacity: t >= 8.89 ? 1 : 0.18, transform: `scale(${t >= 8.89 ? 1 + 0.5 * (1 - prog(t, 8.89, 9.15)) : 1})` }}>{t >= 8.89 ? 2 : "?"}</span>
+          <Counter t={t} a={W} b={W + 0.83} from={0} to={11} />-<span style={{ display: "inline-block", opacity: t >= Lz ? 1 : 0.18, transform: `scale(${t >= Lz ? 1 + 0.5 * (1 - prog(t, Lz, Lz + 0.26)) : 1})` }}>{t >= Lz ? 2 : "?"}</span>
         </span>
       </div>
     );
   };
-  const stamp = easeOutBack(prog(t, 8.15, 8.45));
+  const stamp = easeOutBack(prog(t, W + 1.08, W + 1.38));
   return (
     <div style={{ position: "absolute", top: 330, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 120 }}>
       {card("BUFFALO", C.bufBlue, C.bufRed, 0)}

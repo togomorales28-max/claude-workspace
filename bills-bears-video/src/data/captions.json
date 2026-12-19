@@ -1,18 +1,18 @@
 {
  "offsets": {
   "s1": 0.05,
-  "s2": 4.25,
-  "s3": 10.02,
-  "s4": 18.45,
-  "s5": 27.65,
-  "s6": 36.1,
-  "s7": 44.0
+  "s2": 4.3,
+  "s3": 10.0,
+  "s4": 18.3,
+  "s5": 26.6,
+  "s6": 36.12,
+  "s7": 44.05
  },
  "blocks": [
   {
    "scene": "s1",
    "start": 0.05,
-   "end": 0.71,
+   "end": 0.69,
    "words": [
     {
      "t": "¿Y",
@@ -26,775 +26,775 @@
     },
     {
      "t": "te",
-     "s": 0.25,
+     "s": 0.21,
      "hl": false
     },
     {
      "t": "dijera",
-     "s": 0.39,
+     "s": 0.31,
      "hl": false
     }
    ]
   },
   {
    "scene": "s1",
-   "start": 0.71,
-   "end": 2.01,
+   "start": 0.69,
+   "end": 1.97,
    "words": [
     {
      "t": "que",
-     "s": 0.71,
+     "s": 0.69,
      "hl": false
     },
     {
      "t": "mañana",
-     "s": 0.83,
+     "s": 0.81,
      "hl": false
     },
     {
      "t": "podríamos",
-     "s": 1.11,
+     "s": 1.13,
      "hl": false
     },
     {
      "t": "estar",
-     "s": 1.75,
+     "s": 1.73,
      "hl": false
     }
    ]
   },
   {
    "scene": "s1",
-   "start": 2.01,
-   "end": 3.27,
+   "start": 1.97,
+   "end": 2.93,
    "words": [
     {
      "t": "viendo",
-     "s": 2.01,
+     "s": 1.97,
      "hl": false
     },
     {
      "t": "el",
-     "s": 2.27,
+     "s": 2.23,
      "hl": false
     },
     {
      "t": "Super",
-     "s": 2.47,
+     "s": 2.41,
      "hl": true
     },
     {
      "t": "Bowl...",
-     "s": 2.71,
+     "s": 2.59,
      "hl": true
     }
    ]
   },
   {
    "scene": "s1",
-   "start": 3.27,
-   "end": 4.09,
+   "start": 2.93,
+   "end": 4.01,
    "words": [
     {
      "t": "2",
-     "s": 3.27,
+     "s": 2.93,
      "hl": true
     },
     {
      "t": "meses",
-     "s": 3.53,
+     "s": 3.43,
      "hl": false
     },
     {
      "t": "antes?",
-     "s": 3.71,
+     "s": 3.67,
      "hl": false
     }
    ]
   },
   {
    "scene": "s2",
-   "start": 4.25,
-   "end": 5.39,
+   "start": 4.3,
+   "end": 5.74,
    "words": [
     {
      "t": "Buffalo",
-     "s": 4.25,
+     "s": 4.3,
      "hl": false
     },
     {
      "t": "y",
-     "s": 4.53,
+     "s": 4.72,
      "hl": false
     },
     {
      "t": "Chicago",
-     "s": 4.69,
+     "s": 4.9,
      "hl": false
     },
     {
      "t": "llegan",
-     "s": 5.03,
+     "s": 5.26,
      "hl": false
     }
    ]
   },
   {
    "scene": "s2",
-   "start": 5.39,
-   "end": 6.61,
+   "start": 5.74,
+   "end": 6.9,
    "words": [
     {
      "t": "con",
-     "s": 5.39,
+     "s": 5.74,
      "hl": false
     },
     {
      "t": "exactamente",
-     "s": 5.49,
+     "s": 5.86,
      "hl": false
     },
     {
      "t": "el",
-     "s": 6.03,
+     "s": 6.32,
      "hl": false
     },
     {
      "t": "mismo",
-     "s": 6.39,
+     "s": 6.7,
      "hl": false
     }
    ]
   },
   {
    "scene": "s2",
-   "start": 6.61,
-   "end": 7.07,
+   "start": 6.9,
+   "end": 7.32,
    "words": [
     {
      "t": "récord.",
-     "s": 6.61,
+     "s": 6.9,
      "hl": false
     }
    ]
   },
   {
    "scene": "s2",
-   "start": 7.07,
-   "end": 8.89,
+   "start": 7.32,
+   "end": 8.82,
    "words": [
     {
      "t": "11",
-     "s": 7.07,
+     "s": 7.32,
      "hl": true
     },
     {
      "t": "victorias",
-     "s": 7.77,
+     "s": 7.68,
      "hl": false
     },
     {
      "t": "y",
-     "s": 8.49,
+     "s": 8.34,
      "hl": false
     },
     {
      "t": "solamente",
-     "s": 8.63,
+     "s": 8.52,
      "hl": false
     }
    ]
   },
   {
    "scene": "s2",
-   "start": 8.89,
-   "end": 9.87,
+   "start": 8.82,
+   "end": 9.84,
    "words": [
     {
      "t": "2",
-     "s": 8.89,
+     "s": 8.82,
      "hl": true
     },
     {
      "t": "derrotas.",
-     "s": 9.31,
+     "s": 9.28,
      "hl": false
     }
    ]
   },
   {
    "scene": "s3",
-   "start": 10.02,
-   "end": 11.4,
+   "start": 10.0,
+   "end": 11.72,
    "words": [
     {
      "t": "Chicago",
-     "s": 10.02,
+     "s": 10.0,
      "hl": false
     },
     {
      "t": "lleva",
-     "s": 10.44,
+     "s": 10.42,
      "hl": false
     },
     {
      "t": "8",
-     "s": 10.58,
+     "s": 10.82,
      "hl": true
     },
     {
      "t": "victorias",
-     "s": 10.86,
+     "s": 11.22,
      "hl": false
     }
    ]
   },
   {
    "scene": "s3",
-   "start": 11.4,
-   "end": 12.28,
+   "start": 11.72,
+   "end": 12.44,
    "words": [
     {
      "t": "consecutivas.",
-     "s": 11.4,
+     "s": 11.72,
      "hl": false
     }
    ]
   },
   {
    "scene": "s3",
-   "start": 12.68,
-   "end": 13.82,
+   "start": 12.72,
+   "end": 13.62,
    "words": [
     {
      "t": "La",
-     "s": 12.68,
+     "s": 12.72,
      "hl": false
     },
     {
      "t": "racha",
-     "s": 12.86,
+     "s": 12.82,
      "hl": false
     },
     {
      "t": "activa",
-     "s": 13.16,
+     "s": 13.08,
      "hl": false
     },
     {
      "t": "más",
-     "s": 13.62,
+     "s": 13.48,
      "hl": false
     }
    ]
   },
   {
    "scene": "s3",
-   "start": 13.82,
-   "end": 14.78,
+   "start": 13.62,
+   "end": 14.58,
    "words": [
     {
      "t": "larga",
-     "s": 13.82,
+     "s": 13.62,
      "hl": false
     },
     {
      "t": "de",
-     "s": 14.24,
+     "s": 14.02,
      "hl": false
     },
     {
      "t": "toda",
-     "s": 14.42,
+     "s": 14.2,
      "hl": false
     },
     {
      "t": "la",
-     "s": 14.6,
+     "s": 14.38,
      "hl": false
     }
    ]
   },
   {
    "scene": "s3",
-   "start": 14.78,
-   "end": 15.08,
+   "start": 14.58,
+   "end": 14.96,
    "words": [
     {
      "t": "NFL.",
-     "s": 14.78,
+     "s": 14.58,
      "hl": true
     }
    ]
   },
   {
    "scene": "s3",
-   "start": 15.54,
-   "end": 17.06,
+   "start": 14.96,
+   "end": 16.84,
    "words": [
     {
      "t": "Y",
-     "s": 15.54,
+     "s": 14.96,
      "hl": false
     },
     {
      "t": "mañana",
-     "s": 15.7,
+     "s": 15.62,
      "hl": false
     },
     {
      "t": "podría",
-     "s": 15.98,
+     "s": 15.88,
      "hl": false
     },
     {
      "t": "asegurar",
-     "s": 16.4,
+     "s": 16.34,
      "hl": false
     }
    ]
   },
   {
    "scene": "s3",
-   "start": 17.06,
-   "end": 17.82,
+   "start": 16.84,
+   "end": 17.74,
    "words": [
     {
      "t": "su",
-     "s": 17.06,
+     "s": 16.84,
      "hl": false
     },
     {
      "t": "lugar",
-     "s": 17.26,
+     "s": 17.0,
      "hl": false
     },
     {
      "t": "en",
-     "s": 17.48,
+     "s": 17.3,
      "hl": false
     },
     {
      "t": "playoffs.",
-     "s": 17.64,
+     "s": 17.46,
      "hl": true
     }
    ]
   },
   {
    "scene": "s4",
-   "start": 18.45,
-   "end": 19.49,
+   "start": 18.3,
+   "end": 19.38,
    "words": [
     {
      "t": "Pero",
-     "s": 18.45,
+     "s": 18.3,
      "hl": false
     },
     {
      "t": "Buffalo",
-     "s": 18.61,
+     "s": 18.46,
      "hl": false
     },
     {
      "t": "viene",
-     "s": 18.99,
+     "s": 18.9,
      "hl": false
     },
     {
      "t": "de",
-     "s": 19.25,
+     "s": 19.18,
      "hl": false
     }
    ]
   },
   {
    "scene": "s4",
-   "start": 19.49,
-   "end": 20.41,
+   "start": 19.38,
+   "end": 20.22,
    "words": [
     {
      "t": "hacer",
-     "s": 19.49,
+     "s": 19.38,
      "hl": false
     },
     {
      "t": "algo",
-     "s": 19.71,
+     "s": 19.64,
      "hl": false
     },
     {
      "t": "brutal.",
-     "s": 19.95,
+     "s": 19.84,
      "hl": false
     }
    ]
   },
   {
    "scene": "s4",
-   "start": 20.41,
-   "end": 21.81,
+   "start": 20.52,
+   "end": 21.84,
    "words": [
     {
      "t": "Perdía",
-     "s": 20.41,
+     "s": 20.52,
      "hl": false
     },
     {
      "t": "30",
-     "s": 20.87,
+     "s": 20.88,
      "hl": true
     },
     {
      "t": "a",
-     "s": 21.33,
+     "s": 21.2,
      "hl": false
     },
     {
      "t": "13",
-     "s": 21.45,
+     "s": 21.52,
      "hl": true
     }
    ]
   },
   {
    "scene": "s4",
-   "start": 21.81,
-   "end": 23.31,
+   "start": 21.84,
+   "end": 23.18,
    "words": [
     {
      "t": "contra",
-     "s": 21.81,
+     "s": 21.84,
      "hl": false
     },
     {
      "t": "Green",
-     "s": 22.59,
+     "s": 22.2,
      "hl": false
     },
     {
      "t": "Bay",
-     "s": 22.93,
+     "s": 22.5,
      "hl": false
     },
     {
      "t": "y",
-     "s": 23.11,
+     "s": 22.76,
      "hl": false
     }
    ]
   },
   {
    "scene": "s4",
-   "start": 23.31,
-   "end": 24.735,
+   "start": 23.18,
+   "end": 24.678,
    "words": [
     {
      "t": "terminó",
-     "s": 23.31,
+     "s": 23.18,
      "hl": false
     },
     {
      "t": "ganando",
-     "s": 23.69,
+     "s": 23.62,
      "hl": false
     },
     {
      "t": "40",
-     "s": 24.11,
+     "s": 23.98,
      "hl": true
     },
     {
      "t": "a",
-     "s": 24.422,
+     "s": 24.329,
      "hl": false
     }
    ]
   },
   {
    "scene": "s4",
-   "start": 24.735,
-   "end": 25.672,
+   "start": 24.678,
+   "end": 25.726,
    "words": [
     {
      "t": "37.",
-     "s": 24.735,
+     "s": 24.678,
      "hl": true
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 27.65,
-   "end": 28.37,
+   "start": 26.6,
+   "end": 27.54,
    "words": [
     {
      "t": "Y",
-     "s": 27.65,
+     "s": 26.6,
      "hl": false
     },
     {
      "t": "aquí",
-     "s": 27.77,
+     "s": 26.7,
      "hl": false
     },
     {
      "t": "viene",
-     "s": 27.97,
+     "s": 26.94,
      "hl": false
     },
     {
      "t": "lo",
-     "s": 28.25,
+     "s": 27.4,
      "hl": false
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 28.37,
-   "end": 28.83,
+   "start": 27.54,
+   "end": 28.02,
    "words": [
     {
      "t": "interesante.",
-     "s": 28.37,
+     "s": 27.54,
      "hl": false
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 29.45,
-   "end": 30.93,
+   "start": 28.58,
+   "end": 30.08,
    "words": [
     {
      "t": "Como",
-     "s": 29.45,
+     "s": 28.58,
      "hl": false
     },
     {
      "t": "pertenecen",
-     "s": 29.67,
+     "s": 28.74,
      "hl": false
     },
     {
      "t": "a",
-     "s": 30.25,
+     "s": 29.4,
      "hl": false
     },
     {
      "t": "conferencias",
-     "s": 30.33,
+     "s": 29.48,
      "hl": false
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 30.93,
-   "end": 31.37,
+   "start": 30.08,
+   "end": 30.62,
    "words": [
     {
      "t": "diferentes,",
-     "s": 30.93,
+     "s": 30.08,
      "hl": false
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 31.67,
-   "end": 32.65,
+   "start": 31.04,
+   "end": 32.24,
    "words": [
     {
      "t": "si",
-     "s": 31.67,
+     "s": 31.04,
      "hl": false
     },
     {
      "t": "vuelven",
-     "s": 31.75,
+     "s": 31.14,
      "hl": false
     },
     {
      "t": "a",
-     "s": 32.03,
+     "s": 31.5,
      "hl": false
     },
     {
      "t": "enfrentarse",
-     "s": 32.11,
+     "s": 31.56,
      "hl": false
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 32.65,
-   "end": 33.89,
+   "start": 32.24,
+   "end": 33.62,
    "words": [
     {
      "t": "esta",
-     "s": 32.65,
+     "s": 32.24,
      "hl": false
     },
     {
      "t": "temporada",
-     "s": 32.85,
+     "s": 32.52,
      "hl": false
     },
     {
      "t": "después",
-     "s": 33.25,
+     "s": 32.98,
      "hl": false
     },
     {
      "t": "del",
-     "s": 33.61,
+     "s": 33.34,
      "hl": false
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 33.89,
-   "end": 34.33,
+   "start": 33.62,
+   "end": 34.1,
    "words": [
     {
      "t": "sábado...",
-     "s": 33.89,
+     "s": 33.62,
      "hl": false
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 34.33,
-   "end": 35.27,
+   "start": 34.28,
+   "end": 35.28,
    "words": [
     {
      "t": "tendría",
-     "s": 34.33,
+     "s": 34.28,
      "hl": false
     },
     {
      "t": "que",
-     "s": 34.75,
+     "s": 34.66,
      "hl": false
     },
     {
      "t": "ser",
-     "s": 34.93,
+     "s": 34.8,
      "hl": false
     },
     {
      "t": "en",
-     "s": 35.11,
+     "s": 35.06,
      "hl": false
     }
    ]
   },
   {
    "scene": "s5",
-   "start": 35.27,
-   "end": 35.946,
+   "start": 35.28,
+   "end": 35.94,
    "words": [
     {
      "t": "el",
-     "s": 35.27,
+     "s": 35.28,
      "hl": false
     },
     {
      "t": "Super",
-     "s": 35.39,
+     "s": 35.38,
      "hl": true
     },
     {
      "t": "Bowl.",
-     "s": 35.61,
+     "s": 35.64,
      "hl": true
     }
    ]
   },
   {
    "scene": "s6",
-   "start": 36.1,
-   "end": 37.42,
+   "start": 36.12,
+   "end": 37.48,
    "words": [
     {
      "t": "Uno",
-     "s": 36.1,
+     "s": 36.12,
      "hl": false
     },
     {
      "t": "quiere",
-     "s": 36.24,
+     "s": 36.34,
      "hl": false
     },
     {
      "t": "conquistar",
-     "s": 36.46,
+     "s": 36.68,
      "hl": false
     },
     {
      "t": "su",
-     "s": 37.28,
+     "s": 37.34,
      "hl": false
     }
    ]
   },
   {
    "scene": "s6",
-   "start": 37.42,
+   "start": 37.48,
    "end": 38.02,
    "words": [
     {
      "t": "división.",
-     "s": 37.42,
+     "s": 37.48,
      "hl": false
     }
    ]
   },
   {
    "scene": "s6",
-   "start": 38.28,
-   "end": 39.5,
+   "start": 38.22,
+   "end": 39.46,
    "words": [
     {
      "t": "El",
-     "s": 38.28,
+     "s": 38.22,
      "hl": false
     },
     {
      "t": "otro",
-     "s": 38.38,
+     "s": 38.34,
      "hl": false
     },
     {
      "t": "quiere",
-     "s": 38.58,
+     "s": 38.56,
      "hl": false
     },
     {
      "t": "prolongar",
-     "s": 38.88,
+     "s": 38.9,
      "hl": false
     }
    ]
   },
   {
    "scene": "s6",
-   "start": 39.5,
-   "end": 40.62,
+   "start": 39.46,
+   "end": 40.72,
    "words": [
     {
      "t": "su",
-     "s": 39.5,
+     "s": 39.46,
      "hl": false
     },
     {
      "t": "racha",
-     "s": 39.66,
+     "s": 39.6,
      "hl": false
     },
     {
@@ -804,188 +804,188 @@
     },
     {
      "t": "asegurar",
-     "s": 40.12,
+     "s": 40.22,
      "hl": false
     }
    ]
   },
   {
    "scene": "s6",
-   "start": 40.62,
-   "end": 41.26,
+   "start": 40.72,
+   "end": 41.62,
    "words": [
     {
      "t": "los",
-     "s": 40.62,
+     "s": 40.72,
      "hl": false
     },
     {
      "t": "playoffs.",
-     "s": 40.76,
+     "s": 40.86,
      "hl": true
     }
    ]
   },
   {
    "scene": "s6",
-   "start": 41.5,
-   "end": 42.66,
+   "start": 41.62,
+   "end": 42.9,
    "words": [
     {
      "t": "Pero",
-     "s": 41.5,
+     "s": 41.62,
      "hl": false
     },
     {
      "t": "solamente",
-     "s": 41.64,
+     "s": 41.74,
      "hl": false
     },
     {
      "t": "uno",
-     "s": 42.04,
+     "s": 42.18,
      "hl": false
     },
     {
      "t": "puede",
-     "s": 42.4,
+     "s": 42.62,
      "hl": false
     }
    ]
   },
   {
    "scene": "s6",
-   "start": 42.66,
-   "end": 43.8,
+   "start": 42.9,
+   "end": 43.92,
    "words": [
     {
      "t": "llevarse",
-     "s": 42.66,
+     "s": 42.9,
      "hl": false
     },
     {
      "t": "la",
-     "s": 43.22,
+     "s": 43.38,
      "hl": false
     },
     {
      "t": "victoria.",
-     "s": 43.34,
+     "s": 43.5,
      "hl": false
     }
    ]
   },
   {
    "scene": "s7",
-   "start": 44.0,
-   "end": 44.96,
+   "start": 44.05,
+   "end": 45.27,
    "words": [
     {
      "t": "Te",
-     "s": 44.0,
+     "s": 44.05,
      "hl": false
     },
     {
      "t": "quedan",
-     "s": 44.1,
+     "s": 44.15,
      "hl": false
     },
     {
      "t": "5",
-     "s": 44.36,
+     "s": 44.45,
      "hl": true
     },
     {
      "t": "segundos",
-     "s": 44.58,
+     "s": 44.77,
      "hl": false
     }
    ]
   },
   {
    "scene": "s7",
-   "start": 44.96,
-   "end": 46.42,
+   "start": 45.27,
+   "end": 46.65,
    "words": [
     {
      "t": "para",
-     "s": 44.96,
+     "s": 45.27,
      "hl": false
     },
     {
      "t": "dejar",
-     "s": 45.32,
+     "s": 45.61,
      "hl": false
     },
     {
      "t": "tu",
-     "s": 45.6,
+     "s": 45.89,
      "hl": false
     },
     {
      "t": "predicción.",
-     "s": 45.78,
+     "s": 46.05,
      "hl": false
     }
    ]
   },
   {
    "scene": "s7",
-   "start": 46.42,
-   "end": 47.78,
+   "start": 46.89,
+   "end": 47.93,
    "words": [
     {
      "t": "¿Buffalo",
-     "s": 46.42,
+     "s": 46.89,
      "hl": false
     },
     {
      "t": "o",
-     "s": 46.78,
+     "s": 47.35,
      "hl": false
     },
     {
      "t": "Chicago?",
-     "s": 47.14,
+     "s": 47.57,
      "hl": false
     }
    ]
   },
   {
    "scene": "s7",
-   "start": 48.1,
-   "end": 48.98,
+   "start": 47.93,
+   "end": 49.17,
    "words": [
     {
      "t": "Y",
-     "s": 48.1,
+     "s": 47.93,
      "hl": false
     },
     {
      "t": "dime",
-     "s": 48.2,
+     "s": 48.39,
      "hl": false
     },
     {
      "t": "el",
-     "s": 48.36,
+     "s": 48.61,
      "hl": false
     },
     {
      "t": "marcador",
-     "s": 48.52,
+     "s": 48.75,
      "hl": false
     }
    ]
   },
   {
    "scene": "s7",
-   "start": 48.98,
-   "end": 49.58,
+   "start": 49.17,
+   "end": 49.67,
    "words": [
     {
      "t": "exacto.",
-     "s": 48.98,
+     "s": 49.17,
      "hl": false
     }
    ]

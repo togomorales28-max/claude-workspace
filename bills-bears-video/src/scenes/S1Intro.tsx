@@ -8,6 +8,7 @@ import { Field } from "../three/World";
 import { C, FONT_COND, FONT_DISPLAY } from "../lib/theme";
 import { easeInOutCubic, easeOutBack, easeOutExpo, lerp, prog, shake, useTime } from "../lib/time";
 import { Reveal, Kicker } from "../overlays/Text";
+import { cue } from "../lib/cues";
 
 /** Rotación del balón en función del tiempo: se reutiliza al final para cerrar el bucle. */
 export const ballRot = (t: number): [number, number, number] => [0.25 + t * 0.18, 0.4 + t * 0.85, 0.32];
@@ -19,8 +20,9 @@ export const S1Intro: React.FC<{ at?: number }> = ({ at }) => {
   const lights = banks.reduce((a, b) => a + b, 0) / 4;
   const hk = easeOutExpo(prog(t, 1.85, 2.6));
   const pull = easeInOutCubic(prog(t, 1.6, 3.0));
-  const punch = easeOutExpo(prog(t, 3.25, 3.7));
-  const sh = shake(t, 0.06 * (1 - prog(t, 3.25, 3.9)) * (t > 3.25 ? 1 : 0));
+  const HIT = cue("s1", "2") - 0.02; // golpe de bajo tras la pausa de "Super Bowl..."
+  const punch = easeOutExpo(prog(t, HIT, HIT + 0.45));
+  const sh = shake(t, 0.06 * (1 - prog(t, HIT, HIT + 0.65)) * (t > HIT ? 1 : 0));
   const camZ = lerp(5.0, 9.2, pull) - punch * 1.4;
   const ballY = lerp(0, 1.35, pull);
   return (

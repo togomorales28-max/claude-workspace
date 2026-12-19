@@ -5,12 +5,13 @@ import { Cam, Env, Fog, LightBeam } from "../three/common";
 import { Bear } from "../three/Animals";
 import { Field, Particles } from "../three/World";
 import { textTexture } from "../three/textures";
+import { cue } from "../lib/cues";
 import { C, FONT_COND, FONT_DISPLAY } from "../lib/theme";
 import { easeInOutCubic, easeOutBack, lerp, prog, shake, useTime } from "../lib/time";
 import { Kicker, Reveal } from "../overlays/Text";
 
 /** Momento (s) en que cae cada ficha: sincronizado con "ocho victorias consecutivas". */
-export const CHIP_TIMES = [...Array(8)].map((_, i) => 10.55 + i * 0.3);
+export const CHIP_TIMES = [...Array(8)].map((_, i) => cue("s3", "lleva") + i * 0.3);
 const CHIP_X0 = -11.5, GAP = 3.3;
 export const chipX = (i: number) => CHIP_X0 + i * GAP;
 
@@ -95,13 +96,13 @@ const StreakHud: React.FC<{ t: number }> = ({ t }) => {
           <span style={{ fontFamily: FONT_COND, fontWeight: 800, fontStyle: "italic", fontSize: 76, color: "#fff", lineHeight: 0.95, paddingBottom: 30, textShadow: "0 6px 20px rgba(0,0,0,0.8)" }}>VICTORIAS<br />SEGUIDAS</span>
         </div>
       )}
-      <Reveal t={t} a={12.6} b={15.4} style={{ top: 620, left: 60, right: 60 }}>
+      <Reveal t={t} a={cue("s3", "La")} b={cue("s3", "Y") - 0.1} style={{ top: 620, left: 60, right: 60 }}>
         <div style={{ background: "rgba(5,8,14,0.78)", borderLeft: `14px solid ${C.chiOrange}`, padding: "20px 30px 10px" }}>
           <div style={{ fontFamily: FONT_DISPLAY, fontSize: 104, color: "#fff", lineHeight: 0.95 }}>LA RACHA ACTIVA <span style={{ color: C.yellow }}>MÁS LARGA</span> DE LA NFL</div>
         </div>
       </Reveal>
-      <Reveal t={t} a={15.5} b={17.98} style={{ top: 620, left: 60, right: 60 }}>
-        <div style={{ background: "rgba(5,8,14,0.78)", borderLeft: `14px solid ${C.yellow}`, padding: "20px 30px 10px", transform: `scale(${easeOutBack(prog(t, 15.5, 15.9)) * 0.1 + 0.9})` }}>
+      <Reveal t={t} a={cue("s3", "Y")} b={17.98} style={{ top: 620, left: 60, right: 60 }}>
+        <div style={{ background: "rgba(5,8,14,0.78)", borderLeft: `14px solid ${C.yellow}`, padding: "20px 30px 10px", transform: `scale(${easeOutBack(prog(t, cue("s3", "Y"), cue("s3", "Y") + 0.4)) * 0.1 + 0.9})` }}>
           <div style={{ fontFamily: FONT_DISPLAY, fontSize: 112, color: "#fff", lineHeight: 0.95 }}>CON UNA VICTORIA <span style={{ color: C.yellow }}>ASEGURA PLAYOFFS</span></div>
         </div>
       </Reveal>

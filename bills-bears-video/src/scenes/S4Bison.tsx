@@ -4,6 +4,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { Cam, Env, Fog, LightBeam } from "../three/common";
 import { Bison } from "../three/Animals";
 import { Field, Particles, Burst } from "../three/World";
+import { cue } from "../lib/cues";
 import { C, FONT_COND, FONT_DISPLAY } from "../lib/theme";
 import { easeInExpo, easeOutBack, easeOutExpo, lerp, prog, rng, shake, useTime } from "../lib/time";
 import { Kicker, Reveal } from "../overlays/Text";
@@ -51,7 +52,7 @@ export const S4Bison: React.FC = () => {
         <LightBeam position={[x - 18, 40, -30]} target={[x, 0, 0]} opacity={0.12} length={60} radius={10} color="#d8e6ff" />
         <LightBeam position={[x + 18, 40, -30]} target={[x, 0, 0]} opacity={0.1} length={60} radius={10} color="#ffd0d0" />
       </ThreeCanvas>
-      <Reveal t={t} a={18.25} b={20.3} style={{ top: 180, left: 70 }}>
+      <Reveal t={t} a={18.25} b={cue("s4", "Perdía") - 0.2} style={{ top: 180, left: 70 }}>
         <Kicker bg={C.bufRed} color="#fff">Buffalo · Semana 14 · en Green Bay</Kicker>
       </Reveal>
       <Scoreboard t={t} />
@@ -71,10 +72,13 @@ const Digits: React.FC<{ t: number; from: number; to: number; a: number; b: numb
   );
 };
 
+/** Marcador enganchado a la voz: aparece con "Perdía", gira con "terminó" y se fija en "cuarenta". */
+export const scoreCues = () => ({ show: cue("s4", "Perdía") - 0.2, spin: cue("s4", "contra"), land: cue("s4", "40") + 0.1 });
+
 const Scoreboard: React.FC<{ t: number }> = ({ t }) => {
-  if (t < 20.3) return null;
-  const k = easeOutExpo(prog(t, 20.3, 20.8));
-  const land = 24.65;
+  const { show, spin, land } = scoreCues();
+  if (t < show) return null;
+  const k = easeOutExpo(prog(t, show, show + 0.5));
   const flash = 1 - prog(t, land, land + 0.5);
   const final = t >= land;
   const pulse = 0.5 + 0.5 * Math.sin(t * 12);
@@ -89,12 +93,12 @@ const Scoreboard: React.FC<{ t: number }> = ({ t }) => {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
             <div style={{ textAlign: "center" }}>
               <div style={{ fontFamily: FONT_DISPLAY, fontSize: 88, color: "#fff", background: `linear-gradient(90deg, ${C.bufBlue}, ${C.bufRed})`, padding: "4px 24px 0" }}>BUF</div>
-              <Digits t={t} from={13} to={40} a={21.85} b={land} color={final ? C.yellow : "#ff9b3d"} seed={100} />
+              <Digits t={t} from={13} to={40} a={spin} b={land} color={final ? C.yellow : "#ff9b3d"} seed={100} />
             </div>
             <span style={{ fontFamily: FONT_DISPLAY, fontSize: 120, color: "#3a4152" }}>-</span>
             <div style={{ textAlign: "center" }}>
               <div style={{ fontFamily: FONT_DISPLAY, fontSize: 88, color: "#fff", background: "linear-gradient(90deg, #1f3d2b, #c9a227)", padding: "4px 24px 0" }}>GB</div>
-              <Digits t={t} from={30} to={37} a={21.85} b={land - 0.12} color="#ff9b3d" seed={200} />
+              <Digits t={t} from={30} to={37} a={spin} b={land - 0.12} color="#ff9b3d" seed={200} />
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { Cam, Env, Fog, LightBeam, LightTower } from "../three/common";
 import { Bear, Bison } from "../three/Animals";
 import { Burst, Field, Particles, Stadium } from "../three/World";
+import { cue } from "../lib/cues";
 import { C, FONT_COND, FONT_DISPLAY } from "../lib/theme";
 import { easeOutCubic, lerp, prog, shake, useTime } from "../lib/time";
 import { Kicker, Reveal } from "../overlays/Text";
@@ -64,13 +65,13 @@ export const S6Clash: React.FC = () => {
   return (
     <AbsoluteFill>
       <ClashWorld t={t} cam={cams[shot]} shakeAmp={shot === 3 ? 0.05 + prog(L, 6, 8) * 0.12 : 0.03} />
-      <Reveal t={t} a={36.15} b={38.1} style={{ top: 230, left: 60, right: 60 }}>
+      <Reveal t={t} a={cue("s6", "Uno")} b={cue("s6", "El") - 0.1} style={{ top: 230, left: 60, right: 60 }}>
         <TeamGoal name="BUFFALO" goal="GANA Y CONQUISTA EL AFC ESTE" c1={C.bufBlue} c2={C.bufRed} />
       </Reveal>
-      <Reveal t={t} a={38.3} b={41.3} style={{ top: 230, left: 60, right: 60 }} dir={-1}>
+      <Reveal t={t} a={cue("s6", "El")} b={cue("s6", "Pero") - 0.1} style={{ top: 230, left: 60, right: 60 }} dir={-1}>
         <TeamGoal name="CHICAGO" goal="RACHA DE 8 + BOLETO A PLAYOFFS" c1={C.chiNavyLight} c2={C.chiOrange} />
       </Reveal>
-      <Reveal t={t} a={41.5} b={44.0} style={{ top: 230, left: 0, right: 0, textAlign: "center" }}>
+      <Reveal t={t} a={cue("s6", "Pero")} b={44.0} style={{ top: 230, left: 0, right: 0, textAlign: "center" }}>
         <div style={{ fontFamily: FONT_DISPLAY, fontSize: 190, color: "#fff", lineHeight: 0.85, textShadow: "0 0 50px rgba(0,0,0,0.9)" }}>SOLO <span style={{ color: C.yellow }}>UNO</span></div>
         <Kicker>se lleva la victoria</Kicker>
       </Reveal>

@@ -8,3 +8,5 @@ tools/voices/*.onnx
 tools/voices/mi_voz/
 tools/voices/piper_backup/
 out/*.log
+out/provisional_*.mp4
+out/master.mp4
