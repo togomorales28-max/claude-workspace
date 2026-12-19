@@ -1,0 +1,1418 @@
+{
+ "duracion": 70.967,
+ "escenas": [
+  {
+   "id": 1,
+   "inicio": 0.0,
+   "fin": 8.417
+  },
+  {
+   "id": 2,
+   "inicio": 8.417,
+   "fin": 19.016
+  },
+  {
+   "id": 3,
+   "inicio": 19.016,
+   "fin": 27.631
+  },
+  {
+   "id": 4,
+   "inicio": 27.631,
+   "fin": 43.156
+  },
+  {
+   "id": 5,
+   "inicio": 43.156,
+   "fin": 57.381
+  },
+  {
+   "id": 6,
+   "inicio": 57.381,
+   "fin": 70.967
+  }
+ ],
+ "frases": [
+  {
+   "n": 1,
+   "escena": 1,
+   "texto": "Mañana, un equipo que solamente ha ganado un partido podría cambiar el destino de toda una división de la NFL.",
+   "ini": 0.2,
+   "fin": 5.866
+  },
+  {
+   "n": 2,
+   "escena": 1,
+   "texto": "Y te voy a explicar por qué.",
+   "ini": 5.986,
+   "fin": 8.367
+  },
+  {
+   "n": 3,
+   "escena": 2,
+   "texto": "Primero tenemos a Jacksonville.",
+   "ini": 8.717,
+   "fin": 10.271
+  },
+  {
+   "n": 4,
+   "escena": 2,
+   "texto": "Los Jaguars llegan con nueve victorias y cuatro derrotas.",
+   "ini": 10.391,
+   "fin": 13.124
+  },
+  {
+   "n": 5,
+   "escena": 2,
+   "texto": "Si consiguen vencer o incluso empatar contra Houston, serán oficialmente campeones de su división.",
+   "ini": 13.244,
+   "fin": 18.966
+  },
+  {
+   "n": 6,
+   "escena": 3,
+   "texto": "Denver también podría conseguir su boleto a playoffs.",
+   "ini": 19.316,
+   "fin": 22.558
+  },
+  {
+   "n": 7,
+   "escena": 3,
+   "texto": "Pero además de derrotar a los Raiders, necesita que los Patriots pierdan o empaten.",
+   "ini": 22.678,
+   "fin": 27.581
+  },
+  {
+   "n": 8,
+   "escena": 4,
+   "texto": "Pero aquí viene lo verdaderamente interesante.",
+   "ini": 27.931,
+   "fin": 30.347
+  },
+  {
+   "n": 9,
+   "escena": 4,
+   "texto": "Los Miami Dolphins llevan una victoria y doce derrotas.",
+   "ini": 30.467,
+   "fin": 34.079
+  },
+  {
+   "n": 10,
+   "escena": 4,
+   "texto": "Y mañana podrían convertirse en los mejores amigos de Detroit.",
+   "ini": 34.199,
+   "fin": 37.139
+  },
+  {
+   "n": 11,
+   "escena": 4,
+   "texto": "Porque si Miami derrota a Green Bay, los Lions tendrán una oportunidad de asegurar su clasificación esa misma noche.",
+   "ini": 37.259,
+   "fin": 43.106
+  },
+  {
+   "n": 12,
+   "escena": 5,
+   "texto": "Detroit contra Minnesota.",
+   "ini": 43.456,
+   "fin": 44.69
+  },
+  {
+   "n": 13,
+   "escena": 5,
+   "texto": "Ambos llegan con diez victorias y tres derrotas.",
+   "ini": 44.81,
+   "fin": 47.132
+  },
+  {
+   "n": 14,
+   "escena": 5,
+   "texto": "Si Minnesota gana, estará en playoffs.",
+   "ini": 47.252,
+   "fin": 49.657
+  },
+  {
+   "n": 15,
+   "escena": 5,
+   "texto": "Pero si Detroit gana y Green Bay pierde o empata, los Lions también conseguirán su boleto.",
+   "ini": 49.777,
+   "fin": 54.731
+  },
+  {
+   "n": 16,
+   "escena": 6,
+   "texto": "Así que mañana, millones de aficionados tendrán razones para apoyar a Miami.",
+   "ini": 57.681,
+   "fin": 61.588
+  },
+  {
+   "n": 17,
+   "escena": 6,
+   "texto": "Pero ahora dime tú... ¿quién gana el partidazo de la noche?",
+   "ini": 61.708,
+   "fin": 65.818
+  },
+  {
+   "n": 18,
+   "escena": 6,
+   "texto": "¿Detroit o Minnesota?",
+   "ini": 65.938,
+   "fin": 67.167
+  }
+ ],
+ "palabras": [
+  {
+   "w": "Mañana,",
+   "ini": 0.2,
+   "fin": 0.44,
+   "clave": true,
+   "frase": 0
+  },
+  {
+   "w": "un",
+   "ini": 0.84,
+   "fin": 1.02,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "equipo",
+   "ini": 1.02,
+   "fin": 1.24,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "que",
+   "ini": 1.24,
+   "fin": 1.4,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "solamente",
+   "ini": 1.4,
+   "fin": 1.66,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "ha",
+   "ini": 1.66,
+   "fin": 2.0,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "ganado",
+   "ini": 2.0,
+   "fin": 2.28,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "un",
+   "ini": 2.28,
+   "fin": 2.36,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "partido",
+   "ini": 2.36,
+   "fin": 2.7,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "podría",
+   "ini": 2.7,
+   "fin": 3.04,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "cambiar",
+   "ini": 3.04,
+   "fin": 3.34,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "el",
+   "ini": 3.34,
+   "fin": 3.56,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "destino",
+   "ini": 3.56,
+   "fin": 3.94,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "de",
+   "ini": 3.94,
+   "fin": 4.06,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "toda",
+   "ini": 4.06,
+   "fin": 4.24,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "una",
+   "ini": 4.24,
+   "fin": 4.46,
+   "clave": true,
+   "frase": 0
+  },
+  {
+   "w": "división",
+   "ini": 4.46,
+   "fin": 4.92,
+   "clave": true,
+   "frase": 0
+  },
+  {
+   "w": "de",
+   "ini": 4.92,
+   "fin": 5.02,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "la",
+   "ini": 5.02,
+   "fin": 5.14,
+   "clave": false,
+   "frase": 0
+  },
+  {
+   "w": "NFL.",
+   "ini": 5.14,
+   "fin": 5.44,
+   "clave": true,
+   "frase": 0
+  },
+  {
+   "w": "Y",
+   "ini": 5.986,
+   "fin": 6.086,
+   "clave": false,
+   "frase": 1
+  },
+  {
+   "w": "te",
+   "ini": 6.086,
+   "fin": 6.146,
+   "clave": false,
+   "frase": 1
+  },
+  {
+   "w": "voy",
+   "ini": 6.146,
+   "fin": 6.266,
+   "clave": false,
+   "frase": 1
+  },
+  {
+   "w": "a",
+   "ini": 6.266,
+   "fin": 6.346,
+   "clave": false,
+   "frase": 1
+  },
+  {
+   "w": "explicar",
+   "ini": 6.346,
+   "fin": 6.566,
+   "clave": true,
+   "frase": 1
+  },
+  {
+   "w": "por",
+   "ini": 6.566,
+   "fin": 6.806,
+   "clave": false,
+   "frase": 1
+  },
+  {
+   "w": "qué.",
+   "ini": 6.806,
+   "fin": 6.966,
+   "clave": false,
+   "frase": 1
+  },
+  {
+   "w": "Primero",
+   "ini": 8.717,
+   "fin": 9.037,
+   "clave": false,
+   "frase": 2
+  },
+  {
+   "w": "tenemos",
+   "ini": 9.037,
+   "fin": 9.337,
+   "clave": false,
+   "frase": 2
+  },
+  {
+   "w": "a",
+   "ini": 9.337,
+   "fin": 9.597,
+   "clave": false,
+   "frase": 2
+  },
+  {
+   "w": "Jacksonville.",
+   "ini": 9.597,
+   "fin": 10.057,
+   "clave": true,
+   "frase": 2
+  },
+  {
+   "w": "Los",
+   "ini": 10.391,
+   "fin": 10.511,
+   "clave": false,
+   "frase": 3
+  },
+  {
+   "w": "Jaguars",
+   "ini": 10.511,
+   "fin": 10.851,
+   "clave": true,
+   "frase": 3
+  },
+  {
+   "w": "llegan",
+   "ini": 10.851,
+   "fin": 11.171,
+   "clave": false,
+   "frase": 3
+  },
+  {
+   "w": "con",
+   "ini": 11.171,
+   "fin": 11.271,
+   "clave": false,
+   "frase": 3
+  },
+  {
+   "w": "nueve",
+   "ini": 11.271,
+   "fin": 11.491,
+   "clave": true,
+   "frase": 3
+  },
+  {
+   "w": "victorias",
+   "ini": 11.491,
+   "fin": 12.091,
+   "clave": true,
+   "frase": 3
+  },
+  {
+   "w": "y",
+   "ini": 12.091,
+   "fin": 12.231,
+   "clave": false,
+   "frase": 3
+  },
+  {
+   "w": "cuatro",
+   "ini": 12.231,
+   "fin": 12.451,
+   "clave": true,
+   "frase": 3
+  },
+  {
+   "w": "derrotas.",
+   "ini": 12.451,
+   "fin": 12.991,
+   "clave": true,
+   "frase": 3
+  },
+  {
+   "w": "Si",
+   "ini": 13.244,
+   "fin": 13.384,
+   "clave": false,
+   "frase": 4
+  },
+  {
+   "w": "consiguen",
+   "ini": 13.384,
+   "fin": 13.824,
+   "clave": false,
+   "frase": 4
+  },
+  {
+   "w": "vencer",
+   "ini": 13.824,
+   "fin": 14.204,
+   "clave": true,
+   "frase": 4
+  },
+  {
+   "w": "o",
+   "ini": 14.204,
+   "fin": 14.384,
+   "clave": false,
+   "frase": 4
+  },
+  {
+   "w": "incluso",
+   "ini": 14.384,
+   "fin": 14.624,
+   "clave": false,
+   "frase": 4
+  },
+  {
+   "w": "empatar",
+   "ini": 14.624,
+   "fin": 15.244,
+   "clave": true,
+   "frase": 4
+  },
+  {
+   "w": "contra",
+   "ini": 15.244,
+   "fin": 15.464,
+   "clave": false,
+   "frase": 4
+  },
+  {
+   "w": "Houston,",
+   "ini": 15.464,
+   "fin": 15.844,
+   "clave": true,
+   "frase": 4
+  },
+  {
+   "w": "serán",
+   "ini": 16.264,
+   "fin": 16.564,
+   "clave": false,
+   "frase": 4
+  },
+  {
+   "w": "oficialmente",
+   "ini": 16.564,
+   "fin": 17.104,
+   "clave": true,
+   "frase": 4
+  },
+  {
+   "w": "campeones",
+   "ini": 17.104,
+   "fin": 17.584,
+   "clave": true,
+   "frase": 4
+  },
+  {
+   "w": "de",
+   "ini": 17.584,
+   "fin": 17.704,
+   "clave": false,
+   "frase": 4
+  },
+  {
+   "w": "su",
+   "ini": 17.704,
+   "fin": 17.804,
+   "clave": false,
+   "frase": 4
+  },
+  {
+   "w": "división.",
+   "ini": 17.804,
+   "fin": 18.204,
+   "clave": true,
+   "frase": 4
+  },
+  {
+   "w": "Denver",
+   "ini": 19.316,
+   "fin": 19.536,
+   "clave": true,
+   "frase": 5
+  },
+  {
+   "w": "también",
+   "ini": 19.536,
+   "fin": 19.856,
+   "clave": false,
+   "frase": 5
+  },
+  {
+   "w": "podría",
+   "ini": 19.856,
+   "fin": 20.276,
+   "clave": false,
+   "frase": 5
+  },
+  {
+   "w": "conseguir",
+   "ini": 20.276,
+   "fin": 20.616,
+   "clave": false,
+   "frase": 5
+  },
+  {
+   "w": "su",
+   "ini": 20.616,
+   "fin": 20.876,
+   "clave": false,
+   "frase": 5
+  },
+  {
+   "w": "boleto",
+   "ini": 20.876,
+   "fin": 21.236,
+   "clave": true,
+   "frase": 5
+  },
+  {
+   "w": "a",
+   "ini": 21.236,
+   "fin": 21.396,
+   "clave": false,
+   "frase": 5
+  },
+  {
+   "w": "playoffs.",
+   "ini": 21.396,
+   "fin": 21.656,
+   "clave": true,
+   "frase": 5
+  },
+  {
+   "w": "Pero",
+   "ini": 22.678,
+   "fin": 22.798,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "además",
+   "ini": 22.798,
+   "fin": 23.078,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "de",
+   "ini": 23.078,
+   "fin": 23.258,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "derrotar",
+   "ini": 23.258,
+   "fin": 23.658,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "a",
+   "ini": 23.658,
+   "fin": 23.698,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "los",
+   "ini": 23.698,
+   "fin": 23.818,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "Raiders,",
+   "ini": 23.818,
+   "fin": 24.178,
+   "clave": true,
+   "frase": 6
+  },
+  {
+   "w": "necesita",
+   "ini": 24.458,
+   "fin": 24.718,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "que",
+   "ini": 24.718,
+   "fin": 25.038,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "los",
+   "ini": 25.038,
+   "fin": 25.138,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "Patriots",
+   "ini": 25.138,
+   "fin": 25.598,
+   "clave": true,
+   "frase": 6
+  },
+  {
+   "w": "pierdan",
+   "ini": 25.598,
+   "fin": 26.038,
+   "clave": true,
+   "frase": 6
+  },
+  {
+   "w": "o",
+   "ini": 26.038,
+   "fin": 26.178,
+   "clave": false,
+   "frase": 6
+  },
+  {
+   "w": "empaten.",
+   "ini": 26.178,
+   "fin": 26.538,
+   "clave": true,
+   "frase": 6
+  },
+  {
+   "w": "Pero",
+   "ini": 27.931,
+   "fin": 28.071,
+   "clave": false,
+   "frase": 7
+  },
+  {
+   "w": "aquí",
+   "ini": 28.071,
+   "fin": 28.311,
+   "clave": false,
+   "frase": 7
+  },
+  {
+   "w": "viene",
+   "ini": 28.311,
+   "fin": 28.631,
+   "clave": false,
+   "frase": 7
+  },
+  {
+   "w": "lo",
+   "ini": 28.631,
+   "fin": 28.991,
+   "clave": false,
+   "frase": 7
+  },
+  {
+   "w": "verdaderamente",
+   "ini": 28.991,
+   "fin": 29.631,
+   "clave": false,
+   "frase": 7
+  },
+  {
+   "w": "interesante.",
+   "ini": 29.631,
+   "fin": 29.991,
+   "clave": true,
+   "frase": 7
+  },
+  {
+   "w": "Los",
+   "ini": 30.467,
+   "fin": 30.587,
+   "clave": false,
+   "frase": 8
+  },
+  {
+   "w": "Miami",
+   "ini": 30.587,
+   "fin": 30.847,
+   "clave": true,
+   "frase": 8
+  },
+  {
+   "w": "Dolphins",
+   "ini": 30.847,
+   "fin": 31.407,
+   "clave": true,
+   "frase": 8
+  },
+  {
+   "w": "llevan",
+   "ini": 31.407,
+   "fin": 31.847,
+   "clave": false,
+   "frase": 8
+  },
+  {
+   "w": "una",
+   "ini": 31.847,
+   "fin": 31.967,
+   "clave": true,
+   "frase": 8
+  },
+  {
+   "w": "victoria",
+   "ini": 31.967,
+   "fin": 32.427,
+   "clave": true,
+   "frase": 8
+  },
+  {
+   "w": "y",
+   "ini": 32.427,
+   "fin": 32.527,
+   "clave": false,
+   "frase": 8
+  },
+  {
+   "w": "doce",
+   "ini": 32.527,
+   "fin": 32.707,
+   "clave": true,
+   "frase": 8
+  },
+  {
+   "w": "derrotas.",
+   "ini": 32.707,
+   "fin": 33.267,
+   "clave": true,
+   "frase": 8
+  },
+  {
+   "w": "Y",
+   "ini": 34.199,
+   "fin": 34.259,
+   "clave": false,
+   "frase": 9
+  },
+  {
+   "w": "mañana",
+   "ini": 34.259,
+   "fin": 34.499,
+   "clave": true,
+   "frase": 9
+  },
+  {
+   "w": "podrían",
+   "ini": 34.499,
+   "fin": 34.979,
+   "clave": false,
+   "frase": 9
+  },
+  {
+   "w": "convertirse",
+   "ini": 34.979,
+   "fin": 35.559,
+   "clave": false,
+   "frase": 9
+  },
+  {
+   "w": "en",
+   "ini": 35.559,
+   "fin": 35.719,
+   "clave": false,
+   "frase": 9
+  },
+  {
+   "w": "los",
+   "ini": 35.719,
+   "fin": 35.839,
+   "clave": false,
+   "frase": 9
+  },
+  {
+   "w": "mejores",
+   "ini": 35.839,
+   "fin": 36.099,
+   "clave": true,
+   "frase": 9
+  },
+  {
+   "w": "amigos",
+   "ini": 36.099,
+   "fin": 36.439,
+   "clave": true,
+   "frase": 9
+  },
+  {
+   "w": "de",
+   "ini": 36.439,
+   "fin": 36.619,
+   "clave": false,
+   "frase": 9
+  },
+  {
+   "w": "Detroit.",
+   "ini": 36.619,
+   "fin": 36.819,
+   "clave": true,
+   "frase": 9
+  },
+  {
+   "w": "Porque",
+   "ini": 37.259,
+   "fin": 37.479,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "si",
+   "ini": 37.479,
+   "fin": 37.659,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "Miami",
+   "ini": 37.659,
+   "fin": 37.959,
+   "clave": true,
+   "frase": 10
+  },
+  {
+   "w": "derrota",
+   "ini": 37.959,
+   "fin": 38.539,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "a",
+   "ini": 38.539,
+   "fin": 38.639,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "Green",
+   "ini": 38.639,
+   "fin": 38.759,
+   "clave": true,
+   "frase": 10
+  },
+  {
+   "w": "Bay,",
+   "ini": 38.759,
+   "fin": 38.919,
+   "clave": true,
+   "frase": 10
+  },
+  {
+   "w": "los",
+   "ini": 39.339,
+   "fin": 39.419,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "Lions",
+   "ini": 39.419,
+   "fin": 39.699,
+   "clave": true,
+   "frase": 10
+  },
+  {
+   "w": "tendrán",
+   "ini": 39.699,
+   "fin": 40.259,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "una",
+   "ini": 40.259,
+   "fin": 40.419,
+   "clave": true,
+   "frase": 10
+  },
+  {
+   "w": "oportunidad",
+   "ini": 40.419,
+   "fin": 40.879,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "de",
+   "ini": 40.879,
+   "fin": 41.119,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "asegurar",
+   "ini": 41.119,
+   "fin": 41.479,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "su",
+   "ini": 41.479,
+   "fin": 41.599,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "clasificación",
+   "ini": 41.599,
+   "fin": 42.199,
+   "clave": true,
+   "frase": 10
+  },
+  {
+   "w": "esa",
+   "ini": 42.199,
+   "fin": 42.479,
+   "clave": false,
+   "frase": 10
+  },
+  {
+   "w": "misma",
+   "ini": 42.479,
+   "fin": 42.659,
+   "clave": true,
+   "frase": 10
+  },
+  {
+   "w": "noche.",
+   "ini": 42.659,
+   "fin": 42.899,
+   "clave": true,
+   "frase": 10
+  },
+  {
+   "w": "Detroit",
+   "ini": 43.456,
+   "fin": 43.756,
+   "clave": true,
+   "frase": 11
+  },
+  {
+   "w": "contra",
+   "ini": 43.756,
+   "fin": 44.056,
+   "clave": false,
+   "frase": 11
+  },
+  {
+   "w": "Minnesota.",
+   "ini": 44.056,
+   "fin": 44.336,
+   "clave": true,
+   "frase": 11
+  },
+  {
+   "w": "Ambos",
+   "ini": 44.81,
+   "fin": 45.07,
+   "clave": false,
+   "frase": 12
+  },
+  {
+   "w": "llegan",
+   "ini": 45.07,
+   "fin": 45.37,
+   "clave": false,
+   "frase": 12
+  },
+  {
+   "w": "con",
+   "ini": 45.37,
+   "fin": 45.47,
+   "clave": false,
+   "frase": 12
+  },
+  {
+   "w": "diez",
+   "ini": 45.47,
+   "fin": 45.67,
+   "clave": true,
+   "frase": 12
+  },
+  {
+   "w": "victorias",
+   "ini": 45.67,
+   "fin": 46.17,
+   "clave": true,
+   "frase": 12
+  },
+  {
+   "w": "y",
+   "ini": 46.17,
+   "fin": 46.31,
+   "clave": false,
+   "frase": 12
+  },
+  {
+   "w": "tres",
+   "ini": 46.31,
+   "fin": 46.51,
+   "clave": true,
+   "frase": 12
+  },
+  {
+   "w": "derrotas.",
+   "ini": 46.51,
+   "fin": 46.97,
+   "clave": true,
+   "frase": 12
+  },
+  {
+   "w": "Si",
+   "ini": 47.252,
+   "fin": 47.445,
+   "clave": false,
+   "frase": 13
+  },
+  {
+   "w": "Minnesota",
+   "ini": 47.445,
+   "fin": 47.978,
+   "clave": true,
+   "frase": 13
+  },
+  {
+   "w": "gana,",
+   "ini": 47.978,
+   "fin": 48.317,
+   "clave": true,
+   "frase": 13
+  },
+  {
+   "w": "estará",
+   "ini": 48.317,
+   "fin": 48.705,
+   "clave": false,
+   "frase": 13
+  },
+  {
+   "w": "en",
+   "ini": 48.705,
+   "fin": 48.899,
+   "clave": false,
+   "frase": 13
+  },
+  {
+   "w": "playoffs.",
+   "ini": 48.899,
+   "fin": 49.432,
+   "clave": true,
+   "frase": 13
+  },
+  {
+   "w": "Pero",
+   "ini": 49.777,
+   "fin": 50.045,
+   "clave": false,
+   "frase": 14
+  },
+  {
+   "w": "si",
+   "ini": 50.045,
+   "fin": 50.224,
+   "clave": false,
+   "frase": 14
+  },
+  {
+   "w": "Detroit",
+   "ini": 50.224,
+   "fin": 50.626,
+   "clave": true,
+   "frase": 14
+  },
+  {
+   "w": "gana",
+   "ini": 50.626,
+   "fin": 50.894,
+   "clave": true,
+   "frase": 14
+  },
+  {
+   "w": "y",
+   "ini": 50.894,
+   "fin": 51.028,
+   "clave": false,
+   "frase": 14
+  },
+  {
+   "w": "Green",
+   "ini": 51.028,
+   "fin": 51.341,
+   "clave": true,
+   "frase": 14
+  },
+  {
+   "w": "Bay",
+   "ini": 51.341,
+   "fin": 51.564,
+   "clave": true,
+   "frase": 14
+  },
+  {
+   "w": "pierde",
+   "ini": 51.564,
+   "fin": 51.922,
+   "clave": true,
+   "frase": 14
+  },
+  {
+   "w": "o",
+   "ini": 51.922,
+   "fin": 52.056,
+   "clave": false,
+   "frase": 14
+  },
+  {
+   "w": "empata,",
+   "ini": 52.056,
+   "fin": 52.458,
+   "clave": true,
+   "frase": 14
+  },
+  {
+   "w": "los",
+   "ini": 52.458,
+   "fin": 52.681,
+   "clave": false,
+   "frase": 14
+  },
+  {
+   "w": "Lions",
+   "ini": 52.681,
+   "fin": 52.994,
+   "clave": true,
+   "frase": 14
+  },
+  {
+   "w": "también",
+   "ini": 52.994,
+   "fin": 53.396,
+   "clave": false,
+   "frase": 14
+  },
+  {
+   "w": "conseguirán",
+   "ini": 53.396,
+   "fin": 53.977,
+   "clave": false,
+   "frase": 14
+  },
+  {
+   "w": "su",
+   "ini": 53.977,
+   "fin": 54.155,
+   "clave": false,
+   "frase": 14
+  },
+  {
+   "w": "boleto.",
+   "ini": 54.155,
+   "fin": 54.557,
+   "clave": true,
+   "frase": 14
+  },
+  {
+   "w": "Así",
+   "ini": 57.681,
+   "fin": 57.841,
+   "clave": false,
+   "frase": 15
+  },
+  {
+   "w": "que",
+   "ini": 57.841,
+   "fin": 57.981,
+   "clave": false,
+   "frase": 15
+  },
+  {
+   "w": "mañana,",
+   "ini": 57.981,
+   "fin": 58.261,
+   "clave": true,
+   "frase": 15
+  },
+  {
+   "w": "millones",
+   "ini": 58.601,
+   "fin": 58.921,
+   "clave": true,
+   "frase": 15
+  },
+  {
+   "w": "de",
+   "ini": 58.921,
+   "fin": 59.121,
+   "clave": false,
+   "frase": 15
+  },
+  {
+   "w": "aficionados",
+   "ini": 59.121,
+   "fin": 59.621,
+   "clave": false,
+   "frase": 15
+  },
+  {
+   "w": "tendrán",
+   "ini": 59.621,
+   "fin": 60.101,
+   "clave": false,
+   "frase": 15
+  },
+  {
+   "w": "razones",
+   "ini": 60.101,
+   "fin": 60.461,
+   "clave": false,
+   "frase": 15
+  },
+  {
+   "w": "para",
+   "ini": 60.461,
+   "fin": 60.721,
+   "clave": false,
+   "frase": 15
+  },
+  {
+   "w": "apoyar",
+   "ini": 60.721,
+   "fin": 61.121,
+   "clave": true,
+   "frase": 15
+  },
+  {
+   "w": "a",
+   "ini": 61.121,
+   "fin": 61.141,
+   "clave": false,
+   "frase": 15
+  },
+  {
+   "w": "Miami.",
+   "ini": 61.141,
+   "fin": 61.301,
+   "clave": true,
+   "frase": 15
+  },
+  {
+   "w": "Pero",
+   "ini": 61.708,
+   "fin": 61.848,
+   "clave": false,
+   "frase": 16
+  },
+  {
+   "w": "ahora",
+   "ini": 61.848,
+   "fin": 62.108,
+   "clave": false,
+   "frase": 16
+  },
+  {
+   "w": "dime",
+   "ini": 62.108,
+   "fin": 62.328,
+   "clave": false,
+   "frase": 16
+  },
+  {
+   "w": "tú...",
+   "ini": 62.328,
+   "fin": 62.588,
+   "clave": false,
+   "frase": 16
+  },
+  {
+   "w": "¿quién",
+   "ini": 62.588,
+   "fin": 63.088,
+   "clave": false,
+   "frase": 16
+  },
+  {
+   "w": "gana",
+   "ini": 63.088,
+   "fin": 63.428,
+   "clave": true,
+   "frase": 16
+  },
+  {
+   "w": "el",
+   "ini": 63.428,
+   "fin": 63.548,
+   "clave": false,
+   "frase": 16
+  },
+  {
+   "w": "partidazo",
+   "ini": 63.548,
+   "fin": 64.108,
+   "clave": true,
+   "frase": 16
+  },
+  {
+   "w": "de",
+   "ini": 64.108,
+   "fin": 64.228,
+   "clave": false,
+   "frase": 16
+  },
+  {
+   "w": "la",
+   "ini": 64.228,
+   "fin": 64.328,
+   "clave": false,
+   "frase": 16
+  },
+  {
+   "w": "noche?",
+   "ini": 64.328,
+   "fin": 64.528,
+   "clave": true,
+   "frase": 16
+  },
+  {
+   "w": "¿Detroit",
+   "ini": 65.938,
+   "fin": 66.37,
+   "clave": true,
+   "frase": 17
+  },
+  {
+   "w": "o",
+   "ini": 66.37,
+   "fin": 66.499,
+   "clave": false,
+   "frase": 17
+  },
+  {
+   "w": "Minnesota?",
+   "ini": 66.499,
+   "fin": 67.018,
+   "clave": true,
+   "frase": 17
+  }
+ ]
+}

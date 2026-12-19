@@ -1,0 +1,20 @@
+[
+ {"escena":1,"exag":0.6,"texto":"Mañana, un equipo que solamente ha ganado un partido podría cambiar el destino de toda una división de la NFL.","tts":"Mañana, un equipo que solamente ha ganado un partido podría cambiar el destino de toda una división de la ene efe ele."},
+ {"escena":1,"exag":0.6,"texto":"Y te voy a explicar por qué."},
+ {"escena":2,"texto":"Primero tenemos a Jacksonville."},
+ {"escena":2,"texto":"Los Jaguars llegan con nueve victorias y cuatro derrotas.","tts":"Los Yáguars llegan con nueve victorias y cuatro derrotas."},
+ {"escena":2,"texto":"Si consiguen vencer o incluso empatar contra Houston, serán oficialmente campeones de su división.","tts":"Si consiguen vencer o incluso empatar contra Jiúston, serán oficialmente campeones de su división."},
+ {"escena":3,"texto":"Denver también podría conseguir su boleto a playoffs.","tts":"Dénver también podría conseguir su boleto a pléiofs."},
+ {"escena":3,"texto":"Pero además de derrotar a los Raiders, necesita que los Patriots pierdan o empaten.","tts":"Pero además de derrotar a los Réiders, necesita que los Pátriots pierdan o empaten."},
+ {"escena":4,"exag":0.35,"texto":"Pero aquí viene lo verdaderamente interesante."},
+ {"escena":4,"exag":0.4,"texto":"Los Miami Dolphins llevan una victoria y doce derrotas.","tts":"Los Miami Dólfins llevan una victoria y doce derrotas."},
+ {"escena":4,"texto":"Y mañana podrían convertirse en los mejores amigos de Detroit.","tts":"Y mañana podrían convertirse en los mejores amigos de Ditróit."},
+ {"escena":4,"texto":"Porque si Miami derrota a Green Bay, los Lions tendrán una oportunidad de asegurar su clasificación esa misma noche.","tts":"Porque si Miami derrota a Grin Bei, los Láyons tendrán una oportunidad de asegurar su clasificación esa misma noche."},
+ {"escena":5,"exag":0.55,"texto":"Detroit contra Minnesota.","tts":"Ditróit contra Minesota."},
+ {"escena":5,"texto":"Ambos llegan con diez victorias y tres derrotas."},
+ {"escena":5,"texto":"Si Minnesota gana, estará en playoffs.","tts":"Si Minesota gana, estará en pléiofs."},
+ {"escena":5,"texto":"Pero si Detroit gana y Green Bay pierde o empata, los Lions también conseguirán su boleto.","tts":"Pero si Ditróit gana y Grin Bei pierde o empata, los Láyons también conseguirán su boleto."},
+ {"escena":6,"texto":"Así que mañana, millones de aficionados tendrán razones para apoyar a Miami."},
+ {"escena":6,"exag":0.6,"texto":"Pero ahora dime tú... ¿quién gana el partidazo de la noche?"},
+ {"escena":6,"exag":0.65,"texto":"¿Detroit o Minnesota?","tts":"¿Ditróit o Minesota?"}
+]

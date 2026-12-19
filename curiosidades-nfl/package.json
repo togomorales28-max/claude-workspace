@@ -1,0 +1,23 @@
+{
+  "name": "curiosidades-nfl-semana15",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render NFLSemana15 out/curiosidades-nfl-semana15.mp4 --gl=angle --concurrency=4"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2"
+  }
+}
