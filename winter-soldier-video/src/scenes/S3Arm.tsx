@@ -122,7 +122,7 @@ const PlayerBack: React.FC = () => (
   <svg viewBox="0 0 160 400" width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
     <defs>
       <linearGradient id="jer" x1="0" x2="1"><stop offset="0" stopColor="#b9c4d0" /><stop offset="0.5" stopColor="#f6f9fc" /><stop offset="1" stopColor="#b9c4d0" /></linearGradient>
-      <linearGradient id="hel" x1="0" x2="1"><stop offset="0" stopColor="#9aa7b5" /><stop offset="0.45" stopColor="#f3f7fb" /><stop offset="1" stopColor="#8794a3" /></linearGradient>
+      <linearGradient id="hel" x1="0" x2="1"><stop offset="0" stopColor="#123a9e" /><stop offset="0.45" stopColor="#3d72ee" /><stop offset="1" stopColor="#0f3088" /></linearGradient>
       <linearGradient id="pan" x1="0" x2="1"><stop offset="0" stopColor="#aeb9c6" /><stop offset="0.5" stopColor="#f1f4f8" /><stop offset="1" stopColor="#aeb9c6" /></linearGradient>
     </defs>
     {/* brazos */}
@@ -150,6 +150,6 @@ const PlayerBack: React.FC = () => (
     <rect x="68" y="56" width="24" height="18" rx="4" fill="#0b1b3c" />
     <ellipse cx="80" cy="34" rx="27" ry="31" fill="url(#hel)" />
     <rect x="76" y="3" width="8" height="60" rx="3" fill={C.red} />
-    <path d="M54 50 Q80 66 106 50" stroke="#0d2a66" strokeWidth="5" fill="none" />
+    <path d="M54 50 Q80 66 106 50" stroke="#e9edf2" strokeWidth="5" fill="none" />
   </svg>
 );

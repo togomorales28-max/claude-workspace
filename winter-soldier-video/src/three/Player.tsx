@@ -5,7 +5,7 @@ import { rng } from "../lib/time";
 /** Uniforme genérico (sin logos). ice = diseño "hielo" (hombros escarchados, números plateados). */
 export type Kit = { jersey: string; number: string; outline: string; pants: string; socks: string; helmet: string; stripe: string; mask: string; skin: string; ice?: boolean };
 
-export const KIT_BUF: Kit = { jersey: "#f4f7fb", number: "#1f5fd0", outline: "#C8102E", pants: "#1846a3", socks: "#1846a3", helmet: "#eef2f6", stripe: "#C8102E", mask: "#1846a3", skin: "#1b2230" };
+export const KIT_BUF: Kit = { jersey: "#f4f7fb", number: "#1f5fd0", outline: "#C8102E", pants: "#1846a3", socks: "#1846a3", helmet: "#1f4fd1", stripe: "#C8102E", mask: "#e9edf2", skin: "#1b2230" };
 export const KIT_SF: Kit = { jersey: "#a5141e", number: "#ffffff", outline: "#c9a227", pants: "#c9a227", socks: "#a5141e", helmet: "#c9a227", stripe: "#a5141e", mask: "#e9e9e9", skin: "#1b2230" };
 /** Uniforme de hielo (final): blanco, hombros escarchados, número plateado con borde azul, casco azul. */
 export const KIT_ICE: Kit = { jersey: "#f7f9fc", number: "#c3ccd6", outline: "#1f4fd1", pants: "#f1f4f8", socks: "#1f4fd1", helmet: "#1f4fd1", stripe: "#ffffff", mask: "#e9edf2", skin: "#1b2230", ice: true };

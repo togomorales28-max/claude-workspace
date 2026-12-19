@@ -35,7 +35,7 @@ export const StormWorld: React.FC<{ t: number; helmet: number; lights: number[];
         </group>
       ))}
       {helmet > 0 && (
-        <Helmet shell="#dfe6ee" stripe={C.red} mask="#0A1730" number="17" numberColor="#1f5fd0" frost={frostTexture()} position={[0, lerp(-1.2, -0.25, helmet), 0]} rotation={[0.05, -1.0 + t * 0.1, 0]} scale={1.0} />
+        <Helmet shell="#1f4fd1" stripe={C.red} mask="#c9d3de" number="17" numberColor="#e6edf5" frost={frostTexture()} position={[0, lerp(-1.2, -0.25, helmet), 0]} rotation={[0.05, -1.0 + t * 0.1, 0]} scale={1.0} />
       )}
       {/* nieve volumétrica: tres capas a distintas profundidades */}
       <Particles t={t} count={4000} area={[60, 30, 60]} center={[0, 8, -10]} size={0.16} fall={3.0} drift={1.4} seed={1} />
