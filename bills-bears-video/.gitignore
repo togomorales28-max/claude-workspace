@@ -5,3 +5,5 @@ out/test.mp4
 out/render.log
 public/audio/mix_raw.wav
 tools/voices/*.onnx
+tools/voices/mi_voz/
+tools/voices/piper_backup/
