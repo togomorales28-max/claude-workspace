@@ -1,0 +1,106 @@
+{
+ "lines": [
+  {
+   "t": 0.3,
+   "d": 2.394416666666667,
+   "cap": "Imag\u00ednate tener a todo un estadio dependiendo de ti..."
+  },
+  {
+   "t": 3.0444166666666668,
+   "d": 3.4284583333333334,
+   "cap": "y mantener la calma, como si absolutamente nada estuviera pasando."
+  },
+  {
+   "t": 6.922875,
+   "d": 5.097166666666666,
+   "cap": "Esta es la historia de c\u00f3mo Caleb Williams termin\u00f3 convirti\u00e9ndose en el Hombre de Hielo de Chicago."
+  },
+  {
+   "t": 12.420041666666668,
+   "d": 4.033416666666667,
+   "cap": "En Estados Unidos existe una expresi\u00f3n llamada: Ice in his veins."
+  },
+  {
+   "t": 16.603458333333332,
+   "d": 1.7570416666666666,
+   "cap": "Significa tener hielo en las venas."
+  },
+  {
+   "t": 18.510499999999997,
+   "d": 5.021166666666667,
+   "cap": "Se utiliza para describir a aquellos deportistas capaces de mantener la calma bajo una presi\u00f3n extrema."
+  },
+  {
+   "t": 23.93166666666666,
+   "d": 4.413875,
+   "cap": "En noviembre de 2025, Chicago perd\u00eda 20 a 10 contra los Giants."
+  },
+  {
+   "t": 28.49554166666666,
+   "d": 4.84275,
+   "cap": "Quedaban menos de cuatro minutos cuando Caleb consigui\u00f3 un pase de touchdown para acercar a su equipo."
+  },
+  {
+   "t": 34.63829166666666,
+   "d": 6.752125,
+   "cap": "Despu\u00e9s, con apenas 1:47 restantes, consigui\u00f3 una carrera de 17 yardas para darle la victoria a Chicago."
+  },
+  {
+   "t": 44.39041666666666,
+   "d": 4.806875,
+   "cap": "Cuando regres\u00f3 a la banca, sus propios compa\u00f1eros comenzaron a gritarle: \u00a1Ice! \u00a1Iceman!"
+  },
+  {
+   "t": 49.497291666666655,
+   "d": 2.5784166666666666,
+   "cap": "Y aquel apodo empez\u00f3 a hacerse cada vez m\u00e1s famoso."
+  },
+  {
+   "t": 52.47570833333332,
+   "d": 6.054208333333333,
+   "cap": "Meses despu\u00e9s, en el podcast New Heights, Caleb revel\u00f3 que cree que su compa\u00f1ero DJ Moore fue quien originalmente le puso ese apodo."
+  },
+  {
+   "t": 58.92991666666666,
+   "d": 1.4354583333333333,
+   "cap": "Y aqu\u00ed viene lo m\u00e1s curioso."
+  },
+  {
+   "t": 60.51537499999999,
+   "d": 3.9665416666666666,
+   "cap": "Pues DJ Moore ahora juega para Buffalo, el equipo del Soldado del Invierno."
+  },
+  {
+   "t": 64.83191666666666,
+   "d": 2.4912083333333332,
+   "cap": "As\u00ed que dime... \u00bfqui\u00e9n tiene m\u00e1s hielo en las venas?"
+  }
+ ],
+ "ev": {
+  "freeze": 2.7144166666666667,
+  "s2": 6.672875,
+  "s3": 12.270041666666668,
+  "l4": 12.420041666666668,
+  "l5": 16.603458333333332,
+  "l6": 18.510499999999997,
+  "s4": 23.781666666666663,
+  "pass1": 30.67477916666666,
+  "td1": 34.08829166666666,
+  "l9": 34.63829166666666,
+  "run2": 38.351960416666664,
+  "td2": 42.14041666666666,
+  "s5": 44.24041666666666,
+  "ice1": 47.940416666666664,
+  "ice3": 48.42041666666666,
+  "ice2": 48.18041666666666,
+  "l11": 49.497291666666655,
+  "s6": 52.325708333333324,
+  "dj": 55.815708333333326,
+  "s7": 58.77991666666666,
+  "l14": 60.51537499999999,
+  "titles": 62.49864583333333,
+  "l15": 64.83191666666666,
+  "crack": 67.723125,
+  "end": 70.023125
+ }
+}
