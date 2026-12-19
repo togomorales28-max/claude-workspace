@@ -3,7 +3,28 @@ import { useLayoutEffect } from "react";
 import { Easing, interpolate } from "remotion";
 import * as THREE from "three";
 import { EQ, escena, frase, tPalabra } from "../datos";
-import { Boleto, Campo, Casco, Chispas, Corona, Entorno, Felino, Polvo, Reflector, Tribunas, Trofeo, Vikingo, rnd } from "./modelos";
+import { Boleto, Campo, Casco, Chispas, Corona, Entorno, Polvo, Reflector, Tribunas, Trofeo, rnd } from "./modelos";
+import { Jaguar3D, Leon3D, Vikingo3D } from "./criaturas";
+
+/** Luz principal con sombras suaves sobre el campo. */
+const LuzSombra: React.FC<{ pos: V3; color?: string; intensidad?: number; centro?: V3 }> = ({ pos, color = "#ffffff", intensidad = 2, centro = [0, 0, 0] }) => (
+  <directionalLight
+    position={pos}
+    intensity={intensidad}
+    color={color}
+    castShadow
+    shadow-mapSize={[2048, 2048]}
+    shadow-bias={-0.0004}
+    shadow-normalBias={0.02}
+    shadow-radius={6}
+    shadow-camera-left={-7 + centro[0]}
+    shadow-camera-right={7 + centro[0]}
+    shadow-camera-top={7}
+    shadow-camera-bottom={-7}
+    shadow-camera-near={1}
+    shadow-camera-far={40}
+  />
+);
 
 type V3 = [number, number, number];
 type Toma = { de: [V3, V3]; a: [V3, V3]; fov?: number };
@@ -45,14 +66,14 @@ const TOMAS: Record<number, Toma[]> = {
     { de: [[0, 2, 10], [0, 0.8, -2]], a: [[0, 1.6, 8.5], [0, 0.8, -2]] },
   ],
   5: [
-    { de: [[0, 2.5, 12], [0, 1.8, 0]], a: [[0, 2.2, 9.5], [0, 1.8, 0]] },
-    { de: [[-6.8, 1.6, 4.6], [-2.6, 1.5, 0]], a: [[-5.8, 1.8, 4.0], [-2.6, 1.5, 0]] },
-    { de: [[7.8, 2.0, 5.6], [2.6, 1.9, 0]], a: [[6.8, 2.2, 5.0], [2.6, 1.9, 0]] },
-    { de: [[0, 0.5, 6], [0, 2.0, 0]], a: [[0, 0.8, 4.5], [0, 2.0, 0]] },
-    { de: [[-9, 6, 10], [0, 1.4, 0]], a: [[-6, 5, 11], [0, 1.4, 0]] },
-    { de: [[0, 9, 14], [0, 1, 0]], a: [[0, 8, 12], [0, 1, 0]] },
-    { de: [[6, 3, 9], [0, 1.6, 0]], a: [[3, 3, 10], [0, 1.6, 0]] },
-    { de: [[0, 2.5, 12], [0, 1.8, 0]], a: [[0, 2.2, 10], [0, 1.8, 0]] },
+    { de: [[0, 2.3, 13], [0, 1.5, 0]], a: [[0, 2.1, 11], [0, 1.5, 0]] },
+    { de: [[6.8, 4.4, -3.6], [-1.9, 1.3, 0.3]], a: [[6.2, 4.0, -3.0], [-1.9, 1.3, 0.3]] },
+    { de: [[1.6, 1.3, 5.6], [1.9, 2.0, 0]], a: [[1.8, 1.4, 4.8], [1.9, 2.0, 0]] },
+    { de: [[1.9, 1.3, 1.6], [-0.6, 1.72, 0]], a: [[1.6, 1.35, 1.3], [-0.6, 1.75, 0]] },
+    { de: [[0, 8, 9], [0, 1, 0]], a: [[0, 7, 8], [0, 1, 0]] },
+    { de: [[0, 0.5, 6.5], [0, 1.8, 0]], a: [[0, 0.6, 5.8], [0, 1.8, 0]] },
+    { de: [[-5.6, 2.2, -2.0], [1.9, 2.1, 0]], a: [[-5.0, 2.0, -1.4], [1.9, 2.1, 0]] },
+    { de: [[0, 2.3, 13], [0, 1.5, 0]], a: [[0, 2.1, 11.5], [0, 1.5, 0]] },
   ],
   6: [
     { de: [[0, 0.3, 5.5], [0, 0.2, 0]], a: [[0, 0.3, 4.4], [0, 0.2, 0]], fov: 34 },
@@ -99,8 +120,8 @@ const Estadio: React.FC<{ t: number; luz?: number; color?: string; tribuna?: str
     <Tribunas t={t} color={tribuna} />
     <Reflector pos={[-14, 18, -18]} color={reflectores[0]} intensidad={luz} />
     <Reflector pos={[14, 18, -18]} color={reflectores[1]} intensidad={luz} />
-    <Reflector pos={[-16, 18, 14]} color={reflectores[0]} intensidad={luz * 0.6} />
-    <Reflector pos={[16, 18, 14]} color={reflectores[1]} intensidad={luz * 0.6} />
+    <Reflector pos={[-16, 18, 14]} color={reflectores[0]} intensidad={0} />
+    <Reflector pos={[16, 18, 14]} color={reflectores[1]} intensidad={0} />
   </group>
 );
 
@@ -135,19 +156,29 @@ const E1: React.FC<{ t: number; local: number }> = ({ t, local }) => {
 };
 
 /* ---------- ESCENA 2: jaguar sobre el campo + corona AFC Sur ---------- */
+export const jaguarZ = (local: number) => {
+  const zLin = -6 + local * 1.7;
+  return {
+    z: zLin < 3.2 ? zLin : 3.2 + (1 - Math.exp(-(zLin - 3.2) / 1.1)) * 1.1,
+    paso: zLin < 3.2 ? 1 : Math.exp(-(zLin - 3.2) / 0.7),
+  };
+};
 const E2: React.FC<{ t: number; local: number; dur: number; tCorona: number }> = ({ t, local, tCorona }) => {
-  const z = -6 + local * 2.1;
+  // camina a 1.7 u/s y frena con suavidad frente al pedestal
+  const { z, paso } = jaguarZ(local);
+  const rugido2 = interpolate(local, [tCorona + 0.3, tCorona + 0.7, tCorona + 1.9], [0, 1, 0], clamp);
+  const mira = interpolate(local, [tCorona - 0.6, tCorona + 0.2], [0, -0.55], clamp);
   const corona = interpolate(local, [tCorona, tCorona + 1.1], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   return (
     <group>
       <fog attach="fog" args={["#020812", 12, 55]} />
       <ambientLight intensity={0.15} />
       <hemisphereLight args={["#7fd3df", "#0a1a10", 0.4]} />
-      <directionalLight position={[5, 10, 8]} intensity={1.6} color="#fff1d6" />
+      <LuzSombra pos={[6, 12, 10]} intensidad={2.2} color="#fff1d6" centro={[0, 0, 0]} />
       <spotLight position={[-6, 10, 8]} angle={0.5} penumbra={0.7} intensity={500} color="#00b6c9" distance={40} />
       <Estadio t={t} color="#0c3b22" reflectores={["#9ff3ff", "#ffe39a"]} />
-      <group position={[0, 0, Math.min(z, 6)]} rotation={[0, 0, 0]}>
-        <Felino tipo="jaguar" t={t} paso={z < 6 ? 1 : 0.15} rugir={interpolate(local, [tCorona + 0.4, tCorona + 0.8, tCorona + 1.8], [0, 1, 0], clamp)} />
+      <group position={[0, 0, z]} rotation={[0, mira * 0.6, 0]}>
+        <Jaguar3D t={t} paso={paso} frecuencia={1.0} rugir={rugido2} agazapar={rugido2 * 0.35} />
       </group>
       {/* pedestal AFC Sur con la corona */}
       <group position={[-3.5, 0, 6]}>
@@ -233,21 +264,27 @@ const E4: React.FC<{ t: number; local: number; tGB: number; tLions: number }> = 
 const E5: React.FC<{ t: number; local: number; tRugido: number; tHacha: number }> = ({ t, local, tRugido, tHacha }) => {
   const rugir = interpolate(local, [tRugido, tRugido + 0.35, tRugido + 1.6], [0, 1, 0], clamp);
   const hacha = interpolate(local, [tHacha, tHacha + 0.4, tHacha + 1.6], [0, 1, 0.2], clamp);
-  const avance = interpolate(local, [0, 2.5], [1.2, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
+  // ambos entran caminando y se plantan frente a frente
+  const ent = (x: number) => interpolate(x, [0, 3.2], [3.0, 0], { ...clamp, easing: Easing.out(Easing.quad) });
+  const avance = ent(local);
+  const vel = (ent(local - 0.05) - ent(local + 0.05)) / 0.1;
+  const pasoL = Math.min(1, vel / 1.4);
+  const agaz = interpolate(local, [3.0, 3.8, Math.max(3.9, tRugido), Math.max(4.0, tRugido + 0.3)], [0, 0.45, 0.45, 0.1], clamp);
+  const guardia = interpolate(local, [2.6, 3.6], [0, 1], clamp);
   return (
     <group>
       <fog attach="fog" args={["#06031a", 10, 50]} />
       <ambientLight intensity={0.1} />
-      <spotLight position={[-8, 8, 5]} angle={0.55} penumbra={0.7} intensity={900} color="#1e8bff" distance={30} />
-      <spotLight position={[8, 8, 5]} angle={0.55} penumbra={0.7} intensity={900} color="#9b4dff" distance={30} />
-      <directionalLight position={[0, 8, 10]} intensity={0.7} color="#dcd6ff" />
-      <pointLight position={[0, 1.5, 0]} intensity={8 + Math.sin(t * 9) * 2} color="#ffffff" distance={5} />
+      <spotLight position={[-8, 8, 5]} angle={0.55} penumbra={0.7} intensity={420} color="#1e8bff" distance={30} />
+      <spotLight position={[8, 8, 5]} angle={0.55} penumbra={0.7} intensity={420} color="#9b4dff" distance={30} />
+      <LuzSombra pos={[2, 12, 9]} intensidad={1.4} color="#dcd6ff" />
+      <pointLight position={[0, 4, 2.5]} intensity={3} color="#ffffff" distance={8} />
       <Estadio t={t} color="#0a1f2a" tribuna="#3b2f7a" reflectores={["#3aa7ff", "#b07bff"]} />
-      <group position={[-2.6 - avance, 0, 0]} rotation={[0, Math.PI / 2, 0]} scale={1.1}>
-        <Felino tipo="leon" t={t} paso={avance > 0.05 ? 0.6 : 0} rugir={rugir} ojos="#5fd0ff" />
+      <group position={[-1.9 - avance, 0, 0]} rotation={[0, Math.PI / 2, 0]} scale={1.0}>
+        <Leon3D t={t} paso={pasoL} rugir={rugir} agazapar={agaz} />
       </group>
-      <group position={[2.6 + avance, 0, 0]} rotation={[0, -Math.PI / 2, 0]} scale={1.05}>
-        <Vikingo t={t} ataque={hacha} />
+      <group position={[1.9 + avance, 0, 0]} rotation={[0, -Math.PI / 2, 0]} scale={0.95}>
+        <Vikingo3D t={t} avanza={pasoL} guardia={guardia} golpe={hacha} grito={Math.max(hacha * 0.9, rugir * 0.3)} />
       </group>
       <Polvo t={t} n={600} area={14} color="#c9b8ff" />
     </group>
@@ -301,8 +338,8 @@ export const momentos = () => {
     gb: tPalabra("Green", e4.inicio) - e4.inicio - 0.2,
     lions: tPalabra("Lions", e4.inicio) - e4.inicio - 0.1,
     miami4: tPalabra("Miami", e4.inicio) - e4.inicio,
-    rugido: frase(13).ini - e5.inicio,
-    hacha: frase(14).ini - e5.inicio + 0.3,
+    rugido: frase(15).ini - e5.inicio + 0.2,
+    hacha: frase(14).ini - e5.inicio + 0.2,
     choque: frase(17).ini - e6.inicio - 0.1,
   };
 };
@@ -319,6 +356,19 @@ export const Mundo: React.FC<{ t: number }> = ({ t }) => {
 
   // Escena 6: cámara fija frontal durante el choque
   let pos: V3 | undefined, mira: V3 | undefined;
+  if (id === 2 && local < 6) {
+    const z = jaguarZ(local).z;
+    const k = suave((local % DUR_TOMA) / DUR_TOMA);
+    const tomas: [V3, V3, V3, V3][] = [
+      [[1.2, 1.3, 6.2], [0.9, 1.3, 5.3], [0, 1.6, 0], [0, 1.6, 0]],
+      [[5.6, 1.6, 1.2], [5.0, 1.7, 2.0], [0, 1.5, 0.2], [0, 1.5, 0.4]],
+      [[-1.6, 1.5, 4.4], [-1.2, 1.5, 3.7], [0, 1.6, 0.9], [0, 1.6, 1.0]],
+    ];
+    const tt = tomas[Math.floor(local / DUR_TOMA)];
+    const pp = lerp3(tt[0], tt[1], k), mm = lerp3(tt[2], tt[3], k);
+    pos = [pp[0], pp[1], pp[2] + z];
+    mira = [mm[0], mm[1], mm[2] + z];
+  }
   if (id === 6 && local > m.choque - 1.2) {
     const k = suave((local - m.choque + 1.2) / 6);
     pos = lerp3([0, 1.1, 7.2], [0, 1.4, 8.6], k);

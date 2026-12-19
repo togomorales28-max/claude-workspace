@@ -80,7 +80,7 @@ export const Campo: React.FC<{ tinte?: string }> = ({ tinte = "#0d3a1c" }) => {
     [tinte],
   );
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
       <planeGeometry args={[30, 60]} />
       <meshStandardMaterial map={tex} roughness={0.95} metalness={0} />
     </mesh>
@@ -141,17 +141,17 @@ export const Reflector: React.FC<{ pos: [number, number, number]; color?: string
         <boxGeometry args={[2.2, 1.2, 0.3]} />
         <meshBasicMaterial color={color} toneMapped={false} />
       </mesh>
-      <mesh position={q.mid} quaternion={q.quat}>
+      {intensidad > 0 && <mesh position={q.mid} quaternion={q.quat}>
         <coneGeometry args={[q.len * 0.32, q.len, 32, 1, true]} />
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={0.07 * intensidad}
+          opacity={0.045 * intensidad}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           side={THREE.DoubleSide}
         />
-      </mesh>
+      </mesh>}
     </group>
   );
 };

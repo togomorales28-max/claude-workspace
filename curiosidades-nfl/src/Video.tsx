@@ -1,4 +1,7 @@
 import { ThreeCanvas } from "@remotion/three";
+import { Bloom, EffectComposer, SMAA, ToneMapping } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
+import * as THREE from "three";
 import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { AMARILLO, EQ, escena, frase, PROB, TL, tPalabra } from "./datos";
 import { DUR_TOMA, momentos, Mundo } from "./three/Mundo";
@@ -369,8 +372,13 @@ export const Video: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#03040a" }}>
       <AbsoluteFill style={{ transform: `scale(${zoom})` }}>
-        <ThreeCanvas width={width} height={height} gl={{ antialias: true, powerPreference: "high-performance" }} dpr={1}>
+        <ThreeCanvas width={width} height={height} gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping }} dpr={1} shadows={{ type: THREE.PCFSoftShadowMap }}>
           <Mundo t={t} />
+          <EffectComposer multisampling={0}>
+            <Bloom intensity={0.55} luminanceThreshold={0.9} luminanceSmoothing={0.2} mipmapBlur radius={0.6} />
+            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+            <SMAA />
+          </EffectComposer>
         </ThreeCanvas>
       </AbsoluteFill>
       <Grado frame={frame} />
