@@ -12,3 +12,4 @@ mi_voz/
 voz/
 public/mezcla.wav
 out/*.mp4
+__pycache__/
