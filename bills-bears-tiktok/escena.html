@@ -468,7 +468,7 @@ function scene3(t) {
     label('BILLS 12-2', W / 2, 1240, 46, ICE, { font: 'Anton', spacing: 6, alpha: prog(t, 21.2, 21.8) });
   }
   // jugada decisiva (tercio inferior): título en 1 línea (la fuente se reduce si hace falta), detalle hasta 2 líneas
-  if (t > 23.0) {
+  if (t > 23.0 && DATA.jugada_decisiva) {
     const k = eOut(prog(t, 23.0, 23.6));
     ctx.save(); ctx.translate(lerp(-W, 0, k), 0);
     const tsz = fitSize(DATA.jugada_decisiva, 'Anton', 46, 28, W - 160);

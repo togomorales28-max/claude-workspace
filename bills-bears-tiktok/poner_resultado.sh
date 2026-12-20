@@ -1,14 +1,15 @@
 #!/bin/bash
 # Pone el resultado oficial y renderiza el vídeo final.
 # Uso:
-#   ./poner_resultado.sh <puntos_bills> <puntos_bears> "<JUGADA DECISIVA>" ["<detalle: jugador, yardas, cuarto, minuto>"]
+#   ./poner_resultado.sh <puntos_bills> <puntos_bears> ["<JUGADA DECISIVA>"] ["<detalle: jugador, yardas, cuarto, minuto>"]
 # Ejemplo de formato (datos inventados, solo para ver el formato):
 #   ./poner_resultado.sh 27 24 "TD DE 12 YARDAS DE JOSH ALLEN" "4º cuarto, 1:52 · pase de X a Y"
+# Sin jugada decisiva: omite el tercer argumento (no se muestra el recuadro).
 # Opción: --prueba  -> renderiza sin marcar el resultado como confirmado (archivo PRUEBA_...mp4).
 set -e; cd "$(dirname "$0")"
 PRUEBA=0; if [ "$1" = "--prueba" ]; then PRUEBA=1; shift; fi
 BUF="$1"; CHI="$2"; JUG="$3"; DET="${4:-}"
-if ! [[ "$BUF" =~ ^[0-9]{1,2}$ && "$CHI" =~ ^[0-9]{1,2}$ ]] || [ -z "$JUG" ]; then
+if ! [[ "$BUF" =~ ^[0-9]{1,2}$ && "$CHI" =~ ^[0-9]{1,2}$ ]] ; then
   sed -n '2,8p' "$0"; exit 1; fi
 if [ "$BUF" -le "$CHI" ]; then
   echo "ALTO: Bills $BUF - Bears $CHI. El guion y la voz están escritos para una VICTORIA de Buffalo."

@@ -1,8 +1,8 @@
 {
-  "_nota": "Rellenar con datos OFICIALES tras el partido (NFL.com / buffalobills.com) y volver a renderizar.",
-  "marcador_bills": "--",
-  "marcador_bears": "--",
-  "jugada_decisiva": "JUGADA DECISIVA: PENDIENTE DE CONFIRMACIÓN OFICIAL",
+  "_nota": "Datos oficiales tras el partido.",
+  "marcador_bills": "34",
+  "marcador_bears": "28",
+  "jugada_decisiva": "",
   "detalle_jugada": "",
-  "confirmado": false
+  "confirmado": true
 }
