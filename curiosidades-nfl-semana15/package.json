@@ -1,0 +1,28 @@
+{
+  "name": "curiosidades-nfl-semana15",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts DomingoLoco out/el-domingo-mas-loco-de-la-nfl.mp4 --gl=angle --concurrency=4 --audio-codec=aac --audio-bitrate=256k",
+    "voz": "python voz/generar_voz.py --cfg 0.6 --intentos 3",
+    "audio": "python voz/producir_audio.py"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/google-fonts": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "@types/three": "^0.187.0",
+    "gsap": "^3.15.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.187.0",
+    "typescript": "^7.1.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7"
+  }
+}

@@ -1,0 +1,2108 @@
+{
+ "total": 90.568,
+ "escenas": [
+  {
+   "id": 1,
+   "start": 0.0,
+   "end": 10.245
+  },
+  {
+   "id": 2,
+   "start": 10.245,
+   "end": 20.574
+  },
+  {
+   "id": 3,
+   "start": 20.574,
+   "end": 25.795
+  },
+  {
+   "id": 4,
+   "start": 25.795,
+   "end": 33.195
+  },
+  {
+   "id": 5,
+   "start": 33.195,
+   "end": 44.088
+  },
+  {
+   "id": 6,
+   "start": 44.088,
+   "end": 51.549
+  },
+  {
+   "id": 7,
+   "start": 51.549,
+   "end": 64.295
+  },
+  {
+   "id": 8,
+   "start": 64.295,
+   "end": 71.808
+  },
+  {
+   "id": 9,
+   "start": 71.808,
+   "end": 82.621
+  },
+  {
+   "id": 10,
+   "start": 82.621,
+   "end": 90.568
+  }
+ ],
+ "cortes": [
+  0.0,
+  2.561,
+  5.122,
+  7.684,
+  10.245,
+  12.827,
+  15.41,
+  17.992,
+  20.574,
+  23.184,
+  25.795,
+  28.262,
+  30.728,
+  33.195,
+  35.918,
+  38.642,
+  41.365,
+  44.088,
+  46.575,
+  49.062,
+  51.549,
+  54.098,
+  56.647,
+  59.197,
+  61.746,
+  64.295,
+  66.799,
+  69.304,
+  71.808,
+  74.511,
+  77.215,
+  79.918,
+  82.621,
+  85.27,
+  87.919
+ ],
+ "subs": [
+  {
+   "start": 0.35,
+   "end": 1.413,
+   "words": [
+    {
+     "w": "Un",
+     "key": false,
+     "t": 0.35
+    },
+    {
+     "w": "empate",
+     "key": true,
+     "t": 0.454
+    },
+    {
+     "w": "inesperado,",
+     "key": true,
+     "t": 0.785
+    }
+   ]
+  },
+  {
+   "start": 1.413,
+   "end": 3.222,
+   "words": [
+    {
+     "w": "dos",
+     "key": false,
+     "t": 1.463
+    },
+    {
+     "w": "partidos",
+     "key": false,
+     "t": 1.967
+    },
+    {
+     "w": "decididos",
+     "key": false,
+     "t": 2.437
+    },
+    {
+     "w": "por",
+     "key": false,
+     "t": 3.028
+    }
+   ]
+  },
+  {
+   "start": 3.222,
+   "end": 4.387,
+   "words": [
+    {
+     "w": "un",
+     "key": false,
+     "t": 3.272
+    },
+    {
+     "w": "solo",
+     "key": false,
+     "t": 3.393
+    },
+    {
+     "w": "punto",
+     "key": true,
+     "t": 3.585
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 3.967
+    }
+   ]
+  },
+  {
+   "start": 4.387,
+   "end": 6.517,
+   "words": [
+    {
+     "w": "dos",
+     "key": false,
+     "t": 4.437
+    },
+    {
+     "w": "nuevos",
+     "key": false,
+     "t": 4.628
+    },
+    {
+     "w": "campeones",
+     "key": true,
+     "t": 4.837
+    },
+    {
+     "w": "divisionales.",
+     "key": true,
+     "t": 5.359
+    }
+   ]
+  },
+  {
+   "start": 6.883,
+   "end": 7.702,
+   "words": [
+    {
+     "w": "Esto",
+     "key": false,
+     "t": 6.883
+    },
+    {
+     "w": "es",
+     "key": false,
+     "t": 7.109
+    },
+    {
+     "w": "todo",
+     "key": false,
+     "t": 7.3
+    },
+    {
+     "w": "lo",
+     "key": false,
+     "t": 7.544
+    }
+   ]
+  },
+  {
+   "start": 7.702,
+   "end": 8.746,
+   "words": [
+    {
+     "w": "que",
+     "key": false,
+     "t": 7.752
+    },
+    {
+     "w": "pasó",
+     "key": false,
+     "t": 7.857
+    },
+    {
+     "w": "este",
+     "key": false,
+     "t": 8.135
+    },
+    {
+     "w": "domingo",
+     "key": true,
+     "t": 8.378
+    }
+   ]
+  },
+  {
+   "start": 8.746,
+   "end": 10.32,
+   "words": [
+    {
+     "w": "en",
+     "key": false,
+     "t": 8.796
+    },
+    {
+     "w": "la",
+     "key": false,
+     "t": 8.935
+    },
+    {
+     "w": "NFL.",
+     "key": true,
+     "t": 9.057
+    }
+   ]
+  },
+  {
+   "start": 10.425,
+   "end": 11.326,
+   "words": [
+    {
+     "w": "Empezamos",
+     "key": false,
+     "t": 10.373
+    },
+    {
+     "w": "con",
+     "key": false,
+     "t": 10.8
+    },
+    {
+     "w": "una",
+     "key": false,
+     "t": 10.947
+    },
+    {
+     "w": "paliza:",
+     "key": true,
+     "t": 11.069
+    }
+   ]
+  },
+  {
+   "start": 11.326,
+   "end": 12.279,
+   "words": [
+    {
+     "w": "Carolina",
+     "key": true,
+     "t": 11.376
+    },
+    {
+     "w": "le",
+     "key": false,
+     "t": 11.805
+    },
+    {
+     "w": "metió",
+     "key": false,
+     "t": 11.923
+    },
+    {
+     "w": "45",
+     "key": true,
+     "t": 12.237
+    }
+   ]
+  },
+  {
+   "start": 12.279,
+   "end": 13.298,
+   "words": [
+    {
+     "w": "a",
+     "key": false,
+     "t": 12.329
+    },
+    {
+     "w": "Cincinnati,",
+     "key": false,
+     "t": 12.554
+    }
+   ]
+  },
+  {
+   "start": 13.298,
+   "end": 14.765,
+   "words": [
+    {
+     "w": "con",
+     "key": false,
+     "t": 13.348
+    },
+    {
+     "w": "cuatro",
+     "key": true,
+     "t": 13.433
+    },
+    {
+     "w": "pases",
+     "key": false,
+     "t": 14.393
+    },
+    {
+     "w": "de",
+     "key": false,
+     "t": 14.722
+    }
+   ]
+  },
+  {
+   "start": 14.765,
+   "end": 16.315,
+   "words": [
+    {
+     "w": "anotación",
+     "key": false,
+     "t": 14.815
+    },
+    {
+     "w": "de",
+     "key": false,
+     "t": 15.267
+    },
+    {
+     "w": "Bryce",
+     "key": true,
+     "t": 15.429
+    },
+    {
+     "w": "Young.",
+     "key": true,
+     "t": 15.659
+    }
+   ]
+  },
+  {
+   "start": 16.315,
+   "end": 16.926,
+   "words": [
+    {
+     "w": "Y",
+     "key": false,
+     "t": 16.315
+    },
+    {
+     "w": "con",
+     "key": false,
+     "t": 16.419
+    },
+    {
+     "w": "la",
+     "key": false,
+     "t": 16.506
+    },
+    {
+     "w": "derrota",
+     "key": false,
+     "t": 16.61
+    }
+   ]
+  },
+  {
+   "start": 16.926,
+   "end": 17.343,
+   "words": [
+    {
+     "w": "de",
+     "key": false,
+     "t": 16.976
+    },
+    {
+     "w": "Tampa,",
+     "key": true,
+     "t": 17.08
+    }
+   ]
+  },
+  {
+   "start": 17.343,
+   "end": 19.047,
+   "words": [
+    {
+     "w": "los",
+     "key": false,
+     "t": 17.393
+    },
+    {
+     "w": "Panthers",
+     "key": true,
+     "t": 17.915
+    },
+    {
+     "w": "son",
+     "key": false,
+     "t": 18.402
+    },
+    {
+     "w": "campeones",
+     "key": true,
+     "t": 18.593
+    }
+   ]
+  },
+  {
+   "start": 19.047,
+   "end": 20.726,
+   "words": [
+    {
+     "w": "de",
+     "key": false,
+     "t": 19.097
+    },
+    {
+     "w": "la",
+     "key": false,
+     "t": 19.219
+    },
+    {
+     "w": "NFC",
+     "key": true,
+     "t": 19.341
+    },
+    {
+     "w": "Sur.",
+     "key": false,
+     "t": 19.984
+    }
+   ]
+  },
+  {
+   "start": 20.754,
+   "end": 21.367,
+   "words": [
+    {
+     "w": "¿Los",
+     "key": false,
+     "t": 20.705
+    },
+    {
+     "w": "culpables?",
+     "key": false,
+     "t": 20.949
+    }
+   ]
+  },
+  {
+   "start": 21.367,
+   "end": 22.082,
+   "words": [
+    {
+     "w": "Los",
+     "key": false,
+     "t": 21.417
+    },
+    {
+     "w": "Saints.",
+     "key": true,
+     "t": 21.819
+    }
+   ]
+  },
+  {
+   "start": 22.082,
+   "end": 23.873,
+   "words": [
+    {
+     "w": "Tampa",
+     "key": true,
+     "t": 22.132
+    },
+    {
+     "w": "perdió",
+     "key": false,
+     "t": 22.518
+    },
+    {
+     "w": "cinco",
+     "key": true,
+     "t": 22.915
+    },
+    {
+     "w": "balones",
+     "key": true,
+     "t": 23.367
+    }
+   ]
+  },
+  {
+   "start": 23.873,
+   "end": 24.673,
+   "words": [
+    {
+     "w": "y",
+     "key": false,
+     "t": 23.923
+    },
+    {
+     "w": "Chase",
+     "key": true,
+     "t": 23.952
+    },
+    {
+     "w": "Young",
+     "key": true,
+     "t": 24.126
+    },
+    {
+     "w": "hizo",
+     "key": false,
+     "t": 24.409
+    }
+   ]
+  },
+  {
+   "start": 24.673,
+   "end": 25.585,
+   "words": [
+    {
+     "w": "de",
+     "key": false,
+     "t": 24.723
+    },
+    {
+     "w": "todo.",
+     "key": false,
+     "t": 24.841
+    }
+   ]
+  },
+  {
+   "start": 25.975,
+   "end": 26.835,
+   "words": [
+    {
+     "w": "En",
+     "key": false,
+     "t": 25.911
+    },
+    {
+     "w": "Houston,",
+     "key": false,
+     "t": 26.117
+    }
+   ]
+  },
+  {
+   "start": 26.835,
+   "end": 27.866,
+   "words": [
+    {
+     "w": "y",
+     "key": false,
+     "t": 26.885
+    },
+    {
+     "w": "sin",
+     "key": false,
+     "t": 26.978
+    },
+    {
+     "w": "Trevor",
+     "key": false,
+     "t": 27.123
+    },
+    {
+     "w": "Lawrence,",
+     "key": true,
+     "t": 27.445
+    }
+   ]
+  },
+  {
+   "start": 27.866,
+   "end": 29.563,
+   "words": [
+    {
+     "w": "Jacksonville",
+     "key": true,
+     "t": 27.916
+    },
+    {
+     "w": "ganó",
+     "key": false,
+     "t": 28.926
+    },
+    {
+     "w": "con",
+     "key": false,
+     "t": 29.22
+    },
+    {
+     "w": "tres",
+     "key": false,
+     "t": 29.364
+    }
+   ]
+  },
+  {
+   "start": 29.563,
+   "end": 30.768,
+   "words": [
+    {
+     "w": "robos",
+     "key": false,
+     "t": 29.613
+    },
+    {
+     "w": "de",
+     "key": false,
+     "t": 29.996
+    },
+    {
+     "w": "balón",
+     "key": false,
+     "t": 30.095
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 30.568
+    }
+   ]
+  },
+  {
+   "start": 30.768,
+   "end": 31.647,
+   "words": [
+    {
+     "w": "es",
+     "key": false,
+     "t": 30.818
+    },
+    {
+     "w": "bicampeón",
+     "key": false,
+     "t": 30.968
+    },
+    {
+     "w": "de",
+     "key": false,
+     "t": 31.483
+    },
+    {
+     "w": "la",
+     "key": false,
+     "t": 31.586
+    }
+   ]
+  },
+  {
+   "start": 31.647,
+   "end": 32.931,
+   "words": [
+    {
+     "w": "AFC",
+     "key": true,
+     "t": 31.697
+    },
+    {
+     "w": "Sur.",
+     "key": false,
+     "t": 32.14
+    }
+   ]
+  },
+  {
+   "start": 34.245,
+   "end": 34.468,
+   "words": [
+    {
+     "w": "Y",
+     "key": false,
+     "t": 34.195
+    },
+    {
+     "w": "sí,",
+     "key": false,
+     "t": 34.379
+    }
+   ]
+  },
+  {
+   "start": 34.468,
+   "end": 35.583,
+   "words": [
+    {
+     "w": "estás",
+     "key": false,
+     "t": 34.518
+    },
+    {
+     "w": "viendo",
+     "key": false,
+     "t": 35.092
+    },
+    {
+     "w": "bien.",
+     "key": false,
+     "t": 35.386
+    }
+   ]
+  },
+  {
+   "start": 35.583,
+   "end": 37.528,
+   "words": [
+    {
+     "w": "Baltimore",
+     "key": true,
+     "t": 35.633
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 36.39
+    },
+    {
+     "w": "Pittsburgh",
+     "key": true,
+     "t": 36.478
+    },
+    {
+     "w": "empataron",
+     "key": false,
+     "t": 36.965
+    }
+   ]
+  },
+  {
+   "start": 37.528,
+   "end": 38.139,
+   "words": [
+    {
+     "w": "a",
+     "key": false,
+     "t": 37.578
+    },
+    {
+     "w": "trece,",
+     "key": true,
+     "t": 37.654
+    }
+   ]
+  },
+  {
+   "start": 38.139,
+   "end": 40.101,
+   "words": [
+    {
+     "w": "con",
+     "key": false,
+     "t": 38.189
+    },
+    {
+     "w": "tiempo",
+     "key": false,
+     "t": 38.504
+    },
+    {
+     "w": "extra",
+     "key": false,
+     "t": 38.753
+    },
+    {
+     "w": "incluido.",
+     "key": false,
+     "t": 39.083
+    }
+   ]
+  },
+  {
+   "start": 40.158,
+   "end": 41.065,
+   "words": [
+    {
+     "w": "Primera",
+     "key": false,
+     "t": 40.158
+    },
+    {
+     "w": "vez",
+     "key": false,
+     "t": 40.419
+    },
+    {
+     "w": "en",
+     "key": false,
+     "t": 40.697
+    },
+    {
+     "w": "la",
+     "key": false,
+     "t": 41.01
+    }
+   ]
+  },
+  {
+   "start": 41.065,
+   "end": 42.438,
+   "words": [
+    {
+     "w": "historia",
+     "key": true,
+     "t": 41.115
+    },
+    {
+     "w": "de",
+     "key": false,
+     "t": 41.48
+    },
+    {
+     "w": "esta",
+     "key": false,
+     "t": 41.723
+    },
+    {
+     "w": "rivalidad",
+     "key": false,
+     "t": 41.932
+    }
+   ]
+  },
+  {
+   "start": 42.438,
+   "end": 43.943,
+   "words": [
+    {
+     "w": "que",
+     "key": false,
+     "t": 42.488
+    },
+    {
+     "w": "nadie",
+     "key": true,
+     "t": 42.767
+    },
+    {
+     "w": "gana.",
+     "key": false,
+     "t": 42.993
+    }
+   ]
+  },
+  {
+   "start": 44.268,
+   "end": 45.294,
+   "words": [
+    {
+     "w": "Green",
+     "key": true,
+     "t": 44.216
+    },
+    {
+     "w": "Bay",
+     "key": true,
+     "t": 44.469
+    },
+    {
+     "w": "cumplió",
+     "key": false,
+     "t": 44.668
+    },
+    {
+     "w": "con",
+     "key": false,
+     "t": 45.155
+    }
+   ]
+  },
+  {
+   "start": 45.294,
+   "end": 46.502,
+   "words": [
+    {
+     "w": "tres",
+     "key": false,
+     "t": 45.344
+    },
+    {
+     "w": "anotaciones",
+     "key": false,
+     "t": 45.567
+    },
+    {
+     "w": "de",
+     "key": false,
+     "t": 46.11
+    },
+    {
+     "w": "Jordan",
+     "key": false,
+     "t": 46.261
+    }
+   ]
+  },
+  {
+   "start": 46.502,
+   "end": 47.9,
+   "words": [
+    {
+     "w": "Love",
+     "key": true,
+     "t": 46.552
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 46.83
+    },
+    {
+     "w": "sigue",
+     "key": false,
+     "t": 46.918
+    },
+    {
+     "w": "soñando",
+     "key": false,
+     "t": 47.532
+    }
+   ]
+  },
+  {
+   "start": 47.9,
+   "end": 48.411,
+   "words": [
+    {
+     "w": "con",
+     "key": false,
+     "t": 47.95
+    },
+    {
+     "w": "enero.",
+     "key": false,
+     "t": 48.136
+    }
+   ]
+  },
+  {
+   "start": 48.411,
+   "end": 50.028,
+   "words": [
+    {
+     "w": "Miami",
+     "key": true,
+     "t": 48.461
+    },
+    {
+     "w": "ya",
+     "key": false,
+     "t": 48.923
+    },
+    {
+     "w": "suma",
+     "key": false,
+     "t": 49.172
+    },
+    {
+     "w": "trece",
+     "key": true,
+     "t": 49.617
+    }
+   ]
+  },
+  {
+   "start": 50.028,
+   "end": 51.184,
+   "words": [
+    {
+     "w": "derrotas.",
+     "key": true,
+     "t": 50.078
+    }
+   ]
+  },
+  {
+   "start": 51.729,
+   "end": 53.183,
+   "words": [
+    {
+     "w": "Repaso",
+     "key": false,
+     "t": 51.729
+    },
+    {
+     "w": "rápido:",
+     "key": false,
+     "t": 52.862
+    }
+   ]
+  },
+  {
+   "start": 53.183,
+   "end": 55.161,
+   "words": [
+    {
+     "w": "los",
+     "key": false,
+     "t": 53.233
+    },
+    {
+     "w": "Giants",
+     "key": true,
+     "t": 53.889
+    },
+    {
+     "w": "remontaron",
+     "key": true,
+     "t": 54.286
+    },
+    {
+     "w": "ante",
+     "key": false,
+     "t": 55.011
+    }
+   ]
+  },
+  {
+   "start": 55.161,
+   "end": 57.132,
+   "words": [
+    {
+     "w": "Cleveland",
+     "key": false,
+     "t": 55.211
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 55.817
+    },
+    {
+     "w": "Tennessee",
+     "key": true,
+     "t": 56.214
+    },
+    {
+     "w": "aguantó",
+     "key": false,
+     "t": 56.588
+    }
+   ]
+  },
+  {
+   "start": 57.132,
+   "end": 58.262,
+   "words": [
+    {
+     "w": "a",
+     "key": false,
+     "t": 57.182
+    },
+    {
+     "w": "Indianapolis.",
+     "key": false,
+     "t": 57.231
+    }
+   ]
+  },
+  {
+   "start": 58.356,
+   "end": 59.993,
+   "words": [
+    {
+     "w": "Atlanta",
+     "key": true,
+     "t": 58.356
+    },
+    {
+     "w": "cortó",
+     "key": false,
+     "t": 58.704
+    },
+    {
+     "w": "seis",
+     "key": true,
+     "t": 59.243
+    },
+    {
+     "w": "derrotas",
+     "key": true,
+     "t": 59.469
+    }
+   ]
+  },
+  {
+   "start": 59.993,
+   "end": 61.472,
+   "words": [
+    {
+     "w": "seguidas",
+     "key": false,
+     "t": 60.043
+    },
+    {
+     "w": "a",
+     "key": false,
+     "t": 60.617
+    },
+    {
+     "w": "25",
+     "key": true,
+     "t": 60.774
+    },
+    {
+     "w": "segundos",
+     "key": false,
+     "t": 61.104
+    }
+   ]
+  },
+  {
+   "start": 61.472,
+   "end": 62.585,
+   "words": [
+    {
+     "w": "del",
+     "key": false,
+     "t": 61.522
+    },
+    {
+     "w": "final",
+     "key": false,
+     "t": 61.748
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 62.009
+    },
+    {
+     "w": "los",
+     "key": false,
+     "t": 62.478
+    }
+   ]
+  },
+  {
+   "start": 62.585,
+   "end": 64.333,
+   "words": [
+    {
+     "w": "Jets",
+     "key": true,
+     "t": 62.635
+    },
+    {
+     "w": "aplastaron",
+     "key": true,
+     "t": 62.93
+    },
+    {
+     "w": "a",
+     "key": false,
+     "t": 63.504
+    },
+    {
+     "w": "Arizona.",
+     "key": false,
+     "t": 63.591
+    }
+   ]
+  },
+  {
+   "start": 64.475,
+   "end": 64.94,
+   "words": [
+    {
+     "w": "Por",
+     "key": false,
+     "t": 64.416
+    },
+    {
+     "w": "la",
+     "key": false,
+     "t": 64.59
+    },
+    {
+     "w": "tarde,",
+     "key": false,
+     "t": 64.729
+    }
+   ]
+  },
+  {
+   "start": 64.94,
+   "end": 66.609,
+   "words": [
+    {
+     "w": "Dallas",
+     "key": true,
+     "t": 64.99
+    },
+    {
+     "w": "volvió",
+     "key": false,
+     "t": 65.72
+    },
+    {
+     "w": "a",
+     "key": false,
+     "t": 66.19
+    },
+    {
+     "w": "sufrir.",
+     "key": true,
+     "t": 66.277
+    }
+   ]
+  },
+  {
+   "start": 66.609,
+   "end": 68.383,
+   "words": [
+    {
+     "w": "Los",
+     "key": false,
+     "t": 66.659
+    },
+    {
+     "w": "Rams",
+     "key": true,
+     "t": 67.077
+    },
+    {
+     "w": "anotaron",
+     "key": false,
+     "t": 67.337
+    },
+    {
+     "w": "16",
+     "key": true,
+     "t": 67.929
+    }
+   ]
+  },
+  {
+   "start": 68.383,
+   "end": 70.018,
+   "words": [
+    {
+     "w": "puntos",
+     "key": false,
+     "t": 68.433
+    },
+    {
+     "w": "seguidos",
+     "key": false,
+     "t": 68.746
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 69.337
+    },
+    {
+     "w": "dejaron",
+     "key": false,
+     "t": 69.668
+    }
+   ]
+  },
+  {
+   "start": 70.018,
+   "end": 71.905,
+   "words": [
+    {
+     "w": "eliminados",
+     "key": true,
+     "t": 70.068
+    },
+    {
+     "w": "a",
+     "key": false,
+     "t": 70.694
+    },
+    {
+     "w": "los",
+     "key": false,
+     "t": 70.85
+    },
+    {
+     "w": "Cowboys.",
+     "key": true,
+     "t": 70.955
+    }
+   ]
+  },
+  {
+   "start": 71.988,
+   "end": 72.719,
+   "words": [
+    {
+     "w": "Y",
+     "key": false,
+     "t": 71.988
+    },
+    {
+     "w": "cerramos",
+     "key": false,
+     "t": 72.111
+    },
+    {
+     "w": "con",
+     "key": false,
+     "t": 72.439
+    },
+    {
+     "w": "un",
+     "key": false,
+     "t": 72.678
+    }
+   ]
+  },
+  {
+   "start": 72.719,
+   "end": 73.302,
+   "words": [
+    {
+     "w": "partidazo:",
+     "key": true,
+     "t": 72.769
+    }
+   ]
+  },
+  {
+   "start": 73.302,
+   "end": 74.451,
+   "words": [
+    {
+     "w": "Bo",
+     "key": true,
+     "t": 73.352
+    },
+    {
+     "w": "Nix",
+     "key": true,
+     "t": 73.651
+    },
+    {
+     "w": "encontró",
+     "key": false,
+     "t": 74.033
+    },
+    {
+     "w": "a",
+     "key": false,
+     "t": 74.448
+    }
+   ]
+  },
+  {
+   "start": 74.451,
+   "end": 75.529,
+   "words": [
+    {
+     "w": "Troy",
+     "key": false,
+     "t": 74.501
+    },
+    {
+     "w": "Franklin",
+     "key": true,
+     "t": 74.763
+    },
+    {
+     "w": "a",
+     "key": false,
+     "t": 75.16
+    },
+    {
+     "w": "40",
+     "key": true,
+     "t": 75.228
+    }
+   ]
+  },
+  {
+   "start": 75.529,
+   "end": 76.727,
+   "words": [
+    {
+     "w": "segundos",
+     "key": false,
+     "t": 75.579
+    },
+    {
+     "w": "del",
+     "key": false,
+     "t": 76.029
+    },
+    {
+     "w": "final",
+     "key": false,
+     "t": 76.239
+    },
+    {
+     "w": "y",
+     "key": false,
+     "t": 76.535
+    }
+   ]
+  },
+  {
+   "start": 76.727,
+   "end": 77.671,
+   "words": [
+    {
+     "w": "Denver",
+     "key": true,
+     "t": 76.777
+    },
+    {
+     "w": "ganó",
+     "key": false,
+     "t": 77.143
+    },
+    {
+     "w": "por",
+     "key": false,
+     "t": 77.496
+    },
+    {
+     "w": "un",
+     "key": false,
+     "t": 77.633
+    }
+   ]
+  },
+  {
+   "start": 77.671,
+   "end": 78.343,
+   "words": [
+    {
+     "w": "punto.",
+     "key": true,
+     "t": 77.721
+    }
+   ]
+  },
+  {
+   "start": 78.343,
+   "end": 79.895,
+   "words": [
+    {
+     "w": "Ya",
+     "key": false,
+     "t": 78.343
+    },
+    {
+     "w": "suman",
+     "key": false,
+     "t": 78.443
+    },
+    {
+     "w": "once",
+     "key": true,
+     "t": 78.743
+    },
+    {
+     "w": "victorias",
+     "key": false,
+     "t": 79.118
+    }
+   ]
+  },
+  {
+   "start": 79.895,
+   "end": 80.997,
+   "words": [
+    {
+     "w": "y",
+     "key": false,
+     "t": 79.945
+    },
+    {
+     "w": "18",
+     "key": true,
+     "t": 80.12
+    },
+    {
+     "w": "seguidas",
+     "key": false,
+     "t": 80.346
+    },
+    {
+     "w": "por",
+     "key": false,
+     "t": 80.865
+    }
+   ]
+  },
+  {
+   "start": 80.997,
+   "end": 82.441,
+   "words": [
+    {
+     "w": "una",
+     "key": false,
+     "t": 81.047
+    },
+    {
+     "w": "sola",
+     "key": false,
+     "t": 81.172
+    },
+    {
+     "w": "posesión.",
+     "key": false,
+     "t": 81.39
+    }
+   ]
+  },
+  {
+   "start": 83.071,
+   "end": 84.287,
+   "words": [
+    {
+     "w": "Pero",
+     "key": false,
+     "t": 83.071
+    },
+    {
+     "w": "ahora",
+     "key": false,
+     "t": 83.21
+    },
+    {
+     "w": "dime",
+     "key": false,
+     "t": 83.558
+    },
+    {
+     "w": "tú...",
+     "key": false,
+     "t": 83.854
+    }
+   ]
+  },
+  {
+   "start": 84.287,
+   "end": 85.26,
+   "words": [
+    {
+     "w": "¿cuál",
+     "key": false,
+     "t": 84.337
+    },
+    {
+     "w": "fue",
+     "key": false,
+     "t": 84.787
+    },
+    {
+     "w": "la",
+     "key": false,
+     "t": 84.967
+    },
+    {
+     "w": "mayor",
+     "key": false,
+     "t": 85.057
+    }
+   ]
+  },
+  {
+   "start": 85.26,
+   "end": 86.491,
+   "words": [
+    {
+     "w": "sorpresa",
+     "key": true,
+     "t": 85.31
+    },
+    {
+     "w": "de",
+     "key": false,
+     "t": 85.819
+    },
+    {
+     "w": "este",
+     "key": false,
+     "t": 85.915
+    },
+    {
+     "w": "domingo",
+     "key": true,
+     "t": 86.119
+    }
+   ]
+  },
+  {
+   "start": 86.491,
+   "end": 87.178,
+   "words": [
+    {
+     "w": "y",
+     "key": false,
+     "t": 86.541
+    },
+    {
+     "w": "qué",
+     "key": false,
+     "t": 86.636
+    },
+    {
+     "w": "equipo",
+     "key": false,
+     "t": 86.758
+    },
+    {
+     "w": "te",
+     "key": false,
+     "t": 87.054
+    }
+   ]
+  },
+  {
+   "start": 87.178,
+   "end": 87.973,
+   "words": [
+    {
+     "w": "decepcionó",
+     "key": false,
+     "t": 87.228
+    },
+    {
+     "w": "más?",
+     "key": false,
+     "t": 87.784
+    }
+   ]
+  }
+ ],
+ "eventos": [
+  {
+   "tipo": "whistle",
+   "t": 0.02
+  },
+  {
+   "tipo": "impact",
+   "t": 0.55
+  },
+  {
+   "tipo": "beep",
+   "t": 1.2
+  },
+  {
+   "tipo": "beep",
+   "t": 1.37
+  },
+  {
+   "tipo": "beep",
+   "t": 1.54
+  },
+  {
+   "tipo": "beep",
+   "t": 1.71
+  },
+  {
+   "tipo": "beep",
+   "t": 1.88
+  },
+  {
+   "tipo": "beep",
+   "t": 2.05
+  },
+  {
+   "tipo": "beep",
+   "t": 2.22
+  },
+  {
+   "tipo": "beep",
+   "t": 2.39
+  },
+  {
+   "tipo": "beep",
+   "t": 2.56
+  },
+  {
+   "tipo": "beep",
+   "t": 2.73
+  },
+  {
+   "tipo": "impact",
+   "t": 10.195
+  },
+  {
+   "tipo": "whoosh",
+   "t": 2.561
+  },
+  {
+   "tipo": "whoosh",
+   "t": 5.122
+  },
+  {
+   "tipo": "whoosh",
+   "t": 7.684
+  },
+  {
+   "tipo": "whoosh",
+   "t": 10.245
+  },
+  {
+   "tipo": "whoosh",
+   "t": 12.827
+  },
+  {
+   "tipo": "whoosh",
+   "t": 15.41
+  },
+  {
+   "tipo": "whoosh",
+   "t": 17.992
+  },
+  {
+   "tipo": "whoosh",
+   "t": 20.574
+  },
+  {
+   "tipo": "whoosh",
+   "t": 23.184
+  },
+  {
+   "tipo": "whoosh",
+   "t": 25.795
+  },
+  {
+   "tipo": "whoosh",
+   "t": 28.262
+  },
+  {
+   "tipo": "whoosh",
+   "t": 30.728
+  },
+  {
+   "tipo": "whoosh",
+   "t": 33.195
+  },
+  {
+   "tipo": "whoosh",
+   "t": 35.918
+  },
+  {
+   "tipo": "whoosh",
+   "t": 38.642
+  },
+  {
+   "tipo": "whoosh",
+   "t": 41.365
+  },
+  {
+   "tipo": "whoosh",
+   "t": 44.088
+  },
+  {
+   "tipo": "whoosh",
+   "t": 46.575
+  },
+  {
+   "tipo": "whoosh",
+   "t": 49.062
+  },
+  {
+   "tipo": "whoosh",
+   "t": 51.549
+  },
+  {
+   "tipo": "whoosh",
+   "t": 54.098
+  },
+  {
+   "tipo": "whoosh",
+   "t": 56.647
+  },
+  {
+   "tipo": "whoosh",
+   "t": 59.197
+  },
+  {
+   "tipo": "whoosh",
+   "t": 61.746
+  },
+  {
+   "tipo": "whoosh",
+   "t": 64.295
+  },
+  {
+   "tipo": "whoosh",
+   "t": 66.799
+  },
+  {
+   "tipo": "whoosh",
+   "t": 69.304
+  },
+  {
+   "tipo": "whoosh",
+   "t": 71.808
+  },
+  {
+   "tipo": "whoosh",
+   "t": 74.511
+  },
+  {
+   "tipo": "whoosh",
+   "t": 77.215
+  },
+  {
+   "tipo": "whoosh",
+   "t": 79.918
+  },
+  {
+   "tipo": "whoosh",
+   "t": 82.621
+  },
+  {
+   "tipo": "whoosh",
+   "t": 85.27
+  },
+  {
+   "tipo": "whoosh",
+   "t": 87.919
+  },
+  {
+   "tipo": "impact",
+   "t": 10.795
+  },
+  {
+   "tipo": "impact",
+   "t": 11.495
+  },
+  {
+   "tipo": "impact",
+   "t": 21.124
+  },
+  {
+   "tipo": "impact",
+   "t": 26.345
+  },
+  {
+   "tipo": "riser",
+   "t": 30.595
+  },
+  {
+   "tipo": "impact",
+   "t": 44.638
+  },
+  {
+   "tipo": "impact",
+   "t": 51.899
+  },
+  {
+   "tipo": "beep",
+   "t": 52.049
+  },
+  {
+   "tipo": "impact",
+   "t": 55.086
+  },
+  {
+   "tipo": "beep",
+   "t": 55.236
+  },
+  {
+   "tipo": "impact",
+   "t": 58.272
+  },
+  {
+   "tipo": "beep",
+   "t": 58.422
+  },
+  {
+   "tipo": "impact",
+   "t": 61.459
+  },
+  {
+   "tipo": "beep",
+   "t": 61.608
+  },
+  {
+   "tipo": "impact",
+   "t": 64.845
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 72.208
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 73.058
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 73.908
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 74.758
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 75.608
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 76.458
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 77.308
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 78.158
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 79.008
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 79.858
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 80.708
+  },
+  {
+   "tipo": "heartbeat",
+   "t": 81.558
+  },
+  {
+   "tipo": "whistle",
+   "t": 81.721
+  },
+  {
+   "tipo": "impact",
+   "t": 83.121
+  },
+  {
+   "tipo": "whistle",
+   "t": 89.568
+  },
+  {
+   "tipo": "tape",
+   "t": 33.145
+  },
+  {
+   "tipo": "impact",
+   "t": 33.745
+  }
+ ],
+ "frases": [
+  {
+   "n": 1,
+   "escena": 1,
+   "start": 0.35,
+   "dur": 6.353,
+   "texto": "Un empate inesperado, dos partidos decididos por un solo punto y dos nuevos campeones divisionales."
+  },
+  {
+   "n": 2,
+   "escena": 1,
+   "start": 6.883,
+   "dur": 3.063,
+   "texto": "Esto es todo lo que pasó este domingo en la NFL."
+  },
+  {
+   "n": 3,
+   "escena": 2,
+   "start": 10.425,
+   "dur": 5.709,
+   "texto": "Empezamos con una paliza: Carolina le metió 45 a Cincinnati, con cuatro pases de anotación de Bryce Young."
+  },
+  {
+   "n": 4,
+   "escena": 2,
+   "start": 16.315,
+   "dur": 4.04,
+   "texto": "Y con la derrota de Tampa, los Panthers son campeones de la NFC Sur."
+  },
+  {
+   "n": 5,
+   "escena": 3,
+   "start": 20.754,
+   "dur": 4.82,
+   "texto": "¿Los culpables? Los Saints. Tampa perdió cinco balones y Chase Young hizo de todo."
+  },
+  {
+   "n": 6,
+   "escena": 4,
+   "start": 25.975,
+   "dur": 6.821,
+   "texto": "En Houston, y sin Trevor Lawrence, Jacksonville ganó con tres robos de balón y es bicampeón de la AFC Sur."
+  },
+  {
+   "n": 7,
+   "escena": 5,
+   "start": 34.245,
+   "dur": 5.733,
+   "texto": "Y sí, estás viendo bien. Baltimore y Pittsburgh empataron a trece, con tiempo extra incluido."
+  },
+  {
+   "n": 8,
+   "escena": 5,
+   "start": 40.158,
+   "dur": 3.38,
+   "texto": "Primera vez en la historia de esta rivalidad que nadie gana."
+  },
+  {
+   "n": 9,
+   "escena": 6,
+   "start": 44.268,
+   "dur": 7.061,
+   "texto": "Green Bay cumplió con tres anotaciones de Jordan Love y sigue soñando con enero. Miami ya suma trece derrotas."
+  },
+  {
+   "n": 10,
+   "escena": 7,
+   "start": 51.729,
+   "dur": 6.448,
+   "texto": "Repaso rápido: los Giants remontaron ante Cleveland y Tennessee aguantó a Indianapolis."
+  },
+  {
+   "n": 11,
+   "escena": 7,
+   "start": 58.356,
+   "dur": 5.719,
+   "texto": "Atlanta cortó seis derrotas seguidas a 25 segundos del final y los Jets aplastaron a Arizona."
+  },
+  {
+   "n": 12,
+   "escena": 8,
+   "start": 64.475,
+   "dur": 7.113,
+   "texto": "Por la tarde, Dallas volvió a sufrir. Los Rams anotaron 16 puntos seguidos y dejaron eliminados a los Cowboys."
+  },
+  {
+   "n": 13,
+   "escena": 9,
+   "start": 71.988,
+   "dur": 6.175,
+   "texto": "Y cerramos con un partidazo: Bo Nix encontró a Troy Franklin a 40 segundos del final y Denver ganó por un punto."
+  },
+  {
+   "n": 14,
+   "escena": 9,
+   "start": 78.343,
+   "dur": 3.728,
+   "texto": "Ya suman once victorias y 18 seguidas por una sola posesión."
+  },
+  {
+   "n": 15,
+   "escena": 10,
+   "start": 83.071,
+   "dur": 5.097,
+   "texto": "Pero ahora dime tú... ¿cuál fue la mayor sorpresa de este domingo y qué equipo te decepcionó más?"
+  }
+ ]
+}
