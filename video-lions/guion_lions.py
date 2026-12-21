@@ -89,10 +89,10 @@ def construir(d=None):
 
     nn = {x["equipo"]: x["record"] for x in d["nfc_norte"]}
     frase("nfc_norte",
-          f"¿La NFC Norte? Detroit sube a {record_texto(nn['LIONS'])}, alcanza a Chicago en la cima y hunde a Minnesota a {record_texto(nn['VIKINGS'])}.",
-          f"¿La ene efe ce Norte? Detroit sube a {record_hablado(nn['LIONS'])}, alcanza a Chicago en la cima y hunde a Minnesota a {record_hablado(nn['VIKINGS'])}.")
-    frase("nfc_norte", "Y con la serie ganada 2-0, el desempate es de Detroit.",
-          "Y con la serie ganada dos a cero, el desempate es de Detroit.", paso=2)
+          f"¿La NFC Norte? Detroit sube a {record_texto(nn['LIONS'])}, iguala a Chicago pero sigue segundo, y hunde a Minnesota a {record_texto(nn['VIKINGS'])}.",
+          f"¿La ene efe ce Norte? Detroit sube a {record_hablado(nn['LIONS'])}, iguala a Chicago pero sigue segundo, y hunde a Minnesota a {record_hablado(nn['VIKINGS'])}.")
+    frase("nfc_norte", "Y con la serie ganada 2-0, el desempate ante Minnesota es de Detroit.",
+          "Y con la serie ganada dos a cero, el desempate ante Minnesota es de Detroit.", paso=2)
 
     frase("super_bowl", "¿Super Bowl? Con la ofensiva que más puntos anota, Detroit ya no es sorpresa: es amenaza real.",
           "¿Súper Bowl? Con la ofensiva que más puntos anota, Detroit ya no es sorpresa: es amenaza real.", exag=0.65)

@@ -489,12 +489,12 @@ def esc_nfc(b, t, D, f, datos):
         txt(b, rec, (ANTON, 86), 860 + x, y, colr, escala=max(0.05, flip) if fila["record"] != pre[eq] else 1)
     if paso == 1:
         k = prog(t, 2.0, 0.4)
-        txt(b, "EMPATE EN LA CIMA", (ANTON, 70), W / 2, 1180, AZUL, stroke=4, sf=BLANCO, alfa=k,
+        txt(b, "IGUALA A CHICAGO · SIGUE SEGUNDO", (ANTON, 60), W / 2, 1180, AZUL, stroke=4, sf=BLANCO, alfa=k,
             escala=lerp(1.4, 1, out_back(k)))
     else:
         k = out_back(prog(t, 0.1, 0.4))
         caja(b, (110, 1120, W - 110, 1290), AZUL, 26, min(1, k), PLATA_CL, 4)
-        txt(b, "SERIE 2-0 · DESEMPATE DETROIT", (ANTON, 62), W / 2, 1175, BLANCO, alfa=min(1, k))
+        txt(b, "SERIE 2-0 · DESEMPATE VS MIN", (ANTON, 62), W / 2, 1175, BLANCO, alfa=min(1, k))
         txt(b, "1 NOV: DET 19-15", (OSW, 40, 600), W / 2, 1245, PLATA_CL, alfa=prog(t, 0.4, 0.3))
 
 

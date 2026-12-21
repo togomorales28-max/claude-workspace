@@ -6,9 +6,15 @@
     "semana": "SEMANA 15",
     "estadio": "U.S. BANK STADIUM",
     "horario": "SUNDAY NIGHT FOOTBALL",
-    "record_previo": {"DET": "10-3", "MIN": "10-3"}
+    "record_previo": {
+      "DET": "10-3",
+      "MIN": "10-3"
+    }
   },
-  "marcador_final": {"DET": null, "MIN": null},
+  "marcador_final": {
+    "DET": null,
+    "MIN": null
+  },
   "jugadas": [
     {
       "titulo": "MINNESOTA PEGA PRIMERO",
@@ -17,8 +23,20 @@
       "diagrama": "flea_flicker",
       "confirmada": true
     },
-    {"titulo": null, "detalle": null, "marcador": null, "diagrama": "pase", "confirmada": false},
-    {"titulo": null, "detalle": null, "marcador": null, "diagrama": "carrera", "confirmada": false}
+    {
+      "titulo": null,
+      "detalle": null,
+      "marcador": null,
+      "diagrama": "pase",
+      "confirmada": false
+    },
+    {
+      "titulo": null,
+      "detalle": null,
+      "marcador": null,
+      "diagrama": "carrera",
+      "confirmada": false
+    }
   ],
   "jugador_clave": {
     "nombre": "JAHMYR GIBBS",
@@ -27,15 +45,28 @@
     "estadisticas": null
   },
   "nfc_norte": [
-    {"equipo": "LIONS", "record": "11-3", "color": "det"},
-    {"equipo": "BEARS", "record": "11-3", "color": "chi"},
-    {"equipo": "VIKINGS", "record": "10-4", "color": "min"}
+    {
+      "equipo": "BEARS",
+      "record": "11-3",
+      "color": "chi"
+    },
+    {
+      "equipo": "LIONS",
+      "record": "11-3",
+      "color": "det"
+    },
+    {
+      "equipo": "VIKINGS",
+      "record": "10-4",
+      "color": "min"
+    }
   ],
   "_fuentes": [
     "Previa: ambos 10-3, SNF 20/12/2026, U.S. Bank Stadium (CBS Sports, NBC Sports)",
     "Bears 11-3 tras perder 34-28 en Buffalo (Daily Norseman)",
     "Inicio: FG de Detroit con Gibbs de regreso; flea-flicker y TD de Addison, MIN 7-3 (Yahoo Sports live, VAVEL)",
     "Lions ganaron el primer duelo 19-15 el 1/11/2026 (ESPN)",
-    "Ofensiva de Detroit lider de la liga en puntos (previa Yahoo Sports)"
+    "Ofensiva de Detroit lider de la liga en puntos (previa Yahoo Sports)",
+    "Detroit sigue 2.º en la NFC Norte tras igualar a Chicago con 11-3 (indicacion del usuario)"
   ]
 }
