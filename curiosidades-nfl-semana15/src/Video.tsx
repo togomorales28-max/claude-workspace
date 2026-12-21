@@ -30,7 +30,7 @@ export const DomingoLoco: React.FC = () => {
         return (
           <Sequence key={e.id} from={from} durationInFrames={dur} layout="none">
             <AbsoluteFill style={{
-              transform: `translate(${shake}px, ${shake * 0.6}px) scale(${1 + punch * (isSceneStart ? 0.12 : 0.05)}) rotate(${punch * (isSceneStart ? 2 : 0.8) * (Math.round(lastCut * 10) % 2 ? 1 : -1)}deg)`,
+              transform: `translate(${shake + Math.sin(time * 0.9) * 8}px, ${shake * 0.6 + Math.sin(time * 1.3) * 10}px) scale(${1 + punch * (isSceneStart ? 0.12 : 0.05) + 0.04 * clamp((time - e.start) / (e.end - e.start))}) rotate(${punch * (isSceneStart ? 2 : 0.8) * (Math.round(lastCut * 10) % 2 ? 1 : -1)}deg)`,
               filter: isSceneStart && tc < 0.2 ? `blur(${(1 - tc / 0.2) * 8}px)` : undefined,
             }}>
               <S t={time - e.start} dur={e.end - e.start} cuts={cuts} />

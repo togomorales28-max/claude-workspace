@@ -251,7 +251,8 @@ def ev(tipo, at, g=1.0):
     put(sfx, sig, at - (0.22 if tipo == "whoosh" else 0), g)
 
 ev("whistle", 0.02, 0.9)
-ev("impact", 0.55, 1.0)       # choque de cascos del gancho
+_seg = (sc[1]["end"] - sc[1]["start"]) * 0.55 / 6   # 6 choques distintos en el gancho
+for k in range(6): ev("impact", k * _seg + min(0.45, _seg * 0.5), 0.85 if k else 1.0)
 for k in range(10): ev("beep", 1.2 + k * 0.17, 0.8)   # marcadores cambiando
 ev("impact", sc[1]["end"] - 0.05, 0.8)
 for c in cortes:

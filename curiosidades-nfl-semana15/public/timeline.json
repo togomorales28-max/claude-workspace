@@ -1687,7 +1687,27 @@
   },
   {
    "tipo": "impact",
-   "t": 0.55
+   "t": 0.45
+  },
+  {
+   "tipo": "impact",
+   "t": 1.389
+  },
+  {
+   "tipo": "impact",
+   "t": 2.328
+  },
+  {
+   "tipo": "impact",
+   "t": 3.267
+  },
+  {
+   "tipo": "impact",
+   "t": 4.207
+  },
+  {
+   "tipo": "impact",
+   "t": 5.146
   },
   {
    "tipo": "beep",

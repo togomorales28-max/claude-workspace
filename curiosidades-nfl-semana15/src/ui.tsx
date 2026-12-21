@@ -81,7 +81,7 @@ export const Scoreboard: React.FC<{
   );
   return (
     <div style={{
-      width, transform: `scale(${mix(0.6, 1, enter) * (1 + pulse * 0.04)})`, opacity: clamp(enter * 2),
+      width, transform: `scale(${mix(0.6, 1, enter) * (1 + pulse * 0.04)}) translateY(${Math.sin(t * 1.6) * 8}px) rotateZ(${Math.sin(t * 0.9) * 0.6}deg)`, opacity: clamp(enter * 2),
       background: 'linear-gradient(180deg, #111827, #05070b)', borderRadius: 34, padding: '26px 28px 30px',
       border: '4px solid #2b3446', boxShadow: '0 30px 80px rgba(0,0,0,.7), inset 0 0 60px rgba(0,0,0,.8)', position: 'relative', overflow: 'hidden',
     }}>
@@ -103,10 +103,10 @@ export const Scoreboard: React.FC<{
 // ------------------------------------------------------------------ Chip de estadística
 export const StatChip: React.FC<{t: number; big: string; small: string; color?: string; from?: 'left' | 'right'}> = ({t, big, small, color = YELLOW, from = 'left'}) => {
   const p = E.back(prog(t, 0, 0.4));
-  const dx = (from === 'left' ? -1 : 1) * (1 - p) * 700;
+  const dx = (from === 'left' ? -1 : 1) * (1 - p) * 700 + Math.sin(t * 1.7) * 10;
   return (
     <div style={{
-      transform: `translateX(${dx}px) skewX(-8deg)`, background: 'rgba(8,12,22,.88)', borderLeft: `14px solid ${color}`,
+      transform: `translateX(${dx}px) translateY(${Math.sin(t * 2.3) * 6}px) skewX(-8deg) rotate(${Math.sin(t * 1.3) * 0.8}deg)`, background: 'rgba(8,12,22,.88)', borderLeft: `14px solid ${color}`,
       padding: '18px 30px', borderRadius: 12, boxShadow: '0 20px 50px rgba(0,0,0,.6)', maxWidth: 900,
     }}>
       <div style={{transform: 'skewX(8deg)'}}>

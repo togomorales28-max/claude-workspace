@@ -32,25 +32,45 @@ const Flash: React.FC<{t: number; at: number; color?: string}> = ({t, at, color 
 };
 const shotIndex = (t: number, cuts: number[]) => cuts.filter((c) => t >= c - 0.001).length - 1;
 
-/** Dos cascos que vuelan y chocan en `hit` (s). */
-const Clash: React.FC<{a: string; b: string; t: number; hit?: number; y?: number; spread?: number; scale?: number}> = ({a, b, t, hit = 0.55, y = 0.15, spread = 1.5, scale = 1.0}) => {
+/** Dos cascos que vuelan, chocan en `hit` (s) y luego siguen vivos: giran, flotan y la cámara orbita. */
+const Clash: React.FC<{a: string; b: string; t: number; hit?: number; y?: number; spread?: number; scale?: number; orbit?: number}> = ({a, b, t, hit = 0.55, y = 0.15, spread = 1.5, scale = 1.0, orbit = 1}) => {
   const p = E.in(prog(t, 0, hit));
   const after = Math.max(0, t - hit);
-  const recoil = after > 0 ? 0.35 * Math.sin(Math.min(after * 9, Math.PI)) * Math.exp(-after * 2) : 0;
-  const x = mix(6.5, spread * scale, p) + recoil;
-  const wob = after > 0 ? Math.sin(after * 30) * Math.exp(-after * 6) * 0.25 : 0;
-  const idle = Math.sin(t * 1.3) * 0.05;
+  const recoil = after > 0 ? 0.45 * Math.sin(Math.min(after * 9, Math.PI)) * Math.exp(-after * 2) : 0;
+  // tras el choque se separan un poco y respiran
+  const sep = after > 0 ? 0.35 * E.out(clamp(after / 1.2)) + 0.12 * Math.sin(after * 2.1) : 0;
+  const x = mix(6.5, spread * scale, p) + recoil + sep;
+  const wob = after > 0 ? Math.sin(after * 30) * Math.exp(-after * 6) * 0.3 : 0;
+  const turn = after > 0 ? 0.45 * Math.sin(after * 1.4) : 0;          // giran la cabeza
+  const nod = after > 0 ? 0.12 * Math.sin(after * 2.3 + 1) : 0;        // cabeceo
+  const bob = Math.sin(t * 2.2) * 0.12;
+  const spinIn = (1 - p) * Math.PI * 1.2;                              // entran girando
+  // órbita de cámara: el grupo rota lentamente y hace dolly
+  const gy = orbit * (0.45 * Math.sin(t * 0.55) + (after > 0 ? -0.25 * E.out(clamp(after / 1.5)) : 0.3));
+  const gx = orbit * 0.12 * Math.sin(t * 0.8);
+  const gz = orbit * Math.min(1.6, after * 0.45);
   return (
-    <>
-      <Helmet team={T[a]} position={[-x, y + idle, 0]} rotation={[0.05 + wob, Math.PI / 2 - 0.35, 0.08]} scale={scale} />
-      <Helmet team={T[b]} position={[x, y - idle, 0]} rotation={[0.05 - wob, -Math.PI / 2 + 0.35, -0.08]} scale={scale} />
-    </>
+    <group rotation={[gx, gy, 0]} position={[0, 0, gz]}>
+      <Helmet team={T[a]} position={[-x, y + bob, 0]} rotation={[0.05 + wob + nod, Math.PI / 2 - 0.35 + turn - spinIn, 0.08 + wob]} scale={scale} />
+      <Helmet team={T[b]} position={[x, y - bob, 0]} rotation={[0.05 - wob - nod, -Math.PI / 2 + 0.35 - turn + spinIn, -0.08 - wob]} scale={scale} />
+    </group>
   );
 };
 
+/** Carrusel 3D de cascos girando alrededor del título. */
+const Carousel: React.FC<{t: number; teams: string[]; y?: number; r?: number}> = ({t, teams, y = 0.1, r = 2.1}) => (
+  <group position={[0, y, -2.2]} rotation={[0.3, t * 0.9, 0]}>
+    {teams.map((k, i) => {
+      const a = (i / teams.length) * Math.PI * 2;
+      return <Helmet key={k} team={T[k]} position={[Math.sin(a) * r, Math.sin(t * 2.5 + i) * 0.25, Math.cos(a) * r]} rotation={[0, a + t * 1.5, 0]} scale={0.55} />;
+    })}
+  </group>
+);
+
 // ======================================================= 1. GANCHO
 export const S1: React.FC<SceneProps> = ({t, dur}) => {
-  const pairs: [string, string][] = [['BAL', 'PIT'], ['DEN', 'LV'], ['CAR', 'CIN'], ['ATL', 'WAS']];
+  // cada choque es un partido distinto (nada se repite)
+  const pairs: [string, string][] = [['BAL', 'PIT'], ['CAR', 'CIN'], ['DEN', 'LV'], ['JAX', 'HOU'], ['LAR', 'DAL'], ['GB', 'MIA']];
   const flip = Math.floor(clamp((t - 1.0) / 0.32, 0, 99));
   const showBoards = t > 1.0 && t < dur * 0.55;
   const r = RESULTADOS[flip % RESULTADOS.length];
@@ -59,11 +79,17 @@ export const S1: React.FC<SceneProps> = ({t, dur}) => {
   const g = useGsapTimeline({s: 0, r: 0}, (tl, o) => {
     tl.fromTo(o, {s: 3, r: -12}, {s: 1, r: -4, duration: 0.5, ease: 'back.out(2.5)'});
   }, t - titleAt);
-  const pair = pairs[Math.min(3, Math.floor(t / 1.6))];
+  const seg = titleAt / pairs.length;
+  const ci = Math.min(pairs.length - 1, Math.floor(t / seg));
+  const pair = pairs[ci];
   return (
     <AbsoluteFill>
-      <Canvas3D><Clash a={pair[0]} b={pair[1]} t={t % 1.6} hit={0.5} /></Canvas3D>
-      <Flash t={t} at={0.5} />
+      <Canvas3D>
+        {t < titleAt
+          ? <Clash key={ci} a={pair[0]} b={pair[1]} t={t - ci * seg} hit={Math.min(0.45, seg * 0.5)} />
+          : <Carousel t={t - titleAt} teams={['CAR', 'NO', 'JAX', 'PIT', 'GB', 'NYG', 'NYJ', 'LAR', 'DEN', 'BAL']} />}
+      </Canvas3D>
+      <Flash t={t - ci * seg} at={Math.min(0.45, seg * 0.5)} />
       {showBoards && (
         <Top y={210}>
           <div style={{transform: `rotate(${(flip % 2 ? 1 : -1) * 2}deg)`}}>
