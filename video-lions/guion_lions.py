@@ -21,8 +21,16 @@ def en_letras(n: int) -> str:
 
 
 def record_hablado(r: str) -> str:
-    g, p = r.split("-")
-    return f"{en_letras(int(g))} y {en_letras(int(p))}"
+    """'10-3' -> 'diez victorias y tres derrotas'."""
+    g, p = (int(x) for x in r.split("-"))
+    v = "una victoria" if g == 1 else f"{en_letras(g)} victorias"
+    d = "una derrota" if p == 1 else f"{en_letras(p)} derrotas"
+    return f"{v} y {d}"
+
+
+def record_texto(r: str) -> str:
+    g, p = (int(x) for x in r.split("-"))
+    return f"{g} victorias y {p} derrotas"
 
 
 def cargar_datos():
@@ -40,16 +48,21 @@ def construir(d=None):
     frase("gancho", "¡Cuidado con Detroit! Los Lions acaban de dar un golpe sobre la mesa en uno de los partidos más importantes de su temporada.", exag=0.7)
 
     rp = d["partido"]["record_previo"]
-    frase("contexto",
-          f"{rp['DET']} contra {rp['MIN']}, en Minneapolis. El liderato de la NFC Norte, en juego.",
-          f"{record_hablado(rp['DET']).capitalize()} contra {record_hablado(rp['MIN'])}, en Mineápolis. El liderato de la ene efe ce Norte, en juego.")
+    if rp["DET"] == rp["MIN"]:
+        frase("contexto",
+              f"Los dos con {record_texto(rp['DET'])}, frente a frente en Minneapolis. El liderato de la NFC Norte, en juego.",
+              f"Los dos con {record_hablado(rp['DET'])}, frente a frente en Mineápolis. El liderato de la ene efe ce Norte, en juego.")
+    else:
+        frase("contexto",
+              f"Detroit con {record_texto(rp['DET'])}, Minnesota con {record_texto(rp['MIN'])}. El liderato de la NFC Norte, en juego.",
+              f"Detroit con {record_hablado(rp['DET'])}, Minnesota con {record_hablado(rp['MIN'])}. El liderato de la ene efe ce Norte, en juego.")
 
     m = d["marcador_final"]
     if m["DET"] is not None and m["MIN"] is not None:
         frase("marcador", f"Marcador final: Detroit {m['DET']}, Minnesota {m['MIN']}.",
               f"Marcador final: Detroit {en_letras(m['DET'])}, Minnesota {en_letras(m['MIN'])}.", exag=0.75)
     else:
-        frase("marcador", "Y cuando sonó el silbatazo final, Detroit celebraba en casa ajena.", exag=0.7)
+        frase("marcador", "Y cuando el reloj llegó a cero, Detroit celebraba en casa ajena.", exag=0.7)
 
     nombres = ["Uno", "Dos", "Tres"]
     pendientes = []
@@ -74,11 +87,12 @@ def construir(d=None):
     else:
         frase("jugador", "Ojo: Jahmyr Gibbs volvió de su lesión de tobillo y encabezó la primera serie de Detroit.", exag=0.6)
 
+    nn = {x["equipo"]: x["record"] for x in d["nfc_norte"]}
     frase("nfc_norte",
-          "¿La NFC Norte? Detroit sube a 11-3, alcanza a Chicago en la cima y hunde a Minnesota a 10-4.",
-          "¿La ene efe ce Norte? Detroit sube a once y tres, alcanza a Chicago en la cima y hunde a Minnesota a diez y cuatro.")
-    frase("nfc_norte", "Y con la serie 2-0, el desempate es de Detroit.",
-          "Y con la serie dos a cero, el desempate es de Detroit.", paso=2)
+          f"¿La NFC Norte? Detroit sube a {record_texto(nn['LIONS'])}, alcanza a Chicago en la cima y hunde a Minnesota a {record_texto(nn['VIKINGS'])}.",
+          f"¿La ene efe ce Norte? Detroit sube a {record_hablado(nn['LIONS'])}, alcanza a Chicago en la cima y hunde a Minnesota a {record_hablado(nn['VIKINGS'])}.")
+    frase("nfc_norte", "Y con la serie ganada 2-0, el desempate es de Detroit.",
+          "Y con la serie ganada dos a cero, el desempate es de Detroit.", paso=2)
 
     frase("super_bowl", "¿Super Bowl? Con la ofensiva que más puntos anota, Detroit ya no es sorpresa: es amenaza real.",
           "¿Súper Bowl? Con la ofensiva que más puntos anota, Detroit ya no es sorpresa: es amenaza real.", exag=0.65)

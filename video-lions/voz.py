@@ -35,7 +35,7 @@ def recortar(wav, sr, umbral=0.012):
     return wav[:, max(0, int(voz[0]) - int(0.02 * sr)): min(wav.shape[1], int(voz[-1]) + int(0.06 * sr))]
 
 
-def compactar_silencios(entrada, salida, max_sil=0.2, umbral_db=-38):
+def compactar_silencios(entrada, salida, max_sil=0.13, umbral_db=-38):
     """Acorta los silencios internos largos a max_sil segundos. Devuelve el mapa tiempo_viejo -> tiempo_nuevo."""
     import numpy as np
     import soundfile as sf
@@ -129,7 +129,7 @@ def main():
     for f in frases:
         meta = json.loads(Path(f["meta"]).read_text())
         rapido = f["wav"].replace(".wav", f"_x{TEMPO}.wav")
-        compacto = f["wav"].replace(".wav", f"_x{TEMPO}_c.wav")
+        compacto = f["wav"].replace(".wav", f"_x{TEMPO}_c2.wav")
         if not Path(rapido).exists():
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f["wav"], "-af", f"atempo={TEMPO}", rapido], check=True)
         mapa = compactar_silencios(rapido, compacto)
