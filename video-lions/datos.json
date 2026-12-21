@@ -1,0 +1,41 @@
+{
+  "_nota": "Datos del video. Los campos con null estan SIN CONFIRMAR: el video los marca como 'POR CONFIRMAR'. Rellenalos con el box score oficial y vuelve a ejecutar ./hacer_video.sh (solo se regeneran las frases que cambian).",
+  "titulo": "DETROIT MANDA UN MENSAJE A TODA LA NFL",
+  "partido": {
+    "fecha": "20/12/2026",
+    "semana": "SEMANA 15",
+    "estadio": "U.S. BANK STADIUM",
+    "horario": "SUNDAY NIGHT FOOTBALL",
+    "record_previo": {"DET": "10-3", "MIN": "10-3"}
+  },
+  "marcador_final": {"DET": null, "MIN": null},
+  "jugadas": [
+    {
+      "titulo": "MINNESOTA PEGA PRIMERO",
+      "detalle": "Flea-flicker de Kirk Cousins · TD de Jordan Addison",
+      "marcador": "MIN 7 - DET 3",
+      "diagrama": "flea_flicker",
+      "confirmada": true
+    },
+    {"titulo": null, "detalle": null, "marcador": null, "diagrama": "pase", "confirmada": false},
+    {"titulo": null, "detalle": null, "marcador": null, "diagrama": "carrera", "confirmada": false}
+  ],
+  "jugador_clave": {
+    "nombre": "JAHMYR GIBBS",
+    "posicion": "RB · DETROIT",
+    "nota": "Regresa de su lesión de tobillo y encabeza la primera serie ofensiva",
+    "estadisticas": null
+  },
+  "nfc_norte": [
+    {"equipo": "LIONS", "record": "11-3", "color": "det"},
+    {"equipo": "BEARS", "record": "11-3", "color": "chi"},
+    {"equipo": "VIKINGS", "record": "10-4", "color": "min"}
+  ],
+  "_fuentes": [
+    "Previa: ambos 10-3, SNF 20/12/2026, U.S. Bank Stadium (CBS Sports, NBC Sports)",
+    "Bears 11-3 tras perder 34-28 en Buffalo (Daily Norseman)",
+    "Inicio: FG de Detroit con Gibbs de regreso; flea-flicker y TD de Addison, MIN 7-3 (Yahoo Sports live, VAVEL)",
+    "Lions ganaron el primer duelo 19-15 el 1/11/2026 (ESPN)",
+    "Ofensiva de Detroit lider de la liga en puntos (previa Yahoo Sports)"
+  ]
+}
