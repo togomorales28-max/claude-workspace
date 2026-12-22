@@ -109,11 +109,11 @@ def main():
             sim, f0 = juez.nota(y, model.sr), tono(y, model.sr)
             semis = abs(12 * np.log2(f0 / tono_ref)) if f0 else 12
             # manda que se entienda; luego timbre y tono cercanos a la voz real
-            total = -4 * max(0, 0.95 - nota) + sim - 0.03 * max(0, semis - 1)
+            total = -4 * max(0, 0.995 - nota) + sim - 0.03 * max(0, semis - 1)
             print(f"{id_} #{it} nota={nota:.2f} parecido={sim:.2f} tono={f0:.0f}/{tono_ref:.0f} {dur:.2f}s {time.time()-t0:.0f}s oído: {oido}", flush=True)
             if mejor is None or total > mejor[0]:
                 mejor = (total, wav, oido, semilla, nota, sim, f0)
-            buenas += nota >= 0.95
+            buenas += nota >= 0.99
             if buenas >= a.tomas:
                 break
         sf.write(out / f"{id_}.wav", mejor[1][0].numpy(), model.sr)
