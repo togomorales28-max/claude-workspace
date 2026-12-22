@@ -1627,173 +1627,173 @@
 ]
 },
 "bal_pit": {
-"dur": 10.7,
+"dur": 10.616666666666667,
 "palabras": [
 {
 "w": "Espera...",
-"ini": 0.19,
-"fin": 0.718,
+"ini": 0.181,
+"fin": 0.649,
 "clave": true,
 "linea": 0
 },
 {
 "w": "¿trece",
-"ini": 1.096,
-"fin": 1.501,
+"ini": 1.044,
+"fin": 1.469,
 "clave": true,
 "linea": 1
 },
 {
 "w": "a",
-"ini": 1.562,
-"fin": 1.623,
+"ini": 1.531,
+"fin": 1.611,
 "clave": false,
 "linea": 1
 },
 {
 "w": "trece?",
-"ini": 1.684,
-"fin": 2.109,
+"ini": 1.652,
+"fin": 2.037,
 "clave": true,
 "linea": 1
 },
 {
 "w": "Dos",
-"ini": 4.247,
-"fin": 4.478,
+"ini": 4.157,
+"fin": 4.389,
 "clave": false,
 "linea": 2
 },
 {
 "w": "de",
-"ini": 4.508,
-"fin": 4.618,
+"ini": 4.418,
+"fin": 4.528,
 "clave": false,
 "linea": 2
 },
 {
 "w": "los",
-"ini": 4.63,
-"fin": 4.775,
+"ini": 4.541,
+"fin": 4.685,
 "clave": false,
 "linea": 2
 },
 {
 "w": "rivales",
-"ini": 4.805,
-"fin": 5.211,
+"ini": 4.715,
+"fin": 5.121,
 "clave": false,
 "linea": 2
 },
 {
 "w": "que",
-"ini": 5.223,
-"fin": 5.333,
+"ini": 5.134,
+"fin": 5.243,
 "clave": false,
 "linea": 2
 },
 {
 "w": "más",
-"ini": 5.38,
-"fin": 5.542,
+"ini": 5.291,
+"fin": 5.453,
 "clave": false,
 "linea": 2
 },
 {
 "w": "se",
-"ini": 5.572,
-"fin": 5.682,
+"ini": 5.483,
+"fin": 5.592,
 "clave": false,
 "linea": 2
 },
 {
 "w": "odian",
-"ini": 5.729,
-"fin": 6.048,
+"ini": 5.64,
+"fin": 5.959,
 "clave": true,
 "linea": 2
 },
 {
 "w": "en",
-"ini": 6.078,
-"fin": 6.17,
+"ini": 5.988,
+"fin": 6.081,
 "clave": false,
 "linea": 2
 },
 {
 "w": "toda",
-"ini": 6.253,
-"fin": 6.484,
+"ini": 6.163,
+"fin": 6.395,
 "clave": false,
 "linea": 2
 },
 {
 "w": "la",
-"ini": 6.514,
-"fin": 6.607,
+"ini": 6.424,
+"fin": 6.517,
 "clave": false,
 "linea": 2
 },
 {
 "w": "NFL,",
-"ini": 6.654,
-"fin": 7.217,
+"ini": 6.564,
+"fin": 7.127,
 "clave": false,
 "linea": 2
 },
 {
 "w": "y",
-"ini": 7.369,
-"fin": 7.426,
+"ini": 7.279,
+"fin": 7.337,
 "clave": false,
 "linea": 2
 },
 {
 "w": "decidieron",
-"ini": 7.439,
-"fin": 8.002,
+"ini": 7.349,
+"fin": 7.912,
 "clave": false,
 "linea": 2
 },
 {
 "w": "repartirse",
-"ini": 8.014,
-"fin": 8.595,
+"ini": 7.925,
+"fin": 8.505,
 "clave": true,
 "linea": 2
 },
 {
 "w": "los",
-"ini": 8.607,
-"fin": 8.735,
+"ini": 8.518,
+"fin": 8.645,
 "clave": false,
 "linea": 2
 },
 {
 "w": "puntos",
-"ini": 8.764,
-"fin": 9.153,
+"ini": 8.675,
+"fin": 9.064,
 "clave": false,
 "linea": 2
 },
 {
 "w": "como",
-"ini": 9.2,
-"fin": 9.38,
+"ini": 9.111,
+"fin": 9.29,
 "clave": false,
 "linea": 2
 },
 {
 "w": "buenos",
-"ini": 9.427,
-"fin": 9.729,
+"ini": 9.337,
+"fin": 9.639,
 "clave": false,
 "linea": 2
 },
 {
 "w": "amigos.",
-"ini": 9.759,
-"fin": 10.13,
+"ini": 9.669,
+"fin": 10.04,
 "clave": true,
 "linea": 2
 }
@@ -2062,7 +2062,7 @@
 ]
 },
 "nyj_ari": {
-"dur": 8.55,
+"dur": 8.25,
 "palabras": [
 {
 "w": "Los",
@@ -2101,106 +2101,106 @@
 },
 {
 "w": "Repito,",
-"ini": 2.583,
-"fin": 3.125,
+"ini": 2.592,
+"fin": 3.095,
 "clave": false,
 "linea": 1
 },
 {
 "w": "los",
-"ini": 3.508,
-"fin": 3.688,
+"ini": 3.316,
+"fin": 3.477,
 "clave": false,
 "linea": 1
 },
 {
 "w": "Jets.",
-"ini": 3.749,
-"fin": 4.171,
+"ini": 3.517,
+"fin": 3.879,
 "clave": true,
 "linea": 1
 },
 {
 "w": "Revisé",
-"ini": 4.536,
-"fin": 4.927,
+"ini": 4.244,
+"fin": 4.635,
 "clave": false,
 "linea": 2
 },
 {
 "w": "el",
-"ini": 5.054,
-"fin": 5.144,
+"ini": 4.762,
+"fin": 4.852,
 "clave": false,
 "linea": 2
 },
 {
 "w": "marcador",
-"ini": 5.171,
-"fin": 5.578,
+"ini": 4.879,
+"fin": 5.286,
 "clave": false,
 "linea": 2
 },
 {
 "w": "dos",
-"ini": 5.639,
-"fin": 5.829,
+"ini": 5.346,
+"fin": 5.537,
 "clave": true,
 "linea": 2
 },
 {
 "w": "veces,",
-"ini": 5.839,
-"fin": 6.18,
+"ini": 5.547,
+"fin": 5.887,
 "clave": false,
 "linea": 2
 },
 {
 "w": "porque",
-"ini": 6.307,
-"fin": 6.564,
+"ini": 6.014,
+"fin": 6.272,
 "clave": false,
 "linea": 2
 },
 {
 "w": "pensé",
-"ini": 6.574,
-"fin": 6.881,
+"ini": 6.282,
+"fin": 6.589,
 "clave": false,
 "linea": 2
 },
 {
 "w": "que",
-"ini": 6.958,
-"fin": 7.048,
+"ini": 6.666,
+"fin": 6.756,
 "clave": false,
 "linea": 2
 },
 {
 "w": "estaba",
-"ini": 7.041,
-"fin": 7.315,
+"ini": 6.749,
+"fin": 7.023,
 "clave": false,
 "linea": 2
 },
 {
 "w": "viendo",
-"ini": 7.342,
-"fin": 7.632,
+"ini": 7.05,
+"fin": 7.34,
 "clave": false,
 "linea": 2
 },
 {
 "w": "otra",
-"ini": 7.759,
-"fin": 7.966,
+"ini": 7.467,
+"fin": 7.674,
 "clave": true,
 "linea": 2
 },
 {
 "w": "liga.",
-"ini": 7.976,
-"fin": 8.25,
+"ini": 7.684,
+"fin": 7.958,
 "clave": false,
 "linea": 2
 }
