@@ -22,7 +22,7 @@ export const PARTIDOS = {
   dal_lar: p('dal_lar', 'DOMINGO POR LA TARDE', EQ.DAL, 23, EQ.LAR, 30),
   den_lv: p('den_lv', 'DOMINGO POR LA TARDE', EQ.DEN, 31, EQ.LV, 30),
   det_min: p('det_min', 'DOMINGO POR LA NOCHE', EQ.DET, 27, EQ.MIN, 24),
-  ne_kc: p('ne_kc', 'LUNES POR LA NOCHE', EQ.NE, 16, EQ.KC, 20),
+  ne_kc: p('ne_kc', 'LUNES POR LA NOCHE', EQ.NE, 23, EQ.KC, 20),
 } as const;
 
 export const ORDEN = ['gancho', ...(Object.keys(PARTIDOS) as (keyof typeof PARTIDOS)[]), 'despedida'] as const;

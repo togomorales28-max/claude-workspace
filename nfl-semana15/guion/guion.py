@@ -80,10 +80,11 @@ GUION = {
         ("*Chicago*, tenemos que *hablar*.", 0.5, 1.1),
     ],
     "ne_kc": [
-        ("Y el lunes, los {*Chiefs*|chifs} derrotaron a los {Patriots|péitriots} en Kansas City.", 0.6, 0.16),
-        ("{Mahomes|majóums} lanzó *cero* pases de anotación.", 0.55, 0.30),
-        ("Pero Kenneth {*Walker*|wóker} anotó *dos* veces por tierra, y le hizo toda la *tarea*.", 0.6, 0.20),
-        ("Nueva Inglaterra pateó, y pateó, y pateó, pero de *tres* en *tres*, no alcanza.", 0.6, 0.35),
+        ("Y el lunes, los {*Chiefs*|chifs} ya tenían el partido en la *bolsa*.", 0.6, 0.25),
+        ("Pero a *ocho* segundos del final, los {*Patriots*|péitriots} anotaron, y les apagaron la *fiesta*.", 0.65, 0.25),
+        ("{Mahomes|majóums} lanzó *cero* pases de anotación.", 0.55, 0.16),
+        ("Y Tommy {DeVito|devíto} lanzó *dos*.", 0.6, 0.30),
+        ("Sí, *Tommy* {*DeVito*|devíto}.", 0.6, 0.45),
     ],
     "despedida": [
         ("Y así *sobrevivimos* a otra semana de " + N + ".", 0.6, 0.14),
