@@ -1,0 +1,6 @@
+node_modules/
+voz*/
+salida/
+public/audio/
+__pycache__/
+*.wav
