@@ -1,5 +1,5 @@
 node_modules/
-voz/
+voz*/
 salida/
 public/audio/
 __pycache__/

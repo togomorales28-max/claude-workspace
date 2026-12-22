@@ -1,7 +1,7 @@
 """Une las líneas de voz por escena, ajusta ritmo y calcula el tiempo exacto de cada palabra
 (alineación forzada con wav2vec2 en español). Salida: voz/escenas/<id>.wav y src/data/tiempos.json
 
-  python scripts/tiempos.py [--cps 22.5] [--solo ne_kc]
+  python scripts/tiempos.py [--cps 19] [--solo ne_kc]
 """
 import argparse, json, re, subprocess, sys, unicodedata
 from pathlib import Path
@@ -59,7 +59,7 @@ def comprimir_silencios(x, sr, maximo=0.12):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--cps", type=float, default=22.5, help="ritmo objetivo en caracteres por segundo; empareja frases lentas y rápidas")
+    p.add_argument("--cps", type=float, default=19.0, help="ritmo objetivo en caracteres por segundo; empareja frases lentas y rápidas")
     p.add_argument("--pausas", type=float, default=0.85, help="factor para las pausas cortas; las cómicas (>=0.45 s) no se tocan")
     p.add_argument("--solo", default="")
     a = p.parse_args()
@@ -111,7 +111,7 @@ def main():
             x = x[c0:c1].copy()
             x[-int(0.05 * sr):] *= np.linspace(1, 0, int(0.05 * sr))
             dicho = re.sub(r"\{[^|]*\|([^}]*)\}", r"\1", texto).replace("*", "")
-            ritmo = 1.18 if len(dicho) < 26 else float(np.clip(a.cps * len(x) / sr / len(dicho), 1.15, 1.55))
+            ritmo = 1.0 if len(dicho) < 26 else float(np.clip(a.cps * len(x) / sr / len(dicho), 1.0, 1.2))
             pausa = pausa if pausa >= 0.45 else pausa * a.pausas
             tmp = RAIZ / "voz/_t.wav"
             sf.write(tmp, x, sr)

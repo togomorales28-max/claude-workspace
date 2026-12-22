@@ -42,18 +42,35 @@ def main():
     p.add_argument("--solo", default="")
     p.add_argument("--rehacer", default="")
     p.add_argument("--parte", default="0/1")
-    p.add_argument("--intentos", type=int, default=3)
+    p.add_argument("--ecapa", required=True, help="carpeta de speechbrain/spkrec-ecapa-voxceleb, para medir el parecido")
+    p.add_argument("--tomas", type=int, default=2, help="tomas buenas por frase; gana la más parecida")
+    p.add_argument("--intentos", type=int, default=4)
     p.add_argument("--hilos", type=int, default=2)
     p.add_argument("--semilla", type=int, default=42)
     a = p.parse_args()
 
-    import torch, torchaudio as ta, torchaudio.functional as AF
+    import torch, torchaudio.functional as AF
     torch.set_num_threads(a.hilos)
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
     from faster_whisper import WhisperModel
 
+    import librosa, numpy as np, soundfile as sf
+    from parecido import Juez
+    from tiempos import comprimir_silencios
+    juez = Juez(a.ecapa, a.voz)
+
+    def tono(x, sr):
+        f = librosa.pyin(x, fmin=70, fmax=380, sr=sr)[0]
+        f = f[~np.isnan(f)]
+        return float(np.median(f)) if len(f) else 0.0
+
+    x, sr0 = sf.read(a.voz, dtype="float32")
+    tono_ref = tono(x, sr0)
     out = RAIZ / "voz"
     out.mkdir(exist_ok=True)
+    # el modelo solo escucha los primeros 10 s: sin silencios largos aprovecha más voz real
+    densa = out / f"_ref{a.parte[0]}.wav"
+    sf.write(densa, comprimir_silencios(x, sr0, 0.16), sr0)
     k, n = map(int, a.parte.split("/"))
     tareas = [(f"{e}_{i}", *l) for e, ls in GUION.items() for i, l in enumerate(ls)
               if not a.solo or e in a.solo.split(",")]
@@ -71,30 +88,37 @@ def main():
     whisper = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=a.hilos)
     exag_previa = None
     for id_, texto, exag, _ in tareas:
+        exag = round(exag * 0.7, 2)  # la muestra real es sobria: más exageración la aleja de su voz
         dicho, visto = hablado(texto), visible(texto)
         if exag != exag_previa:
-            model.prepare_conditionals(a.voz, exaggeration=exag)
+            model.prepare_conditionals(str(densa), exaggeration=exag)
             exag_previa = exag
-        mejor = None
+        mejor, buenas = None, 0
         for it in range(a.intentos):
             t0 = time.time()
             semilla = a.semilla + int(hashlib.md5(id_.encode()).hexdigest()[:4], 16) + 1000 * it
             torch.manual_seed(semilla)
-            wav = model.generate(dicho, language_id="es", exaggeration=exag, cfg_weight=0.45, temperature=0.8).cpu()
+            wav = model.generate(dicho, language_id="es", exaggeration=exag, cfg_weight=0.5, temperature=0.8).cpu()
             fuerte = (wav.abs()[0] > 0.012).nonzero()
             wav = wav[:, max(0, int(fuerte[0]) - 700): int(fuerte[-1]) + 2000]
             segs, _ = whisper.transcribe(AF.resample(wav, model.sr, 16000)[0].numpy(), language="es", beam_size=3)
             oido = " ".join(s.text.strip() for s in segs)
             nota = max(parecido(dicho, oido), parecido(visto, oido))
             dur = wav.shape[1] / model.sr
-            print(f"{id_} #{it} nota={nota:.2f} {dur:.2f}s ({len(dicho)/dur:.1f} c/s, tardó {time.time()-t0:.0f}s) oído: {oido}", flush=True)
-            if mejor is None or nota > mejor[0]:
-                mejor = (nota, wav, oido, semilla)
-            if nota >= 0.93:
+            y = wav[0].numpy()
+            sim, f0 = juez.nota(y, model.sr), tono(y, model.sr)
+            semis = abs(12 * np.log2(f0 / tono_ref)) if f0 else 12
+            # manda que se entienda; luego timbre y tono cercanos a la voz real
+            total = -4 * max(0, 0.95 - nota) + sim - 0.03 * max(0, semis - 1)
+            print(f"{id_} #{it} nota={nota:.2f} parecido={sim:.2f} tono={f0:.0f}/{tono_ref:.0f} {dur:.2f}s {time.time()-t0:.0f}s oído: {oido}", flush=True)
+            if mejor is None or total > mejor[0]:
+                mejor = (total, wav, oido, semilla, nota, sim, f0)
+            buenas += nota >= 0.95
+            if buenas >= a.tomas:
                 break
-        ta.save(str(out / f"{id_}.wav"), mejor[1], model.sr)
+        sf.write(out / f"{id_}.wav", mejor[1][0].numpy(), model.sr)
         (out / f"{id_}.json").write_text(json.dumps(
-            dict(hablado=dicho, visible=visto, nota=mejor[0], oido=mejor[2], semilla=mejor[3]), ensure_ascii=False))
+            dict(hablado=dicho, visible=visto, nota=mejor[4], oido=mejor[2], semilla=mejor[3], parecido=mejor[5], tono=mejor[6]), ensure_ascii=False))
 
 
 if __name__ == "__main__":
