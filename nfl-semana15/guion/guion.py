@@ -79,7 +79,12 @@ GUION = {
         ("{Detroit|ditróit} derrotó a Minnesota, completó la *barrida* de la temporada contra los {Vikings|váikings}, y alcanzó las {*once*|once} *victorias*.", 0.7, 0.35),
         ("*Chicago*, tenemos que *hablar*.", 0.5, 1.1),
     ],
-    # "ne_kc": se escribe cuando el partido termine oficialmente.
+    "ne_kc": [
+        ("Y el lunes, los {*Chiefs*|chifs} derrotaron a los {Patriots|péitriots} en Kansas City.", 0.6, 0.16),
+        ("{Mahomes|majóums} lanzó *cero* pases de anotación.", 0.55, 0.30),
+        ("Pero Kenneth {*Walker*|wóker} anotó *dos* veces por tierra, y le hizo toda la *tarea*.", 0.6, 0.20),
+        ("Nueva Inglaterra pateó, y pateó, y pateó, pero de *tres* en *tres*, no alcanza.", 0.6, 0.35),
+    ],
     "despedida": [
         ("Y así *sobrevivimos* a otra semana de " + N + ".", 0.6, 0.14),
         ("Ahora dime, ¿qué equipo hizo el *ridículo* esta semana?", 0.65, 0.40),

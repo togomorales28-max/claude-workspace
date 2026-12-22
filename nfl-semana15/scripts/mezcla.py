@@ -65,6 +65,9 @@ EFECTOS = {
     "det_min": [("boom", .05, 0, 0, .6), ("publico", .2, 0, 0, .3), *[("latido", "tres", 0, -.6 + i * .35, .5) for i in range(3)], *[("hielo", "infartos", 0, i * .3, .3) for i in range(3)],
                 ("golpe", "derrotó", 0, .14, .55), ("whoosh", "barrida", 0, .15, .45), ("whoosh", "barrida", 0, .4, .45), ("conteo", "once", 0, -.35, .35), ("ding", "victorias", 0, 0, .3), ("publico", "victorias", 0, 0, .28),
                 ("boom", "Chicago", 0, -.2, .55), ("rugido", "hablar", 0, .42, .95)],
+    "ne_kc": [("golpe", .44, 0, 0, .45), ("golpe", "derrotaron", 0, .24, .5), ("whoosh", "Mahomes", 0, -.2, .3), ("bip", "cero", 0, 0, .25), ("grillos", "anotación", 0, .35, .22),
+              ("whoosh", "Kenneth", 0, -.15, .3), ("ding", "dos", 0, 0, .3), ("ding", "dos", 0, .22, .3), ("sello", "tarea", 0, .1, .75),
+              *[("golpe", "pateó", i, .05, .4) for i in range(3)], ("trombon", "alcanza", 0, .2, .32)],
     "despedida": [("golpe", .2, 0, 0, .4), *[("whoosh", "qué", 0, i * .4, .22) for i in range(5)], ("scratch", "aficionados", 0, -.2, .45), ("grillos", "participar", 0, .45, .16), ("boom", "participar", 0, 1.05, .45), ("ding", "participar", 0, 1.2, .35)],
 }
 

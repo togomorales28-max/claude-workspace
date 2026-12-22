@@ -20,7 +20,7 @@ def visible(t):
     return re.sub(r"\{([^|]*)\|[^}]*\}", r"\1", t).replace("*", "")
 
 
-CIFRAS = {"0": "cero", "3": "tres", "6": "seis", "8": "ocho", "11": "once", "13": "trece", "14": "catorce", "15": "quince",
+CIFRAS = {"0": "cero", "3": "tres", "6": "seis", "8": "ocho", "11": "once", "13": "trece", "14": "catorce", "15": "quince", "16": "dieciséis", "20": "veinte", "2": "dos",
           "31": "treinta y un", "35": "treinta y cinco", "45": "cuarenta y cinco"}
 
 
