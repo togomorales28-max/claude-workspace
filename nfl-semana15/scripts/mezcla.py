@@ -52,7 +52,7 @@ EFECTOS = {
     "buf_chi": [("golpe", .44, 0, 0, .45), ("hielo", "Hielo", 0, 0, .4), ("conteo", "catorce", 0, 0, .3), ("conteo", "casa", 0, .1, .3), ("conteo", "casa", 0, .6, .3), ("golpe", "remontando", 0, .14, .5),
                 ("hielo", "consecutivas", 0, 0, .5), ("whoosh", "Gracias", 0, -.2, .3), ("batacazo", "Detroit", 0, .55, .38)],
     "car_cin": [("golpe", .44, 0, 0, .45), ("boing", "desayunaron", 0, -.05, .28), ("conteo", "metieron", 0, 0, .3), ("golpe", "metieron", 0, .14, .5), ("ding", "campeones", 0, .1, .35), ("publico", "campeones", 0, .1, .28)],
-    "no_tb": [("golpe", .44, 0, 0, .45), ("golpe", "Saints", 0, .14, .45), ("agua", "hundir", 0, 0, .5), ("agua", "barco", 0, .3, .4)],
+    "no_tb": [("golpe", .44, 0, 0, .45), ("golpe", "Saints", 0, .14, .45), ("agua", "hundir", 0, .3, .3), ("agua", "barco", 0, .3, .4)],
     "gb_mia": [("golpe", .44, 0, 0, .45), ("golpe", "derrota", 0, -.05, .45), ("whoosh", "encontrar", 0, -.3, .3), ("whoosh", "encontrar", 0, .4, .25), ("brillo", "descubrimiento", 0, -.1, .4)],
     "jax_hou": [("golpe", .44, 0, 0, .45), ("golpe", "aseguró", 0, -.05, .45), ("boing", "gorrita", 0, .15, .28), ("publico", "campeón", 0, 0, .25)],
     "nyg_cle": [("golpe", .44, 0, 0, .45), ("golpe", "derrotaron", 0, .14, .45), ("boing", "aficionados", 0, -.1, .22), ("brillo", "sonreír", 0, 0, .4)],

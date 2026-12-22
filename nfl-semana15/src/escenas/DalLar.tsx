@@ -32,7 +32,7 @@ export const DalLar: React.FC = () => {
   return (
     <Marco id={ID} dia={p.dia} fondo={<Campo a={p.a.panel} b={p.b.panel} />} marcador={<Marcador p={p} revela={0.55} dato="DALLAS: ELIMINADO DE PLAYOFFS" datoEn={cue(ID, 'seguramente')} />}>
       <Escenario3D top={655} alto={680} cascos={poses(s, p.a, p.b, t)} />
-      <Caja x={x.x} y={1005} s={x.s} r={3}><Calendario arriba="ESTE SÍ" grande={HOJAS[i]} tam={190} hoja={i < HOJAS.length - 1 ? h : 0} /></Caja>
+      <Caja x={x.x} y={1005} s={x.s} r={3}><Calendario arriba="ESTE SÍ" grande={HOJAS[i]} sigue={HOJAS[Math.min(i + 1, HOJAS.length - 1)]} tam={190} hoja={i < HOJAS.length - 1 ? h : 0} /></Caja>
       <Caja x={540} y={1300} s={ease(t, tope, 0.3, 'back.out(2)')}><Rotulo t={48}>AHORA SÍ ES EL BUENO</Rotulo></Caja>
     </Marco>
   );

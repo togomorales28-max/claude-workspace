@@ -53,7 +53,7 @@ export const DetMin: React.FC = () => {
   return (
     <Marco id={ID} dia={p.dia} fondo={<><Campo a={AZUL} b={t < der - 0.5 || t > once - 0.4 ? AZUL : p.b.panel} luz={0.78} /><Rayos t={t} o={1} /><AbsoluteFill style={{background: '#021420', opacity: oscuro * 0.86}} /></>} marcador={t < chi - 0.3 ? <Marcador p={p} revela={der - 0.1} dato="7 CAPTURAS: SU MÁXIMO DEL AÑO" datoEn={der + 0.9} /> : null}>
       <AbsoluteFill style={{transform: `translate(${Math.sin(t * 90) * tiembla}px,${Math.cos(t * 77) * tiembla}px)`}}>
-        <Escenario3D top={t < chi - 0.3 ? 655 : 420} alto={t < chi - 0.3 ? 680 : 900} cascos={poses(s, p.a, p.b, t)} />
+        <Escenario3D top={t < chi - 0.3 ? 655 : 0} alto={t < chi - 0.3 ? 680 : 1920} cascos={poses(s, p.a, p.b, t)} />
       </AbsoluteFill>
       {t > tres - 0.7 && t < der - 0.4 ? [0, 1, 2].map((i) => (
         <Caja key={i} x={250 + i * 290} y={1165} s={ease(t, tres - 0.7 + i * 0.12, 0.3, 'back.out(2)') * (1 + 0.07 * Math.sin(t * 16 + i))}><Corazon w={225} roto={ease(t, inf - 0.05 + i * 0.3, 0.3, 'back.out(2)')} /></Caja>

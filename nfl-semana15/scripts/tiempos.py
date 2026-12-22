@@ -1,7 +1,7 @@
 """Une las líneas de voz por escena, ajusta ritmo y calcula el tiempo exacto de cada palabra
 (alineación forzada con wav2vec2 en español). Salida: voz/escenas/<id>.wav y src/data/tiempos.json
 
-  python scripts/tiempos.py --ritmo 1.25 [--solo ne_kc]
+  python scripts/tiempos.py [--cps 22.5] [--solo ne_kc]
 """
 import argparse, json, re, subprocess, sys, unicodedata
 from pathlib import Path
@@ -27,7 +27,7 @@ def tokens(texto):
     return out
 
 
-def comprimir_silencios(x, sr, maximo=0.15):
+def comprimir_silencios(x, sr, maximo=0.12):
     paso = int(sr * 0.01)
     e = np.array([np.sqrt(np.mean(x[i:i + paso] ** 2)) for i in range(0, len(x), paso)])
     mudo = e < max(0.006, 0.05 * np.percentile(e, 95))
@@ -59,7 +59,8 @@ def comprimir_silencios(x, sr, maximo=0.15):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--ritmo", type=float, default=1.25)
+    p.add_argument("--cps", type=float, default=22.5, help="ritmo objetivo en caracteres por segundo; empareja frases lentas y rápidas")
+    p.add_argument("--pausas", type=float, default=0.85, help="factor para las pausas cortas; las cómicas (>=0.45 s) no se tocan")
     p.add_argument("--solo", default="")
     a = p.parse_args()
     import torch, torchaudio.functional as AF
@@ -88,13 +89,6 @@ def main():
             f = RAIZ / f"voz/{esc}_{i}.wav"
             x, sr = sf.read(f, dtype="float32")
             x = comprimir_silencios(x, sr)
-            tmp = RAIZ / "voz/_t.wav"
-            sf.write(tmp, x, sr)
-            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp), "-af",
-                                  f"rubberband=tempo={a.ritmo}:formant=preserved:pitchq=quality:window=standard,aresample={SR}",
-                                  "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout
-            y = np.frombuffer(raw, np.float32).copy()
-            y *= 0.11 / (np.sqrt(np.mean(y[np.abs(y) > 0.01] ** 2)) + 1e-9)
             # alineación
             w16 = AF.resample(torch.tensor(x)[None], sr, 16000)
             w16 = (w16 - w16.mean()) / (w16.std() + 1e-7)
@@ -110,10 +104,28 @@ def main():
                         obj.append(c); dueno.append(k)
             ali, pt = AF.forced_align(lp, torch.tensor([obj]), blank=vocab["<pad>"])
             spans = AF.merge_tokens(ali[0], pt[0].exp(), blank=vocab["<pad>"])
-            seg = w16.shape[1] / 16000 / lp.shape[1] / a.ritmo
+            cuadro = w16.shape[1] / 16000 / lp.shape[1]
+            # recorta respiraciones o ruido sobrante antes de la primera y después de la última letra
+            c0 = max(0, int((spans[0].start * cuadro - 0.07) * sr))
+            c1 = min(len(x), int((spans[-1].end * cuadro + 0.16) * sr))
+            x = x[c0:c1].copy()
+            x[-int(0.05 * sr):] *= np.linspace(1, 0, int(0.05 * sr))
+            dicho = re.sub(r"\{[^|]*\|([^}]*)\}", r"\1", texto).replace("*", "")
+            ritmo = 1.18 if len(dicho) < 26 else float(np.clip(a.cps * len(x) / sr / len(dicho), 1.15, 1.55))
+            pausa = pausa if pausa >= 0.45 else pausa * a.pausas
+            tmp = RAIZ / "voz/_t.wav"
+            sf.write(tmp, x, sr)
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp), "-af",
+                                  f"rubberband=tempo={ritmo:.4f}:formant=preserved:pitchq=quality:window=standard,aresample={SR}",
+                                  "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            y = np.frombuffer(raw, np.float32).copy()
+            y *= 0.11 / (np.sqrt(np.mean(y[np.abs(y) > 0.01] ** 2)) + 1e-9)
+            seg = cuadro / ritmo
+            t0 = t - c0 / sr / ritmo
             for k, (vis, _, clave) in enumerate(tks):
                 ss = [s for s, d in zip(spans, dueno) if d == k]
-                palabras.append(dict(w=vis, ini=round(t + ss[0].start * seg - 0.02, 3), fin=round(t + ss[-1].end * seg + 0.02, 3), clave=clave, linea=i))
+                palabras.append(dict(w=vis, ini=round(t0 + ss[0].start * seg - 0.02, 3), fin=round(t0 + ss[-1].end * seg + 0.02, 3), clave=clave, linea=i))
+            print(f"  {esc}_{i} x{ritmo:.2f}", end="")
             pista += [y, np.zeros(int(pausa * SR), np.float32)]
             t += len(y) / SR + pausa
         audio = np.concatenate(pista)

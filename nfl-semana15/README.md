@@ -16,7 +16,7 @@ Video vertical 1080x1920 a 60 fps con Remotion, React, Three.js y GSAP. Un compo
 ```bash
 npm install                     # Python 3.11: pip install chatterbox-tts faster-whisper "setuptools<81"
 python scripts/voz.py --voz referencia.wav     # voz clonada, línea por línea
-python scripts/tiempos.py --ritmo 1.3          # ritmo y tiempo exacto de cada palabra
+python scripts/tiempos.py --cps 22.5           # ritmo y tiempo exacto de cada palabra
 python scripts/mezcla.py                       # voz + música + efectos
 node scripts/render.mjs                        # solo renderiza lo que falta y une
 npm run studio                                 # vista previa

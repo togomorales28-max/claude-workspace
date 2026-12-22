@@ -38,8 +38,8 @@ export const BufChi: React.FC = () => {
       <Escenario3D top={655} alto={680} cascos={poses(s, p.a, p.b, t)} />
       {t < rem ? (
         <>
-          <Caja x={290} y={1290} s={ease(t, cue(ID, 'Soldado'), 0.3, 'back.out(2)')}><Rotulo t={46}>SOLDADO DEL INVIERNO</Rotulo></Caja>
-          <Caja x={800} y={1290} s={ease(t, cue(ID, 'Hombre'), 0.3, 'back.out(2)')}><Rotulo t={46}>HOMBRE DE HIELO</Rotulo></Caja>
+          <Caja x={290} y={1262} s={ease(t, cue(ID, 'Soldado'), 0.3, 'back.out(2)')}><Rotulo t={46}>SOLDADO DEL INVIERNO</Rotulo></Caja>
+          <Caja x={800} y={1262} s={ease(t, cue(ID, 'Hombre'), 0.3, 'back.out(2)')}><Rotulo t={46}>HOMBRE DE HIELO</Rotulo></Caja>
         </>
       ) : null}
       {t > ocho - 0.2 && t < gr ? (

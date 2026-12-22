@@ -62,13 +62,18 @@ export const Gorra: React.FC<{color: string; borde: string; l1: string; l2: stri
   </G>
 );
 
-export const Calendario: React.FC<{arriba: string; grande: string; hoja?: number; tam?: number; w?: number}> = ({arriba, grande, hoja = 0, tam = 210, w = 480}) => (
+const Hoja: React.FC<{arriba: string; texto: string; tam: number}> = ({arriba, texto, tam}) => (
+  <>
+    <div style={{background: '#d3122f', color: '#fff', fontFamily: ANTON, fontSize: 66, textAlign: 'center', padding: '4px 0 12px', borderBottom: `9px solid ${TINTA}`}}>{arriba}</div>
+    <div style={{fontFamily: ANTON, fontSize: tam, lineHeight: '320px', textAlign: 'center', color: TINTA, whiteSpace: 'nowrap'}}>{texto}</div>
+  </>
+);
+/** hoja: 0 = plana, 1 = arrancada; debajo se ve `sigue`. */
+export const Calendario: React.FC<{arriba: string; grande: string; sigueArriba?: string; sigue?: string; hoja?: number; tam?: number; w?: number}> = ({arriba, grande, sigueArriba, sigue, hoja = 0, tam = 210, w = 480}) => (
   <div style={{position: 'relative', width: w, height: 470, perspective: 1400}}>
-    <div style={{position: 'absolute', inset: 0, top: 24, background: CAL, border: `9px solid ${TINTA}`, transform: 'translate(12px,14px)'}} />
-    <div style={{position: 'absolute', inset: 0, background: CAL, border: `9px solid ${TINTA}`, transformOrigin: '50% 0', transform: `rotateX(${hoja * 85}deg)`, opacity: hoja > 0.97 ? 0 : 1}}>
-      <div style={{background: '#d3122f', color: '#fff', fontFamily: ANTON, fontSize: 66, textAlign: 'center', padding: '4px 0 12px', borderBottom: `9px solid ${TINTA}`}}>{arriba}</div>
-      <div style={{fontFamily: ANTON, fontSize: tam, lineHeight: '320px', textAlign: 'center', color: TINTA, whiteSpace: 'nowrap'}}>{grande}</div>
-    </div>
+    <div style={{position: 'absolute', inset: 0, background: CAL, border: `9px solid ${TINTA}`, transform: 'translate(12px,14px)'}} />
+    <div style={{position: 'absolute', inset: 0, background: CAL, border: `9px solid ${TINTA}`}}><Hoja arriba={sigueArriba ?? arriba} texto={sigue ?? grande} tam={tam} /></div>
+    {hoja < 0.97 ? <div style={{position: 'absolute', inset: 0, background: CAL, border: `9px solid ${TINTA}`, transformOrigin: '50% 0', transform: `rotateX(${hoja * 88}deg)`}}><Hoja arriba={arriba} texto={grande} tam={tam} /></div> : null}
     {[0.24, 0.76].map((x) => <div key={x} style={{position: 'absolute', left: `calc(${x * 100}% - 13px)`, top: -30, width: 26, height: 66, borderRadius: 13, background: '#aeb6bd', border: `7px solid ${TINTA}`, boxSizing: 'border-box'}} />)}
   </div>
 );
