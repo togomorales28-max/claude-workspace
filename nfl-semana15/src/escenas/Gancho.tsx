@@ -43,7 +43,7 @@ export const Gancho: React.FC = () => {
           <div style={{position: 'absolute', left: 0, width: 1080, top: 300, textAlign: 'center', fontFamily: ANTON, color: TINTA, lineHeight: 1.08}}>
             <div style={{fontSize: 100, transform: `translateX(${(1 - L(0)) * -1100}px)`}}>LA SEMANA</div>
             <div style={{fontSize: 400, lineHeight: 1.02, transform: `scale(${L(1)})`}}>15</div>
-            <div style={{fontSize: 100, transform: `translateX(${(1 - L(2)) * 1100}px)`}}>EN DOS MINUTOS</div>
+            <div style={{fontSize: 100, transform: `translateX(${(1 - L(2)) * 1100}px)`}}>EN TRES MINUTOS</div>
           </div>
           <div style={{position: 'absolute', width: 1080, top: 216, textAlign: 'center', fontFamily: BARLOW, fontWeight: 800, fontSize: 46, color: TINTA, opacity: L(1)}}>16 PARTIDOS. CERO PIEDAD.</div>
         </>

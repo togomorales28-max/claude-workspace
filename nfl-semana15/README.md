@@ -1,4 +1,4 @@
-# La Semana 15 de la NFL en dos minutos · Curiosidades NFL
+# La Semana 15 de la NFL en tres minutos · Curiosidades NFL
 
 Video vertical 1080x1920 a 60 fps con Remotion, React, Three.js y GSAP. Un componente por partido.
 
