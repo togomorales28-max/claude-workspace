@@ -1,0 +1,12 @@
+<!doctype html><body style="margin:0;background:#445"><canvas id=c></canvas><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type=module>
+import * as T from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search);const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});const W=1600,H=+q.get('h')||900;r.setSize(W,H);r.toneMapping=T.ACESFilmicToneMapping;r.setScissorTest(true);
+const s=new T.Scene();s.background=new T.Color(0x59616e);s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.6;const d=new T.DirectionalLight(0xffffff,3);d.position.set(2,3,3);s.add(d);
+const {MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js');const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const g=await L.loadAsync(q.get('m'));s.add(g.scene);g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+let views=(q.get('v')||'0,35,180,face').split(',');let mixer,clips;
+if(q.get('a')){clips=(await L.loadAsync(q.get('al')||'/assets/characters/animations.glb')).animations;mixer=new T.AnimationMixer(g.scene);views=q.get('a').split(',')}
+const cols=+q.get('cols')||views.length,rows=Math.ceil(views.length/cols),w=W/cols,h=H/rows;const fig=+q.get('fig')||1.95;
+views.forEach((v,i)=>{let ang=+q.get('ang')||0,face=false;if(mixer){const[n,t]=v.split('@');mixer.stopAllAction();const c=clips.find(x=>x.name==n);if(!c)console.log('no clip',n);const a=mixer.clipAction(c);a.play();mixer.setTime(c.duration*+t)}else if(v=='face')face=true;else ang=+v;
+const cam=new T.PerspectiveCamera(face?18:28,w/h,.05,50);const a=ang*Math.PI/180;const cy=face?(+q.get('fy')||1.66):fig*.47,D=face?(+q.get('fd')||2):fig*2.25*Math.max(1,(.62)/(w/h));cam.position.set(Math.sin(a+(face?.4:0))*D,cy+(face?0:.15),Math.cos(a+(face?.4:0))*D);cam.lookAt(0,cy,0);
+const x=(i%cols)*w,y=H-(Math.floor(i/cols)+1)*h;r.setViewport(x,y,w,h);r.setScissor(x,y,w,h);r.render(s,cam)});document.title='ok';
+</script>
