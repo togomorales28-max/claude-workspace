@@ -48,7 +48,7 @@ EFECTOS = {
                ("whoosh", "Packers", 0, -.25, .3), ("bip", "playoffs", 0, 0, .22), ("whoosh", "Bears", 0, -.1, .25), ("whoosh", "Lions", 0, -.1, .25), ("ding", "once", 0, .05, .3),
                ("golpe", "derrota", 0, 0, .4), ("whoosh", "derrota", 0, .35, .35), ("brillo", "maravilla", 0, 0, .4), ("publico", "maravilla", 0, 0, .3),
                ("whoosh", "Así", 0, -.15, .3), ("boing", "Green", 1, 0, .35), ("golpe", "Green", 1, .1, .4), ("grillos", "Bay", 1, .55, .22),
-               ("hojas", "Pero", 0, -.12, .35), ("tic", "horitas", 0, -.3, .5), ("tic", "horitas", 0, .4, .5), ("sello", "dignidad", 0, .5, .95), ("batacazo", "dignidad", 0, .72, .32)],
+               ("hojas", "Pero", 0, -.12, .35), ("tic", "horitas", 0, -.3, .5), ("tic", "horitas", 0, .4, .5), ("sello", "dignidad", 0, .34, .95), ("batacazo", "dignidad", 0, .6, .32)],
     "buf_den": [("golpe", .7, 0, 0, .5), ("sello", "final", 0, 0, .8), ("golpe", "Buffalo", 0, .24, .5), ("conteo", "veintitrés", 0, -.35, .35), ("conteo", "veintitrés", 0, .1, .35), ("ding", "veintitrés", 0, .5, .3),
                 *[("bip", "cinco", 0, -.2 + i * .1, .16) for i in range(5)], ("whoosh", "Bills", 0, -.3, .3), ("hielo", "racha", 0, .15, .5), ("golpe", "racha", 0, .3, .5),
                 ("whoosh", "mientras", 0, -.1, .3), ("latido", "sobrevivir", 0, 0, .5), ("ding", "puntito", 0, -.05, .35),

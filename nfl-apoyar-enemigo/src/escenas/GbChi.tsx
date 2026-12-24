@@ -32,7 +32,7 @@ export const GbChi: React.FC = () => {
     const k = ease(t, pero, 0.4, 'back.out(1.3)');
     return (
       <Marco id={ID} dia="GB VS. CHI" fondo={<Campo a={EQ.GB.panel} b={EQ.DET.panel} luz={0.7} />}>
-        <Caja x={530} y={820 + (1 - k) * 1300} r={-2.5 + (1 - k) * 20}><Contrato k={[1, ease(t, hor - 0.35, 0.35), ease(t, hor + 0.35, 0.3), ease(t, dig - 0.15, 0.3)]} sello={ease(t, dig + 0.35, 0.16, 'power3.in')} /></Caja>
+        <Caja x={530} y={820 + (1 - k) * 1300} r={-2.5 + (1 - k) * 20}><Contrato k={[1, ease(t, hor - 0.35, 0.35), ease(t, hor + 0.35, 0.3), ease(t, dig - 0.3, 0.25)]} sello={ease(t, dig + 0.2, 0.16, 'power3.in')} /></Caja>
       </Marco>
     );
   }
@@ -42,7 +42,7 @@ export const GbChi: React.FC = () => {
     return (
       <Marco id={ID} dia="GB VS. CHI" fondo={<><Campo a={EQ.GB.panel} b={EQ.GB.panel} corte={120} luz={1} /><Rayos t={t} color="#ffb612" o={0.3} /></>}>
         <Titular y={270} t={98} en={green}>MODO QUESO<br /><span style={{color: '#ffb612'}}>ACTIVADO</span></Titular>
-        <Escenario3D top={420} alto={960} cascos={[{equipo: EQ.DET, queso: q, pose: {x: 0, y: -0.55, ry: -0.75 + gira * 0.7 + Math.sin(t * 2) * 0.05, rx: 0.12, s: 1.6 * ease(t, asi, 0.35, 'back.out(1.5)')}}]} />
+        <Escenario3D top={0} alto={1920} cascos={[{equipo: EQ.DET, queso: q, pose: {x: 0, y: -0.42, ry: -0.75 + gira * 0.7 + Math.sin(t * 2) * 0.05, rx: 0.12, s: 1.5 * ease(t, asi, 0.35, 'back.out(1.5)')}}]} />
       </Marco>
     );
   }

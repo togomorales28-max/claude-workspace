@@ -176,9 +176,9 @@ export const Queso: React.FC<{k: number}> = ({k}) => {
     geoQueso.rotateX(-Math.PI / 2);
     geoQueso.rotateY(Math.PI);
   }
-  const hoyos: [number, number, number, number][] = [[0.62, 0.3, 0.2, 0.13], [0.42, 0.18, 0.62, 0.1], [0.72, 0.16, -0.2, 0.09], [-0.62, 0.3, 0.2, 0.13], [-0.42, 0.18, 0.62, 0.1], [-0.72, 0.16, -0.2, 0.09], [0.2, 0.54, 0.1, 0.13], [-0.25, 0.54, -0.35, 0.15], [0.35, 0.54, -0.4, 0.09]];
+  const hoyos: [number, number, number, number][] = [[0.46, 0.3, 0.2, 0.13], [0.26, 0.18, 0.66, 0.1], [0.66, 0.16, -0.25, 0.09], [-0.46, 0.3, 0.2, 0.13], [-0.26, 0.18, 0.66, 0.1], [-0.66, 0.16, -0.25, 0.09], [0.2, 0.54, 0.1, 0.13], [-0.25, 0.54, -0.35, 0.15], [0.35, 0.54, -0.4, 0.09]];
   return (
-    <group position={[0, 0.86 + (1 - k) * 3, 0]} rotation={[-0.08, 0, 0.1 + (1 - k) * 1.5]}>
+    <group position={[0, 0.94 + (1 - k) * 3, -0.1]} rotation={[0.42, 1.25, 0, 'YXZ']}>
       <mesh geometry={geoQueso}><meshPhysicalMaterial color="#ffc21f" roughness={0.5} clearcoat={0.3} /></mesh>
       {hoyos.map(([x, y, z, r], i) => <mesh key={i} position={[x * 0.98, y, z]} scale={y > 0.5 ? [1, 0.25, 1] : [0.35, 1, 1]}><sphereGeometry args={[r, 20, 16]} /><meshStandardMaterial color="#c98500" roughness={0.8} /></mesh>)}
     </group>

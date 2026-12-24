@@ -62,7 +62,7 @@ export const BufDen: React.FC = () => {
     return (
       <Marco id={ID} dia="BUF VS. DEN" fondo={<Campo a="#0085ca" b="#0085ca" corte={120} luz={0.72} />}>
         <Caja x={540} y={930} s={ease(t, asi, 0.35, 'back.out(1.3)')}><Fregadero n={n} t={t} /></Caja>
-        {t > neg - 0.1 ? <Caja x={540} y={380} s={ease(t, neg - 0.1, 0.28, 'back.out(1.8)')} r={-2}>
+        {t > neg - 0.1 ? <Caja x={540} y={455} s={ease(t, neg - 0.1, 0.28, 'back.out(1.8)')} r={-2}>
           <div style={{background: CAL, border: `9px solid ${TINTA}`, padding: '18px 44px 26px', textAlign: 'center', color: TINTA}}>
             <div style={{fontFamily: BARLOW, fontWeight: 800, fontSize: 48}}>PROPUESTA FORMAL</div>
             <div style={{fontFamily: ANTON, fontSize: 76, lineHeight: 1.2}}>1 PARTIDO = 1 SEMANA<br />LAVANDO YO</div>

@@ -25,7 +25,7 @@ GUION = {
         ("mientras los {Bears|bers} quieren *defender* su posición en la división.", 0.60, 0.15),
         ("Y como mis {*Lions*|láions} también tienen *once* victorias, una *derrota* de Chicago nos vendría de *maravilla*.", 0.65, 0.20),
         ("Así que sí, hoy soy de " + GB + ".", 0.62, 0.75),
-        ("Pero nomás unas *tres* *horitas*, tampoco hay que perder la *dignidad*.", 0.70, 0.40),
+        ("Pero nomás unas *tres* *horitas*, tampoco hay que perder la *dignidad*.", 0.70, 1.00),
     ],
     "buf_den": [
         ("Después tenemos un partido que tranquilamente podría ser una *final* de *conferencia*.", 0.60, 0.15),
