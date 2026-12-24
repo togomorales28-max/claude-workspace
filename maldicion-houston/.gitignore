@@ -1,0 +1,7 @@
+node_modules/
+# Tu voz y los videos: no se suben (repositorio público)
+mi_voz/
+voz/
+public/mezcla.wav
+out/
+__pycache__/

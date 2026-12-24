@@ -1,0 +1,118 @@
+import {useMemo} from 'react';
+import {useThree} from '@react-three/fiber';
+import * as THREE from 'three';
+import {FontLoader} from 'three/examples/jsm/loaders/FontLoader.js';
+import {TextGeometry} from 'three/examples/jsm/geometries/TextGeometry.js';
+import tipo from 'three/examples/fonts/helvetiker_bold.typeface.json';
+import {azar} from '../lib';
+import {ruido3} from './sdf';
+
+type V = [number, number, number];
+export const Cam: React.FC<{p: V; m?: V; fov?: number; giro?: number}> = ({p, m = [0, 0, 0], fov = 40, giro = 0}) => {
+  const c = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  c.position.set(...p); c.up.set(Math.sin(giro), Math.cos(giro), 0); c.lookAt(...m); c.fov = fov; c.near = 0.1; c.far = 200; c.updateProjectionMatrix();
+  return null;
+};
+
+/** Estudio fotográfico: softboxes sobre negro, para reflejos de producto en la pintura */
+let ENV: THREE.Texture | null = null;
+export const Entorno: React.FC<{i?: number}> = ({i = 1}) => {
+  const {gl, scene} = useThree();
+  if (!ENV) {
+    const e = new THREE.Scene(); e.background = new THREE.Color('#0b0f16');
+    const caja = (p: V, w: number, h: number, c: string, k: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide})); m.position.set(...p); m.lookAt(0, 0, 0); e.add(m); };
+    caja([0, 9, 2], 9, 4, '#ffffff', 9); caja([-8, 3, 4], 2, 9, '#dfeaff', 8); caja([8, 2, 3], 1.6, 9, '#ffffff', 7); caja([0, 1, -9], 12, 2, '#9fc4ff', 4); caja([3, 4, 9], 5, 1.2, '#fff2dd', 4); caja([0, -8, 0], 14, 14, '#1a2230', 1);
+    const pm = new THREE.PMREMGenerator(gl); ENV = pm.fromScene(e, 0.02).texture; pm.dispose();
+  }
+  scene.environment = ENV; scene.environmentIntensity = i;
+  return null;
+};
+export const Luces: React.FC<{a?: string; b?: string; i?: number}> = ({a = '#ffffff', b = '#6aa8ff', i = 1}) => (
+  <><directionalLight position={[-3, 6, 6]} intensity={1.6 * i} color={a} /><directionalLight position={[5, 2, -5]} intensity={3.2 * i} color={b} /><directionalLight position={[-6, 0, -3]} intensity={1.8 * i} color={b} /></>
+);
+
+const FUENTE = new FontLoader().parse(tipo as never);
+const TX = new Map<string, THREE.BufferGeometry>();
+const texto = (s: string) => {
+  if (!TX.has(s)) { const g = new TextGeometry(s, {font: FUENTE, size: 1, depth: 0.28, curveSegments: 10, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.035, bevelSegments: 4}); g.center(); TX.set(s, g); }
+  return TX.get(s)!;
+};
+export const Texto3D: React.FC<{s: string; p?: V; rot?: V; e?: number; color?: string; brillo?: number; metal?: number}> = ({s, p = [0, 0, 0], rot = [0, 0, 0], e = 1, color = '#ffd60a', brillo = 0.15, metal = 0.25}) =>
+  e < 0.002 ? null : <mesh geometry={texto(s)} position={p} rotation={rot} scale={e}><meshPhysicalMaterial color={color} metalness={metal} roughness={0.25} clearcoat={1} emissive={color} emissiveIntensity={brillo} /></mesh>;
+
+/** Balón */
+let BALON: THREE.BufferGeometry | null = null;
+export const Balon: React.FC<{p: V; rot?: V; s?: number}> = ({p, rot = [0, 0, 0], s = 1}) => {
+  BALON ??= new THREE.LatheGeometry(Array.from({length: 41}, (_, i) => { const y = -1 + i / 20; return new THREE.Vector2(0.6 * Math.max(0, 1 - y * y) ** 0.72 + 0.0001, y); }), 40);
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      <mesh geometry={BALON}><meshStandardMaterial color="#7a3b1a" roughness={0.6} side={THREE.DoubleSide} /></mesh>
+      {[0.62, -0.62].map((y) => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.425, 0.035, 8, 40]} /><meshStandardMaterial color="#fff" /></mesh>)}
+      <mesh position={[0, 0, 0.6]}><boxGeometry args={[0.05, 0.7, 0.05]} /><meshStandardMaterial color="#fff" /></mesh>
+      {[-0.27, -0.13, 0, 0.13, 0.27].map((y) => <mesh key={y} position={[0, y, 0.6]}><boxGeometry args={[0.22, 0.045, 0.06]} /><meshStandardMaterial color="#fff" /></mesh>)}
+    </group>
+  );
+};
+
+const lienzo = (w: number, h: number, f: (g: CanvasRenderingContext2D) => void) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')!); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+let HUMO: THREE.Texture | null = null, BRILLO: THREE.Texture | null = null, CAMPO: THREE.Texture | null = null, PUBLICO: THREE.Texture | null = null;
+const texHumo = () => (HUMO ??= lienzo(256, 256, (g) => {
+  // volutas: ruido fractal deformado con borde suave
+  const fbm = (x: number, y: number) => ruido3(x, y, 1.7) * 0.55 + ruido3(x * 2.1, y * 2.1, 5.2) * 0.28 + ruido3(x * 4.3, y * 4.3, 9.1) * 0.17;
+  const im = g.createImageData(256, 256); const v = new Float32Array(65536); let lo = 9, hi = -9;
+  for (let i = 0; i < 65536; i++) { const x = (i % 256) / 256, y = Math.floor(i / 256) / 256, q = fbm(x * 3 + 7, y * 3 + 3); v[i] = fbm(x * 4.5 + q * 1.8, y * 4.5 - q * 1.8); lo = Math.min(lo, v[i]); hi = Math.max(hi, v[i]); }
+  for (let i = 0; i < 65536; i++) { const x = (i % 256) / 127.5 - 1, y = Math.floor(i / 256) / 127.5 - 1, d = Math.max(0, 1 - Math.hypot(x, y)), n = (v[i] - lo) / (hi - lo); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 255; im.data[i * 4 + 3] = 255 * Math.min(1, d * 2.2) ** 1.4 * Math.max(0, Math.min(1, (n - 0.28) * 2)); }
+  g.putImageData(im, 0, 0);
+}));
+const texBrillo = () => (BRILLO ??= lienzo(128, 128, (g) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(0.18, 'rgba(255,255,255,.65)'); q.addColorStop(0.5, 'rgba(255,255,255,.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }));
+
+export const Humo: React.FC<{t: number; n?: number; colores?: string[]; op?: number; radio?: number; y?: number; alto?: number; e?: number}> = ({t, n = 26, colores = ['#46ff7e', '#a45cff'], op = 0.62, radio = 2.2, y = -1.4, alto = 3, e = 2.4}) => (
+  <>{Array.from({length: n}, (_, i) => {
+    const v = 0.16 + azar(i + 7) * 0.16, k = (t * v + azar(i)) % 1, a = azar(i + 31) * 6.283 + t * (0.25 + azar(i) * 0.3), R = radio * (0.55 + 0.6 * azar(i + 3)) * (0.8 + k * 0.5);
+    return <sprite key={i} position={[Math.cos(a) * R, y + k * alto, Math.sin(a) > 0 ? Math.max(1.5, Math.sin(a) * R) : Math.min(-1.5, Math.sin(a) * R)]} scale={e * (0.7 + k * 0.9)}><spriteMaterial map={texHumo()} color={colores[i % colores.length]} transparent opacity={op * Math.sin(Math.PI * k)} depthWrite={false} rotation={azar(i) * 6 + t * (azar(i + 9) - 0.5)} /></sprite>;
+  })}</>
+);
+export const Destello: React.FC<{p: V; s: number; color?: string; op?: number}> = ({p, s, color = '#fff', op = 1}) => op <= 0.003 ? null :
+  <sprite position={p} scale={s}><spriteMaterial map={texBrillo()} color={color} transparent opacity={op} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>;
+
+/** Piso oscuro con charco de luz */
+export const Piso: React.FC<{y?: number; color?: string; op?: number; s?: number}> = ({y = -1.12, color = '#5b8cff', op = 0.5, s = 9}) => (
+  <mesh position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[s, s]} /><meshBasicMaterial map={texBrillo()} color={color} transparent opacity={op} depthWrite={false} /></mesh>
+);
+export const Sombra: React.FC<{p: V; s?: number; op?: number}> = ({p, s = 2.8, op = 0.75}) => (
+  <mesh position={p} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[s, s]} /><meshBasicMaterial map={texBrillo()} color="#000" transparent opacity={op} depthWrite={false} /></mesh>
+);
+
+/** Estadio de noche. 1 unidad = 1 yarda; postes en z = 0, el campo va hacia +z */
+export const Estadio: React.FC<{postes?: boolean}> = ({postes = true}) => {
+  CAMPO ??= lienzo(1024, 2048, (g) => {
+    for (let y = 0; y < 14; y++) { g.fillStyle = y % 2 ? '#1d6b2f' : '#237a37'; g.fillRect(0, (y * 2048) / 14, 1024, 2048 / 14 + 1); }
+    g.fillStyle = '#0a4a50'; g.fillRect(0, 0, 1024, 292); g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(0, 288, 1024, 10);
+    for (let i = 1; i < 13; i++) { const y = 293 + i * 146; g.fillRect(0, y, 1024, 5); g.font = '88px Anton'; g.textAlign = 'center'; if (i % 2 === 0) { g.fillText(String(i * 5), 200, y - 12); g.fillText(String(i * 5), 824, y - 12); } }
+    for (let i = 1; i < 60; i++) for (const x of [400, 610]) g.fillRect(x, 293 + i * 29.2, 16, 3);
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '190px Anton'; g.textAlign = 'center'; g.fillText('PHILADELPHIA', 512, 232, 900);
+  });
+  PUBLICO ??= lienzo(1024, 256, (g) => { g.fillStyle = '#070b12'; g.fillRect(0, 0, 1024, 256); for (let i = 0; i < 9000; i++) { const q = azar(i * 3.3); g.fillStyle = `rgba(${90 + q * 120},${120 + q * 90},${125 + q * 90},${0.15 + azar(i) * 0.4})`; g.fillRect(azar(i + 0.5) * 1024, azar(i + 0.7) * 256, 3, 4); } });
+  const tubos = useMemo(() => [[[0, -0.1, -0.6], [0, 1.6, -0.6], 0.16], [[0, 1.6, -0.6], [0, 3.33, 0], 0.16], [[-3.08, 3.33, 0], [3.08, 3.33, 0], 0.13], [[-3.08, 3.33, 0], [-3.08, 13, 0], 0.11], [[3.08, 3.33, 0], [3.08, 13, 0], 0.11]] as [V, V, number][], []);
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 25]}><planeGeometry args={[53, 70]} /><meshStandardMaterial map={CAMPO} roughness={0.95} envMapIntensity={0.25} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 20]}><planeGeometry args={[160, 160]} /><meshStandardMaterial color="#0c2a15" roughness={1} envMapIntensity={0.1} /></mesh>
+      <mesh position={[0, 13, -30]} rotation={[-0.35, 0, 0]}><planeGeometry args={[150, 26]} /><meshBasicMaterial map={PUBLICO} /></mesh>
+      {[-1, 1].map((s) => <mesh key={s} position={[s * 52, 13, 15]} rotation={[0, -s * 1.35, 0]}><planeGeometry args={[110, 26]} /><meshBasicMaterial map={PUBLICO} /></mesh>)}
+      {[-34, -17, 17, 34].map((x) => <group key={x}><Destello p={[x, 32, -29]} s={26} color="#cfe2ff" op={0.75} /><Destello p={[x, 32, -28.5]} s={8} /></group>)}
+      {postes ? tubos.map(([a, b, R], i) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A); return <mesh key={i} position={A.clone().add(B).multiplyScalar(0.5)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())}><cylinderGeometry args={[R, R, d.length(), 14]} /><meshStandardMaterial color="#ffd21f" emissive="#7a5c00" roughness={0.4} /></mesh>; }) : null}
+    </>
+  );
+};
+
+/** Eslabones de cadena en anillo alrededor del casco; k = 0 entera, k>0 revienta */
+export const Cadena: React.FC<{k: number; giro: number; y?: number; incl?: number; R?: number}> = ({k, giro, y = 0, incl = 0.3, R = 1.62}) => (
+  <group rotation={[incl, giro, incl * 0.5]} position={[0, y, 0]}>
+    {Array.from({length: 26}, (_, i) => { const a = (i / 26) * Math.PI * 2, q = R + k * (2.5 + azar(i) * 4); return (
+      <mesh key={i} position={[Math.cos(a) * q, k * (azar(i + 5) * 4 - 1) - k * k * 3, Math.sin(a) * q]} rotation={[i % 2 ? Math.PI / 2 : 0, -a + Math.PI / 2, k * 9 * (azar(i) - 0.5)]} scale={[1.45, 1, 1]}><torusGeometry args={[0.15, 0.05, 10, 20]} /><meshStandardMaterial color="#aab3bd" metalness={0.95} roughness={0.28} /></mesh>); })}
+  </group>
+);
+export const Vela: React.FC<{p: V; t: number; n: number}> = ({p, t, n}) => { const f = 1 + 0.18 * Math.sin(t * 17 + n * 3) + 0.1 * Math.sin(t * 29 + n); return (
+  <group position={p}><mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.1, 0.12, 0.44, 16]} /><meshStandardMaterial color="#e9dfc6" emissive="#6b3a10" emissiveIntensity={0.5} /></mesh><mesh position={[0, 0.56, 0]} scale={[0.05, 0.13 * f, 0.05]}><sphereGeometry args={[1, 12, 12]} /><meshBasicMaterial color="#fff0b0" /></mesh><Destello p={[0, 0.56, 0]} s={0.95 * f} color="#ff9b30" op={0.9} /></group>); };
+export const Nube: React.FC<{p: V; s: number; g: number}> = ({p, s, g}) => <sprite position={p} scale={s}><spriteMaterial map={texHumo()} color="#8d98a6" transparent opacity={0.75} depthWrite={false} rotation={g} /></sprite>;
