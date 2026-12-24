@@ -59,9 +59,9 @@ def comprimir_silencios(x, sr, maximo=0.12):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--cps", type=float, default=19.0, help="ritmo objetivo en caracteres por segundo; empareja frases lentas y rápidas")
-    p.add_argument("--maximo", type=float, default=1.22, help="aceleración máxima permitida")
-    p.add_argument("--pausas", type=float, default=0.85, help="factor para las pausas cortas; las cómicas (>=0.45 s) no se tocan")
+    p.add_argument("--cps", type=float, default=22.5, help="ritmo objetivo en caracteres por segundo; empareja frases lentas y rápidas")
+    p.add_argument("--maximo", type=float, default=1.38, help="aceleración máxima permitida")
+    p.add_argument("--pausas", type=float, default=0.7, help="factor para las pausas cortas; las cómicas (>=0.45 s) no se tocan")
     p.add_argument("--solo", default="")
     a = p.parse_args()
     import torch, torchaudio.functional as AF
@@ -89,7 +89,7 @@ def main():
         for i, (texto, _, pausa) in enumerate(lineas):
             f = RAIZ / f"voz/{esc}_{i}.wav"
             x, sr = sf.read(f, dtype="float32")
-            x = comprimir_silencios(x, sr)
+            x = comprimir_silencios(x, sr, 0.08)
             # alineación
             w16 = AF.resample(torch.tensor(x)[None], sr, 16000)
             w16 = (w16 - w16.mean()) / (w16.std() + 1e-7)
@@ -107,8 +107,8 @@ def main():
             spans = AF.merge_tokens(ali[0], pt[0].exp(), blank=vocab["<pad>"])
             cuadro = w16.shape[1] / 16000 / lp.shape[1]
             # recorta respiraciones o ruido sobrante antes de la primera y después de la última letra
-            c0 = max(0, int((spans[0].start * cuadro - 0.07) * sr))
-            c1 = min(len(x), int((spans[-1].end * cuadro + 0.16) * sr))
+            c0 = max(0, int((spans[0].start * cuadro - 0.10) * sr))
+            c1 = min(len(x), int((spans[-1].end * cuadro + 0.10) * sr))
             x = x[c0:c1].copy()
             x[-int(0.05 * sr):] *= np.linspace(1, 0, int(0.05 * sr))
             dicho = re.sub(r"\{[^|]*\|([^}]*)\}", r"\1", texto).replace("*", "")

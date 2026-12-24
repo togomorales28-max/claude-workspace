@@ -13,14 +13,14 @@ GUION = {
     "gancho": [
         ("Hoy voy a decir algo que probablemente me cueste varias *amistades*", 0.60, 0.04),
         ("entre los aficionados de los {Detroit|ditróit} {*Lions*|láions}.", 0.60, 0.85),
-        ("¡Vamos, " + GB + "!", 0.75, 1.15),
+        ("¡Vamos, " + GB + "!", 0.75, 1.05),
         ("*Tranquilos*, tranquilos.", 0.65, 0.12),
         ("Antes de que me dejen de seguir, déjenme *explicar*.", 0.62, 0.35),
     ],
     "gb_chi": [
         ("Hoy tenemos *tres* *partidazos* de " + NFL + ",", 0.65, 0.05),
         ("y comenzamos con uno de los clásicos más *antiguos* de toda la liga.", 0.60, 0.15),
-        ("{Green|Grin} {Bay|bei} visita a *Chicago*.", 0.60, 0.12),
+        ("{Green|Grín} {Bay|Bey} visita a *Chicago*.", 0.60, 0.12),
         ("Los {Packers|pákers} necesitan mantenerse en la pelea por los {*playoffs*|pléiofs},", 0.60, 0.05),
         ("mientras los {Bears|bers} quieren *defender* su posición en la división.", 0.60, 0.15),
         ("Y como mis {*Lions*|láions} también tienen *once* victorias, una *derrota* de Chicago nos vendría de *maravilla*.", 0.65, 0.20),
@@ -49,7 +49,7 @@ GUION = {
         ("En resumen, tenemos *tres* partidazos, *seis* equipos,", 0.60, 0.05),
         ("y un aficionado de {*Detroit*|ditróit} atravesando una *crisis* de *identidad*.", 0.68, 0.30),
         ("Ahora dime tus *tres* *ganadores*.", 0.62, 0.15),
-        ("Y por favor, que uno sea " + GB + ".", 0.62, 1.10),
-        ("Qué *difícil* fue decir eso.", 0.55, 1.90),
+        ("Y por favor, que uno sea " + GB + ".", 0.62, 0.95),
+        ("Qué *difícil* fue decir eso.", 0.55, 1.65),
     ],
 }
