@@ -1,0 +1,31 @@
+{
+  "name": "nfl-apoyar-enemigo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/bundler": "^4.0.551",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/fonts": "^4.0.551",
+    "@remotion/renderer": "^4.0.551",
+    "@remotion/three": "^4.0.551",
+    "gsap": "^3.15.1",
+    "react": "19.1",
+    "react-dom": "19.1",
+    "remotion": "^4.0.551",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.180.0",
+    "typescript": "^7.1.2"
+  }
+}
