@@ -93,7 +93,7 @@ export const LarSea: React.FC = () => {
           {equipo: p.visita, pose: {x: -1.55 + j * 0.8 - (1 - k) * 3, y: -0.25, ry: 0.95, rz: 0.16 + j * 0.4, s: 1.05}},
           {equipo: p.local, pose: {x: 1.55 + j * 0.8 + (1 - k) * 3, y: -0.25, ry: -0.95, rz: -0.16 + j * 0.4, s: 1.05}},
         ]} />
-        <Caja x={540 + j * 190} y={800 - 130 * ease(t, com, 0.3, 'back.out(2)')} r={j * 16} s={k * (0.92 + 0.28 * ease(t, com, 0.3, 'back.out(2)'))}><Boleto /></Caja>
+        <Caja x={540 + j * 190} y={800 - 40 * ease(t, com, 0.3, 'back.out(2)')} r={j * 16} s={k * (0.92 + 0.28 * ease(t, com, 0.3, 'back.out(2)'))}><Boleto /></Caja>
       </Marco>
     );
   }

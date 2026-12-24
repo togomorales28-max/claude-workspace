@@ -33,7 +33,7 @@ export const Escenario3D: React.FC<{cascos: {equipo: Equipo; pose: Pose; queso?:
   return (
     <div style={{position: 'absolute', left: 0, top, width: 1080, height: alto}}>
       {listo ? (
-        <ThreeCanvas width={1080} height={alto} camera={{position: [0, 0, dist], fov, near: 1, far: 40}} gl={{antialias: true, alpha: true}}>
+        <ThreeCanvas key={alto} width={1080} height={alto} camera={{position: [0, 0, dist], fov, near: 1, far: 40}} gl={{antialias: true, alpha: true}}>
           <Entorno />
           <directionalLight position={[-3, 6, 7]} intensity={1.35} />
           <directionalLight position={[6, 1, -3]} intensity={1.1} />
