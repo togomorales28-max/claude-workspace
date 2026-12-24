@@ -1,5 +1,5 @@
-# LA MALDICIÓN DE HOUSTON · Curiosidades NFL
-Video vertical 1080x1920, 60 fps, ~68 s. Remotion + React + Three.js. Todo se sincroniza con la voz palabra por palabra.
+# HOUSTON VS. EAGLES: 0-6 · Curiosidades NFL
+Video vertical 1080x1920, 60 fps, 66 s. Remotion + React + Three.js. Todo se sincroniza con la voz palabra por palabra.
 
 ## Rehacer con tu voz original
 ```bash
@@ -9,7 +9,7 @@ uv venv -p 3.11 .venv && uv pip install -p .venv/bin/python -r requirements.txt 
 .venv/bin/python scripts/voz.py --voz mi_voz/referencia_15s.wav --tomas 2   # tomas revisadas con Whisper
 .venv/bin/python scripts/tiempos.py --max 1.17    # elige la mejor toma y sincroniza (--fijar 4c=1042 para elegir a mano)
 .venv/bin/python scripts/mezcla.py                # voz + música + efectos, -14 LUFS
-node scripts/render.mjs --forzar                  # out/LA_MALDICION_DE_HOUSTON.mp4
+node scripts/render.mjs --forzar                  # out/HOUSTON_VS_EAGLES_0-6.mp4
 ```
 - `scripts/lineas.py`: guion en pantalla, pronunciación, exageración, cfg y pausa de cada frase.
 - `src/planos.tsx`: los 30 planos. `src/three/`: casco, estadio, humo, cadena.

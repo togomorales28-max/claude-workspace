@@ -113,6 +113,4 @@ export const Cadena: React.FC<{k: number; giro: number; y?: number; incl?: numbe
       <mesh key={i} position={[Math.cos(a) * q, k * (azar(i + 5) * 4 - 1) - k * k * 3, Math.sin(a) * q]} rotation={[i % 2 ? Math.PI / 2 : 0, -a + Math.PI / 2, k * 9 * (azar(i) - 0.5)]} scale={[1.45, 1, 1]}><torusGeometry args={[0.15, 0.05, 10, 20]} /><meshStandardMaterial color="#aab3bd" metalness={0.95} roughness={0.28} /></mesh>); })}
   </group>
 );
-export const Vela: React.FC<{p: V; t: number; n: number}> = ({p, t, n}) => { const f = 1 + 0.18 * Math.sin(t * 17 + n * 3) + 0.1 * Math.sin(t * 29 + n); return (
-  <group position={p}><mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.1, 0.12, 0.44, 16]} /><meshStandardMaterial color="#e9dfc6" emissive="#6b3a10" emissiveIntensity={0.5} /></mesh><mesh position={[0, 0.56, 0]} scale={[0.05, 0.13 * f, 0.05]}><sphereGeometry args={[1, 12, 12]} /><meshBasicMaterial color="#fff0b0" /></mesh><Destello p={[0, 0.56, 0]} s={0.95 * f} color="#ff9b30" op={0.9} /></group>); };
 export const Nube: React.FC<{p: V; s: number; g: number}> = ({p, s, g}) => <sprite position={p} scale={s}><spriteMaterial map={texHumo()} color="#8d98a6" transparent opacity={0.75} depthWrite={false} rotation={g} /></sprite>;

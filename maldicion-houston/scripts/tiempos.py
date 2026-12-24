@@ -8,7 +8,7 @@ from voz import norm
 R = Path(__file__).resolve().parent.parent
 p = argparse.ArgumentParser(); p.add_argument("--objetivo", type=float, default=66); p.add_argument("--fijar", default=""); p.add_argument("--max", type=float, default=1.14)
 a = p.parse_args(); fijas = dict(x.split("=") for x in a.fijar.split(",") if x)
-INI = 0.12; MAXS = 0.24
+INI = 0.12; MAXS = 0.15
 
 def elegir(k):
     ts = [json.loads(f.read_text()) | {"f": f} for f in sorted((R / "voz/tomas").glob(f"{k}_*.json"))]
@@ -74,7 +74,7 @@ planos = dict(gancho=0, jamas=c("1a", "jamás", A), titulo=c("1b", None, A), rid
   septimo=c("6a", None, A), romper=c("6b", None, A), renta=c("6b", "o", A), tumarcador=c("6c", None, A), sigueme=c("6c", "sígueme", A))
 g = dict(nariz=c("1b", "ridículo"), anio=c("2a", "2002"), eagles=c("2a", "eagles"), silencio=lin["2b"][1], tropiezo=c("2c", "accidente"), nada=c("3a", "nada"),
   chut=c("3b", "gol"), yardas=c("3b", "35"), cero_reloj=c("3b", "reloj"), hist=c("3c", "historia"), senor=c("3c", "señor"), golpe=c("3c", "patada", .22), existencia=c("3c", "existencia"), oro=c("4a", "oro"),
-  sello=c("4c", "saquon", .1), titular=c("4c", "titular"), bruj=c("5", "brujería"), cadena=c("6b", "maldición"), cobro=c("6b", "renta"), click=c("6c", "sígueme", .35))
+  sello=c("4c", "saquon", .1), titular=c("4c", "titular"), bruj=c("5", "brujería"), cadena=c("6b", "racha"), cobro=c("6b", "renta"), click=c("6c", "sígueme", .35))
 json.dump(dict(dur=round(t, 3), palabras=W, lineas=lin, planos=planos, golpes=g), open(R / "src/tiempos.json", "w"), ensure_ascii=False, indent=0)
 sf.write(R / "voz/narracion.wav", np.concatenate(pista), SR); print("total", round(t, 2)); ks = list(planos.values()) + [t]
 print("planos:", {k: round(ks[i + 1] - v, 2) for i, (k, v) in enumerate(planos.items())})

@@ -1,4 +1,4 @@
-// Render por segmentos (reanudable) + audio: node scripts/render.mjs [--forzar]   -> out/LA_MALDICION_DE_HOUSTON.mp4
+// Render por segmentos (reanudable) + audio: node scripts/render.mjs [--forzar]   -> out/HOUSTON_VS_EAGLES_0-6.mp4
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import {execFileSync} from 'node:child_process';
@@ -14,5 +14,5 @@ for (let a = 0, i = 0; a < N; a += L, i++) {
   renameSync(tmp, f); console.log(`segmento ${i + 1}/${Math.ceil(N / L)}: ${Math.round((Date.now() - t0) / 1000)} s`);
 }
 writeFileSync(join(O, 'lista.txt'), l.join('\n'));
-execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(O, 'lista.txt'), '-i', join(RAIZ, 'public/mezcla.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', join(O, 'LA_MALDICION_DE_HOUSTON.mp4')]);
+execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(O, 'lista.txt'), '-i', join(RAIZ, 'public/mezcla.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', join(O, 'HOUSTON_VS_EAGLES_0-6.mp4')]);
 console.log('listo');

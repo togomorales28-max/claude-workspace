@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import {AMARILLO, ANTON, BC, G, LED, PLANOS, ROJO, TINTA, azar, back, cl, elas, inn, io, mix, out, r, tiembla, type IdPlano} from './lib';
 import {Casco} from './three/Casco';
-import {Balon, Cadena, Cam, Destello, Estadio, Humo, Luces, Nube, Piso, Sombra, Texto3D, Vela} from './three/Mundo';
+import {Balon, Cadena, Cam, Destello, Estadio, Humo, Luces, Nube, Piso, Sombra, Texto3D} from './three/Mundo';
 import {Abs, Digitos, Fila, Matriz, Pop, Rotulo, Sello, Tablero, Tarjeta} from './ui';
 
 export type Plano = {fondo?: string; env?: number; a3d?: (u: number, d: number, t: number) => ReactNode; dom?: (u: number, d: number, t: number) => ReactNode; detras?: (u: number, d: number, t: number) => ReactNode};
@@ -39,14 +39,15 @@ export const P: Record<IdPlano, Plano> = {
     dom: (u) => <Abs y={1000}><Sello t="¡JAMÁS!" u={u - 0.1} tam={235} /></Abs>,
   },
   titulo: {
-    fondo: F.brujo,
+    fondo: F.azul,
+    detras: (u) => <Rayos g={u * 14} op={0.16} />,
     a3d: (u, _d, t) => (<>
-      <Cam p={[0, 0.6, mix(8.6, 7.7, u / 2)]} m={[0, -0.15, 0]} /><Luces a="#c9ffd9" b="#8a4dff" i={1 + 2.5 * (1 - r(u, 0.05, 0.25))} />
-      <Humo t={t + 4} n={24} /><Casco eq="HOU" p={[0, 0.95 + 0.08 * Math.sin(t * 2), 0]} rot={[0.12, -0.5 + u * 0.35, 0.05]} s={0.95} />
+      <Cam p={[mix(0.8, -0.4, io(cl(u / 2.2))), 0.5, mix(8.6, 7.7, u / 2)]} m={[0, -0.15, 0]} /><Luces />
+      <Casco eq="HOU" p={[0, 0.95 + 0.06 * Math.sin(t * 2), 0]} rot={[0.1, -0.6 + u * 0.4, 0.03]} s={0.95} />
     </>),
     dom: (u) => (<>
-      <Abs y={890}><Pop u={u} a={0.05} desde={1.8}><Rotulo t="LA MALDICIÓN" tam={196} /></Pop></Abs>
-      <Abs y={1090}><Pop u={u} a={0.28} desde={1.8}><Rotulo t="DE HOUSTON" tam={196} color={AMARILLO} /></Pop></Abs>
+      <Abs y={890}><Pop u={u} a={0.05} desde={1.6}><Rotulo t="ESTA NOCHE" tam={196} /></Pop></Abs>
+      <Abs y={1090}><Pop u={u} a={0.24} desde={1.6}><Rotulo t="OTRO INTENTO" tam={176} color={AMARILLO} /></Pop></Abs>
     </>),
   },
   ridiculo: {
@@ -195,11 +196,13 @@ export const P: Record<IdPlano, Plano> = {
   },
   brujeria: {
     fondo: F.brujo,
-    a3d: (u, _d, t) => (<><Cam p={[Math.sin(u * 0.5 - 0.5) * 6.4, 3.2, Math.cos(u * 0.5 - 0.5) * 7.6]} m={[0, 0.1, 0]} /><Luces a="#ffb070" b="#9a5bff" i={0.8} /><Piso y={-1.62} color="#c42bff" op={0.75} s={8} />
-      {[1.95, 1.72].map((R) => <mesh key={R} position={[0, -1.6, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[R - 0.035, R, 80]} /><meshBasicMaterial color="#e87bff" /></mesh>)}
-      {[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * 6.283 + t * 0.5, b = a + (2 / 5) * 6.283, A = [Math.cos(a) * 1.72, Math.sin(a) * 1.72], B = [Math.cos(b) * 1.72, Math.sin(b) * 1.72], L = Math.hypot(B[0] - A[0], B[1] - A[1]); return <mesh key={i} position={[(A[0] + B[0]) / 2, -1.59, (A[1] + B[1]) / 2]} rotation={[0, -Math.atan2(B[1] - A[1], B[0] - A[0]), 0]}><boxGeometry args={[L, 0.01, 0.035]} /><meshBasicMaterial color="#e87bff" /></mesh>; })}
-      {[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * 6.283 + t * 0.5; return <Vela key={i} n={i} t={t} p={[Math.cos(a) * 1.95, -1.6, Math.sin(a) * 1.95]} />; })}
-      <Humo t={t} n={18} op={0.5} radio={1.8} /><Casco eq="HOU" p={[0, 0.35 + 0.1 * Math.sin(t * 3), 0]} rot={[0.1, t * 1.9, 0.08]} s={0.98} /></>),
+    a3d: (u, d, t) => { const x = mix(1.5, -0.35, io(cl(u / d))); return (<><Cam p={[mix(0.8, -0.3, u / d), 0.3, 7.6]} m={[0, 0.1, 0]} /><Luces a="#ffffff" b="#9a5bff" i={0.95} /><Humo t={t} n={26} op={0.6} />
+      <Casco eq="HOU" p={[0, 0.2 + 0.06 * Math.sin(t * 2.4), 0]} rot={[0.08, 0.5 - u * 0.45, 0.03]} />
+      <group position={[x, 0.1 + 0.12 * Math.sin(t * 3), 2.1]} rotation={[0, 0, -0.12]}>
+        <mesh><torusGeometry args={[0.62, 0.065, 18, 64]} /><meshStandardMaterial color="#d9a441" metalness={0.9} roughness={0.25} /></mesh>
+        <mesh><circleGeometry args={[0.6, 48]} /><meshBasicMaterial color="#bfe6ff" transparent opacity={0.2} depthWrite={false} /></mesh>
+        <mesh position={[0.62, -0.78, 0]} rotation={[0, 0, 0.67]}><cylinderGeometry args={[0.075, 0.1, 0.85, 20]} /><meshStandardMaterial color="#4a2412" roughness={0.45} /></mesh>
+      </group></>); },
     dom: (_u, _d, t) => <Abs y={235}>{t > G.bruj - 0.05 ? <Pop u={t - G.bruj + 0.05} desde={1.7}><Rotulo t="¿BRUJERÍA?" tam={180} color="#b8ff5a" giro={3 * Math.sin(t * 9)} /></Pop> : null}</Abs>,
   },
   filadelfia: {

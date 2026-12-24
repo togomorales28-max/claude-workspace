@@ -45,23 +45,23 @@ def fx_impresora():
 FX |= dict(campanada=fx_campanada, cadena=fx_cadena, risa=fx_risa, subida=fx_subida, impresora=fx_impresora)
 
 # ---- música por secciones (None = silencio cómico) ----
-sil = G["silencio"]; sec = [(0, P["ridiculo"], misterio, .8), (P["ridiculo"], P["debut"], S.chusca, .75), (P["debut"], sil, misterio, .8), (P["cero"], P["casi"], S.funk, .55),
+sil = G["silencio"]; sec = [(0, P["ridiculo"], S.intro, .7), (P["ridiculo"], P["debut"], S.chusca, .75), (P["debut"], sil, S.trap, .75), (P["cero"], P["casi"], S.funk, .55),
   (P["casi"], P["historia"], S.duelo, .85), (P["historia"], G["golpe"], S.epica, .7), (P["ruina"], P["oro"], S.triste, 1.0), (P["oro"], P["humo"], S.trap, .8),
-  (P["humo"], P["septimo"], brujo, 1.0), (P["septimo"], DUR, S.epica, .75)]
+  (P["humo"], P["septimo"], S.chusca, .8), (P["septimo"], DUR, S.epica, .75)]
 mus = np.zeros((N, 2))
 for a, b, fn, g in sec:
     x = fn(b - a + .3); x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * .1 * g; n = len(x); e = np.minimum(1, np.arange(n) / (.02 * SR)) * np.minimum(1, (n - np.arange(n)) / (.3 * SR)); x = np.tanh(x * e * 1.2)
     h = filt(x, "high", 1200); h2 = np.concatenate([np.zeros(int(.011 * SR)), h])[:n]; i = int(a * SR); m = min(n, N - i)
     mus[i:i + m, 0] += (x + .28 * h2)[:m]; mus[i:i + m, 1] += (x - .28 * h2)[:m]
 # ---- efectos: (nombre, segundo, volumen) ----
-ev = [("campanada", 0, .5), ("sello", P["jamas"] + .2, .8), ("boom", P["titulo"], .6), ("campanada", P["titulo"] + .28, .45), ("boing", G["nariz"] - .02, .8), ("corneta", G["nariz"] + .28, .4), ("batacazo", G["nariz"] + .75, .35),
+ev = [("golpe", 0.02, .5), ("sello", P["jamas"] + .2, .8), ("boom", P["titulo"], .6), ("boing", G["nariz"] - .02, .8), ("corneta", G["nariz"] + .28, .4), ("batacazo", G["nariz"] + .75, .35),
   ("conteo", P["debut"] + .3, .25), ("conteo", P["debut"] + .75, .25), ("ding", G["anio"], .5), *[("sello", P["seis"] + .12 + i * .27, .45) for i in range(6)], ("grillos", sil + .05, .55), *[("tic", sil + .16 + i * .27, .5) for i in range(3)],
   ("boom", P["cero"] + .16, 1), ("sello", P["cero"] + .16, .7), ("scratch", P["ninguna"], .4), ("bip", P["ninguna"] + .35, .4), ("boing", G["tropiezo"], .55), ("golpe", G["tropiezo"] + .4, .95), ("batacazo", G["tropiezo"] + .45, .4),
   *[("tic", P["casi"] + i * .18, .6) for i in range(4)], ("sello", G["nada"] + .1, .7), *[("bip", P["marcador"] + i * .37, .28) for i in range(5)], ("publico", P["marcador"], .3), ("whoosh", P["gol"] + .15, .5), ("golpe", G["chut"], .9), ("whoosh", G["chut"] + .06, .6), ("ding", G["yardas"], .35),
   ("alarma", P["final"] + .1, .3), ("corneta", G["cero_reloj"] - .12, .6), ("boom", G["cero_reloj"] - .12, .8), ("publico", G["cero_reloj"], .7), *[("latido", P["historia"] + i * .7, .7) for i in range(3)], ("brillo", G["hist"], .5),
   ("ding", G["senor"], .35), ("whoosh", G["golpe"] - .36, .6), ("golpe", G["golpe"], 1), ("boing", G["golpe"] + .04, .5), ("agua", P["ruina"], .3), ("trombon", G["existencia"], .55), ("brillo", P["oro"] + .1, .5), ("brillo", G["oro"], .6),
   ("conteo", P["recphi"] + .15, .25), ("ding", P["recphi"] + .7, .35), ("conteo", P["rechou"] + .15, .25), ("ding", P["rechou"] + .7, .35), ("whoosh", P["mckee"], .7), ("publico", P["mckee"] + .5, .25), ("sello", G["titular"], .5), ("whoosh", P["barkley"], .6), ("sello", G["sello"] + .12, 1), ("golpe", G["sello"] + .12, .6),
-  ("campanada", P["humo"], .5), ("rugido", P["humo"] + .1, .18), ("brillo", G["bruj"], .45), ("boom", P["filadelfia"] + .15, .7), ("risa", L["5"][1] - .35, .6), *[("sello", P["septimo"] + .06 + i * .09, .35) for i in range(6)], ("ding", P["septimo"] + .68, .6),
+  ("whoosh", P["humo"], .4), ("brillo", G["bruj"], .45), ("boom", P["filadelfia"] + .15, .7), ("risa", L["5"][1] - .35, .6), *[("sello", P["septimo"] + .06 + i * .09, .35) for i in range(6)], ("ding", P["septimo"] + .68, .6),
   ("latido", P["romper"] + .3, .6), ("cadena", G["cadena"] + .1, .8), ("impresora", P["renta"] + .15, .3), ("sello", G["cobro"] + .12, .9), ("ding", G["cobro"] + .3, .45), ("golpe", P["tumarcador"] + .05, .5), ("tic", G["click"], 1), ("brillo", G["click"] + .05, .55), ("batacazo", L["6c"][1] + .05, .45)]
 ev += [("whoosh", v - .1, .22) for k, v in P.items() if v > 0]; ev += [("subida", P[k] - .85, .2) for k in ("cero", "oro", "sigueme")]
 fx = Pista(DUR + .02); cache = {}
