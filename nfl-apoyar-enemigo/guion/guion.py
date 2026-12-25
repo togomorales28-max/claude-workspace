@@ -10,8 +10,8 @@ NFL = "{NFL|ene efe ele}"
 
 GUION = {
     "gancho": [
-        ("Hoy es *Navidad*, y la " + NFL + " nos trajo *tres* *regalos*.", 0.65, 0.20),
-        ("Así que avísale a tu familia, que hoy la *tele* ya tiene *dueño*.", 0.70, 0.45),
+        ("Hoy tenemos *tres* *partidazos* de " + NFL + ",", 0.65, 0.18),
+        ("así que avísale a tu familia, que hoy la *tele* ya tiene *dueño*.", 0.70, 0.45),
     ],
     "gb_chi": [
         ("Y comenzamos con uno de los clásicos más *antiguos* de toda la liga.", 0.60, 0.15),

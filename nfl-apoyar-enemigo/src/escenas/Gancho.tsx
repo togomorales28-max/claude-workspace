@@ -1,16 +1,15 @@
 import {Caja, Campo, Marco, Rotulo, Titular} from '../componentes/Base';
-import {Confeti, Rayos, Regalo, Tele} from '../componentes/Dibujos';
+import {Confeti, Rayos, Tele} from '../componentes/Dibujos';
 import {Escenario3D} from '../componentes/Escenario3D';
 import {PARTIDOS} from '../data/episodio';
 import {ease} from '../lib/gsap';
-import {CAL} from '../lib/marca';
+import {AMARILLO, ANTON, CAL, TINTA} from '../lib/marca';
 import {cue, useT} from '../lib/tiempo';
 
 const ID = 'gancho';
 const PS = Object.values(PARTIDOS);
-const NAVIDAD = ['#c8102e', '#ffd21f', '#f6f3ea', '#0c7a43'];
 
-/** Tres regalos que se abren con un duelo adentro, y la tele que ya tiene dueño. */
+/** Los tres duelos del día y la tele que ya tiene dueño. */
 export const Gancho: React.FC = () => {
   const t = useT();
   const tres = cue(ID, 'tres') - 0.05;
@@ -33,22 +32,28 @@ export const Gancho: React.FC = () => {
       </Marco>
     );
   }
+  // tres duelos: filas de 258 px; 5.6 unidades = 1080 px
+  const fila = (i: number) => 655 + i * 258;
+  const u = 1080 / 5.6;
+  const sube = (i: number) => ease(t, 0.05 + i * 0.14, 0.4, 'back.out(1.5)');
   return (
-    <Marco id={ID} fondo={<><Campo a="#a30f25" b="#a30f25" corte={120} luz={0.85} /><Rayos t={t} color="#ffd21f" o={0.16} /></>}>
-      <Titular y={190} t={118} en={-1}>LA NFL NOS TRAJO<br /><span style={{color: '#ffd21f', fontSize: 150}}>3 REGALOS</span></Titular>
-      {PS.map((p, i) => {
-        const x = [280, 800, 540][i], y = [800, 800, 1165][i];
-        const ab = ease(t, tres + i * 0.2, 0.4, 'back.out(1.6)');
-        const tiembla = t < tres + i * 0.2 ? Math.sin(t * 26 + i * 2) * 3 * Math.min(1, t) : 0;
-        return <Caja key={p.id} x={x} y={y} s={0.94} r={tiembla}><Regalo a={p.visita.panel} b={p.local.panel} abre={ab} /></Caja>;
-      })}
+    <Marco id={ID} fondo={<><Campo a="#0b2f55" b="#0b2f55" corte={120} luz={0.9} /><Rayos t={t} color={AMARILLO} o={0.14} /></>}>
+      <Titular y={185} t={190} en={-1}><span style={{color: AMARILLO}}>3 PARTIDAZOS</span></Titular>
+      <Titular y={405} t={96} en={-1}>HOY EN LA NFL</Titular>
+      {PS.map((p, i) => (
+        <div key={p.id} style={{position: 'absolute', left: 60, width: 960, height: 240, top: fila(i) - 120, border: `8px solid ${CAL}`, boxSizing: 'border-box', background: `linear-gradient(100deg, ${p.visita.panel} 49.8%, ${p.local.panel} 50%)`}}>
+          <div style={{position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%,-50%) scale(${1 + 0.16 * Math.exp(-Math.max(0, t - tres - i * 0.16) * 6) * (t > tres + i * 0.16 ? 1 : 0)})`, background: AMARILLO, color: TINTA, border: `8px solid ${TINTA}`, fontFamily: ANTON, fontSize: 84, lineHeight: 1.1, padding: '0 24px 10px'}}>VS</div>
+        </div>
+      ))}
       <Escenario3D top={0} alto={1920} cascos={PS.flatMap((p, i) => {
-        const u = 1080 / 5.6;
-        const x = ([280, 800, 540][i] - 540) / u, y = (960 - [800, 800, 1165][i]) / u;
-        const ab = ease(t, tres + 0.05 + i * 0.2, 0.4, 'back.out(1.7)');
-        return [{equipo: p.visita, pose: {x: x - 0.52, y: y - 0.1 + ab * 0.92, z: 0.2, ry: 0.7, rz: 0.12, s: 0.5 * ab}}, {equipo: p.local, pose: {x: x + 0.52, y: y - 0.1 + ab * 0.92, ry: -0.7, rz: -0.12, s: 0.5 * ab}}];
+        const y = (960 - fila(i)) / u, k = sube(i);
+        const brinca = Math.max(0, Math.sin((t - tres - i * 0.16) * 9)) * (t > tres + i * 0.16 && t < tres + i * 0.16 + 0.35 ? 0.14 : 0);
+        return [
+          {equipo: p.visita, pose: {x: -1.5 - (1 - k) * 2.4, y: y + brinca, ry: 0.85, s: 0.58}},
+          {equipo: p.local, pose: {x: 1.5 + (1 - k) * 2.4, y: y + brinca, ry: -0.85, s: 0.58}},
+        ];
       })} />
-      <Confeti t={t} en={tres} colores={NAVIDAD} n={80} />
+      <Confeti t={t} en={tres} colores={[AMARILLO, CAL, '#0076b6', '#c8102e']} n={60} />
     </Marco>
   );
 };

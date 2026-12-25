@@ -33,18 +33,6 @@ export const Corazon: React.FC<{roto: number; w?: number}> = ({roto, w = 230}) =
   );
 };
 
-/** Caja de regalo con los colores del duelo; `abre` levanta la tapa. */
-export const Regalo: React.FC<{a: string; b: string; abre: number}> = ({a, b, abre}) => (
-  <G w={420} h={330} vb="0 0 420 330">
-    <path d="M30 110h180v210H30Z" fill={a} /><path d="M210 110h180v210H210Z" fill={b} />
-    <path d="M182 110h56v210h-56Z" fill={AMARILLO} />
-    <g transform={`translate(${abre * 130} ${-abre * 190}) rotate(${abre * 34} 210 80)`} opacity={abre > 0.98 ? 0 : 1}>
-      <path d="M12 62h396v58H12Z" fill={CAL} /><path d="M182 62h56v58h-56Z" fill={AMARILLO} />
-      <path d="M210 62C150-10 90 6 110 40c10 18 60 24 100 22 40 2 90-4 100-22 20-34-40-50-100 22Z" fill={AMARILLO} />
-    </g>
-  </G>
-);
-
 export const Tele: React.FC<{a: string; b: string}> = ({a, b}) => (
   <G w={940} h={640} vb="0 0 940 640">
     <path d="M330 560h280l40 60H290Z" fill="#3b4348" />

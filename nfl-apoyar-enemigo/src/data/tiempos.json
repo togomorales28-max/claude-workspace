@@ -1,165 +1,137 @@
 {
 "gancho": {
-"dur": 5.933333333333334,
+"dur": 5.883333333333334,
 "palabras": [
 {
 "w": "Hoy",
-"ini": 0.136,
-"fin": 0.27,
+"ini": 0.149,
+"fin": 0.291,
 "clave": false,
 "linea": 0
 },
 {
-"w": "es",
-"ini": 0.277,
-"fin": 0.379,
-"clave": false,
-"linea": 0
-},
-{
-"w": "Navidad,",
-"ini": 0.402,
-"fin": 0.739,
-"clave": true,
-"linea": 0
-},
-{
-"w": "y",
-"ini": 0.84,
-"fin": 0.896,
-"clave": false,
-"linea": 0
-},
-{
-"w": "la",
-"ini": 0.903,
-"fin": 0.99,
-"clave": false,
-"linea": 0
-},
-{
-"w": "NFL",
-"ini": 1.012,
-"fin": 1.506,
-"clave": false,
-"linea": 0
-},
-{
-"w": "nos",
-"ini": 1.513,
-"fin": 1.632,
-"clave": false,
-"linea": 0
-},
-{
-"w": "trajo",
-"ini": 1.639,
-"fin": 1.882,
+"w": "tenemos",
+"ini": 0.309,
+"fin": 0.726,
 "clave": false,
 "linea": 0
 },
 {
 "w": "tres",
-"ini": 1.936,
-"fin": 2.148,
+"ini": 0.759,
+"fin": 0.988,
 "clave": true,
 "linea": 0
 },
 {
-"w": "regalos.",
-"ini": 2.187,
-"fin": 2.571,
+"w": "partidazos",
+"ini": 1.02,
+"fin": 1.641,
 "clave": true,
 "linea": 0
 },
 {
-"w": "Así",
-"ini": 2.784,
-"fin": 2.945,
+"w": "de",
+"ini": 1.659,
+"fin": 1.772,
+"clave": false,
+"linea": 0
+},
+{
+"w": "NFL,",
+"ini": 1.819,
+"fin": 2.614,
+"clave": false,
+"linea": 0
+},
+{
+"w": "así",
+"ini": 2.735,
+"fin": 2.896,
 "clave": false,
 "linea": 1
 },
 {
 "w": "que",
-"ini": 2.975,
-"fin": 3.084,
+"ini": 2.926,
+"fin": 3.035,
 "clave": false,
 "linea": 1
 },
 {
 "w": "avísale",
-"ini": 3.097,
-"fin": 3.484,
+"ini": 3.047,
+"fin": 3.435,
 "clave": false,
 "linea": 1
 },
 {
 "w": "a",
-"ini": 3.479,
-"fin": 3.536,
+"ini": 3.43,
+"fin": 3.487,
 "clave": false,
 "linea": 1
 },
 {
 "w": "tu",
-"ini": 3.548,
-"fin": 3.641,
+"ini": 3.499,
+"fin": 3.591,
 "clave": false,
 "linea": 1
 },
 {
 "w": "familia,",
-"ini": 3.653,
-"fin": 4.092,
+"ini": 3.603,
+"fin": 4.043,
 "clave": false,
 "linea": 1
 },
 {
 "w": "que",
-"ini": 4.122,
-"fin": 4.231,
+"ini": 4.073,
+"fin": 4.182,
 "clave": false,
 "linea": 1
 },
 {
 "w": "hoy",
-"ini": 4.226,
-"fin": 4.336,
+"ini": 4.177,
+"fin": 4.287,
 "clave": false,
 "linea": 1
 },
 {
 "w": "la",
-"ini": 4.348,
-"fin": 4.457,
+"ini": 4.299,
+"fin": 4.408,
 "clave": false,
 "linea": 1
 },
 {
 "w": "tele",
-"ini": 4.469,
-"fin": 4.701,
+"ini": 4.42,
+"fin": 4.651,
 "clave": true,
 "linea": 1
 },
 {
 "w": "ya",
-"ini": 4.73,
-"fin": 4.84,
+"ini": 4.681,
+"fin": 4.791,
 "clave": false,
 "linea": 1
 },
 {
 "w": "tiene",
-"ini": 4.869,
-"fin": 5.118,
+"ini": 4.82,
+"fin": 5.069,
 "clave": false,
 "linea": 1
 },
 {
 "w": "dueño.",
-"ini": 5.13,
-"fin": 5.448,
+"ini": 5.081,
+"fin": 5.399,
 "clave": true,
 "linea": 1
 }

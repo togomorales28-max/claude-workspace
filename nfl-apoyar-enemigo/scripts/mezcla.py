@@ -39,7 +39,7 @@ BLOQUES = [
 
 # Efectos: escena -> [(efecto, palabra o segundo, n, desfase, volumen)]
 EFECTOS = {
-    "gancho": [("golpe", 0.0, 0, 0, .5), *[("tic", .3 + i * .16, 0, 0, .3) for i in range(5)], *[("golpe", "tres", 0, -.03 + i * .2, .5) for i in range(3)], ("brillo", "tres", 0, .1, .45), ("publico", "tres", 0, .1, .35),
+    "gancho": [("golpe", 0.0, 0, 0, .5), *[("whoosh", .02 + i * .14, 0, 0, .2) for i in range(3)], *[("golpe", "tres", 0, i * .16, .5) for i in range(3)], ("publico", "tres", 0, .1, .35),
                ("whoosh", "Así", 0, -.15, .3), ("bip", "tele", 0, 0, .22), ("sello", "dueño", 0, 0, .85), ("batacazo", "dueño", 0, .3, .3)],
     "gb_chi": [("golpe", .75, 0, 0, .5), ("sello", "antiguos", 0, 0, .8), ("whoosh", "Packers", 0, -.25, .3), ("bip", "playoffs", 0, 0, .22), ("whoosh", "Bears", 0, -.1, .25),
                ("whoosh", "Llevan", 0, -.15, .3), ("boom", "cien", 0, -.1, .4), *[("golpe", "bien", 0, 0 + i * .242, .5 * .82 ** i) for i in range(4)], ("batacazo", "bien", 0, .35, .3)],
