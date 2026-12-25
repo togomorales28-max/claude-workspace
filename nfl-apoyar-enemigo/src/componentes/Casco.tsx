@@ -165,22 +165,3 @@ export const Casco: React.FC<{equipo: Equipo; pose: Pose; children?: ReactNode}>
     </group>
   );
 };
-
-let geoQueso: THREE.BufferGeometry | null = null;
-/** Cuña de queso 3D para el casco del "aficionado temporal". k: 0 = arriba, 1 = puesta. */
-export const Queso: React.FC<{k: number}> = ({k}) => {
-  if (!geoQueso) {
-    const s = new THREE.Shape();
-    s.moveTo(-0.85, -0.75); s.lineTo(0.85, -0.75); s.lineTo(0, 1.15); s.closePath();
-    geoQueso = new THREE.ExtrudeGeometry(s, {depth: 0.5, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 4});
-    geoQueso.rotateX(-Math.PI / 2);
-    geoQueso.rotateY(Math.PI);
-  }
-  const hoyos: [number, number, number, number][] = [[0.46, 0.3, 0.2, 0.13], [0.26, 0.18, 0.66, 0.1], [0.66, 0.16, -0.25, 0.09], [-0.46, 0.3, 0.2, 0.13], [-0.26, 0.18, 0.66, 0.1], [-0.66, 0.16, -0.25, 0.09], [0.2, 0.54, 0.1, 0.13], [-0.25, 0.54, -0.35, 0.15], [0.35, 0.54, -0.4, 0.09]];
-  return (
-    <group position={[0, 0.94 + (1 - k) * 3, -0.1]} rotation={[0.42, 1.25, 0, 'YXZ']}>
-      <mesh geometry={geoQueso}><meshPhysicalMaterial color="#ffc21f" roughness={0.5} clearcoat={0.3} /></mesh>
-      {hoyos.map(([x, y, z, r], i) => <mesh key={i} position={[x * 0.98, y, z]} scale={y > 0.5 ? [1, 0.25, 1] : [0.35, 1, 1]}><sphereGeometry args={[r, 20, 16]} /><meshStandardMaterial color="#c98500" roughness={0.8} /></mesh>)}
-    </group>
-  );
-};

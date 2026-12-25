@@ -30,25 +30,19 @@ def cue(esc, w, n=0, borde="ini"):
 FIN = "@fin"
 # Bloques de música: (escenas, [(desde, género, volumen)]) ; "desde" = (escena, palabra, n, desfase, borde)
 BLOQUES = [
-    (["gancho"], [(None, "intro", 0.9), (("gancho", "Lions", 0, 0.03, "fin"), None, 0), (("gancho", "Vamos", 0, -0.06), "epica", 1.5),
-                  (("gancho", "Bay", 0, 0.12, "fin"), None, 0), (("gancho", "Tranquilos", 0, -0.12), "chusca", 1.2)]),
-    (["gb_chi"], [(None, "duelo", 1.0), (("gb_chi", "maravilla", 0, 0), "funk", 1.0), (("gb_chi", "Bay", 1, 0.45, "fin"), None, 0), (("gb_chi", "Pero", 0, -0.12), "chusca", 1.2)]),
+    (["gancho"], [(None, "epica", 1.1), (("gancho", "Así", 0, -0.12), "cumbia", 1.15)]),
+    (["gb_chi"], [(None, "duelo", 1.0), (("gb_chi", "Llevan", 0, -0.12), "chusca", 1.2)]),
     (["buf_den"], [(None, "epica", 1.1), (("buf_den", "Así", 0, -0.12), "cumbia", 1.1), (("buf_den", "porque", 0, -0.05), "epica", 1.1)]),
     (["lar_sea"], [(None, "trap", 0.95), (("lar_sea", "Pero", 0, -0.1), None, 0), (("lar_sea", "Estos", 1, -0.15), "trap", 0.95), (("lar_sea", "en", 1, -0.08), "triste", 1.2)]),
-    (["despedida"], [(None, "funk", 0.95), (("despedida", "crisis", 0, -0.25), "chusca", 1.2), (("despedida", "Ahora", 0, -0.12), "funk", 0.95),
-                     (("despedida", "Bay", 0, 0.1, "fin"), None, 0), (("despedida", "Qué", 1, -0.15), "triste", 1.3), (("despedida", "eso", 0, 0.4, "fin"), "intro", 1.3)]),
+    (["despedida"], [(None, "funk", 0.95), (("despedida", "cero", 0, -0.25), "chusca", 1.2), (("despedida", "Ahora", 0, -0.12), "funk", 0.95), (("despedida", "comentarios", 0, 0.3, "fin"), "intro", 1.3)]),
 ]
 
 # Efectos: escena -> [(efecto, palabra o segundo, n, desfase, volumen)]
 EFECTOS = {
-    "gancho": [("golpe", 0.0, 0, 0, .55), *[("ding", "amistades", 0, -.35 + i * .42, .3) for i in range(3)], ("boom", "Lions", 0, .5, .4), ("latido", "Vamos", 0, -.75, .5),
-               ("golpe", "Vamos", 0, -.04, .7), ("publico", "Vamos", 0, .05, .5), ("scratch", "Bay", 0, .32, .75), ("grillos", "Bay", 0, .75, .4),
-               ("whoosh", "Tranquilos", 0, -.12, .3), ("golpe", "Tranquilos", 0, .2, .4), ("boing", "seguir", 0, -.25, .35), ("golpe", "explicar", 0, .16, .6)],
-    "gb_chi": [("golpe", .12, 0, 0, .5), ("golpe", .3, 0, 0, .4), ("whoosh", "comenzamos", 0, -.2, .3), ("golpe", "comenzamos", 0, .19, .5), ("sello", "antiguos", 0, 0, .8),
-               ("whoosh", "Packers", 0, -.25, .3), ("bip", "playoffs", 0, 0, .22), ("whoosh", "Bears", 0, -.1, .25), ("whoosh", "Lions", 0, -.1, .25), ("ding", "once", 0, .05, .3),
-               ("golpe", "derrota", 0, 0, .4), ("whoosh", "derrota", 0, .35, .35), ("brillo", "maravilla", 0, 0, .4), ("publico", "maravilla", 0, 0, .3),
-               ("whoosh", "Así", 0, -.15, .3), ("boing", "Green", 1, 0, .35), ("golpe", "Green", 1, .1, .4), ("grillos", "Bay", 1, .55, .22),
-               ("hojas", "Pero", 0, -.12, .35), ("tic", "horitas", 0, -.3, .5), ("tic", "horitas", 0, .4, .5), ("sello", "dignidad", 0, .34, .95), ("batacazo", "dignidad", 0, .6, .32)],
+    "gancho": [("golpe", 0.0, 0, 0, .5), *[("tic", .3 + i * .16, 0, 0, .3) for i in range(5)], *[("golpe", "tres", 0, -.03 + i * .2, .5) for i in range(3)], ("brillo", "tres", 0, .1, .45), ("publico", "tres", 0, .1, .35),
+               ("whoosh", "Así", 0, -.15, .3), ("bip", "tele", 0, 0, .22), ("sello", "dueño", 0, 0, .85), ("batacazo", "dueño", 0, .3, .3)],
+    "gb_chi": [("golpe", .75, 0, 0, .5), ("sello", "antiguos", 0, 0, .8), ("whoosh", "Packers", 0, -.25, .3), ("bip", "playoffs", 0, 0, .22), ("whoosh", "Bears", 0, -.1, .25),
+               ("whoosh", "Llevan", 0, -.15, .3), ("boom", "cien", 0, -.1, .4), *[("golpe", "bien", 0, 0 + i * .242, .5 * .82 ** i) for i in range(4)], ("batacazo", "bien", 0, .35, .3)],
     "buf_den": [("golpe", .7, 0, 0, .5), ("sello", "final", 0, 0, .8), ("golpe", "Buffalo", 0, .24, .5), ("conteo", "veintitrés", 0, -.35, .35), ("conteo", "veintitrés", 0, .1, .35), ("ding", "veintitrés", 0, .5, .3),
                 *[("bip", "cinco", 0, -.2 + i * .1, .16) for i in range(5)], ("whoosh", "Bills", 0, -.3, .3), ("hielo", "racha", 0, .15, .5), ("golpe", "racha", 0, .3, .5),
                 ("whoosh", "mientras", 0, -.1, .3), ("latido", "sobrevivir", 0, 0, .5), ("ding", "puntito", 0, -.05, .35),
@@ -57,9 +51,8 @@ EFECTOS = {
                 ("whoosh", "así", 0, -.05, .3), ("brillo", "comodín", 0, 0, .45), ("boom", "Pero", 0, -.1, .55), ("golpe", "interesante", 0, -.05, .5),
                 ("whoosh", "Estos", 1, -.15, .3), ("hojas", "otra", 0, -.1, .45), ("sello", "última", 0, 0, .8), ("alarma", "O", 0, -.05, .16),
                 *[("golpe", "odiándose", 0, -.03 + i * .242, .5 * .82 ** i) for i in range(4)], ("brillo", "arreglar", 0, .1, .4), ("ding", "diferencias", 0, .1, .3)],
-    "despedida": [("whoosh", .1, 0, 0, .3), ("whoosh", .3, 0, 0, .3), *[("golpe", "tres", 0, -.15 + i * .12, .35) for i in range(3)], ("whoosh", "aficionado", 0, -.15, .3),
-                  *[("boing", "crisis", 0, -.01 + i * .476, .2) for i in range(4)], ("golpe", "Ahora", 0, -.05, .4), ("ding", "ganadores", 0, 0, .3),
-                  ("ding", "Green", 0, .1, .45), ("grillos", "Bay", 0, .5, .35), ("whoosh", "Bay", 0, .55, .2), ("trombon", "eso", 0, .15, .22), ("boom", "eso", 0, .7, .5)],
+    "despedida": [("whoosh", .1, 0, 0, .3), ("whoosh", .3, 0, 0, .3), *[("golpe", "tres", 0, -.15 + i * .12, .35) for i in range(3)], ("whoosh", "cero", 0, -.25, .3), ("golpe", "cero", 0, -.1, .4),
+                  ("boing", "sillón", 0, 0, .35), ("golpe", "Ahora", 0, -.05, .4), *[("tic", "ganadores", 0, i * .3125, .5) for i in range(7)], ("ding", "comentarios", 0, 0, .35), ("boom", "comentarios", 0, 1.0, .5)],
 }
 
 

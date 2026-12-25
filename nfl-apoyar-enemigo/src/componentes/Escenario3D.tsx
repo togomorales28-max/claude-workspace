@@ -5,7 +5,7 @@ import {continueRender, delayRender} from 'remotion';
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type {Equipo} from '../data/equipos';
-import {Casco, Queso, type Pose} from './Casco';
+import {Casco, type Pose} from './Casco';
 
 const Entorno: React.FC = () => {
   const {gl, scene} = useThree();
@@ -18,7 +18,7 @@ const Entorno: React.FC = () => {
 };
 
 /** Lienzo 3D compartido. Coordenadas: ancho visible ≈ 5.6 unidades, centro (0,0). */
-export const Escenario3D: React.FC<{cascos: {equipo: Equipo; pose: Pose; queso?: number}[]; top?: number; alto?: number}> = ({cascos, top = 560, alto = 760}) => {
+export const Escenario3D: React.FC<{cascos: {equipo: Equipo; pose: Pose}[]; top?: number; alto?: number}> = ({cascos, top = 560, alto = 760}) => {
   const [listo, setListo] = useState(false);
   const [h] = useState(() => delayRender('fuente del casco'));
   useEffect(() => {
@@ -37,7 +37,7 @@ export const Escenario3D: React.FC<{cascos: {equipo: Equipo; pose: Pose; queso?:
           <Entorno />
           <directionalLight position={[-3, 6, 7]} intensity={1.35} />
           <directionalLight position={[6, 1, -3]} intensity={1.1} />
-          {cascos.map((c, i) => <Casco key={i} equipo={c.equipo} pose={c.pose}>{c.queso !== undefined ? <Queso k={c.queso} /> : null}</Casco>)}
+          {cascos.map((c, i) => <Casco key={i} equipo={c.equipo} pose={c.pose} />)}
         </ThreeCanvas>
       ) : null}
     </div>

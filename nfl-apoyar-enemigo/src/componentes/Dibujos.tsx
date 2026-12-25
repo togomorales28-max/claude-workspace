@@ -33,45 +33,27 @@ export const Corazon: React.FC<{roto: number; w?: number}> = ({roto, w = 230}) =
   );
 };
 
-/** Camiseta verde genérica: colores e iniciales, sin logotipos. */
-export const Camiseta: React.FC<{w?: number}> = ({w = 640}) => (
-  <G w={w} h={w} vb="0 0 600 600">
-    <path d="M205 60 70 120 10 290l110 44 26-58v300h308V276l26 58 110-44-60-170-135-60c-30 44-160 44-190 0Z" fill="#203731" />
-    <path d="M22 256l110 44M34 222l110 44M578 256l-110 44M566 222l-110 44" stroke="#ffb612" strokeWidth={18} fill="none" />
-    <path d="M205 60c30 44 160 44 190 0" fill="none" stroke="#ffb612" strokeWidth={18} />
-    <text x={300} y={290} textAnchor="middle" fontFamily={BARLOW} fontWeight={800} fontSize={56} fill="#ffb612" stroke="none">GREEN BAY</text>
-    <text x={300} y={520} textAnchor="middle" fontFamily={ANTON} fontSize={210} fill="#fff" stroke="#ffb612" strokeWidth={10} paintOrder="stroke">25</text>
+/** Caja de regalo con los colores del duelo; `abre` levanta la tapa. */
+export const Regalo: React.FC<{a: string; b: string; abre: number}> = ({a, b, abre}) => (
+  <G w={420} h={330} vb="0 0 420 330">
+    <path d="M30 110h180v210H30Z" fill={a} /><path d="M210 110h180v210H210Z" fill={b} />
+    <path d="M182 110h56v210h-56Z" fill={AMARILLO} />
+    <g transform={`translate(${abre * 130} ${-abre * 190}) rotate(${abre * 34} 210 80)`} opacity={abre > 0.98 ? 0 : 1}>
+      <path d="M12 62h396v58H12Z" fill={CAL} /><path d="M182 62h56v58h-56Z" fill={AMARILLO} />
+      <path d="M210 62C150-10 90 6 110 40c10 18 60 24 100 22 40 2 90-4 100-22 20-34-40-50-100 22Z" fill={AMARILLO} />
+    </g>
   </G>
 );
 
-export const Gota: React.FC<{w?: number}> = ({w = 90}) => (
-  <G w={w} h={w * 1.4} vb="0 0 100 140"><path d="M50 10c24 40 40 58 40 82a40 40 0 0 1-80 0c0-24 16-42 40-82Z" fill="#6fd0ff" /><path d="M30 92a20 20 0 0 0 18 22" stroke="#fff" fill="none" /></G>
+export const Tele: React.FC<{a: string; b: string}> = ({a, b}) => (
+  <G w={940} h={640} vb="0 0 940 640">
+    <path d="M330 560h280l40 60H290Z" fill="#3b4348" />
+    <rect x={20} y={20} width={900} height={540} rx={26} fill="#171d20" />
+    <path d="M56 56h470L416 524H56Z" fill={a} strokeWidth={0} stroke="none" /><path d="M526 56h358v468H416Z" fill={b} stroke="none" />
+    <path d="M526 56L416 524" stroke={CAL} strokeWidth={10} />
+    <rect x={76} y={72} width={150} height={56} fill="#e01e2e" strokeWidth={5} /><text x={151} y={115} textAnchor="middle" fontFamily={ANTON} fontSize={42} fill="#fff" stroke="none">EN VIVO</text>
+  </G>
 );
-
-/** Aviso de chat: "Fulano salió del grupo". */
-export const Aviso: React.FC<{quien: string; que: string; color: string}> = ({quien, que, color}) => (
-  <div style={{width: 800, background: CAL, border: `7px solid ${TINTA}`, borderRadius: 26, display: 'flex', alignItems: 'center', gap: 22, padding: '12px 22px', boxSizing: 'border-box', fontFamily: BARLOW, color: TINTA}}>
-    <div style={{width: 76, height: 76, borderRadius: 38, background: color, border: `6px solid ${TINTA}`, boxSizing: 'border-box', color: '#fff', fontFamily: ANTON, fontSize: 38, lineHeight: '58px', textAlign: 'center'}}>{quien[0]}</div>
-    <div style={{fontSize: 46, lineHeight: 1.05, whiteSpace: 'nowrap'}}><b style={{fontWeight: 800}}>{quien}</b> <span style={{fontWeight: 600}}>{que}</span></div>
-  </div>
-);
-
-export const Contrato: React.FC<{k: number[]; sello: number}> = ({k, sello}) => {
-  const filas = [['EQUIPO', 'GREEN BAY'], ['VIGENCIA', '3 HORITAS'], ['RENOVACIÓN', 'JAMÁS'], ['DIGNIDAD', 'SE CONSERVA']];
-  return (
-    <div style={{position: 'relative', width: 800, height: 800, background: CAL, border: `9px solid ${TINTA}`, boxShadow: `16px 18px 0 ${TINTA}`, color: TINTA, fontFamily: BARLOW, padding: '28px 46px', boxSizing: 'border-box'}}>
-      <div style={{fontFamily: ANTON, fontSize: 76, lineHeight: 1.15, textAlign: 'center'}}>CONTRATO DE<br />AFICIONADO TEMPORAL</div>
-      <div style={{height: 8, background: TINTA, margin: '22px 0 12px'}} />
-      {filas.map(([a, b], i) => (
-        <div key={a} style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', height: 92, borderBottom: '4px dashed rgba(13,18,16,.35)', clipPath: `inset(0 ${100 - (k[i] ?? 1) * 100}% 0 0)`}}>
-          <span style={{fontWeight: 700, fontSize: 46}}>{a}</span><span style={{fontFamily: ANTON, fontSize: 60}}>{b}</span>
-        </div>
-      ))}
-      <div style={{position: 'absolute', left: 46, bottom: 26, fontWeight: 700, fontSize: 34}}>Firma: un aficionado de Detroit</div>
-      {sello > 0 ? <div style={{position: 'absolute', right: -40, bottom: 70, transform: `rotate(-14deg) scale(${2.4 - 1.4 * sello})`, opacity: Math.min(1, sello * 2), border: '12px solid #c8102e', color: '#c8102e', background: 'rgba(246,243,234,.92)', fontFamily: ANTON, fontSize: 84, lineHeight: 1.1, padding: '6px 30px 16px'}}>CASI INTACTA</div> : null}
-    </div>
-  );
-};
 
 /** Fregadero con torre de platos que crece y se tambalea. */
 export const Fregadero: React.FC<{n: number; t: number}> = ({n, t}) => (

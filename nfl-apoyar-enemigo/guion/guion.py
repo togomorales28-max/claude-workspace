@@ -6,26 +6,19 @@ Cada línea: (texto, exageración, pausa posterior en segundos)
 Base 0.60; los remates cómicos suben un poco y las frases "secas" bajan.
 """
 
-GB = "{*Green*|grin} {*Bay*|bei}"
 NFL = "{NFL|ene efe ele}"
 
 GUION = {
     "gancho": [
-        ("Hoy voy a decir algo que probablemente me cueste varias *amistades*", 0.60, 0.04),
-        ("entre los aficionados de los {Detroit|ditróit} {*Lions*|láions}.", 0.60, 0.85),
-        ("¡Vamos, " + GB + "!", 0.75, 1.05),
-        ("*Tranquilos*, tranquilos.", 0.65, 0.12),
-        ("Antes de que me dejen de seguir, déjenme *explicar*.", 0.62, 0.35),
+        ("Hoy es *Navidad*, y la " + NFL + " nos trajo *tres* *regalos*.", 0.65, 0.20),
+        ("Así que avísale a tu familia, que hoy la *tele* ya tiene *dueño*.", 0.70, 0.45),
     ],
     "gb_chi": [
-        ("Hoy tenemos *tres* *partidazos* de " + NFL + ",", 0.65, 0.05),
-        ("y comenzamos con uno de los clásicos más *antiguos* de toda la liga.", 0.60, 0.15),
+        ("Y comenzamos con uno de los clásicos más *antiguos* de toda la liga.", 0.60, 0.15),
         ("{Green|Grín} {Bay|Bey} visita a *Chicago*.", 0.60, 0.12),
         ("Los {Packers|pákers} necesitan mantenerse en la pelea por los {*playoffs*|pléiofs},", 0.60, 0.05),
         ("mientras los {Bears|bers} quieren *defender* su posición en la división.", 0.60, 0.15),
-        ("Y como mis {*Lions*|láions} también tienen *once* victorias, una *derrota* de Chicago nos vendría de *maravilla*.", 0.65, 0.20),
-        ("Así que sí, hoy soy de " + GB + ".", 0.62, 0.75),
-        ("Pero nomás unas *tres* *horitas*, tampoco hay que perder la *dignidad*.", 0.70, 1.00),
+        ("Llevan más de *cien* *años* jugando, y todavía no se caen *bien*.", 0.70, 0.45),
     ],
     "buf_den": [
         ("Después tenemos un partido que tranquilamente podría ser una *final* de *conferencia*.", 0.60, 0.15),
@@ -47,9 +40,8 @@ GUION = {
     ],
     "despedida": [
         ("En resumen, tenemos *tres* partidazos, *seis* equipos,", 0.60, 0.05),
-        ("y un aficionado de {*Detroit*|ditróit} atravesando una *crisis* de *identidad*.", 0.68, 0.30),
+        ("y *cero* excusas para levantarse del *sillón*.", 0.70, 0.35),
         ("Ahora dime tus *tres* *ganadores*.", 0.62, 0.15),
-        ("Y por favor, que uno sea " + GB + ".", 0.62, 0.95),
-        ("Qué *difícil* fue decir eso.", 0.55, 1.65),
+        ("Te leo en los *comentarios*.", 0.62, 1.60),
     ],
 }

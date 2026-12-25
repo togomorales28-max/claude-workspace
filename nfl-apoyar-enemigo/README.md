@@ -1,4 +1,4 @@
-# Hoy me toca apoyar a mi enemigo · Curiosidades NFL
+# La NFL nos trajo 3 regalos · Curiosidades NFL
 
 Video vertical 1080x1920 a 60 fps con Remotion, React, Three.js y GSAP (semana 16, 25/12/2026).
 

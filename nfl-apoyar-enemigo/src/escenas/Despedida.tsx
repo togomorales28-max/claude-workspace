@@ -1,6 +1,6 @@
 import {AbsoluteFill} from 'remotion';
-import {Campo, Marco, Titular} from '../componentes/Base';
-import {Gota, Rayos} from '../componentes/Dibujos';
+import {Caja, Campo, Marco, Titular} from '../componentes/Base';
+import {Sofa} from '../componentes/Dibujos';
 import {Escenario3D} from '../componentes/Escenario3D';
 import {PARTIDOS} from '../data/episodio';
 import {EQ, type Equipo} from '../data/equipos';
@@ -11,18 +11,16 @@ import {cue, useT} from '../lib/tiempo';
 const ID = 'despedida';
 const PS = Object.values(PARTIDOS);
 
-/** Los tres carteles a la vez, crisis de identidad, quiniela y confesión final con firma del canal. */
+/** Los tres carteles a la vez, el sillón, la quiniela y la firma del canal. */
 export const Despedida: React.FC = () => {
   const t = useT();
   const tres = cue(ID, 'tres') - 0.2;
   const seis = cue(ID, 'seis');
-  const afi = cue(ID, 'aficionado') - 0.15;
-  const cri = cue(ID, 'crisis');
+  const cero = cue(ID, 'cero') - 0.25;
+  const sil = cue(ID, 'sillón');
   const aho = cue(ID, 'Ahora') - 0.12;
   const gan = cue(ID, 'ganadores');
-  const gb = cue(ID, 'Green');
-  const que = cue(ID, 'Qué', 1) - 0.15;
-  const firma = cue(ID, 'eso', 0, 'fin') + 0.4;
+  const firma = cue(ID, 'comentarios', 0, 'fin') + 0.3;
   if (t >= firma) {
     const a = ease(t, firma, 0.3, 'back.out(1.5)');
     const b = ease(t, firma + 0.1, 0.3, 'back.out(1.5)');
@@ -36,21 +34,10 @@ export const Despedida: React.FC = () => {
       </AbsoluteFill>
     );
   }
-  if (t >= que) {
-    const z = ease(t, que, 1.6, 'power1.out');
-    return (
-      <Marco id={ID} fondo={<AbsoluteFill style={{background: '#04121c'}} />}>
-        <Escenario3D top={360} alto={960} cascos={[
-          {equipo: EQ.DET, pose: {x: -0.55, y: 0, ry: 0.25 - 0.45 * z, rx: 0.12 + 0.16 * z, rz: -0.1 * z, s: 1.4 + 0.1 * z}},
-          {equipo: EQ.GB, pose: {x: 1.75, y: -0.35, z: -1.6, ry: -0.6, s: 0.9}},
-        ]} />
-        <AbsoluteFill style={{background: 'radial-gradient(circle at 460px 830px, rgba(2,8,12,0) 330px, rgba(2,8,12,.8) 760px)'}} />
-        <div style={{position: 'absolute', left: 590, top: 760 + 330 * (((t - que) * 0.7) % 1), opacity: 1 - (((t - que) * 0.7) % 1)}}><Gota w={64} /></div>
-      </Marco>
-    );
-  }
   if (t >= aho) {
-    const sale = ease(t, gb + 0.75, 0.5, 'back.out(1.3)');
+    // la palomita brinca de un equipo a otro: nadie se decide
+    const paso = Math.floor(Math.max(0, t - gan) * 3.2);
+    const on = (i: number, lado: number) => (t > gan && (paso + i) % 2 === lado ? ease(((t - gan) * 3.2) % 1, 0, 0.5) : 0);
     return (
       <Marco id={ID} fondo={<Campo a="#0c5a3a" b="#0c5a3a" corte={120} luz={0.8} />}>
         <Titular y={185} t={124} en={aho}>TUS <span style={{color: AMARILLO}}>3 GANADORES</span></Titular>
@@ -67,23 +54,21 @@ export const Despedida: React.FC = () => {
           return (
             <div key={p.id} style={{position: 'absolute', left: 65, width: 950, top: 390 + i * 285, transform: `translateX(${(1 - k) * (i % 2 ? 1100 : -1100)}px) scale(${1 + 0.03 * Math.max(0, Math.sin((t - gan) * 9 - i)) * (t > gan && t < gan + 0.9 ? 1 : 0)})`}}>
               <div style={{fontFamily: BARLOW, fontWeight: 800, fontSize: 44, color: '#fff', marginBottom: 4}}>{p.hora} {p.ampm} SONORA</div>
-              <div style={{display: 'flex', gap: 18}}>{op(p.visita, i === 0 ? ease(t, gb, 0.35) : 0)}{op(p.local, 0)}</div>
+              <div style={{display: 'flex', gap: 18}}>{op(p.visita, on(i, 0))}{op(p.local, on(i, 1))}</div>
             </div>
           );
         })}
-        {sale > 0 ? <Escenario3D top={640} alto={700} cascos={[{equipo: EQ.DET, pose: {x: 4.6 - 3 * sale, y: -0.4, ry: -0.75, rz: 0.1, s: 1.35}}]} /> : null}
       </Marco>
     );
   }
-  if (t >= afi) {
-    const v = Math.max(0, t - cri + 0.25);
-    const esGB = v > 0 && Math.floor(v * 4.2) % 2 === 1;
-    const g = ease((v * 4.2) % 1, 0, 0.6);
-    const pose = {x: 0, y: 0, ry: -0.5 + (v > 0 ? (1 - g) * 1.7 : 0), rz: Math.sin(t * 9) * 0.05, s: 1.72 * ease(t, afi, 0.35, 'back.out(1.5)')};
+  if (t >= cero) {
+    const k = ease(t, cero, 0.35, 'back.out(1.2)');
     return (
-      <Marco id={ID} fondo={<><Campo a={esGB ? EQ.GB.panel : EQ.DET.panel} b={esGB ? EQ.GB.panel : EQ.DET.panel} corte={120} luz={0.9} /><Rayos t={v * 4} color={esGB ? '#ffb612' : '#b0b7bc'} o={0.3} /></>}>
-        <Titular y={230} t={140} en={cri - 0.1}>¿QUIÉN SOY?</Titular>
-        <Escenario3D top={400} alto={920} cascos={[{equipo: EQ.DET, pose: {...pose, s: esGB ? 0 : pose.s}}, {equipo: EQ.GB, pose: {...pose, s: esGB ? pose.s : 0}}]} />
+      <Marco id={ID} fondo={<Campo a="#0b4f78" b="#0b4f78" corte={120} luz={0.9} />}>
+        <Titular y={230} t={250} en={cero + 0.1}><span style={{color: AMARILLO}}>0</span></Titular>
+        <Titular y={520} t={128} en={cero + 0.2}>EXCUSAS</Titular>
+        <Caja x={540} y={1090 + (1 - k) * 900}><Sofa /></Caja>
+        <Escenario3D top={660} alto={620} cascos={[EQ.BUF, EQ.SEA, EQ.CHI].map((equipo, i) => ({equipo, pose: {x: (i - 1) * 1.45, y: -0.12 - (1 - k) * 4 + Math.max(0, Math.sin((t - sil) * 11 - i)) * (t > sil && t < sil + 0.8 ? 0.16 : 0), ry: -0.5 + Math.sin(t * 2.4 + i) * 0.2, s: 0.78}}))} />
       </Marco>
     );
   }

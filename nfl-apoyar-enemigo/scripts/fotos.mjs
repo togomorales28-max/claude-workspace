@@ -19,10 +19,10 @@ for (const a of args) {
   const composition = await selectComposition({serveUrl, id: id.replace(/_/g, '-'), puppeteerInstance: b, ...opt});
   const d = composition.durationInFrames;
   const fs = ts ? ts.split(',').map((x) => Math.min(d - 1, Math.round(x * 60))) : Array.from({length: N}, (_, i) => Math.round(((i + 0.5) / N) * d));
-  if (ts) col = Math.max(1, Math.min(col, fs.length));
+  if (ts && args.length === 1) col = Math.max(1, Math.min(col, fs.length));
   for (const frame of fs) tareas.push({composition, frame, output: join(dir, String(n++).padStart(3, '0') + '.jpeg')});
 }
-await Promise.all([0, 1, 2].map(async (k) => { for (let i = k; i < tareas.length; i += 3) await renderStill({serveUrl, ...tareas[i], imageFormat: 'jpeg', scale: args.length === 1 ? 0.5 : 0.3, puppeteerInstance: b, ...opt}); }));
+await Promise.all([0, 1, 2].map(async (k) => { for (let i = k; i < tareas.length; i += 3) await renderStill({serveUrl, ...tareas[i], imageFormat: 'jpeg', scale: args.length === 1 ? 0.5 : 0.35, puppeteerInstance: b, ...opt}); }));
 await b.close({silent: true});
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', join(dir, '%03d.jpeg'), '-vf', `tile=${col}x${Math.ceil(n / col)}:padding=6`, '-frames:v', '1', salida]);
 rmSync(dir, {recursive: true});
