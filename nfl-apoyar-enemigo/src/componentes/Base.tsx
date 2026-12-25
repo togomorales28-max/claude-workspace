@@ -77,7 +77,7 @@ export const Cinta: React.FC<{id: string; dia: string}> = ({id, dia}) => {
 
 export const nombre = (e: Equipo) => e.nombre.toUpperCase();
 
-/** Cartel del partido: récords que cuentan y hora de Sonora. */
+/** Cartel del partido: récords que cuentan y hora del Centro de México. */
 export const Cartel: React.FC<{p: Partido; en?: number; sale?: number}> = ({p, en = 0.1, sale = 999}) => {
   const t = useT();
   if (t < en || t > sale + 0.35) return null;
@@ -100,9 +100,9 @@ export const Cartel: React.FC<{p: Partido; en?: number; sale?: number}> = ({p, e
         {lado(p.local, p.rl, false)}
       </div>
       <div style={{display: 'flex', justifyContent: 'center', marginTop: -34}}>
-        <div style={{position: 'relative', transform: `scale(${h}) rotate(${(1 - h) * -8}deg)`, background: AMARILLO, color: TINTA, border: `8px solid ${TINTA}`, padding: '2px 34px 10px', display: 'flex', alignItems: 'baseline', gap: 16}}>
+        <div style={{position: 'relative', transform: `scale(${h}) rotate(${(1 - h) * -8}deg)`, background: AMARILLO, color: TINTA, border: `8px solid ${TINTA}`, padding: '2px 34px 10px', display: 'flex', alignItems: 'center', gap: 20}}>
           <span style={{fontFamily: ANTON, fontSize: 96, lineHeight: 1.15}}>{p.hora} {p.ampm}</span>
-          <span style={{fontFamily: BARLOW, fontWeight: 800, fontSize: 50}}>SONORA</span>
+          <span style={{fontFamily: BARLOW, fontWeight: 800, fontSize: 40, lineHeight: 0.98}}>CENTRO<br />DE MÉXICO</span>
         </div>
       </div>
     </div>

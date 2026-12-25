@@ -53,7 +53,7 @@ export const Despedida: React.FC = () => {
           );
           return (
             <div key={p.id} style={{position: 'absolute', left: 65, width: 950, top: 390 + i * 285, transform: `translateX(${(1 - k) * (i % 2 ? 1100 : -1100)}px) scale(${1 + 0.03 * Math.max(0, Math.sin((t - gan) * 9 - i)) * (t > gan && t < gan + 0.9 ? 1 : 0)})`}}>
-              <div style={{fontFamily: BARLOW, fontWeight: 800, fontSize: 44, color: '#fff', marginBottom: 4}}>{p.hora} {p.ampm} SONORA</div>
+              <div style={{fontFamily: BARLOW, fontWeight: 800, fontSize: 44, color: '#fff', marginBottom: 4}}>{p.hora} {p.ampm} · CENTRO DE MÉXICO</div>
               <div style={{display: 'flex', gap: 18}}>{op(p.visita, on(i, 0))}{op(p.local, on(i, 1))}</div>
             </div>
           );
@@ -83,7 +83,7 @@ export const Despedida: React.FC = () => {
           <div key={p.id} style={{position: 'absolute', left: 30, width: 1020, height: 320, top: fila(i) - 160, transform: `translateX(${(1 - k) * (i % 2 ? 1100 : -1100)}px)`, border: `8px solid ${CAL}`, boxSizing: 'border-box', background: `linear-gradient(100deg, ${p.visita.panel} 49.8%, ${p.local.panel} 50%)`}}>
             <div style={{position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%,-50%) scale(${ease(t, tres + i * 0.12, 0.3, 'back.out(2)')})`, background: AMARILLO, color: TINTA, border: `8px solid ${TINTA}`, textAlign: 'center', padding: '0 18px 8px', whiteSpace: 'nowrap'}}>
               <div style={{fontFamily: ANTON, fontSize: 64, lineHeight: 1.2}}>{p.hora} {p.ampm}</div>
-              <div style={{fontFamily: BARLOW, fontWeight: 800, fontSize: 32, lineHeight: 1}}>SONORA</div>
+              <div style={{fontFamily: BARLOW, fontWeight: 800, fontSize: 30, lineHeight: 1}}>CENTRO DE MÉXICO</div>
             </div>
           </div>
         );

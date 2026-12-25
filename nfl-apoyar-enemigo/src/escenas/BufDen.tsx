@@ -52,7 +52,7 @@ export const BufDen: React.FC = () => {
   const s2 = useDuelo((tl, d) => choque(tl, d, porq + 0.05));
   if (t >= porq) return (
     <Marco id={ID} dia="BUF VS. DEN" fondo={<><Campo a={p.visita.panel} b={p.local.panel} luz={0.8} /><Rayos t={t} color="#fff" o={0.16} /></>}>
-      <Titular y={270} t={150} en={porq}>2:30 PM<br /><span style={{color: AMARILLO}}>SONORA</span></Titular>
+      <Titular y={270} t={150} en={porq}>3:30 PM<br /><span style={{color: AMARILLO, fontSize: 104}}>CENTRO DE MÉXICO</span></Titular>
       <Escenario3D top={600} alto={680} cascos={poses(s2, p.visita, p.local, t)} />
       <Caja x={540} y={1235} s={ease(t, perder - 0.1, 0.25, 'back.out(2)')} r={-2}><Rotulo t={68} fondo={CAL}>PROHIBIDO PARPADEAR</Rotulo></Caja>
     </Marco>

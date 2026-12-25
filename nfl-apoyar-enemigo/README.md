@@ -5,7 +5,7 @@ Video vertical 1080x1920 a 60 fps con Remotion, React, Three.js y GSAP (semana 1
 | Pieza | Dónde |
 |---|---|
 | Guion (voz, pronunciación y subtítulos) | `guion/guion.py` |
-| Récords y horarios de Sonora (ESPN, 24/12/2026) | `src/data/episodio.ts` |
+| Récords y horarios del Centro de México (ESPN, 24/12/2026) | `src/data/episodio.ts` |
 | Escenas | `src/escenas/` |
 | Cascos 3D | `src/componentes/Casco.tsx` |
 | Música y efectos originales, sintetizados | `scripts/sintetizador.py`, `scripts/mezcla.py` |
