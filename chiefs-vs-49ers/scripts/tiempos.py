@@ -13,7 +13,8 @@ INI = 0.12; MAXS = 0.15
 def elegir(k):
     ts = [json.loads(f.read_text()) | {"f": f} for f in sorted((R / "voz/tomas").glob(f"{k}_*.json"))]
     if k in fijas: return next(t for t in ts if t["f"].stem == f"{k}_{fijas[k]}")
-    return max(ts, key=lambda t: (round(t["acierto"], 2), t["parecido"]))
+    # entendible primero; luego parecido y ritmo natural (la toma más ágil)
+    mejor = max(t["acierto"] for t in ts); return max((t for t in ts if t["acierto"] >= mejor - .03), key=lambda t: t["parecido"] - .06 * t["dur"] / min(q["dur"] for q in ts))
 
 def preparar(t):
     """recorta extremos y silencios largos; devuelve audio y función de tiempo viejo->nuevo"""
@@ -64,11 +65,11 @@ def c(l, pal=None, d=0.0):
 A = -.1
 planos = dict(gancho=0, mejores=c("1a", "mejores", A), miedo=c("1b", None, A), doce=c("1b", "doce", A), toxica=c("1c", None, A), titulo=c("1c", "tóxica", A),
   rebobina=c("2a", None, A), r1971=c("2a", "kansas", A), cuatro=c("2b", None, A), normal=c("2c", None, A), mandaron=c("2c", "mandaron", A),
-  camiseta=c("3a", None, A), cambio=c("3a", "intercambió", A), trofeos=c("3a", "quarterback", A), pregunta=c("3b", None, A), gano24=c("3c", None, A), valorar=c("3d", None, A),
+  camiseta=c("3a", None, A), cambio=c("3a", "intercambiaron", A), trofeos=c("3a", "quarterback", A), pregunta=c("3b", None, A), gano24=c("3c", None, A), valorar=c("3d", None, A),
   calendario=c("4a", None, A), ultima=c("4b", None, A), ninos=c("4c", None, A), contador=c("4c", "nunca", A),
   feb2020=c("5a", None, A), m2010=c("5b", None, A), tienda=c("5c", None, A), mahomes=c("5d", None, -.05), remonta=c("5e", None, A), final54=c("5e", "ganó", A), revancha=c("5f", None, A), verdad=c("5f", "verdad", A),
   feb2024=c("6a", None, A), extra=c("6b", None, A), tactica=c("6c", None, A), td=c("6c", "para", A), final58=c("6c", "campeonato", .1), dos=c("6d", None, -.05), responsable=c("6d", "mismo", -.2), bloquear=c("6e", None, A), redes=c("6e", "todas", A),
-  arrow=c("7a", None, A), cinco=c("7a", "cinco", A), regresa=c("7a", "san", A), siete=c("7b", None, A), quito=c("7c", None, A), decada=c("7c", "más", A),
+  arrow=c("7a", None, A), cinco=c("7a", "derrotas", A), regresa=c("7a", "san", A), quito=c("7c", None, A), decada=c("7c", "la", A),
   cerca=c("8a", None, A), dolor=c("8b", None, A), maldicion=c("8c", None, A), renta=c("8c", "kansas", A), marcador=c("8d", None, A))
 g = dict(trece=c("1a", "trece"), una=c("1a", "una"), leyendas=c("2c", "leyendas"), a1971=c("2a", "1971"), n26=c("2a", "26"), n24=c("3c", "24"), lee=c("4a", "5"), tapa=c("5c", "campeones"), silencio=lin["5c"][1], p21=c("5e", "21"), n31=c("5e", "31"),
   conecto=c("6c", "conectó"), tdown=c("6c", "touchdown"), n25=c("6c", "campeonato", .18), musica_fuera=lin["6c"][1], bloq=c("6e", "bloqueado"), finals1=lin["1b"][1], fin3c=lin["3c"][1], cabeza=c("8b", "cabeza"), dolor=c("8b", "dolor"), mal=c("8c", "maldición"), renta=c("8c", "renta"), cuatroSB=c("3a", "cuatro"), valorar=c("3d", "valorar"), choque=c("8d", "marcador", .3))

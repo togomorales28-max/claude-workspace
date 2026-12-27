@@ -8,7 +8,7 @@ R = Path(__file__).resolve().parent.parent
 NUM = {"1971": "milnovecientossetentayuno", "1993": "milnovecientosnoventaytres", "94": "noventaycuatro", "2014": "dosmilcatorce", "2020": "dosmilveinte", "31": "treintayuno", "26": "veintiseis", "24": "veinticuatro",
   "22": "veintidos", "21": "veintiun", "20": "veinte", "19": "diecinueve", "17": "diecisiete", "13": "trece", "12": "doce", "10": "diez", "7": "siete", "6": "seis", "5": "cinco", "4": "cuatro", "3": "tres", "2": "dos", "1": "una"}
 ALIAS = {"nainers": "niners", "chifs": "chiefs", "siti": "city", "cansas": "kansas", "yo": "yo", "joe": "yo", "cuorterbac": "quarterback", "boul": "bowl", "bouls": "bowls", "bol": "bowl", "patrik": "patrick", "patric": "patrick",
-  "majoms": "mahomes", "majons": "mahomes", "mahoms": "mahomes", "micoul": "mecole", "micol": "mecole", "nicole": "mecole", "jardman": "hardman", "tochdaun": "touchdown", "arroujed": "arrowhead", "superbowl": "superbowl", "rrenta": "renta"}
+  "majoms": "mahomes", "majons": "mahomes", "mahoms": "mahomes", "micoul": "mecole", "micol": "mecole", "nicole": "mecole", "miko": "mecole", "hartman": "hardman", "toj": "touch", "daun": "down", "rujed": "arrowhead", "tochdaun": "touchdown", "nicole": "mecole", "jardman": "hardman", "tochdaun": "touchdown", "arroujed": "arrowhead", "superbowl": "superbowl", "rrenta": "renta"}
 def norm(t):
     t = unicodedata.normalize("NFD", t.lower()); t = "".join(c for c in t if unicodedata.category(c) != "Mn")
     t = t.replace("ene efe ele", "nfl")

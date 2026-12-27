@@ -42,8 +42,8 @@ export const Tablero: React.FC<{w: number; children: ReactNode; style?: CSSPrope
 );
 export const Fila: React.FC<{eq: string; n: string; color: string; h?: number; brillo?: number}> = ({eq, n, color, h = 190, brillo = 0}) => (
   <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, padding: '14px 10px', background: `rgba(255,255,255,${brillo})`, borderRadius: 12}}>
-    <div style={{display: 'flex', alignItems: 'center', gap: 26}}><div style={{width: 18, height: h * 0.8, background: color, borderRadius: 6, boxShadow: `0 0 26px ${color}`}} /><Matriz t={eq} tam={h * 0.68} /></div>
-    <Digitos t={n} h={h} />
+    <div style={{display: 'flex', alignItems: 'center', gap: 26}}><div style={{width: 18, height: h * 0.8, background: color, borderRadius: 6, boxShadow: `0 0 26px ${color}`}} /><Matriz t={eq} tam={h * (eq.length > 11 ? 0.44 : eq.length > 8 ? 0.5 : 0.68)} paso={eq.length > 8 ? 5 : 6} /></div>
+    {n.includes('?') ? <div style={{fontFamily: ANTON, fontSize: h * 0.95, lineHeight: 1, color: LED, textShadow: `0 0 ${h * 0.12}px ${LED}`, letterSpacing: 8}}>{n}</div> : <Digitos t={n} h={h} />}
   </div>
 );
 

@@ -19,7 +19,7 @@ const F = {
 const ini = Object.fromEntries(PLANOS.map((p) => [p.id, p.ini])) as Record<IdPlano, number>;
 const Rayos: React.FC<{g: number; op?: number; c?: string}> = ({g, op = 0.14, c = '#fff'}) => <div style={{position: 'absolute', left: -700, top: -450, width: 2480, height: 2480, opacity: op, background: `repeating-conic-gradient(from ${g}deg, ${c} 0 7deg, transparent 7deg 24deg)`, maskImage: 'radial-gradient(circle, #000 5%, transparent 58%)', WebkitMaskImage: 'radial-gradient(circle, #000 5%, transparent 58%)'}} />;
 /** reflectores de estadio que barren el fondo */
-const Focos: React.FC<{t: number; c?: string; op?: number}> = ({t, c = '#ffe2ae', op = 0.34}) => <>{[0, 1, 2, 3].map((i) => <div key={i} style={{position: 'absolute', left: 540 + (i - 1.5) * 330 - 230, top: -260, width: 460, height: 1900, opacity: op, transformOrigin: '50% 0', transform: `rotate(${(1.5 - i) * 9 + 9 * Math.sin(t * 0.9 + i * 1.7)}deg)`, background: `linear-gradient(180deg, ${c}, transparent 82%)`, clipPath: 'polygon(46% 0, 54% 0, 100% 100%, 0 100%)', filter: 'blur(16px)'}} />)}</>;
+const Focos: React.FC<{t: number; c?: string; op?: number}> = ({t, c = '#ffe2ae', op = 0.34}) => <>{[0, 1, 2, 3].map((i) => <div key={i} style={{position: 'absolute', left: 540 + (i - 1.5) * 330 - 230, top: -260, width: 460, height: 1900, opacity: op, transformOrigin: '50% 0', transform: `rotate(${(1.5 - i) * 9 + 9 * Math.sin(t * 0.9 + i * 1.7)}deg)`, filter: 'blur(26px)'}}><div style={{width: '100%', height: '100%', background: `linear-gradient(180deg, ${c}, transparent 82%)`, clipPath: 'polygon(46% 0, 54% 0, 100% 100%, 0 100%)'}} /></div>)}</>;
 const Lluvia: React.FC<{t: number}> = ({t}) => <svg width="1080" height="1920" style={{position: 'absolute'}}>{Array.from({length: 90}, (_, i) => { const y = ((azar(i) + t * (1.5 + azar(i + 4))) % 1) * 2100 - 100, x = azar(i + 9) * 1200 - 60; return <line key={i} x1={x} y1={y} x2={x - 12} y2={y + 70} stroke="#bcd3e6" strokeWidth={2 + azar(i) * 2} opacity={0.2 + azar(i + 2) * 0.35} />; })}</svg>;
 const Confeti: React.FC<{q: number; c: string[]; n?: number}> = ({q, c, n = 90}) => q <= 0 ? null : <>{Array.from({length: n}, (_, i) => <mesh key={i} position={[(azar(i) - 0.5) * 7, 4.6 - q * (1.8 + azar(i + 3) * 2) + azar(i + 20) * 4, -1.5 + azar(i + 8) * 4]} rotation={[q * 7 * azar(i), q * 6, i]}><planeGeometry args={[0.1, 0.17]} /><meshBasicMaterial color={c[i % c.length]} side={2} /></mesh>)}</>;
 const Titular: React.FC<{u: number; a?: number; y?: number; t: string; tam?: number; color?: string; giro?: number}> = ({u, a = 0.05, y = 240, t, tam = 130, color = '#fff', giro}) => <Abs y={y}><Pop u={u} a={a} desde={1.5}><Rotulo t={t} tam={tam} color={color} giro={giro} /></Pop></Abs>;
@@ -65,15 +65,15 @@ export const P: Record<IdPlano, Plano> = {
     fondo: F.negro,
     detras: (u) => <div style={{position: 'absolute', inset: 0, opacity: gs(u, 0.1, 0.8), background: 'radial-gradient(circle at 50% 24%, rgba(230,20,45,.95) 0%, rgba(110,5,20,.55) 32%, transparent 62%)'}} />,
     a3d: (u, _d, t) => { const k = gs(u, 0.1, 0.9), s = 0.035 * Math.sin(t * 47) * r(u, 0.4, 0.3); return (<><Cam p={[0, 0.1, mix(8.4, 7.7, r(u, 0, 2.2))]} m={[0, 0.15, 0]} /><Luces b="#ff2238" i={0.9} />
-      <Casco eq="KC" p={[0, mix(-1.5, 1.45, k), -2.6]} rot={[0.22, 0.1 * Math.sin(t * 1.3), 0]} s={2.0} ojos="#ff2a2a" ojosI={1.7} />
+      <Casco eq="KC" p={[0, mix(-1.5, 1.75, k), -2.6]} rot={[0.22, 0.1 * Math.sin(t * 1.3), 0]} s={2.0} ojos="#ff2a2a" ojosI={1.7} />
       <Humo t={t} n={16} colores={['#d3122b', '#4a0510']} op={0.5 * k} radio={2.4} y={-0.9} alto={2.6} e={2.2} />
-      <Casco eq="SF" p={[s, -1.0, 1.2]} rot={[0.12, 0.25 + s * 3, s]} s={0.62} /></>); },
+      <Casco eq="SF" p={[s, -0.42, 1.4]} rot={[0.12, 0.25 + s * 3, s]} s={0.52} /></>); },
   },
   doce: {
     fondo: F.rojo, detras: (u) => <Rayos g={-u * 18} op={0.16} />,
     a3d: (u, _d, t) => (<><Cam p={[mix(-2, 0.9, gs(u, 0, 1.6)), 0.4, 8.6]} m={[0, -0.25, 0]} giro={0.03 * tiembla(u, 0.16, 0.4)} /><Luces b="#ffb066" />
-      <Texto3D s="+12" e={1.25} p={[0, 1.15, mix(7, 0, inn(r(u, 0, 0.16)))]} rot={[0.05, 0.22 * Math.sin(t * 1.5), 0]} metal={0.8} brillo={0.25} /><Texto3D s="AÑOS" e={0.78 * gs(u, 0.18, 0.3, 'back.out(2)')} p={[0, -0.55, 0.2]} rot={[0.05, -0.15 * Math.sin(t * 1.5), 0]} color="#ffffff" /></>),
-    dom: (u) => <Abs y={1090}><Pop u={u} a={0.35}><Etiqueta t="SIN GANARLES" tam={78} fondo="#fff" /></Pop></Abs>,
+      <Texto3D s="+12" e={1.25} p={[0, 1.15, mix(7, 0, inn(r(u, 0, 0.16)))]} rot={[0.05, 0.22 * Math.sin(t * 1.5), 0]} metal={0.8} brillo={0.25} /></>),
+     dom: (u) => <><Abs y={800}><Pop u={u} a={0.16} desde={1.8}><Rotulo t="AÑOS" tam={250} /></Pop></Abs><Abs y={1130}><Pop u={u} a={0.35}><Etiqueta t="SIN GANARLES" tam={78} fondo="#fff" /></Pop></Abs></>,
   },
   toxica: {
     fondo: F.toxico,
@@ -83,9 +83,9 @@ export const P: Record<IdPlano, Plano> = {
   },
   titulo: {
     fondo: F.toxico,
-    detras: () => <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(168deg, rgba(190,16,38,.95) 0 49.6%, #fff 49.6% 50.4%, rgba(176,124,38,.95) 50.4%)'}} />,
-    a3d: (u) => { const k = gs(u, 0, 0.35), s = 0.08 * tiembla(u, 0.24, 0.5, 50); return (<><Cam p={[s, 0.15 + s, 8.6]} m={[0, -0.2, 0]} /><Luces /><Casco eq="KC" p={[mix(-4, -0.62, k), 1.6, 0]} rot={[0.05, 0.7, 0]} s={0.8} /><Casco eq="SF" p={[mix(4, 0.62, k), -1.15, 0]} rot={[0.05, -0.7, 0]} s={0.8} /></>); },
-    dom: (u) => (<><Abs y={690}><Pop u={u} a={0.1} desde={2}><Rotulo t="CHIEFS" tam={215} color="#fff" giro={-4} /></Pop></Abs><Abs y={880}><Pop u={u} a={0.18} desde={2}><Rotulo t="VS" tam={110} color={AMARILLO} giro={-4} /></Pop></Abs><Abs y={965}><Pop u={u} a={0.24} desde={2}><Rotulo t="49ERS" tam={215} color="#fff" giro={-4} /></Pop></Abs></>),
+    detras: () => <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(170deg, rgba(190,16,38,.95) 0 43.6%, #fff 43.6% 44.4%, rgba(176,124,38,.95) 44.4%)'}} />,
+    a3d: (u) => { const k = gs(u, 0, 0.35), s = 0.08 * tiembla(u, 0.24, 0.5, 50); return (<><Cam p={[s, 0.15 + s, 8.6]} m={[0, -0.2, 0]} /><Luces /><Casco eq="KC" p={[mix(-4, -0.62, k), 1.62, 0]} rot={[0.05, 0.7, 0]} s={0.72} /><Casco eq="SF" p={[mix(4, 0.62, k), -0.72, 0]} rot={[0.05, -0.7, 0]} s={0.72} /></>); },
+    dom: (u) => (<><Abs y={560}><Pop u={u} a={0.1} desde={2}><Rotulo t="CHIEFS" tam={215} color="#fff" giro={-4} /></Pop></Abs><Abs y={762}><Pop u={u} a={0.18} desde={2}><Rotulo t="VS" tam={110} color={AMARILLO} giro={-4} /></Pop></Abs><Abs y={858}><Pop u={u} a={0.24} desde={2}><Rotulo t="49ERS" tam={215} color="#fff" giro={-4} /></Pop></Abs></>),
   },
   /* ═══ ESCENA 2 · EL ORIGEN ═══ */
   rebobina: {
@@ -108,7 +108,7 @@ export const P: Record<IdPlano, Plano> = {
     fondo: 'linear-gradient(180deg, #ffb25a 0%, #e8743a 46%, #6d2417 47%, #1d0906 100%)',
     detras: (u) => <div style={{position: 'absolute', left: 240, top: 330 + u * 12, width: 600, height: 600, borderRadius: 300, background: 'linear-gradient(180deg, #ffe9a8, #ff8f4a)', boxShadow: '0 0 160px #ffca7a'}} />,
     a3d: (_u, _d, t) => (<><Cam p={[0, 0.5, 8.2]} m={[0, -0.2, 0]} /><Luces a="#ffe1b0" b="#ffb25a" /><Sombra p={[0, -1.05, 0]} s={3.6} /><Casco eq="SF" p={[0, 0.05 + 0.05 * Math.sin(t * 2.2), 0]} rot={[-0.06, 0.55 + 0.12 * Math.sin(t * 1.2), 0.05 * Math.sin(t * 2.2)]} s={1.05} />
-      {[1, -1].map((k) => <mesh key={k} position={[0.18 + 0.3 * k, 0.02 + 0.05 * Math.sin(t * 2.2), 1.34 - 0.12 * k]} rotation={[0, 0.55, 0]}><boxGeometry args={[0.46, 0.27, 0.06]} /><meshPhysicalMaterial color="#07080b" roughness={0.08} clearcoat={1} /></mesh>)}</>),
+      <group position={[0, 0.05 + 0.05 * Math.sin(t * 2.2), 0]} rotation={[-0.06, 0.55 + 0.12 * Math.sin(t * 1.2), 0.05 * Math.sin(t * 2.2)]} scale={1.05}>{[1, -1].map((k) => <mesh key={k} position={[0.31 * k, -0.2, 1.27]} rotation={[Math.PI / 2, 0, 0]} scale={[1.18, 1, 0.8]}><cylinderGeometry args={[0.27, 0.27, 0.06, 32]} /><meshPhysicalMaterial color="#050608" roughness={0.22} clearcoat={0.4} /></mesh>)}<mesh position={[0, -0.12, 1.28]}><boxGeometry args={[0.2, 0.05, 0.05]} /><meshStandardMaterial color="#111" /></mesh></group></>),
     dom: (u) => <Titular u={u} t="TODO TRANQUILO" tam={138} />,
   },
   mandaron: {
@@ -132,7 +132,7 @@ export const P: Record<IdPlano, Plano> = {
   trofeos: {
     fondo: F.negro, detras: (_u, _d, t) => <Focos t={t} op={0.3} />,
     a3d: (u, d) => (<><Cam p={[mix(-1.6, 0.8, u / d), 0.8, 9.2]} m={[0, -0.15, 0]} /><Luces b="#ffc978" /><Piso y={-0.95} color="#ffb84d" op={0.4} s={11} />{[0, 1, 2, 3].map((i) => <Trofeo key={i} p={[(i - 1.5) * 0.84, -0.95, 0.1 * Math.abs(i - 1.5)]} s={0.78 * gs(u, 0.05 + i * 0.2, 0.35, 'back.out(2)')} giro={u + i} />)}{[0, 1, 2, 3].map((i) => <Destello key={i} p={[(i - 1.5) * 0.84, 0.7, 0.8]} s={2} color="#fff0c4" op={u > 0.12 + i * 0.2 ? 0.9 * (1 - r(u, 0.12 + i * 0.2, 0.5)) : 0} />)}</>),
-    dom: (u) => (<><Titular u={u} t="4 SUPER BOWLS" tam={148} color={AMARILLO} /><Abs y={1165} style={{gap: 26}}>{['XVI', 'XIX', 'XXIII', 'XXIV'].map((s, i) => <Pop key={s} u={u} a={0.15 + i * 0.2}><Etiqueta t={s} tam={56} fondo="#fff" style={{minWidth: 150, textAlign: 'center'}} /></Pop>)}</Abs></>),
+    dom: (u) => (<><Titular u={u} t="4 SUPER BOWLS" tam={148} color={AMARILLO} /><Abs y={1165}>{['XVI', 'XIX', 'XXIII', 'XXIV'].map((s, i) => <Pop key={s} u={u} a={0.15 + i * 0.2}><div style={{width: 235, display: 'flex', justifyContent: 'center'}}><Etiqueta t={s} tam={56} fondo="#fff" /></div></Pop>)}</Abs></>),
   },
   pregunta: {
     fondo: F.rojo, detras: (_u, _d, t) => <Focos t={t} c="#ffb0a0" op={0.25} />,
@@ -148,7 +148,7 @@ export const P: Record<IdPlano, Plano> = {
     fondo: F.lluvia, detras: (_u, _d, t) => <Lluvia t={t} />,
     a3d: (u, d, t) => (<><Cam p={[0, 0.5, mix(8.4, 7.6, u / d)]} m={[0, -0.2, 0]} /><Luces a="#b9cce0" b="#7e9cc0" i={0.8} /><Sombra p={[0, -1.05, 0]} s={3.4} /><Nube p={[-0.6, 1.95, 0.6]} s={2.4} g={0.2} /><Nube p={[0.6, 2.05, 0.4]} s={2.6} g={1.4} /><Nube p={[0, 2.15, 0.8]} s={2.5} g={2.6} />
       <Casco eq="SF" p={[0, -0.25, 0]} rot={[0.42, 0.22 * Math.sin(t * 0.9), 0.05]} s={1.0} /></>),
-    dom: (_u, _d, t) => <Abs y={1060}>{t > G.valorar ? <Sello t="LECCIÓN APRENDIDA" u={t - G.valorar} tam={108} color="#ffd60a" giro={-4} /> : null}</Abs>,
+    dom: (_u, _d, t) => <Abs y={270}>{t > G.valorar ? <Sello t="LECCIÓN APRENDIDA" u={t - G.valorar} tam={108} color="#ffd60a" giro={-4} /> : null}</Abs>,
   },
   /* ═══ ESCENA 4 · LA ÚLTIMA VICTORIA ═══ */
   calendario: {
@@ -177,8 +177,8 @@ export const P: Record<IdPlano, Plano> = {
   /* ═══ ESCENA 5 · SUPER BOWL 54 ═══ */
   feb2020: {
     fondo: F.negro, detras: (_u, _d, t) => <Focos t={t} c="#9fc4ff" op={0.3} />,
-    a3d: (u) => (<><Cam p={[mix(-1.5, 0, gs(u, 0, 1.8)), mix(-0.6, 0.3, gs(u, 0, 1.8)), 7.6]} m={[0, 0.15, 0]} /><Luces b="#8fb8ff" /><Piso y={-1.55} op={0.5} /><Trofeo p={[0, -1.55, 0]} s={1.25} giro={u * 0.9} /></>),
-    dom: (u) => (<><Titular u={u} t="SUPER BOWL 54" tam={150} /><Abs y={1110}><Pop u={u} a={0.3}><Etiqueta t="2 DE FEBRERO DE 2020" tam={72} /></Pop></Abs></>),
+    a3d: (u) => (<><Cam p={[mix(-1.5, 0, gs(u, 0, 1.8)), mix(-0.6, 0.3, gs(u, 0, 1.8)), 7.6]} m={[0, 0.15, 0]} /><Luces b="#8fb8ff" /><Piso y={-1.0} op={0.5} /><Trofeo p={[0, -1.0, 0]} s={0.98} giro={u * 0.9} /></>),
+    dom: (u) => (<><Titular u={u} t="SUPER BOWL 54" tam={150} /><Abs y={425}><Pop u={u} a={0.3}><Etiqueta t="2 DE FEBRERO DE 2020" tam={72} /></Pop></Abs></>),
   },
   m2010: {
     env: 0.5,
@@ -245,7 +245,7 @@ export const P: Record<IdPlano, Plano> = {
   },
   final58: {
     fondo: F.rojo, detras: (u) => <Rayos g={u * 24} op={0.22} c="#ffd98a" />,
-    a3d: (u) => (<><Cam p={[0, 0.2, 9]} m={[0, 0, 0]} /><Luces /><Casco eq="KC" p={[-0.62, 1.65, 0]} rot={[0.05, 0.4 + u * 0.3, 0]} s={0.8 * gs(u, 0, 0.35, 'back.out(2)')} /><Trofeo p={[0.95, 0.75, 0]} s={0.8 * gs(u, 0.1, 0.35, 'back.out(2)')} giro={u} /><Confeti q={u + 0.5} c={['#e31837', '#ffb81c', '#ffffff']} /></>),
+    a3d: (u) => (<><Cam p={[0, 0.2, 9]} m={[0, 0, 0]} /><Luces /><Casco eq="KC" p={[-0.62, 1.65, 0]} rot={[0.05, 0.4 + u * 0.3, 0]} s={0.8 * gs(u, 0, 0.35, 'back.out(2)')} /><Trofeo p={[0.95, 0.72, 0]} s={0.7 * gs(u, 0.1, 0.35, 'back.out(2)')} giro={u} /><Confeti q={u + 0.5} c={['#e31837', '#ffb81c', '#ffffff']} /></>),
     dom: (u) => <Marcador u={u} y={745} sup="FINAL · SB 58" a={['CHIEFS', '25', ROJO]} b={['49ERS', '22', ORO]} brillo={1} />,
   },
   dos: {
@@ -256,8 +256,8 @@ export const P: Record<IdPlano, Plano> = {
   responsable: {
     fondo: 'linear-gradient(180deg, #5b3d20, #24160a)',
     detras: () => <div style={{position: 'absolute', left: 130, top: 215, width: 820, height: 1080, background: 'radial-gradient(circle, #f0dcae, #c69f5f)', transform: 'rotate(-2deg)', boxShadow: '0 40px 90px rgba(0,0,0,.7)', border: '8px solid #7a5426'}} />,
-    a3d: (u) => (<><Cam p={[0, 0.1, 8.2]} m={[0, -0.25, 0]} /><Luces a="#ffe9c4" b="#ffcf8a" /><Casco eq="KC" p={[0, 0.0, 0]} rot={[0.04, u < 0.55 ? 0 : 1.25 * gs(u, 0.55, 0.2), 0]} s={0.98} /></>),
-    dom: (u) => (<><Abs y={262}><Rotulo t="SE BUSCA" tam={190} color="#4a1008" borde={0} giro={-2} /></Abs><Abs y={1100}><Rotulo t="EL MISMO DE SIEMPRE" tam={92} color="#4a1008" borde={0} giro={-2} /></Abs>{[0.02, 0.55].map((a) => <div key={a} style={{position: 'absolute', inset: 0, background: '#fff', opacity: u > a ? 0.85 * (1 - r(u, a, 0.16)) : 0}} />)}</>),
+    a3d: (u) => (<><Cam p={[0, 0.1, 8.2]} m={[0, -0.25, 0]} /><Luces a="#ffe9c4" b="#ffcf8a" /><Casco eq="KC" p={[0, 0.42, 0]} rot={[0.04, u < 0.55 ? 0 : 1.25 * gs(u, 0.55, 0.2), 0]} s={0.86} /></>),
+    dom: (u) => (<><Abs y={262}><Rotulo t="SE BUSCA" tam={190} color="#4a1008" borde={0} giro={-2} /></Abs><Abs y={1150}><Rotulo t="EL MISMO DE SIEMPRE" tam={92} color="#4a1008" borde={0} giro={-2} /></Abs>{[0.02, 0.55].map((a) => <div key={a} style={{position: 'absolute', inset: 0, background: '#fff', opacity: u > a ? 0.85 * (1 - r(u, a, 0.16)) : 0}} />)}</>),
   },
   bloquear: {
     fondo: F.noche,
@@ -289,12 +289,7 @@ export const P: Record<IdPlano, Plano> = {
   regresa: {
     env: 0.75,
     a3d: (u, d) => (<><Cam p={[mix(5, 1, u / d), 4, 40]} m={[0, 4, 0]} fov={46} /><Luces /><Estadio postes={false} /><Casco eq="SF" p={[-4.2, 10.4, 12]} rot={[0.05, 0.9, 0]} s={2.9} /><Casco eq="KC" p={[4.2, 10.4, 12]} rot={[0.05, -0.9, 0]} s={2.9} /></>),
-    dom: (u) => <Marcador u={u} y={690} sup="TEMPORADA 2026" a={['49ERS', '13-1', ORO]} b={['CHIEFS', '9-5', ROJO]} brillo={1} />,
-  },
-  siete: {
-    fondo: F.oro, detras: (_u, _d, t) => <Focos t={t} op={0.3} />,
-    a3d: (u) => (<><Cam p={[mix(-1.4, 0.4, gs(u, 0, 2)), 0.7, 9.2]} m={[0, -0.1, 0]} /><Luces b="#ffc978" />{Array.from({length: 7}, (_, i) => { const k = gs(u, 0.03 + i * 0.13, 0.32, 'back.out(1.8)'); return <Texto3D key={i} s="G" e={0.62 * k} p={[i < 3 ? (i - 1) * 1.0 : (i - 4.5) * 0.82, i < 3 ? 1.35 : 0.3, mix(3, 0, k)]} rot={[0, 0.25 * Math.sin(u * 3 + i), 0]} color="#37d67a" />; })}<Casco eq="SF" p={[0, -1.1, 0.4]} rot={[0.05, -0.5 + u * 0.4, 0]} s={0.62} /></>),
-    dom: (u) => <Titular u={u} t="7 AL HILO" tam={170} color={AMARILLO} />,
+    dom: (u) => <Marcador u={u} y={690} sup="TEMPORADA 2026" a={['49ERS', '13-1', ORO]} b={['CHIEFS', '9-5', ROJO]} brillo={1} pie="SF: 7 TRIUNFOS SEGUIDOS" />,
   },
   quito: {
     fondo: F.rojo, detras: (_u, _d, t) => <Focos t={t} c="#ff9a8a" op={0.3} />,
@@ -303,8 +298,8 @@ export const P: Record<IdPlano, Plano> = {
   },
   decada: {
     fondo: F.noche,
-    a3d: (u, d, t) => (<><Cam p={[0, 0.3, mix(8.6, 7.8, u / d)]} m={[0, -0.2, 0]} /><Luces b="#8fb8ff" /><Sombra p={[0, -1.25, 0]} s={3.4} /><Casco eq="SF" p={[0.03 * Math.sin(t * 31), -0.3, 0]} rot={[0.1, 0.25 * Math.sin(t * 5), 0]} s={0.9} ojos="#ffffff" />{Array.from({length: 7}, (_, i) => { const a = (i / 7) * 6.283 + t * 0.9; return <Texto3D key={i} s="Z" e={0.26} p={[Math.cos(a) * 1.35, 1.35 + 0.2 * Math.sin(a * 2), Math.sin(a) * 0.9]} rot={[0, 0, 0.3 * Math.sin(t * 3 + i)]} color="#8fd0ff" />; })}</>),
-    dom: (u, d) => (<><Titular u={u} t="SIN DORMIR" tam={165} color={AMARILLO} /><Abs y={1120}><Etiqueta t={`DESDE ${2014} · ${Math.round(mix(1, 12, gs(u, 0.1, d * 0.7, 'none')))} AÑOS`} tam={70} fondo="#fff" /></Abs></>),
+    a3d: (u, d, t) => (<><Cam p={[0, 0.3, mix(8.6, 7.8, u / d)]} m={[0, -0.2, 0]} /><Luces b="#8fb8ff" /><Sombra p={[0, -0.85, 0]} s={3.4} /><Casco eq="SF" p={[0.03 * Math.sin(t * 31), 0.12, 0]} rot={[0.1, 0.25 * Math.sin(t * 5), 0]} s={0.8} ojos="#ffffff" />{Array.from({length: 7}, (_, i) => { const a = (i / 7) * 6.283 + t * 0.9; return <Texto3D key={i} s="!" e={0.26} p={[Math.cos(a) * 1.35, 1.3 + 0.2 * Math.sin(a * 2), Math.sin(a) * 0.9]} rot={[0, 0, 0.3 * Math.sin(t * 3 + i)]} color="#8fd0ff" />; })}</>),
+    dom: (u, d) => (<><Titular u={u} t="SIN DORMIR" tam={165} color={AMARILLO} /><Abs y={1180}><Etiqueta t={`DESDE ${2014} · ${Math.round(mix(1, 12, gs(u, 0.1, d * 0.7, 'none')))} AÑOS`} tam={70} fondo="#fff" /></Abs></>),
   },
   /* ═══ ESCENA 8 · FINAL ═══ */
   cerca: {
@@ -315,8 +310,8 @@ export const P: Record<IdPlano, Plano> = {
   dolor: {
     fondo: F.rojo,
     detras: (_u, _d, t) => <>{[0, 1, 2].map((i) => { const k = (t * 1.1 + i / 3) % 1; return <div key={i} style={{position: 'absolute', left: 540 - 700 * k, top: 800 - 700 * k, width: 1400 * k, height: 1400 * k, borderRadius: '50%', border: `${22 * (1 - k)}px solid rgba(255,120,110,${0.7 * (1 - k)})`}} />; })}</>,
-    a3d: (_u, _d, t) => { const g = Math.abs(Math.sin(t * 4.4)); return (<><Cam p={[0, 0.3, 8]} m={[0, -0.2, 0]} /><Luces b="#ff8a7a" /><Casco eq="SF" p={[0, -0.55 - 0.08 * (1 - g), 0]} rot={[0.12, 0.2 * Math.sin(t * 2), 0.05 * Math.sin(t * 8.8)]} s={0.95} /><Casco eq="KC" p={[0, 0.78 + g * 0.75, 0]} rot={[0.05, 0.4 * Math.sin(t * 2.2), 0.12 * Math.sin(t * 4.4)]} s={0.42} /></>); },
-    dom: (_u, _d, t) => <Abs y={1115}>{t > G.dolor ? <Sello t="DIAGNÓSTICO: KC" u={t - G.dolor} tam={112} color="#fff" giro={-4} /> : null}</Abs>,
+    a3d: (_u, _d, t) => { const g = Math.abs(Math.sin(t * 4.4)); return (<><Cam p={[0, 0.3, 8]} m={[0, -0.2, 0]} /><Luces b="#ff8a7a" /><Casco eq="SF" p={[0, -0.2 - 0.08 * (1 - g), 0]} rot={[0.12, 0.2 * Math.sin(t * 2), 0.05 * Math.sin(t * 8.8)]} s={0.85} /><Casco eq="KC" p={[0, 1.0 + g * 0.55, 0]} rot={[0.05, 0.4 * Math.sin(t * 2.2), 0.12 * Math.sin(t * 4.4)]} s={0.42} /></>); },
+    dom: (_u, _d, t) => <Abs y={1170}>{t > G.dolor ? <Sello t="DIAGNÓSTICO: KC" u={t - G.dolor} tam={112} color="#fff" giro={-4} /> : null}</Abs>,
   },
   maldicion: {
     fondo: F.negro, detras: (_u, _d, t) => <Focos t={t} op={0.25} />,
@@ -334,6 +329,6 @@ export const P: Record<IdPlano, Plano> = {
   marcador: {
     env: 0.75,
     a3d: (u, _d, t) => { const q = G.choque - ini.marcador, k = gs(u, 0.05, q - 0.05, 'power3.in'), s = 0.5 * tiembla(u, q, 0.6, 50), v = 0.9 * gs(u, q, 0.5); return (<><Cam p={[s, 4 + s, 38]} m={[0, 4, 0]} fov={46} /><Luces /><Estadio postes={false} /><Casco eq="SF" p={[mix(-7.5, -2.75, k) - v, 9.2, 12]} rot={[0.05, 1.3, 0.05 * Math.sin(t * 2)]} s={2.8} /><Casco eq="KC" p={[mix(7.5, 2.75, k) + v, 9.2, 12]} rot={[0.05, -1.3, -0.05 * Math.sin(t * 2)]} s={2.8} /><Destello p={[0, 9.2, 15]} s={16 * gs(u, q, 0.2)} color="#fff0c0" op={u > q ? 1 - r(u, q, 0.5) : 0} />{u > q ? Array.from({length: 26}, (_, i) => { const a = azar(i) * 6.28, w = u - q, z = 5 + azar(i + 3) * 9; return <Destello key={i} p={[Math.cos(a) * z * w, 9.2 + Math.sin(a) * z * w - 5 * w * w, 15]} s={1.1} color="#ffc24a" op={1 - r(w, 0.1, 0.7)} />; }) : null}</>); },
-    dom: (u, _d, t) => { const p = Math.sin(t * 9) > -0.2 ? '?' : ' '; return (<><Marcador u={u} y={760} sup="TU MARCADOR" der={<Num t={'??:??'.replace(/\?/g, '-')} h={70} />} a={['49ERS', p + p, ORO]} b={['CHIEFS', p + p, ROJO]} /></>); },
+    dom: (u, _d, t) => { return (<><Marcador u={u} brillo={Math.sin(t * 9) > 0 ? 1 : 2} y={760} sup="TU MARCADOR" der={<Matriz t="¿CUÁNTO?" tam={60} paso={5} color="#ff4455" />} a={['49ERS', '?', ORO]} b={['CHIEFS', '?', ROJO]} /></>); },
   },
 };
