@@ -7,7 +7,7 @@ npm install
 uv venv -p 3.11 .venv && uv pip install -p .venv/bin/python -r requirements.txt
 # 1. pon tu archivo en mi_voz/referencia_15s.wav y borra voz/tomas/
 .venv/bin/python scripts/voz.py --voz mi_voz/referencia_15s.wav --tomas 3   # tomas revisadas con Whisper
-.venv/bin/python scripts/tiempos.py --max 1.22    # elige la mejor toma y sincroniza (--fijar 4c=1042 para elegir a mano)
+.venv/bin/python scripts/tiempos.py --max 1.24 --objetivo 98.8  # elige la mejor toma y sincroniza (--fijar 4c=1042 para elegir a mano)
 .venv/bin/python scripts/mezcla.py                # voz + música + efectos, -14 LUFS
 node scripts/render.mjs --forzar                  # out/CHIEFS_VS_49ERS.mp4
 ```

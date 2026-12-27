@@ -40,8 +40,8 @@ const PASOS = [{kc: 17, reloj: '6:13'}, {kc: 24, reloj: '2:44'}, {kc: 31, reloj:
 /* ---- serie ganadora del Super Bowl 58: yardas reales por jugada (13 jugadas, 75 yardas). La posición lateral es esquemática ---- */
 const SERIE: [number, number, 'p' | 'c'][] = [[72, 1, 'c'], [66, -9, 'p'], [66, 0, 'c'], [58, 7, 'c'], [61, 9, 'p'], [54, -7, 'p'], [41, 12, 'p'], [37, 9, 'p'], [32, 8, 'p'], [13, -1, 'c'], [10, 0, 'c'], [3, 1, 'p'], [-4, 13, 'p']];
 const PTS = SERIE.map((q, i) => ({a: i ? SERIE[i - 1] : ([75, 0, 'c'] as [number, number, 'c']), b: q}));
-const tactica = lineaGsap({n: 0, cx: -75, cy: 16, cz: 30, mx: -62}, (tl, s) => {
-  tl.to(s, {n: 12, duration: 1.75, ease: 'power1.inOut'}, 0.1).to(s, {cx: -22, cy: 15, cz: 27, mx: -14, duration: 1.95, ease: 'power2.inOut'}, 0);
+const tactica = lineaGsap({n: 0, cy: 21, cz: 31}, (tl, s) => {
+  tl.to(s, {n: 12, duration: 1.95, ease: 'power1.inOut'}, 0.1).to(s, {cy: 15, cz: 25, duration: 2.1, ease: 'power2.inOut'}, 0);
 });
 const balonEn = (n: number) => { const i = Math.min(12, Math.floor(n)), k = Math.min(1, n - i), {a, b} = PTS[i], h = b[2] === 'p' ? Math.max(1.6, Math.abs(a[0] - b[0]) * 0.32) : 0.5; return {p: [-mix(a[0], b[0], k), 0.9 + 4 * h * k * (1 - k), mix(a[1], b[1], k)] as [number, number, number], h}; };
 const Serie: React.FC<{n: number}> = ({n}) => <>{PTS.map(({a, b}, i) => <Arco key={i} a={[-a[0], 0.35, a[1]]} b={[-b[0], 0.35, b[1]]} h={b[2] === 'p' ? Math.max(1.6, Math.abs(a[0] - b[0]) * 0.32) : 0.25} k={cl(n - i)} color={b[2] === 'p' ? '#ffd60a' : '#ff4a5e'} />)}{PTS.map(({b}, i) => n > i + 0.9 ? <mesh key={i} position={[-b[0], 0.15, b[1]]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.7, 1.05, 28]} /><meshBasicMaterial color="#fff" /></mesh> : null)}</>;
@@ -235,7 +235,7 @@ export const P: Record<IdPlano, Plano> = {
   },
   tactica: {
     fondo: '#020509',
-    a3d: (u) => { const s = tactica(u), b = balonEn(s.n); return (<><Cam p={[s.cx, s.cy, s.cz]} m={[s.mx, 2.4, 0]} fov={58} /><CanchaTactica /><Serie n={s.n} /><Balon p={b.p} rot={[0, 0, Math.PI / 2 + 0.3]} s={1.25} /><Destello p={b.p} s={6} color="#ffe07a" op={0.7} /></>); },
+    a3d: (u) => { const s = tactica(u), b = balonEn(s.n), bx = [-1.2, -0.6, 0, 0.6, 1.2].reduce((q, k) => q + balonEn(cl(s.n + k, 0, 12.99)).p[0] / 5, 0); return (<><Cam p={[bx - 9, s.cy, s.cz]} m={[bx + 1.5, 0.5, 0]} fov={58} /><CanchaTactica /><Serie n={s.n} /><Balon p={b.p} rot={[0, 0, Math.PI / 2 + 0.3]} s={1.25} /><Destello p={b.p} s={6} color="#ffe07a" op={0.7} /></>); },
     dom: (u) => { const n = Math.min(12, Math.floor(tactica(u).n)); return (<><Titular u={u} t="LA SERIE FINAL" tam={138} color={AMARILLO} y={225} /><Abs y={400}><Etiqueta t={`JUGADA ${n + 1} DE 13`} tam={62} fondo="#fff" /></Abs><Abs y={1170} style={{gap: 24}}><Etiqueta t="PASE" tam={50} /><Etiqueta t="CARRERA" tam={50} fondo="#ff4a5e" color="#fff" /><Etiqueta t="75 YARDAS" tam={50} fondo="#fff" /></Abs></>); },
   },
   td: {
@@ -283,7 +283,7 @@ export const P: Record<IdPlano, Plano> = {
   },
   cinco: {
     fondo: F.negro, detras: (u) => <Rayos g={u * 12} op={0.08} c={ROJO} />,
-    dom: (u) => (<><Titular u={u} t="5 SEGUIDAS" tam={160} color={AMARILLO} y={225} /><Abs y={450}><Tablero w={930}><div style={{display: 'flex', justifyContent: 'space-between', padding: '0 86px 12px 330px'}}><Matriz t="KC" tam={54} paso={5} color="#ff5566" /><Matriz t="SF" tam={54} paso={5} color="#ffcf6a" /></div>{[['2018', '38', '27'], ['SB 54', '31', '20'], ['2022', '44', '23'], ['SB 58', '25', '22'], ['2024', '28', '18']].map(([a, k, s], i) => { const x = 0.1 + i * 0.17; return (
+    dom: (u) => (<><Titular u={u} t="5 SEGUIDAS" tam={160} color={AMARILLO} y={225} /><Abs y={450}><Tablero w={930}><div style={{display: 'flex', justifyContent: 'space-between', padding: '0 86px 12px 330px'}}><Matriz t="KC" tam={54} paso={5} color="#ff5566" /><Matriz t="SF" tam={54} paso={5} color="#ffcf6a" /></div>{[['2018', '38', '27'], ['SB 54', '31', '20'], ['2022', '44', '23'], ['SB 58', '25', '22'], ['2024', '28', '18']].map(([a, k, s], i) => { const x = 0.06 + i * 0.13; return (
       <div key={a} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 132, padding: '0 14px', borderTop: '2px solid rgba(255,255,255,.12)', opacity: u > x ? 1 : 0.1, transform: `translateX(${mix(160, 0, gs(u, x, 0.25))}px)`}}><div style={{width: 270}}><Matriz t={a} tam={82} paso={5} color="#d8e4f0" /></div><Digitos t={k} h={92} color="#ff4455" /><Digitos t={s} h={92} color="#ffb84a" /><svg width="66" height="66" viewBox="0 0 70 70"><path d="M12 12 L58 58 M58 12 L12 58" stroke="#ff2338" strokeWidth="13" strokeLinecap="round" /></svg></div>); })}</Tablero></Abs></>),
   },
   regresa: {

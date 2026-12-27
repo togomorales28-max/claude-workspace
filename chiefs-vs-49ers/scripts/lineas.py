@@ -59,7 +59,7 @@ L = [
         "Yo siendo aficionado de San Francisco, ya hubiera bloqueado a Kánsas Síti de todas mis redes.", S, C, .30),
  # 7 hoy
  ("7a", "Y *hoy,* después de *cinco* *derrotas* seguidas, San Francisco regresa a *Arrowhead.*",
-        "Y hoy, después de cinco derrotas seguidas, San Francisco regresa a Árrojed.", N, C, .10),
+        "Y hoy, después de cinco derrotas seguidas, San Francisco regresa a Érrou Jed.", N, C, .10),
  ("7c", "Pero enfrente está el equipo que les quitó *dos* *campeonatos* y la *tranquilidad.*",
         "Pero enfrente está el equipo que les quitó dos campeonatos, y la tranquilidad.", N, C, .25),
  # 8 final
