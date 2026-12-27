@@ -8,7 +8,7 @@ from voz import norm
 R = Path(__file__).resolve().parent.parent
 p = argparse.ArgumentParser(); p.add_argument("--objetivo", type=float, default=99); p.add_argument("--fijar", default=""); p.add_argument("--max", type=float, default=1.2)
 a = p.parse_args(); fijas = dict(x.split("=") for x in a.fijar.split(",") if x)
-INI = 0.12; MAXS = 0.15
+INI = 0.12; MAXS = 0.12
 
 def elegir(k):
     ts = [json.loads(f.read_text()) | {"f": f} for f in sorted((R / "voz/tomas").glob(f"{k}_*.json"))]

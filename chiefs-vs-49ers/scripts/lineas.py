@@ -11,8 +11,8 @@ L = [
  ("1c", "Bienvenidos a la relación más *tóxica* de la *NFL.*",
         "Bienvenidos a la relación más tóxica de la ene efe ele.", S, C, .30),
  # 2 origen
- ("2a", "Esta historia comenzó en *1971,* cuando *Kansas* *City* derrotó a San Francisco *26* a *17.*",
-        "Esta historia comenzó en mil novecientos setenta y uno, cuando Kánsas Síti derrotó a San Francisco veintiséis a diecisiete.", N, C, .08),
+ ("2a", "Esta historia comenzó en *1971,* cuando *Kansas* *City* ganó *26* a *17.*",
+        "Esta historia comenzó en mil novecientos setenta y uno, cuando Kánsas Síti ganó veintiséis a diecisiete.", N, C, .08),
  ("2b", "Después, los *Niners* ganaron *cuatro* seguidos.",
         "Después, los Náiners ganaron cuatro seguidos.", N, C, .08),
  ("2c", "Todo parecía normal... hasta que mandaron a una de sus mayores *leyendas* a *Kansas* *City.*",
@@ -52,14 +52,14 @@ L = [
  ("6b", "En tiempo *extra,* San Francisco se puso arriba *22* a *19.*",
         "En tiempo extra, San Francisco se puso arriba, veintidós a diecinueve.", N, C, .10),
  ("6c", "Y entonces *Mahomes* conectó con *Mecole* *Hardman* para el *touchdown* del *campeonato.*",
-        "Y entonces Majoms conectó con Mikóul Járdman, para el tochdaun del campeonato.", E, C, .50),
+        "Y entonces Majoms conectó con Mikól Járdman para el tách daun del campeonato.", E, C, .50),
  ("6d", "*Dos* Super Bowls. *Dos* derrotas. El *mismo* *responsable.*",
         "Dos Súper Bouls. Dos derrotas. El mismo responsable.", S, C, .18),
  ("6e", "Yo siendo aficionado de *San* *Francisco* ya hubiera *bloqueado* a Kansas City de todas mis *redes.*",
         "Yo siendo aficionado de San Francisco, ya hubiera bloqueado a Kánsas Síti de todas mis redes.", S, C, .30),
  # 7 hoy
- ("7a", "Y *hoy,* después de *cinco* *derrotas* seguidas contra Kansas City, San Francisco regresa a *Arrowhead.*",
-        "Y hoy, después de cinco derrotas seguidas contra Kánsas Síti, San Francisco regresa a Árrou Jed.", N, C, .10),
+ ("7a", "Y *hoy,* después de *cinco* *derrotas* seguidas, San Francisco regresa a *Arrowhead.*",
+        "Y hoy, después de cinco derrotas seguidas, San Francisco regresa a Árrojed.", N, C, .10),
  ("7c", "Pero enfrente está el equipo que les quitó *dos* *campeonatos* y la *tranquilidad.*",
         "Pero enfrente está el equipo que les quitó dos campeonatos, y la tranquilidad.", N, C, .25),
  # 8 final

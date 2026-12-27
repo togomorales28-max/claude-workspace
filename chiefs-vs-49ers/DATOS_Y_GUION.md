@@ -21,8 +21,8 @@ NFL.com, 49ers.com y Chiefs.com se consultaron con el buscador, no abriendo cada
 "tu dolor de cabeza", "la maldición" y "cobrar la renta". También son chiste el examen de secundaria, la tienda, el cartel de "Se busca", el recibo y los letreros de los cascos.
 
 ## Cambios a tu guion
-Tu texto completo dura unos 2:20 a ritmo natural. Para llegar a 90-100 s se acortaron frases sin quitar ninguna escena ni ningún remate.
+Tu texto completo no cabe en 90-100 s: a este ritmo serían más de dos minutos. Se acortaron frases sin quitar ninguna escena.
 - **Corrección:** "En los últimos seis minutos" pasó a "seis minutos y pico". El primer touchdown fue a falta de 6:13.
-- **Fuera de la voz, pero en pantalla:** "Mismos equipos, mismo trofeo", el 13-1 repetido de la escena 7 y las fechas exactas.
-- **Fuera por completo:** "una oportunidad perfecta para vengarse" y "Hoy San Francisco tiene la oportunidad de terminar con doce años de sufrimiento".
+- **Fuera de la voz, pero en pantalla:** "Mismos equipos, mismo trofeo", el gol de campo del tiempo extra, el 13-1 y los siete triunfos seguidos de la escena 7.
+- **Fuera por completo:** "una oportunidad perfecta para vengarse", "Hoy San Francisco tiene la oportunidad de terminar con doce años de sufrimiento" y "más de una década" (escena 7).
 - El texto final, frase por frase y con su pronunciación, está en `scripts/lineas.py`.
