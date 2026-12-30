@@ -24,6 +24,8 @@ def main():
     import librosa, numpy as np, torch, torchaudio as ta, torchaudio.functional as AF
     p = argparse.ArgumentParser(); p.add_argument("--voz", default=str(R / "mi_voz/referencia.wav")); p.add_argument("--solo", default="")
     p.add_argument("--parte", default="0/1"); p.add_argument("--tomas", type=int, default=3); p.add_argument("--semilla", type=int, default=42)
+    # palabra previa que se genera y se corta: evita que la primera consonante salga comida (Seattle -> "Tiatol")
+    p.add_argument("--arranque", default="")
     a = p.parse_args(); torch.set_num_threads(2)
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
     from faster_whisper import WhisperModel
@@ -37,8 +39,13 @@ def main():
             s = a.semilla + 1000 * t; f = out / f"{k}_{s}.wav"
             if f.exists(): continue
             m.prepare_conditionals(a.voz, exaggeration=exa); torch.manual_seed(s)
-            w = m.generate(habla, language_id="es", exaggeration=exa, cfg_weight=cfg).cpu()
+            w = m.generate(f"{a.arranque} {habla}" if a.arranque else habla, language_id="es", exaggeration=exa, cfg_weight=cfg).cpu()
             w16 = AF.resample(w, sr, 16000)[0].numpy()
+            if a.arranque:
+                q = 320; e = np.array([np.sqrt(np.mean(w16[i:i + q] ** 2)) for i in range(0, len(w16) - q, q)]); mudo = e < .012
+                on = int(np.argmax(~mudo)); hue = [(i, j) for i in range(on, min(on + 100, len(e))) if mudo[i] and not mudo[i - 1] for j in [i + int(np.argmax(~mudo[i:]))] if j - i >= 6]
+                if not hue: print(k, s, "sin pausa tras el arranque", flush=True); continue
+                c = max(0, hue[0][1] * .02 - .05); w = w[:, int(c * sr):]; w16 = w16[int(c * 16000):]
             segs, _ = wh.transcribe(w16, language="es", beam_size=5, word_timestamps=True)
             ws = [(x.word.strip(), round(x.start, 3), round(x.end, 3)) for g in segs for x in g.words]
             oido = " ".join(x[0] for x in ws); e = emb(w16); e /= np.linalg.norm(e)
