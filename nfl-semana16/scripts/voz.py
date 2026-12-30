@@ -13,7 +13,7 @@ def cifra(n):
     return str(n)
 # lo que suele escribir Whisper al oír los nombres en inglés pronunciados en México
 ALIAS = {"yets": "jets", "llets": "jets", "peitriots": "patriots", "patriotas": "patriots", "grin": "green", "bei": "bay", "vei": "bay", "jiuston": "houston", "filadelfia": "philadelphia", "pakers": "packers", "yosh": "josh", "alen": "allen", "bufalo": "buffalo",
-  "siatel": "seattle", "sietel": "seattle", "cincinati": "cincinnati", "minesota": "minnesota", "pitsburg": "pittsburgh", "pitsburgh": "pittsburgh", "pittsburg": "pittsburgh", "baltimor": "baltimore", "clivland": "cleveland", "mayami": "miami", "seints": "saints", "sents": "saints",
+  "siatel": "seattle", "siatol": "seattle", "seatol": "seattle", "yayants": "giants", "sains": "saints", "cincinati": "cincinnati", "sietel": "seattle", "cincinati": "cincinnati", "minesota": "minnesota", "pitsburg": "pittsburgh", "pitsburgh": "pittsburgh", "pittsburg": "pittsburgh", "baltimor": "baltimore", "clivland": "cleveland", "mayami": "miami", "seints": "saints", "sents": "saints",
   "tenesi": "tennessee", "tenessi": "tennessee", "cansas": "kansas", "siti": "city", "nainers": "niners", "yaksonvil": "jacksonville", "jaksonvil": "jacksonville", "dalas": "dallas", "cauboys": "cowboys", "ditroit": "detroit", "laions": "lions", "yaiants": "giants", "jaiants": "giants", "nfc": "enefece", "nfl": "enefeele"}
 def norm(t):
     t = unicodedata.normalize("NFD", t.lower()); t = "".join(c for c in t if unicodedata.category(c) != "Mn")
