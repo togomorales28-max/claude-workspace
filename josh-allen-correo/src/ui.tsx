@@ -1,0 +1,28 @@
+import type {CSSProperties, ReactNode} from 'react';
+import {F, ORO, ROJO, cl, gs, miles, palabras, r, sua, type Palabra} from './lib';
+
+export const M = 92; // margen izquierdo
+const sombra = '0 2px 26px rgba(2,5,14,.55), 0 0 2px rgba(2,5,14,.6)';
+export const Tx: React.FC<{y: number; x?: number; tam: number; peso?: number; ancho?: number; color?: string; op?: number; esp?: number; children: ReactNode; style?: CSSProperties; centro?: boolean}> = ({y, x = M, tam, peso = 700, ancho = 100, color = '#fff', op = 1, esp = 0, children, style, centro}) =>
+  op <= 0.003 ? null : <div style={{position: 'absolute', left: centro ? 0 : x, width: centro ? 1080 : undefined, textAlign: centro ? 'center' : 'left', top: y, fontFamily: F, fontSize: tam, fontWeight: peso, fontStretch: `${ancho}%`, lineHeight: 1, letterSpacing: esp, color, opacity: op, whiteSpace: 'nowrap', textShadow: sombra, fontVariantNumeric: 'tabular-nums', ...style}}>{children}</div>;
+/** texto que aparece subiendo unos píxeles y ganando nitidez */
+export const Sube: React.FC<{u: number; a: number; d?: number; fuera?: number; children: ReactNode; style?: CSSProperties}> = ({u, a, d = 0.9, fuera = 1e9, children, style}) => { const k = gs(u, a, d, 'power3.out'), s = gs(u, fuera, 0.35, 'power2.in'), b = (1 - k) * 14 + s * 10; return u < a || s >= 1 ? null : <div style={{transform: `translateY(${(1 - k) * 44 - s * 20}px)`, opacity: Math.min(1, k * 1.3) * (1 - s), filter: b > 0.3 ? `blur(${b}px)` : undefined, ...style}}>{children}</div>; };
+/** ficha de lugar: línea roja que se traza y dos renglones */
+export const Lugar: React.FC<{u: number; a?: number; y?: number; uno: string; dos: string; fuera?: number; tam?: number}> = ({u, a = 0.3, y = 300, uno, dos, fuera, tam = 92}) => <>
+  <div style={{position: 'absolute', left: M, top: y, height: 6, width: 120 * gs(u, a, 0.7, 'power3.inOut') * (fuera ? 1 - gs(u, fuera, 0.4) : 1), background: ROJO}} />
+  <div style={{position: 'absolute', left: M, top: y + 34}}><Sube u={u} a={a + 0.12} fuera={fuera}><div style={{fontFamily: F, fontWeight: 800, fontStretch: '78%', fontSize: tam, lineHeight: 1, color: '#fff', textShadow: sombra}}>{uno}</div></Sube><Sube u={u} a={a + 0.26} fuera={fuera} style={{marginTop: 6}}><div style={{fontFamily: F, fontWeight: 500, fontStretch: '100%', fontSize: 42, lineHeight: 1.15, color: 'rgba(255,255,255,.82)', textShadow: sombra}}>{dos}</div></Sube></div></>;
+/** cifra grande que cuenta */
+export const Cifra: React.FC<{u: number; a: number; y: number; x?: number; hasta: number; dec?: number; suf?: string; rot: string; tam?: number; color?: string; fuera?: number; d?: number}> = ({u, a, y, x = M, hasta, dec = 0, suf = '', rot, tam = 230, color = '#fff', fuera, d = 1.1}) => { const v = hasta * gs(u, a, d, 'power3.out'); return <div style={{position: 'absolute', left: x, top: y}}><Sube u={u} a={a} fuera={fuera}><div style={{fontFamily: F, fontWeight: 800, fontStretch: '66%', fontSize: tam, lineHeight: 0.92, color, letterSpacing: -tam * 0.012, textShadow: sombra, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap'}}>{dec ? v.toFixed(dec) : miles(v)}{suf}</div></Sube><Sube u={u} a={a + 0.15} fuera={fuera} style={{marginTop: tam * 0.03}}><div style={{fontFamily: F, fontWeight: 600, fontSize: 44, lineHeight: 1.1, color: 'rgba(255,255,255,.86)', textShadow: sombra, whiteSpace: 'nowrap'}}>{rot}</div></Sube></div>; };
+
+/* ───── subtítulos: frases cortas, palabra por palabra ───── */
+type Grupo = {p: Palabra[]; ini: number; fin: number};
+const GR: Grupo[] = (() => { const o: Grupo[] = []; let a: Palabra[] = [];
+  const cierra = () => { if (a.length) o.push({p: a, ini: a[0].ini, fin: a[a.length - 1].fin}); a = []; };
+  palabras.forEach((p, i) => { const s = palabras[i + 1]; a.push(p); const n = a.reduce((x, q) => x + q.w.length + 1, 0), fin = !s || s.linea !== p.linea; const quedan = fin ? 0 : palabras.slice(i + 1).filter((q) => q.linea === p.linea).reduce((x, q) => x + q.w.length + 1, 0);
+    if (fin || (/[,.…:]$/.test(p.w) && n > 12 && quedan > 9) || (n > 27 && quedan > 11 && !/^(de|la|el|los|las|a|en|y|que|su|sus|un|una|con|para|por|más|del|como|se|le|lo|sin|dos|toda|todo|no|aquel|tantas|tres|esta|algo|está|estaba|hay)$/i.test(p.w)) || n > 44) cierra(); });
+  o.forEach((q, i) => { const s = o[i + 1]; q.fin = Math.min(q.fin + 0.55, s ? s.ini - 0.04 : 1e9); }); return o; })();
+export const Subtitulos: React.FC<{t: number; op?: number; y?: number}> = ({t, op = 1, y = 1330}) => { const g = GR.find((q) => t >= q.ini - 0.06 && t < q.fin); if (!g) return null; const e = r(t, g.fin - 0.16, 0.16);
+  return <div style={{position: 'absolute', left: 90, right: 90, top: y, height: 190, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: (1 - e) * op}}><div style={{textAlign: 'center', fontFamily: F, fontSize: 62, lineHeight: 1.2, fontStretch: '92%', color: '#fff', textWrap: 'balance' as never, textShadow: '0 2px 5px rgba(0,0,0,.75), 0 0 34px rgba(0,0,0,.65)'}}>{g.p.map((p, i) => { const k = sua(r(t, p.ini - 0.07, 0.18)); return <span key={i} style={{fontWeight: p.clave ? 800 : 500, opacity: k, color: p.clave ? '#fff' : 'rgba(255,255,255,.9)'}}>{p.w}{i < g.p.length - 1 ? ' ' : ''}</span>; })}</div></div>; };
+export const Marca: React.FC<{op?: number}> = ({op = 1}) => <Tx y={196} centro tam={30} peso={600} ancho={112} color={`rgba(255,255,255,.72)`} op={op} esp={1}>Curiosidades NFL</Tx>;
+export const Recreacion: React.FC<{y?: number}> = ({y = 1580}) => <Tx y={y} centro tam={30} peso={500} color="rgba(255,255,255,.74)">Recreación gráfica, no es el correo original</Tx>;
+export {ORO, cl};

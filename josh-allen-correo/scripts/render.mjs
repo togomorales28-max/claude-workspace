@@ -1,0 +1,24 @@
+// Render por segmentos (reanudable) + audio: node scripts/render.mjs [--forzar]   -> out/EL_CORREO_DE_UN_FUTURO_MVP.mp4 (y _CORTO)
+import {bundle} from '@remotion/bundler';
+import {renderMedia, selectComposition} from '@remotion/renderer';
+import {execFileSync} from 'node:child_process';
+import {existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {CHROME, RAIZ} from './comun.mjs';
+const O = join(RAIZ, 'out'), G = join(O, 'seg'); if (process.argv.includes('--forzar')) rmSync(G, {recursive: true, force: true}); mkdirSync(G, {recursive: true});
+const serveUrl = await bundle({entryPoint: join(RAIZ, 'src/index.ts')}); const opt = {serveUrl, browserExecutable: CHROME, chromiumOptions: {gl: 'swangle'}, logLevel: 'error'};
+const composition = await selectComposition({...opt, id: 'correo'}); const N = composition.durationInFrames, L = 420, l = [];
+for (let a = 0, i = 0; a < N; a += L, i++) {
+  const f = join(G, String(i).padStart(2, '0') + '.mp4'); l.push(`file '${f}'`); if (existsSync(f)) continue; const t0 = Date.now(), tmp = f.replace('.mp4', '.tmp.mp4');
+  await renderMedia({...opt, composition, frameRange: [a, Math.min(N, a + L) - 1], codec: 'h264', crf: 15, pixelFormat: 'yuv420p', colorSpace: 'bt709', x264Preset: 'medium', muted: true, imageFormat: 'jpeg', jpegQuality: 95, concurrency: Number(process.env.HILOS ?? 4), outputLocation: tmp, timeoutInMilliseconds: 120000});
+  renameSync(tmp, f); console.log(`segmento ${i + 1}/${Math.ceil(N / L)}: ${Math.round((Date.now() - t0) / 1000)} s`);
+}
+writeFileSync(join(O, 'lista.txt'), l.join('\n'));
+const ff = (...a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a.map(String)], {stdio: 'inherit'});
+const audio = ['-c:a', 'aac', '-b:a', '256k', '-ar', 48000], fin = ['-movflags', '+faststart', '-shortest'], pub = (f) => join(RAIZ, 'public', f);
+ff('-f', 'concat', '-safe', 0, '-i', join(O, 'lista.txt'), '-i', pub('mezcla.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...audio, ...fin, join(O, 'EL_CORREO_DE_UN_FUTURO_MVP_COMPLETO.mp4'));
+// corte corto: los mismos planos, con la mezcla recalculada para su línea de tiempo
+const {tramos} = JSON.parse(readFileSync(join(RAIZ, 'voz/cortes.json')));
+const fc = tramos.map(([a, b], i) => `[0:v]trim=start_frame=${a}:end_frame=${b},setpts=PTS-STARTPTS[v${i}]`).join(';') + ';' + tramos.map((_, i) => `[v${i}]`).join('') + `concat=n=${tramos.length}:v=1[v]`;
+ff('-i', join(O, 'EL_CORREO_DE_UN_FUTURO_MVP_COMPLETO.mp4'), '-i', pub('mezcla_corta.wav'), '-filter_complex', fc, '-map', '[v]', '-map', '1:a', '-r', 60, '-c:v', 'libx264', '-crf', 17, '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', ...audio, ...fin, join(O, 'EL_CORREO_DE_UN_FUTURO_MVP.mp4'));
+console.log('listo');
