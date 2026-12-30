@@ -65,7 +65,7 @@ L = [
         "y la esperanza de toda una ciudad que sueña con levantar su primer trofeo Vins Lombardi.", N, .70, 0),
  # 8 el correo, otra vez
  ("8a", "Pero hay algo que siempre me parecerá *increíble* de esta historia.",
-        "Pero hay algo que siempre me parecerá increíble de esta historia.", F, .45, 0),
+        "Pero hay algo que siempre me parecerá increíble de esta historia.", F, .45, 1),
  ("8b", "Que alguna vez, entrenadores de *todo* *Estados* *Unidos* tuvieron en su *bandeja* *de* *entrada* el correo de un *futuro* *MVP.*",
         "Que alguna vez, entrenadores de todo Estados Unidos tuvieron en su bandeja de entrada el correo de un futuro em vi pi.", F, .70, 1),
  ("8c", "Imagínate abrir tu correo *doce* *años* después…",
