@@ -17,9 +17,11 @@ if (process.argv.includes('--segmentos')) process.exit(0); // varios procesos a 
 writeFileSync(join(O, 'lista.txt'), l.join('\n'));
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a.map(String)], {stdio: 'inherit'});
 const audio = ['-c:a', 'aac', '-b:a', '256k', '-ar', 48000], fin = ['-movflags', '+faststart', '-shortest'], pub = (f) => join(RAIZ, 'public', f);
-ff('-f', 'concat', '-safe', 0, '-i', join(O, 'lista.txt'), '-i', pub('mezcla.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...audio, ...fin, join(O, 'EL_CORREO_DE_UN_FUTURO_MVP_COMPLETO.mp4'));
+ff('-f', 'concat', '-safe', 0, '-i', join(O, 'lista.txt'), '-i', pub('mezcla.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...audio, ...fin, join(O, 'master.mp4'));
+const x264 = ['-r', 60, '-c:v', 'libx264', '-crf', 18, '-maxrate', '10M', '-bufsize', '20M', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
+ff('-i', join(O, 'master.mp4'), ...x264, '-c:a', 'copy', '-movflags', '+faststart', join(O, 'EL_CORREO_DE_UN_FUTURO_MVP_COMPLETO.mp4'));
 // corte corto: los mismos planos, con la mezcla recalculada para su línea de tiempo
 const {tramos} = JSON.parse(readFileSync(join(RAIZ, 'voz/cortes.json')));
 const fc = tramos.map(([a, b], i) => `[0:v]trim=start_frame=${a}:end_frame=${b},setpts=PTS-STARTPTS[v${i}]`).join(';') + ';' + tramos.map((_, i) => `[v${i}]`).join('') + `concat=n=${tramos.length}:v=1[v]`;
-ff('-i', join(O, 'EL_CORREO_DE_UN_FUTURO_MVP_COMPLETO.mp4'), '-i', pub('mezcla_corta.wav'), '-filter_complex', fc, '-map', '[v]', '-map', '1:a', '-r', 60, '-c:v', 'libx264', '-crf', 17, '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', ...audio, ...fin, join(O, 'EL_CORREO_DE_UN_FUTURO_MVP.mp4'));
+ff('-i', join(O, 'master.mp4'), '-i', pub('mezcla_corta.wav'), '-filter_complex', fc, '-map', '[v]', '-map', '1:a', ...x264, ...audio, ...fin, join(O, 'EL_CORREO_DE_UN_FUTURO_MVP.mp4'));
 console.log('listo');
