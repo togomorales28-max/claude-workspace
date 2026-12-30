@@ -8,7 +8,7 @@ from voz import norm
 R = Path(__file__).resolve().parent.parent
 p = argparse.ArgumentParser(); p.add_argument("--fijar", default=""); p.add_argument("--ritmo", type=float, default=1.0)
 a = p.parse_args(); fijas = dict(x.split("=") for x in a.fijar.split(",") if x)
-INI = 1.25; MAXS = 0.34
+INI = 1.25; MAXS = 0.30
 
 def elegir(k):
     ts = [json.loads(f.read_text()) | {"f": f} for f in sorted((R / "voz/tomas").glob(f"{k}_*.json"))]
@@ -21,6 +21,10 @@ def preparar(t):
     w, sr = sf.read(str(t["f"].with_suffix(".wav"))); w = w if w.ndim == 1 else w[:, 0]
     n = int(.02 * sr); en = np.sqrt(np.convolve(w ** 2, np.ones(n) / n, "same")) > 0.010
     i0 = max(0, int(np.argmax(en)) - int(.03 * sr)); i1 = min(len(w), len(w) - int(np.argmax(en[::-1])) + int(.09 * sr))
+    # tras la última palabra, corta en el primer silencio: descarta balbuceos del final
+    u = int(t["words"][-1][2] * sr) - int(.1 * sr); q = int(.11 * sr); j = u
+    while j < i1 - q and en[j:j + q].any(): j += int(.01 * sr)
+    if j < i1 - q: i1 = min(i1, j + int(.09 * sr))
     keep = np.zeros(len(w), bool); keep[i0:i1] = True; i = i0
     while i < i1:
         if en[i]: i += 1; continue

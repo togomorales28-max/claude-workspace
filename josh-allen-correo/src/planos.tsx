@@ -238,9 +238,9 @@ export const P: Record<string, Plano> = {
     sinMarca: true, sinSub: true, o: (u) => ({foco: 3.7, ap: 0.9, expo: 1.05, bloom: 0.8}), a3d: (u, d, t) => <Final u={u} t={t} />, dom: (u) => <Cierre u={u + 9} n={0} />,
   },
   orgullo: {
-    sinMarca: true, sinSub: true, o: (u) => ({foco: 3.7, ap: 0.9, expo: 1.05 - 0.9 * sua(r(u, 1.7, 0.6)), bloom: 0.8}), a3d: (u, d, t) => <Final u={u + inicio.orgullo - inicio.numero} t={t} />,
+    sinMarca: true, sinSub: true, o: (u) => ({foco: 3.7, ap: 0.9, expo: 1.05 * (1 - sua(r(u, 1.6, 0.6))), bloom: 0.8}), a3d: (u, d, t) => <Final u={u + inicio.orgullo - inicio.numero} t={t} />,
     dom: (u) => { const f = 1 - sua(r(u, 1.65, 0.45)); return <><div style={{opacity: f}}><Cierre u={u + 9} n={0} /></div><div style={{position: 'absolute', left: 0, width: 1080, top: 1335, display: 'flex', justifyContent: 'center', opacity: f}}><Sube u={u} a={0.1} d={1.1} ><div style={{...titular, fontSize: 92, fontWeight: 700, fontStretch: '80%'}}>El orgullo de Buffalo</div></Sube></div>
-      <div style={{position: 'absolute', left: 0, width: 1080, top: 800, display: 'flex', flexDirection: 'column', alignItems: 'center'}}><Sube u={u} a={2.0} d={1} ><div style={{...titular, fontSize: 118}}>Curiosidades</div></Sube><Sube u={u} a={2.12} d={1} ><div style={{...titular, fontSize: 270, lineHeight: 0.92}}>NFL</div></Sube><div style={{width: 240 * gs(u, 2.35, 0.8, 'power3.inOut'), height: 7, background: ROJO, marginTop: 34}} /></div></>; },
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 470, display: 'flex', flexDirection: 'column', alignItems: 'center'}}><Sube u={u} a={2.1} d={1.1}><div style={{...titular, fontSize: 560, lineHeight: 0.86, letterSpacing: -14}}>17</div></Sube><Sube u={u} a={2.35} d={1} style={{marginTop: 50}}><div style={{...titular, fontSize: 118}}>Curiosidades</div></Sube><Sube u={u} a={2.45} d={1} ><div style={{...titular, fontSize: 118}}>NFL</div></Sube><div style={{width: 240 * gs(u, 2.65, 0.8, 'power3.inOut'), height: 7, background: ROJO, marginTop: 34}} /></div></>; },
   },
 };
 

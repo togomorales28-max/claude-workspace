@@ -53,10 +53,10 @@ L = [
  # 6 los primeros años
  ("6a", "Sus primeros años estuvieron llenos de *errores,* *críticas* e *intercepciones.*",
         "Sus primeros años estuvieron llenos de errores, críticas, e intercepciones.", N, .40, 0),
- ("6b", "Pero Josh siguió *trabajando.*", "Pero Yosh siguió trabajando.", N, .55, 0),
+ ("6b", "Pero Josh siguió *trabajando.*", "Pero Yosh siguió trabajando.", N, 1.3, 0),
  # 7 el MVP
  ("7a", "Y en la temporada *dos* *mil* *veinticuatro,* aquel chico que tantas universidades habían *pasado* *por* *alto* consiguió algo *extraordinario.*",
-        "Y en la temporada dos mil veinticuatro, aquel chico que tantas universidades habían pasado por alto, consiguió algo extraordinario.", K, 1.3, 1),
+        "Y en la temporada dos mil veinticuatro, aquel chico que tantas universidades habían pasado por alto, consiguió algo extraordinario.", K, 1.8, 1),
  ("7b", "El premio al *jugador* *más* *valioso* de la *NFL.*",
         "El premio al jugador más valioso de la ene efe ele.", K, 1.2, 1),
  ("7c", "Hoy, Josh Allen es una de las *mayores* *amenazas* para cualquier defensiva",
@@ -74,7 +74,7 @@ L = [
         "Y darte cuenta de a quién dejaste en visto.", F, 2.3, 1),
  ("8e", "*Josh* *Allen.*", "Yosh Álen.", F, .55, 1),
  ("8f", "El número *diecisiete.*", "El número diecisiete.", F, .55, 1),
- ("8g", "El *orgullo* de *Buffalo.*", "El orgullo de Búfalo.", F, 2.6, 1),
+ ("8g", "El *orgullo* de *Buffalo.*", "El orgullo de Búfalo.", F, 3.3, 1),
 ]
 if __name__ == "__main__":
     for n, X in (("completa", L), ("corta", [x for x in L if x[5]])):

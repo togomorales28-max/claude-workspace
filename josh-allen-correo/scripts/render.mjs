@@ -9,10 +9,11 @@ const O = join(RAIZ, 'out'), G = join(O, 'seg'); if (process.argv.includes('--fo
 const serveUrl = await bundle({entryPoint: join(RAIZ, 'src/index.ts')}); const opt = {serveUrl, browserExecutable: CHROME, chromiumOptions: {gl: 'swangle'}, logLevel: 'error'};
 const composition = await selectComposition({...opt, id: 'correo'}); const N = composition.durationInFrames, L = 420, l = [];
 for (let a = 0, i = 0; a < N; a += L, i++) {
-  const f = join(G, String(i).padStart(2, '0') + '.mp4'); l.push(`file '${f}'`); if (existsSync(f)) continue; const t0 = Date.now(), tmp = f.replace('.mp4', '.tmp.mp4');
+  const f = join(G, String(i).padStart(2, '0') + '.mp4'); l.push(`file '${f}'`); if (existsSync(f)) continue; try { mkdirSync(f + '.toma'); } catch { continue; } const t0 = Date.now(), tmp = f.replace('.mp4', '.tmp.mp4');
   await renderMedia({...opt, composition, frameRange: [a, Math.min(N, a + L) - 1], codec: 'h264', crf: 15, pixelFormat: 'yuv420p', colorSpace: 'bt709', x264Preset: 'medium', muted: true, imageFormat: 'jpeg', jpegQuality: 95, concurrency: Number(process.env.HILOS ?? 4), outputLocation: tmp, timeoutInMilliseconds: 120000});
-  renameSync(tmp, f); console.log(`segmento ${i + 1}/${Math.ceil(N / L)}: ${Math.round((Date.now() - t0) / 1000)} s`);
+  renameSync(tmp, f); rmSync(f + '.toma', {recursive: true}); console.log(`segmento ${i + 1}/${Math.ceil(N / L)}: ${Math.round((Date.now() - t0) / 1000)} s`);
 }
+if (process.argv.includes('--segmentos')) process.exit(0); // varios procesos a la vez: lanza N con --segmentos y al final uno sin él
 writeFileSync(join(O, 'lista.txt'), l.join('\n'));
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a.map(String)], {stdio: 'inherit'});
 const audio = ['-c:a', 'aac', '-b:a', '256k', '-ar', 48000], fin = ['-movflags', '+faststart', '-shortest'], pub = (f) => join(RAIZ, 'public', f);
