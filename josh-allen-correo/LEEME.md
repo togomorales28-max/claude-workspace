@@ -10,7 +10,8 @@ Mini documental vertical (1080x1920, 60 FPS) para «Curiosidades NFL». Remotion
 5. `python scripts/mezcla.py`: música, efectos y voz a -14 LUFS.
 6. `node scripts/render.mjs --segmentos` en tres terminales a la vez y, al acabar, `node scripts/render.mjs`: deja en `out/` la versión corta y la completa. Para empezar de cero, borra `out/seg`.
 
-- `scripts/lineas.py`: guion, exageración, pausas y qué frases entran en la versión corta.
+- `scripts/lineas.py`: guion, exageración, pausas y qué frases entran en las versiones corta y mínima.
+- Versión mínima (69 s, ligera): `tiempos.py --mini --ritmo 1.1`, `mezcla.py mini` y `render.mjs --mini`. `src/tiempos.json` guarda la última versión calculada.
 - `src/planos.json` y `src/planos.tsx`: los 41 planos.
 - `node scripts/hoja.mjs salida.png mvp:0.8 siete`: fotogramas de prueba.
 
