@@ -104,7 +104,7 @@ def mezclar(nombre, tramos):
         if not k: continue
         a, b = I[k[0]], E[k[-1]]; d = b - a; t = T(d); z = sum(np.sin(2 * np.pi * h * t + h) * u for h, u in ((60, 1), (120, 0.6), (180, 0.25), (240, 0.12))) / 2; fx(borde(est(z) * 0.026 + amb(d, 120, 900) * 0.018, 0.5, 0.12), a, g, 0.02)
     if "regreso" in I: fx(encendido(), I["regreso"] + 0.08, 0.30, 0.2)
-    else: fx(encendido(), I["bandeja"] + 0.02, 0.22, 0.2)
+    else: fx(encendido(), I.get("bandeja", I.get("abre")) + 0.02, 0.22, 0.2)
     a = di("8d", "dejaste"); fx(correo(), a, 0.07, 0.4); fx(paso(0.9), a + 1.0, 0.12); fx(clic(), E["visto"] - 0.56, 0.5, 0.15); fx(apagado(), E["visto"] - 0.42, 0.5, 0.3)
     for ks, lo, hi, g, av in (("titulo", 140, 900, 0.05, 0), ("maizal surcos balon", 160, 1500, 0.045, 1), ("vacio", 120, 700, 0.075, 0), ("reedley", 150, 1200, 0.035, 0), ("nieve espiral improvisa", 180, 1300, 0.07, 0)):
         k = [x for x in ks.split() if x in I]
@@ -147,4 +147,5 @@ def mezclar(nombre, tramos):
 if __name__ == "__main__":
     q = sys.argv[1:] or ["completa", "corta"]
     if "completa" in q: mezclar("mezcla", [[0, X["total"]]])
+    if "mini" in q: mezclar("mezcla_mini", [[0, X["total"]]])
     if "corta" in q: mezclar("mezcla_corta", X["tramos"])

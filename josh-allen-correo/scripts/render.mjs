@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {CHROME, RAIZ} from './comun.mjs';
-const O = join(RAIZ, 'out'), G = join(O, 'seg'); if (process.argv.includes('--forzar')) rmSync(G, {recursive: true, force: true}); mkdirSync(G, {recursive: true});
+const O = join(RAIZ, 'out'), MINI = process.argv.includes('--mini'), G = join(O, MINI ? 'seg_mini' : 'seg'); if (process.argv.includes('--forzar')) rmSync(G, {recursive: true, force: true}); mkdirSync(G, {recursive: true});
 const serveUrl = await bundle({entryPoint: join(RAIZ, 'src/index.ts')}); const opt = {serveUrl, browserExecutable: CHROME, chromiumOptions: {gl: 'swangle'}, logLevel: 'error'};
 const composition = await selectComposition({...opt, id: 'correo'}); const N = composition.durationInFrames, L = 420, l = [];
 for (let a = 0, i = 0; a < N; a += L, i++) {
@@ -17,6 +17,11 @@ if (process.argv.includes('--segmentos')) process.exit(0); // varios procesos a 
 writeFileSync(join(O, 'lista.txt'), l.join('\n'));
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a.map(String)], {stdio: 'inherit'});
 const audio = ['-c:a', 'aac', '-b:a', '256k', '-ar', 48000], fin = ['-movflags', '+faststart', '-shortest'], pub = (f) => join(RAIZ, 'public', f);
+if (MINI) { // versión mínima y ligera: dos pasadas a 3 Mb/s, con el grano suavizado para que no pese
+  const v = ['-vf', 'hqdn3d=1.2:1.0:3:3', '-r', 60, '-c:v', 'libx264', '-b:v', '3000k', '-maxrate', '6000k', '-bufsize', '9000k', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-passlogfile', join(O, 'pase')];
+  const e = ['-f', 'concat', '-safe', 0, '-i', join(O, 'lista.txt')]; ff(...e, ...v, '-pass', 1, '-an', '-f', 'null', '-');
+  ff(...e, '-i', pub('mezcla_mini.wav'), '-map', '0:v', '-map', '1:a', ...v, '-pass', 2, '-c:a', 'aac', '-b:a', '160k', '-ar', 48000, ...fin, join(O, 'EL_CORREO_DE_UN_FUTURO_MVP_MINI.mp4')); console.log('listo'); process.exit(0);
+}
 const soloCorta = process.argv.includes('--corta'); // reutiliza el máster ya armado
 if (!soloCorta) ff('-f', 'concat', '-safe', 0, '-i', join(O, 'lista.txt'), '-i', pub('mezcla.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...audio, ...fin, join(O, 'master.mp4'));
 const x264 = ['-r', 60, '-c:v', 'libx264', '-crf', 18, '-maxrate', '10M', '-bufsize', '20M', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];

@@ -76,6 +76,8 @@ L = [
  ("8f", "El número *diecisiete.*", "El número diecisiete.", F, .55, 1),
  ("8g", "El *orgullo* de *Buffalo.*", "El orgullo de Búfalo.", F, 3.3, 1),
 ]
+# versión mínima: frase -> pausa después
+MINI = {"1a": .35, "1b": .35, "1c": .45, "1d": .7, "2c": .4, "4a": .4, "5b": .08, "5c": .6, "7a": 1.6, "7b": 1.1, "8c": .6, "8d": 2.2, "8e": .4, "8f": .4, "8g": 2.9}
 if __name__ == "__main__":
     for n, X in (("completa", L), ("corta", [x for x in L if x[5]])):
         print(n, len(X), "frases,", sum(len(x[2].split()) for x in X), "palabras, pausas", round(sum(x[4] for x in X), 1), "s")

@@ -19,7 +19,7 @@ export const di = (l: string, pal?: string | null, d = 0) => {
   if (!pal) return lineas[l][0] + d;
   const q = palabras.find((p) => p.linea === l && limpia(p.w) === pal); if (!q) throw new Error(`no encuentro «${pal}» en ${l}`); return q.ini + d;
 };
-export const PLANOS = (LISTA as [string, string, string | null, number][]).map(([id, l, p, d]) => ({id, ini: id === LISTA[0][0] ? 0 : di(l, p, d)})).map((p, i, a) => ({...p, fin: a[i + 1]?.ini ?? DUR + 1}));
+export const PLANOS = (LISTA as [string, string, string | null, number][]).filter(([, l]) => l in lineas).map(([id, l, p, d]) => ({id, ini: id === LISTA[0][0] ? 0 : di(l, p, d)})).map((p, i, a) => ({...p, fin: a[i + 1]?.ini ?? DUR + 1}));
 export const inicio = Object.fromEntries(PLANOS.map((p) => [p.id, p.ini]));
 
 export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));

@@ -3,12 +3,13 @@
 import argparse, json, re, subprocess
 from pathlib import Path
 import numpy as np, soundfile as sf
-from lineas import L
+from lineas import L, MINI
 from voz import norm
 R = Path(__file__).resolve().parent.parent
 p = argparse.ArgumentParser(); p.add_argument("--fijar", default=""); p.add_argument("--ritmo", type=float, default=1.0)
-a = p.parse_args(); fijas = dict(x.split("=") for x in a.fijar.split(",") if x)
-INI = 1.25; MAXS = 0.30
+p.add_argument('--mini', action='store_true', help='solo las frases de MINI, con su propia línea de tiempo'); a = p.parse_args(); fijas = dict(x.split("=") for x in a.fijar.split(",") if x)
+L = [(*x[:4], MINI[x[0]], 1) for x in L if x[0] in MINI] if a.mini else L
+INI = 0.9 if a.mini else 1.25; MAXS = 0.30
 
 def elegir(k):
     ts = [json.loads(f.read_text()) | {"f": f} for f in sorted((R / "voz/tomas").glob(f"{k}_*.json"))]
@@ -22,7 +23,7 @@ def preparar(t):
     n = int(.02 * sr); en = np.sqrt(np.convolve(w ** 2, np.ones(n) / n, "same")) > 0.010
     i0 = max(0, int(np.argmax(en)) - int(.03 * sr)); i1 = min(len(w), len(w) - int(np.argmax(en[::-1])) + int(.09 * sr))
     # tras la última palabra, corta en el primer silencio: descarta balbuceos del final
-    u = int(t["words"][-1][2] * sr) - int(.1 * sr); q = int(.11 * sr); j = u
+    u = int(t["words"][-1][2] * sr) - int(.1 * sr); q = int(.24 * sr); j = u
     while j < i1 - q and en[j:j + q].any(): j += int(.01 * sr)
     if j < i1 - q: i1 = min(i1, j + int(.09 * sr))
     keep = np.zeros(len(w), bool); keep[i0:i1] = True; i = i0
@@ -67,7 +68,7 @@ json.dump(dict(dur=round(t, 3), palabras=W, lineas=lin), open(R / "src/tiempos.j
 sf.write(R / "voz/narracion.wav", np.concatenate(pista), SR)
 # corte corto: qué tramos del máster se conservan (en fotogramas; un plano empieza en el primer fotograma >= su segundo)
 limpia = lambda x: re.sub(r"[^\wáéíóúüñ]", "", x.lower()); corto = {x[0]: x[5] for x in L}; FPS = 60; N = int(np.ceil(t * FPS))
-pl = json.load(open(R / "src/planos.json")); ini = [0 if n == 0 else int(np.ceil((lin[l][0] if q is None else next(w["ini"] for w in W if w["linea"] == l and limpia(w["w"]) == q)) * FPS + d * FPS - 1e-6)) for n, (_, l, q, d) in enumerate(pl)] + [N]
+pl = [q for q in json.load(open(R / "src/planos.json")) if q[1] in lin]; ini = [0 if n == 0 else int(np.ceil((lin[l][0] if q is None else next(w["ini"] for w in W if w["linea"] == l and limpia(w["w"]) == q)) * FPS + d * FPS - 1e-6)) for n, (_, l, q, d) in enumerate(pl)] + [N]
 tr = []
 for n, (_, l, _, _) in enumerate(pl):
     if not corto[l]: continue
