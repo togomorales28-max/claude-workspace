@@ -41,6 +41,7 @@ node scripts/render.mjs --forzar                   # out/SEMANA_17_FUERA_DE_CONT
 ## Notas
 - La voz sale de `mi_voz/referencia.wav`, armada con la narración ya clonada de la semana 15. La grabación original no está en el repositorio.
 - Música y efectos sintetizados por código, sin muestras de terceros. Tipografías Anton y Barlow Condensed (OFL).
-- Cascos con iniciales, sin logotipos oficiales. Sin fotos ni video de la NFL.
+- Cascos modelados en Blender (`scripts/casco_blender.py` → `public/modelos/casco.glb`), con iniciales y sin logotipos oficiales. Sin fotos ni video de la NFL.
+- Para rehacer el casco: `uv venv -p 3.11 .blender && uv pip install -p .blender/bin/python "bpy==4.5.18" "numpy<2" && .blender/bin/python scripts/casco_blender.py`
 - `public/fotos`: imágenes generadas con IA (RealVisXL V5 Lightning, licencia OpenRAIL++ que permite uso comercial) y su mapa de profundidad (Depth Anything V2 Small, Apache 2.0). No muestran personas reales.
 - La voz, las tomas y el video no se suben: el repositorio es público.

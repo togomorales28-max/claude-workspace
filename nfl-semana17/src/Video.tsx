@@ -5,6 +5,7 @@ import {ANTON, BC, FPS, PLANOS, azar, r} from './lib';
 import {P} from './planos';
 import {Entorno} from './three/Mundo';
 import {cargarFotos} from './three/Foto';
+import {cargarCasco} from './three/Casco';
 import {Subtitulos} from './ui';
 
 /** película vieja: virado sepia, rayones, motas y parpadeo */
@@ -22,7 +23,7 @@ const Grano: React.FC<{t: number}> = ({t}) => {
 export const Video: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   const [h] = useState(() => delayRender('tipografías y fotos')); const [ok, setOk] = useState(false);
-  useEffect(() => { Promise.all([document.fonts.load(`100px ${ANTON}`, 'AÑ'), document.fonts.load(`800 100px "${BC}"`, 'AÑ'), cargarFotos()]).then(() => { setOk(true); continueRender(h); }); }, [h]);
+  useEffect(() => { Promise.all([document.fonts.load(`100px ${ANTON}`, 'AÑ'), document.fonts.load(`800 100px "${BC}"`, 'AÑ'), cargarFotos(), cargarCasco()]).then(() => { setOk(true); continueRender(h); }); }, [h]);
   if (!ok) return <AbsoluteFill style={{background: '#000'}} />;
   const i = Math.max(0, PLANOS.findLastIndex((p) => t >= p.ini)); const pl = PLANOS[i], u = t - pl.ini, d = pl.fin - pl.ini, X = P[pl.id];
   // paneo continuo: el plano sale acelerando y el siguiente entra frenando en la misma dirección

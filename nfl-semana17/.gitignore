@@ -6,3 +6,4 @@ public/mezcla.wav
 out/
 __pycache__/
 .venv/
+.blender/
