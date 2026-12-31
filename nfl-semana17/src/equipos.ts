@@ -1,0 +1,38 @@
+/** Colores de equipo e iniciales. Sin logotipos oficiales. */
+export type Dis = {n: string; casco: string; mascara: string; franja: string; filete: string; letras: string; borde: string; panel: string; metal: number; rug: number};
+const e = (n: string, casco: string, franja: string, filete: string, letras: string, borde: string, mascara: string, panel: string, metal = 0.2, rug = 0.24): Dis => ({n, casco, franja, filete, letras, borde, mascara, panel, metal, rug});
+export const EQ = {
+  SF: e('49ERS', '#b98a35', '#a50f1c', '#f4efe4', '#a50f1c', '#f7f2e8', '#8d1220', '#e2b04a', 0.62, 0.26),
+  LAC: e('CHARGERS', '#eef1f4', '#ffc20e', '#ffc20e', '#0080c6', '#ffc20e', '#ffc20e', '#18a0ea'),
+  SEA: e('SEAHAWKS', '#0b2545', '#69be28', '#0b2545', '#c3cbd1', '#69be28', '#0b2545', '#69be28', 0.35),
+  PHI: e('EAGLES', '#004c54', '#004c54', '#a5acaf', '#e4e9ea', '#0a1416', '#101417', '#1fa39a', 0.45),
+  BUF: e('BILLS', '#eef1f4', '#00338d', '#c60c30', '#00338d', '#c60c30', '#e9ecef', '#2f6cff'),
+  CHI: e('BEARS', '#0b162a', '#0b162a', '#0b162a', '#e2510f', '#f4f4f4', '#0b162a', '#ff6a1f', 0.3),
+  CAR: e('PANTHERS', '#a9b0b5', '#101820', '#0085ca', '#0085ca', '#101820', '#101820', '#0a9bea', 0.7),
+  CIN: e('BENGALS', '#fb4f14', '#111111', '#111111', '#111111', '#ffffff', '#111111', '#fb5a1f'),
+  NO: e('SAINTS', '#cdb67f', '#101820', '#f4efe4', '#101820', '#f4efe4', '#101820', '#d8bf84', 0.6),
+  TB: e('BUCS', '#6d6158', '#d50a0a', '#ff7900', '#ff3a22', '#120c0a', '#1c1a19', '#ff3a2a', 0.65),
+  HOU: e('TEXANS', '#03202f', '#03202f', '#a71930', '#f4f6f8', '#a71930', '#a71930', '#e32a45', 0.35),
+  GB: e('PACKERS', '#ffb612', '#203731', '#ffffff', '#203731', '#ffffff', '#203731', '#ffc132'),
+  MIA: e('DOLPHINS', '#eef1f4', '#008e97', '#fc4c02', '#008e97', '#fc4c02', '#e9ecef', '#12bdc8'),
+  JAX: e('JAGUARS', '#101820', '#101820', '#101820', '#d7a22a', '#006778', '#101820', '#16a3b8', 0.35),
+  NYG: e('GIANTS', '#0b2265', '#a71930', '#0b2265', '#f4f6f8', '#0b2265', '#9ba1a8', '#3b6bff', 0.35),
+  CLE: e('BROWNS', '#ff3c00', '#311d00', '#ffffff', '#ffffff', '#311d00', '#311d00', '#ff5a24'),
+  BAL: e('RAVENS', '#15131c', '#15131c', '#5a3fb0', '#d6ad50', '#33208a', '#15131c', '#7f5cff', 0.35),
+  PIT: e('STEELERS', '#141414', '#ffb612', '#141414', '#ffb612', '#f4f4f4', '#141414', '#ffc132', 0.3),
+  TEN: e('TITANS', '#eef1f4', '#0c2340', '#4b92db', '#0c2340', '#4b92db', '#0c2340', '#5aa7f2'),
+  IND: e('COLTS', '#eef1f4', '#002c5f', '#002c5f', '#0a3f86', '#ffffff', '#9ba1a8', '#3f82e0'),
+  ATL: e('FALCONS', '#141414', '#141414', '#a71930', '#e0304c', '#f4f4f4', '#141414', '#e0304c', 0.35),
+  WSH: e('COMMANDERS', '#5a1414', '#ffb612', '#ffffff', '#ffb612', '#2a0808', '#ffb612', '#d8403c', 0.35),
+  NYJ: e('JETS', '#125740', '#f4f6f8', '#125740', '#f4f6f8', '#07251b', '#0d3b2c', '#22b07c', 0.4),
+  ARI: e('CARDINALS', '#eef1f4', '#97233f', '#97233f', '#97233f', '#111111', '#2b2b2b', '#e0365c'),
+  DAL: e('COWBOYS', '#aeb6bd', '#003594', '#f4f6f8', '#003594', '#f4f6f8', '#8b939a', '#3f7bff', 0.7),
+  LAR: e('RAMS', '#003594', '#ffd100', '#003594', '#ffd100', '#00174a', '#003594', '#2f6cff', 0.35),
+  DEN: e('BRONCOS', '#0a2343', '#fb4f14', '#0a2343', '#fb4f14', '#ffffff', '#0a2343', '#ff6a2a', 0.3),
+  LV: e('RAIDERS', '#b3b9bd', '#101010', '#b3b9bd', '#101010', '#ffffff', '#8b939a', '#c5ccd1', 0.75),
+  DET: e('LIONS', '#8fa3b0', '#0076b6', '#ffffff', '#0076b6', '#ffffff', '#0b6fae', '#1f9be8', 0.65),
+  MIN: e('VIKINGS', '#4f2683', '#4f2683', '#ffc62f', '#ffc62f', '#ffffff', '#d8d8d8', '#9a5cff', 0.45),
+  NE: e('PATRIOTS', '#b0b7bc', '#c60c30', '#002244', '#002244', '#ffffff', '#c60c30', '#ff3a55', 0.7),
+  KC: e('CHIEFS', '#c50d22', '#c50d22', '#c50d22', '#ffffff', '#140305', '#e9ebee', '#e31837', 0.18),
+} as const satisfies Record<string, Dis>;
+export type Eq = keyof typeof EQ;

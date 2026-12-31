@@ -1,0 +1,5696 @@
+{
+"dur": 298.817,
+"palabras": [
+{
+"w": "Esta",
+"clave": false,
+"linea": "a1",
+"ini": 0.1,
+"fin": 0.3
+},
+{
+"w": "semana",
+"clave": false,
+"linea": "a1",
+"ini": 0.3,
+"fin": 0.62
+},
+{
+"w": "tenemos",
+"clave": false,
+"linea": "a1",
+"ini": 0.62,
+"fin": 1.02
+},
+{
+"w": "equipos",
+"clave": false,
+"linea": "a1",
+"ini": 1.02,
+"fin": 1.52
+},
+{
+"w": "peleando",
+"clave": false,
+"linea": "a1",
+"ini": 1.52,
+"fin": 1.98
+},
+{
+"w": "por",
+"clave": false,
+"linea": "a1",
+"ini": 1.98,
+"fin": 2.2
+},
+{
+"w": "los",
+"clave": false,
+"linea": "a1",
+"ini": 2.2,
+"fin": 2.34
+},
+{
+"w": "playoffs,",
+"clave": true,
+"linea": "a1",
+"ini": 2.34,
+"fin": 2.78
+},
+{
+"w": "otros",
+"clave": false,
+"linea": "a1",
+"ini": 2.999,
+"fin": 3.264
+},
+{
+"w": "peleando",
+"clave": false,
+"linea": "a1",
+"ini": 3.264,
+"fin": 3.784
+},
+{
+"w": "por",
+"clave": false,
+"linea": "a1",
+"ini": 3.784,
+"fin": 4.005
+},
+{
+"w": "el",
+"clave": false,
+"linea": "a1",
+"ini": 4.005,
+"fin": 4.104
+},
+{
+"w": "Draft",
+"clave": true,
+"linea": "a1",
+"ini": 4.104,
+"fin": 4.344
+},
+{
+"w": "y",
+"clave": false,
+"linea": "a2",
+"ini": 4.586,
+"fin": 4.746
+},
+{
+"w": "a",
+"clave": false,
+"linea": "a2",
+"ini": 4.746,
+"fin": 4.826
+},
+{
+"w": "mí",
+"clave": false,
+"linea": "a2",
+"ini": 4.826,
+"fin": 5.006
+},
+{
+"w": "peleando",
+"clave": false,
+"linea": "a2",
+"ini": 5.006,
+"fin": 5.579
+},
+{
+"w": "por",
+"clave": false,
+"linea": "a2",
+"ini": 5.579,
+"fin": 5.779
+},
+{
+"w": "conservar",
+"clave": false,
+"linea": "a2",
+"ini": 5.779,
+"fin": 6.379
+},
+{
+"w": "mi",
+"clave": false,
+"linea": "a2",
+"ini": 6.379,
+"fin": 6.439
+},
+{
+"w": "estabilidad",
+"clave": true,
+"linea": "a2",
+"ini": 6.439,
+"fin": 6.979
+},
+{
+"w": "emocional",
+"clave": true,
+"linea": "a2",
+"ini": 6.979,
+"fin": 7.459
+},
+{
+"w": "porque",
+"clave": false,
+"linea": "a3",
+"ini": 7.7,
+"fin": 7.98
+},
+{
+"w": "Detroit",
+"clave": true,
+"linea": "a3",
+"ini": 7.98,
+"fin": 8.4
+},
+{
+"w": "se",
+"clave": false,
+"linea": "a3",
+"ini": 8.4,
+"fin": 8.68
+},
+{
+"w": "juega",
+"clave": false,
+"linea": "a3",
+"ini": 8.68,
+"fin": 9.02
+},
+{
+"w": "la",
+"clave": false,
+"linea": "a3",
+"ini": 9.02,
+"fin": 9.14
+},
+{
+"w": "división",
+"clave": true,
+"linea": "a3",
+"ini": 9.14,
+"fin": 9.66
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "a3",
+"ini": 9.66,
+"fin": 10.0
+},
+{
+"w": "Chicago.",
+"clave": true,
+"linea": "a3",
+"ini": 10.0,
+"fin": 10.44
+},
+{
+"w": "Bienvenidos",
+"clave": false,
+"linea": "a4",
+"ini": 10.936,
+"fin": 11.496
+},
+{
+"w": "a",
+"clave": false,
+"linea": "a4",
+"ini": 11.496,
+"fin": 11.696
+},
+{
+"w": "la",
+"clave": false,
+"linea": "a4",
+"ini": 11.696,
+"fin": 11.776
+},
+{
+"w": "semana",
+"clave": false,
+"linea": "a4",
+"ini": 11.776,
+"fin": 12.136
+},
+{
+"w": "diecisiete",
+"clave": true,
+"linea": "a4",
+"ini": 12.136,
+"fin": 12.894
+},
+{
+"w": "de",
+"clave": false,
+"linea": "a4",
+"ini": 12.894,
+"fin": 13.174
+},
+{
+"w": "la",
+"clave": false,
+"linea": "a4",
+"ini": 13.174,
+"fin": 13.294
+},
+{
+"w": "NFL.",
+"clave": true,
+"linea": "a4",
+"ini": 13.294,
+"fin": 14.094
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "a5",
+"ini": 14.552,
+"fin": 14.732
+},
+{
+"w": "sí,",
+"clave": false,
+"linea": "a5",
+"ini": 14.732,
+"fin": 14.852
+},
+{
+"w": "esto",
+"clave": false,
+"linea": "a5",
+"ini": 15.107,
+"fin": 15.307
+},
+{
+"w": "ya",
+"clave": false,
+"linea": "a5",
+"ini": 15.307,
+"fin": 15.467
+},
+{
+"w": "se",
+"clave": false,
+"linea": "a5",
+"ini": 15.467,
+"fin": 15.587
+},
+{
+"w": "puso",
+"clave": false,
+"linea": "a5",
+"ini": 15.587,
+"fin": 15.907
+},
+{
+"w": "bastante",
+"clave": false,
+"linea": "a5",
+"ini": 15.907,
+"fin": 16.167
+},
+{
+"w": "interesante.",
+"clave": true,
+"linea": "a5",
+"ini": 16.167,
+"fin": 16.747
+},
+{
+"w": "Terminamos",
+"clave": false,
+"linea": "b1",
+"ini": 17.652,
+"fin": 18.152
+},
+{
+"w": "el",
+"clave": false,
+"linea": "b1",
+"ini": 18.152,
+"fin": 18.312
+},
+{
+"w": "año",
+"clave": false,
+"linea": "b1",
+"ini": 18.312,
+"fin": 18.472
+},
+{
+"w": "con",
+"clave": false,
+"linea": "b1",
+"ini": 18.472,
+"fin": 18.672
+},
+{
+"w": "Baltimore",
+"clave": true,
+"linea": "b1",
+"ini": 18.672,
+"fin": 19.112
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "b1",
+"ini": 19.112,
+"fin": 19.492
+},
+{
+"w": "Cincinnati.",
+"clave": true,
+"linea": "b1",
+"ini": 19.492,
+"fin": 19.852
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "b2",
+"ini": 20.526,
+"fin": 20.742
+},
+{
+"w": "Bengals",
+"clave": true,
+"linea": "b2",
+"ini": 20.742,
+"fin": 21.182
+},
+{
+"w": "llegan",
+"clave": false,
+"linea": "b2",
+"ini": 21.182,
+"fin": 21.542
+},
+{
+"w": "con",
+"clave": false,
+"linea": "b2",
+"ini": 21.542,
+"fin": 21.702
+},
+{
+"w": "diez",
+"clave": true,
+"linea": "b2",
+"ini": 21.702,
+"fin": 21.902
+},
+{
+"w": "victorias",
+"clave": true,
+"linea": "b2",
+"ini": 21.902,
+"fin": 22.502
+},
+{
+"w": "y",
+"clave": false,
+"linea": "b2",
+"ini": 22.502,
+"fin": 22.745
+},
+{
+"w": "pueden",
+"clave": false,
+"linea": "b2",
+"ini": 22.745,
+"fin": 22.985
+},
+{
+"w": "proclamarse",
+"clave": false,
+"linea": "b2",
+"ini": 22.985,
+"fin": 23.605
+},
+{
+"w": "campeones",
+"clave": true,
+"linea": "b2",
+"ini": 23.605,
+"fin": 24.125
+},
+{
+"w": "de",
+"clave": false,
+"linea": "b2",
+"ini": 24.125,
+"fin": 24.285
+},
+{
+"w": "la",
+"clave": false,
+"linea": "b2",
+"ini": 24.285,
+"fin": 24.425
+},
+{
+"w": "AFC",
+"clave": true,
+"linea": "b2",
+"ini": 24.425,
+"fin": 25.025
+},
+{
+"w": "Norte",
+"clave": true,
+"linea": "b2",
+"ini": 25.025,
+"fin": 25.705
+},
+{
+"w": "si",
+"clave": false,
+"linea": "b2",
+"ini": 25.705,
+"fin": 25.905
+},
+{
+"w": "ganan.",
+"clave": false,
+"linea": "b2",
+"ini": 25.905,
+"fin": 26.285
+},
+{
+"w": "Mientras",
+"clave": false,
+"linea": "b3",
+"ini": 26.605,
+"fin": 26.885
+},
+{
+"w": "tanto,",
+"clave": false,
+"linea": "b3",
+"ini": 26.885,
+"fin": 27.305
+},
+{
+"w": "Baltimore",
+"clave": true,
+"linea": "b3",
+"ini": 27.525,
+"fin": 27.945
+},
+{
+"w": "tiene",
+"clave": false,
+"linea": "b3",
+"ini": 27.945,
+"fin": 28.265
+},
+{
+"w": "una",
+"clave": false,
+"linea": "b3",
+"ini": 28.265,
+"fin": 28.465
+},
+{
+"w": "oportunidad",
+"clave": false,
+"linea": "b3",
+"ini": 28.465,
+"fin": 28.965
+},
+{
+"w": "de",
+"clave": false,
+"linea": "b3",
+"ini": 28.965,
+"fin": 29.285
+},
+{
+"w": "arruinarle",
+"clave": true,
+"linea": "b3",
+"ini": 29.285,
+"fin": 29.825
+},
+{
+"w": "la",
+"clave": false,
+"linea": "b3",
+"ini": 29.825,
+"fin": 29.925
+},
+{
+"w": "fiesta",
+"clave": true,
+"linea": "b3",
+"ini": 29.925,
+"fin": 30.345
+},
+{
+"w": "a",
+"clave": false,
+"linea": "b3",
+"ini": 30.345,
+"fin": 30.685
+},
+{
+"w": "uno",
+"clave": false,
+"linea": "b3",
+"ini": 30.685,
+"fin": 30.825
+},
+{
+"w": "de",
+"clave": false,
+"linea": "b3",
+"ini": 30.825,
+"fin": 30.965
+},
+{
+"w": "sus",
+"clave": false,
+"linea": "b3",
+"ini": 30.965,
+"fin": 31.125
+},
+{
+"w": "mayores",
+"clave": false,
+"linea": "b3",
+"ini": 31.125,
+"fin": 31.505
+},
+{
+"w": "rivales.",
+"clave": true,
+"linea": "b3",
+"ini": 31.505,
+"fin": 32.125
+},
+{
+"w": "Porque",
+"clave": false,
+"linea": "b4",
+"ini": 32.563,
+"fin": 32.763
+},
+{
+"w": "si",
+"clave": false,
+"linea": "b4",
+"ini": 32.763,
+"fin": 32.923
+},
+{
+"w": "tú",
+"clave": true,
+"linea": "b4",
+"ini": 32.923,
+"fin": 33.103
+},
+{
+"w": "no",
+"clave": false,
+"linea": "b4",
+"ini": 33.103,
+"fin": 33.203
+},
+{
+"w": "puedes",
+"clave": false,
+"linea": "b4",
+"ini": 33.203,
+"fin": 33.463
+},
+{
+"w": "ser",
+"clave": false,
+"linea": "b4",
+"ini": 33.463,
+"fin": 33.723
+},
+{
+"w": "feliz,",
+"clave": true,
+"linea": "b4",
+"ini": 33.723,
+"fin": 34.043
+},
+{
+"w": "por",
+"clave": false,
+"linea": "b4",
+"ini": 34.423,
+"fin": 34.543
+},
+{
+"w": "lo",
+"clave": false,
+"linea": "b4",
+"ini": 34.543,
+"fin": 34.683
+},
+{
+"w": "menos",
+"clave": false,
+"linea": "b4",
+"ini": 34.683,
+"fin": 34.843
+},
+{
+"w": "que",
+"clave": false,
+"linea": "b4",
+"ini": 34.843,
+"fin": 35.043
+},
+{
+"w": "tampoco",
+"clave": true,
+"linea": "b4",
+"ini": 35.043,
+"fin": 35.403
+},
+{
+"w": "lo",
+"clave": false,
+"linea": "b4",
+"ini": 35.403,
+"fin": 35.643
+},
+{
+"w": "sea",
+"clave": false,
+"linea": "b4",
+"ini": 35.643,
+"fin": 35.863
+},
+{
+"w": "tu",
+"clave": false,
+"linea": "b4",
+"ini": 35.863,
+"fin": 36.043
+},
+{
+"w": "vecino.",
+"clave": true,
+"linea": "b4",
+"ini": 36.043,
+"fin": 36.483
+},
+{
+"w": "El",
+"clave": false,
+"linea": "c1",
+"ini": 37.074,
+"fin": 37.214
+},
+{
+"w": "sábado,",
+"clave": true,
+"linea": "c1",
+"ini": 37.214,
+"fin": 37.674
+},
+{
+"w": "Washington",
+"clave": true,
+"linea": "c1",
+"ini": 37.674,
+"fin": 38.374
+},
+{
+"w": "visita",
+"clave": false,
+"linea": "c1",
+"ini": 38.374,
+"fin": 38.974
+},
+{
+"w": "a",
+"clave": false,
+"linea": "c1",
+"ini": 38.974,
+"fin": 39.194
+},
+{
+"w": "Jacksonville.",
+"clave": true,
+"linea": "c1",
+"ini": 39.194,
+"fin": 39.734
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "c2",
+"ini": 40.07,
+"fin": 40.284
+},
+{
+"w": "Jaguars",
+"clave": true,
+"linea": "c2",
+"ini": 40.284,
+"fin": 40.824
+},
+{
+"w": "ya",
+"clave": false,
+"linea": "c2",
+"ini": 40.824,
+"fin": 41.194
+},
+{
+"w": "aseguraron",
+"clave": false,
+"linea": "c2",
+"ini": 41.194,
+"fin": 41.874
+},
+{
+"w": "su",
+"clave": false,
+"linea": "c2",
+"ini": 41.874,
+"fin": 42.054
+},
+{
+"w": "división,",
+"clave": true,
+"linea": "c2",
+"ini": 42.054,
+"fin": 42.574
+},
+{
+"w": "pero",
+"clave": false,
+"linea": "c2",
+"ini": 42.689,
+"fin": 42.849
+},
+{
+"w": "todavía",
+"clave": false,
+"linea": "c2",
+"ini": 42.849,
+"fin": 43.289
+},
+{
+"w": "tienen",
+"clave": false,
+"linea": "c2",
+"ini": 43.289,
+"fin": 43.649
+},
+{
+"w": "razones",
+"clave": false,
+"linea": "c2",
+"ini": 43.649,
+"fin": 44.169
+},
+{
+"w": "para",
+"clave": false,
+"linea": "c2",
+"ini": 44.169,
+"fin": 44.469
+},
+{
+"w": "seguir",
+"clave": false,
+"linea": "c2",
+"ini": 44.469,
+"fin": 44.789
+},
+{
+"w": "ganando.",
+"clave": true,
+"linea": "c2",
+"ini": 44.789,
+"fin": 45.269
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "c3",
+"ini": 45.581,
+"fin": 45.681
+},
+{
+"w": "Washington",
+"clave": true,
+"linea": "c3",
+"ini": 45.681,
+"fin": 46.126
+},
+{
+"w": "necesita",
+"clave": false,
+"linea": "c3",
+"ini": 46.126,
+"fin": 46.479
+},
+{
+"w": "mantenerse",
+"clave": false,
+"linea": "c3",
+"ini": 46.479,
+"fin": 47.241
+},
+{
+"w": "con",
+"clave": false,
+"linea": "c3",
+"ini": 47.241,
+"fin": 47.475
+},
+{
+"w": "vida",
+"clave": true,
+"linea": "c3",
+"ini": 47.475,
+"fin": 47.731
+},
+{
+"w": "en",
+"clave": false,
+"linea": "c3",
+"ini": 47.731,
+"fin": 47.881
+},
+{
+"w": "la",
+"clave": false,
+"linea": "c3",
+"ini": 47.881,
+"fin": 48.001
+},
+{
+"w": "pelea",
+"clave": false,
+"linea": "c3",
+"ini": 48.001,
+"fin": 48.329
+},
+{
+"w": "por",
+"clave": false,
+"linea": "c3",
+"ini": 48.329,
+"fin": 48.521
+},
+{
+"w": "la",
+"clave": false,
+"linea": "c3",
+"ini": 48.521,
+"fin": 48.628
+},
+{
+"w": "NFC",
+"clave": true,
+"linea": "c3",
+"ini": 48.628,
+"fin": 49.978
+},
+{
+"w": "Este.",
+"clave": true,
+"linea": "c3",
+"ini": 50.238,
+"fin": 50.458
+},
+{
+"w": "Después",
+"clave": false,
+"linea": "d1",
+"ini": 50.905,
+"fin": 51.165
+},
+{
+"w": "tenemos",
+"clave": false,
+"linea": "d1",
+"ini": 51.165,
+"fin": 51.565
+},
+{
+"w": "a",
+"clave": false,
+"linea": "d1",
+"ini": 51.565,
+"fin": 51.885
+},
+{
+"w": "Kansas",
+"clave": true,
+"linea": "d1",
+"ini": 51.885,
+"fin": 52.065
+},
+{
+"w": "City",
+"clave": true,
+"linea": "d1",
+"ini": 52.065,
+"fin": 52.525
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "d1",
+"ini": 52.525,
+"fin": 52.865
+},
+{
+"w": "los",
+"clave": false,
+"linea": "d1",
+"ini": 52.865,
+"fin": 53.105
+},
+{
+"w": "Chargers.",
+"clave": true,
+"linea": "d1",
+"ini": 53.105,
+"fin": 53.565
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "d2",
+"ini": 54.065,
+"fin": 54.205
+},
+{
+"w": "Chiefs",
+"clave": true,
+"linea": "d2",
+"ini": 54.205,
+"fin": 54.825
+},
+{
+"w": "vienen",
+"clave": false,
+"linea": "d2",
+"ini": 54.825,
+"fin": 54.965
+},
+{
+"w": "de",
+"clave": false,
+"linea": "d2",
+"ini": 54.965,
+"fin": 55.205
+},
+{
+"w": "derrotar",
+"clave": false,
+"linea": "d2",
+"ini": 55.205,
+"fin": 55.645
+},
+{
+"w": "al",
+"clave": false,
+"linea": "d2",
+"ini": 55.645,
+"fin": 55.725
+},
+{
+"w": "equipo",
+"clave": false,
+"linea": "d2",
+"ini": 55.725,
+"fin": 56.005
+},
+{
+"w": "que",
+"clave": false,
+"linea": "d2",
+"ini": 56.005,
+"fin": 56.205
+},
+{
+"w": "tenía",
+"clave": false,
+"linea": "d2",
+"ini": 56.205,
+"fin": 56.465
+},
+{
+"w": "el",
+"clave": false,
+"linea": "d2",
+"ini": 56.465,
+"fin": 56.625
+},
+{
+"w": "mejor",
+"clave": true,
+"linea": "d2",
+"ini": 56.625,
+"fin": 56.865
+},
+{
+"w": "récord",
+"clave": true,
+"linea": "d2",
+"ini": 56.865,
+"fin": 57.265
+},
+{
+"w": "de",
+"clave": false,
+"linea": "d2",
+"ini": 57.265,
+"fin": 57.405
+},
+{
+"w": "toda",
+"clave": false,
+"linea": "d2",
+"ini": 57.405,
+"fin": 57.545
+},
+{
+"w": "la",
+"clave": false,
+"linea": "d2",
+"ini": 57.545,
+"fin": 57.725
+},
+{
+"w": "liga",
+"clave": false,
+"linea": "d2",
+"ini": 57.725,
+"fin": 57.965
+},
+{
+"w": "y",
+"clave": false,
+"linea": "d3",
+"ini": 58.146,
+"fin": 58.286
+},
+{
+"w": "ahora",
+"clave": false,
+"linea": "d3",
+"ini": 58.286,
+"fin": 58.446
+},
+{
+"w": "enfrentan",
+"clave": false,
+"linea": "d3",
+"ini": 58.446,
+"fin": 59.026
+},
+{
+"w": "a",
+"clave": false,
+"linea": "d3",
+"ini": 59.026,
+"fin": 59.126
+},
+{
+"w": "uno",
+"clave": false,
+"linea": "d3",
+"ini": 59.126,
+"fin": 59.326
+},
+{
+"w": "que",
+"clave": false,
+"linea": "d3",
+"ini": 59.326,
+"fin": 59.546
+},
+{
+"w": "solamente",
+"clave": false,
+"linea": "d3",
+"ini": 59.546,
+"fin": 59.906
+},
+{
+"w": "ha",
+"clave": false,
+"linea": "d3",
+"ini": 59.906,
+"fin": 60.286
+},
+{
+"w": "ganado",
+"clave": false,
+"linea": "d3",
+"ini": 60.286,
+"fin": 60.686
+},
+{
+"w": "tres",
+"clave": true,
+"linea": "d3",
+"ini": 60.686,
+"fin": 60.986
+},
+{
+"w": "partidos.",
+"clave": true,
+"linea": "d3",
+"ini": 60.986,
+"fin": 61.486
+},
+{
+"w": "O",
+"clave": false,
+"linea": "d4",
+"ini": 62.199,
+"fin": 62.339
+},
+{
+"w": "sea,",
+"clave": false,
+"linea": "d4",
+"ini": 62.339,
+"fin": 62.599
+},
+{
+"w": "exactamente",
+"clave": true,
+"linea": "d4",
+"ini": 62.743,
+"fin": 63.266
+},
+{
+"w": "el",
+"clave": false,
+"linea": "d4",
+"ini": 63.266,
+"fin": 63.599
+},
+{
+"w": "tipo",
+"clave": false,
+"linea": "d4",
+"ini": 63.599,
+"fin": 64.059
+},
+{
+"w": "de",
+"clave": false,
+"linea": "d4",
+"ini": 64.059,
+"fin": 64.199
+},
+{
+"w": "partido",
+"clave": false,
+"linea": "d4",
+"ini": 64.199,
+"fin": 64.579
+},
+{
+"w": "que",
+"clave": false,
+"linea": "d4",
+"ini": 64.579,
+"fin": 64.812
+},
+{
+"w": "en",
+"clave": false,
+"linea": "d4",
+"ini": 64.812,
+"fin": 65.039
+},
+{
+"w": "la",
+"clave": false,
+"linea": "d4",
+"ini": 65.039,
+"fin": 65.219
+},
+{
+"w": "NFL",
+"clave": true,
+"linea": "d4",
+"ini": 65.219,
+"fin": 66.245
+},
+{
+"w": "termina",
+"clave": false,
+"linea": "d4",
+"ini": 66.245,
+"fin": 66.609
+},
+{
+"w": "saliendo",
+"clave": false,
+"linea": "d4",
+"ini": 66.609,
+"fin": 66.994
+},
+{
+"w": "completamente",
+"clave": true,
+"linea": "d4",
+"ini": 66.994,
+"fin": 67.419
+},
+{
+"w": "al",
+"clave": false,
+"linea": "d4",
+"ini": 67.419,
+"fin": 67.819
+},
+{
+"w": "revés.",
+"clave": true,
+"linea": "d4",
+"ini": 67.819,
+"fin": 68.179
+},
+{
+"w": "Si",
+"clave": false,
+"linea": "d5",
+"ini": 68.674,
+"fin": 68.914
+},
+{
+"w": "Kansas",
+"clave": true,
+"linea": "d5",
+"ini": 68.914,
+"fin": 69.274
+},
+{
+"w": "City",
+"clave": true,
+"linea": "d5",
+"ini": 69.274,
+"fin": 69.674
+},
+{
+"w": "gana,",
+"clave": false,
+"linea": "d5",
+"ini": 69.674,
+"fin": 70.094
+},
+{
+"w": "asegura",
+"clave": false,
+"linea": "d5",
+"ini": 70.274,
+"fin": 70.754
+},
+{
+"w": "su",
+"clave": false,
+"linea": "d5",
+"ini": 70.754,
+"fin": 70.914
+},
+{
+"w": "boleto",
+"clave": true,
+"linea": "d5",
+"ini": 70.914,
+"fin": 71.334
+},
+{
+"w": "a",
+"clave": false,
+"linea": "d5",
+"ini": 71.334,
+"fin": 71.414
+},
+{
+"w": "playoffs.",
+"clave": true,
+"linea": "d5",
+"ini": 71.414,
+"fin": 71.834
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "e1",
+"ini": 72.493,
+"fin": 72.706
+},
+{
+"w": "Rams",
+"clave": true,
+"linea": "e1",
+"ini": 72.706,
+"fin": 73.046
+},
+{
+"w": "visitan",
+"clave": false,
+"linea": "e1",
+"ini": 73.046,
+"fin": 73.526
+},
+{
+"w": "a",
+"clave": false,
+"linea": "e1",
+"ini": 73.526,
+"fin": 73.646
+},
+{
+"w": "Tampa",
+"clave": true,
+"linea": "e1",
+"ini": 73.646,
+"fin": 73.866
+},
+{
+"w": "Bay",
+"clave": true,
+"linea": "e1",
+"ini": 73.866,
+"fin": 74.226
+},
+{
+"w": "con",
+"clave": false,
+"linea": "e1",
+"ini": 74.226,
+"fin": 74.466
+},
+{
+"w": "prácticamente",
+"clave": false,
+"linea": "e1",
+"ini": 74.466,
+"fin": 75.006
+},
+{
+"w": "cero",
+"clave": true,
+"linea": "e1",
+"ini": 75.006,
+"fin": 75.686
+},
+{
+"w": "margen",
+"clave": true,
+"linea": "e1",
+"ini": 75.686,
+"fin": 76.106
+},
+{
+"w": "para",
+"clave": false,
+"linea": "e1",
+"ini": 76.106,
+"fin": 76.386
+},
+{
+"w": "andar",
+"clave": false,
+"linea": "e1",
+"ini": 76.386,
+"fin": 76.606
+},
+{
+"w": "regalando",
+"clave": true,
+"linea": "e1",
+"ini": 76.606,
+"fin": 77.206
+},
+{
+"w": "partidos.",
+"clave": false,
+"linea": "e1",
+"ini": 77.206,
+"fin": 77.706
+},
+{
+"w": "Nueva",
+"clave": true,
+"linea": "e2",
+"ini": 78.262,
+"fin": 78.522
+},
+{
+"w": "Orleans",
+"clave": true,
+"linea": "e2",
+"ini": 78.522,
+"fin": 78.942
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "e2",
+"ini": 78.942,
+"fin": 79.574
+},
+{
+"w": "Atlanta.",
+"clave": true,
+"linea": "e2",
+"ini": 79.574,
+"fin": 80.114
+},
+{
+"w": "Una",
+"clave": false,
+"linea": "e3",
+"ini": 80.398,
+"fin": 80.615
+},
+{
+"w": "rivalidad",
+"clave": true,
+"linea": "e3",
+"ini": 80.615,
+"fin": 81.175
+},
+{
+"w": "que",
+"clave": false,
+"linea": "e3",
+"ini": 81.175,
+"fin": 81.375
+},
+{
+"w": "sigue",
+"clave": false,
+"linea": "e3",
+"ini": 81.375,
+"fin": 81.655
+},
+{
+"w": "siendo",
+"clave": false,
+"linea": "e3",
+"ini": 81.655,
+"fin": 82.015
+},
+{
+"w": "interesante",
+"clave": true,
+"linea": "e3",
+"ini": 82.015,
+"fin": 82.735
+},
+{
+"w": "incluso",
+"clave": false,
+"linea": "e3",
+"ini": 82.996,
+"fin": 83.356
+},
+{
+"w": "cuando",
+"clave": false,
+"linea": "e3",
+"ini": 83.356,
+"fin": 83.849
+},
+{
+"w": "ninguno",
+"clave": true,
+"linea": "e3",
+"ini": 83.849,
+"fin": 84.409
+},
+{
+"w": "de",
+"clave": false,
+"linea": "e3",
+"ini": 84.409,
+"fin": 84.489
+},
+{
+"w": "los",
+"clave": false,
+"linea": "e3",
+"ini": 84.489,
+"fin": 84.649
+},
+{
+"w": "dos",
+"clave": false,
+"linea": "e3",
+"ini": 84.649,
+"fin": 84.769
+},
+{
+"w": "equipos",
+"clave": false,
+"linea": "e3",
+"ini": 84.769,
+"fin": 85.369
+},
+{
+"w": "está",
+"clave": false,
+"linea": "e3",
+"ini": 85.369,
+"fin": 85.629
+},
+{
+"w": "peleando",
+"clave": false,
+"linea": "e3",
+"ini": 85.629,
+"fin": 86.089
+},
+{
+"w": "por",
+"clave": false,
+"linea": "e3",
+"ini": 86.089,
+"fin": 86.309
+},
+{
+"w": "el",
+"clave": false,
+"linea": "e3",
+"ini": 86.309,
+"fin": 86.429
+},
+{
+"w": "campeonato.",
+"clave": true,
+"linea": "e3",
+"ini": 86.429,
+"fin": 87.009
+},
+{
+"w": "Seattle",
+"clave": true,
+"linea": "e4",
+"ini": 88.199,
+"fin": 88.599
+},
+{
+"w": "visita",
+"clave": false,
+"linea": "e4",
+"ini": 88.599,
+"fin": 89.099
+},
+{
+"w": "a",
+"clave": false,
+"linea": "e4",
+"ini": 89.099,
+"fin": 89.142
+},
+{
+"w": "Carolina",
+"clave": true,
+"linea": "e4",
+"ini": 89.142,
+"fin": 89.875
+},
+{
+"w": "y",
+"clave": false,
+"linea": "e4",
+"ini": 89.875,
+"fin": 89.928
+},
+{
+"w": "con",
+"clave": false,
+"linea": "e4",
+"ini": 89.928,
+"fin": 90.095
+},
+{
+"w": "una",
+"clave": false,
+"linea": "e4",
+"ini": 90.095,
+"fin": 90.28
+},
+{
+"w": "victoria",
+"clave": true,
+"linea": "e4",
+"ini": 90.28,
+"fin": 90.735
+},
+{
+"w": "asegura",
+"clave": false,
+"linea": "e4",
+"ini": 90.735,
+"fin": 91.275
+},
+{
+"w": "su",
+"clave": false,
+"linea": "e4",
+"ini": 91.275,
+"fin": 91.415
+},
+{
+"w": "clasificación",
+"clave": true,
+"linea": "e4",
+"ini": 91.415,
+"fin": 92.095
+},
+{
+"w": "a",
+"clave": false,
+"linea": "e4",
+"ini": 92.095,
+"fin": 92.355
+},
+{
+"w": "playoffs.",
+"clave": true,
+"linea": "e4",
+"ini": 92.355,
+"fin": 92.635
+},
+{
+"w": "Aunque",
+"clave": false,
+"linea": "e5",
+"ini": 93.204,
+"fin": 93.444
+},
+{
+"w": "después",
+"clave": false,
+"linea": "e5",
+"ini": 93.444,
+"fin": 93.784
+},
+{
+"w": "de",
+"clave": false,
+"linea": "e5",
+"ini": 93.784,
+"fin": 94.004
+},
+{
+"w": "ver",
+"clave": false,
+"linea": "e5",
+"ini": 94.004,
+"fin": 94.224
+},
+{
+"w": "lo",
+"clave": false,
+"linea": "e5",
+"ini": 94.224,
+"fin": 94.344
+},
+{
+"w": "que",
+"clave": false,
+"linea": "e5",
+"ini": 94.344,
+"fin": 94.464
+},
+{
+"w": "están",
+"clave": false,
+"linea": "e5",
+"ini": 94.464,
+"fin": 94.744
+},
+{
+"w": "haciendo",
+"clave": false,
+"linea": "e5",
+"ini": 94.744,
+"fin": 95.044
+},
+{
+"w": "las",
+"clave": false,
+"linea": "e5",
+"ini": 95.044,
+"fin": 95.284
+},
+{
+"w": "Panteras",
+"clave": true,
+"linea": "e5",
+"ini": 95.284,
+"fin": 95.844
+},
+{
+"w": "últimamente,",
+"clave": false,
+"linea": "e5",
+"ini": 95.844,
+"fin": 96.624
+},
+{
+"w": "yo",
+"clave": false,
+"linea": "e5",
+"ini": 96.761,
+"fin": 97.016
+},
+{
+"w": "no",
+"clave": true,
+"linea": "e5",
+"ini": 97.016,
+"fin": 97.156
+},
+{
+"w": "llegaría",
+"clave": false,
+"linea": "e5",
+"ini": 97.156,
+"fin": 97.576
+},
+{
+"w": "tan",
+"clave": false,
+"linea": "e5",
+"ini": 97.576,
+"fin": 97.776
+},
+{
+"w": "confiado.",
+"clave": true,
+"linea": "e5",
+"ini": 97.776,
+"fin": 98.396
+},
+{
+"w": "Indianapolis",
+"clave": true,
+"linea": "e6",
+"ini": 98.804,
+"fin": 99.564
+},
+{
+"w": "visita",
+"clave": false,
+"linea": "e6",
+"ini": 99.864,
+"fin": 100.424
+},
+{
+"w": "a",
+"clave": false,
+"linea": "e6",
+"ini": 100.424,
+"fin": 100.624
+},
+{
+"w": "Cleveland.",
+"clave": true,
+"linea": "e6",
+"ini": 100.624,
+"fin": 100.884
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "e7",
+"ini": 101.378,
+"fin": 101.518
+},
+{
+"w": "Browns",
+"clave": true,
+"linea": "e7",
+"ini": 101.518,
+"fin": 102.138
+},
+{
+"w": "todavía",
+"clave": false,
+"linea": "e7",
+"ini": 102.138,
+"fin": 102.418
+},
+{
+"w": "tienen",
+"clave": false,
+"linea": "e7",
+"ini": 102.418,
+"fin": 102.838
+},
+{
+"w": "posibilidades",
+"clave": false,
+"linea": "e7",
+"ini": 102.838,
+"fin": 103.598
+},
+{
+"w": "de",
+"clave": false,
+"linea": "e7",
+"ini": 103.598,
+"fin": 103.778
+},
+{
+"w": "meterse",
+"clave": false,
+"linea": "e7",
+"ini": 103.778,
+"fin": 104.278
+},
+{
+"w": "en",
+"clave": false,
+"linea": "e7",
+"ini": 104.278,
+"fin": 104.498
+},
+{
+"w": "enero.",
+"clave": true,
+"linea": "e7",
+"ini": 104.498,
+"fin": 104.818
+},
+{
+"w": "Sí,",
+"clave": false,
+"linea": "e8",
+"ini": 105.726,
+"fin": 105.986
+},
+{
+"w": "escuchaste",
+"clave": false,
+"linea": "e8",
+"ini": 106.266,
+"fin": 106.766
+},
+{
+"w": "bien.",
+"clave": true,
+"linea": "e8",
+"ini": 106.766,
+"fin": 107.046
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "e8",
+"ini": 107.426,
+"fin": 107.686
+},
+{
+"w": "Browns.",
+"clave": true,
+"linea": "e8",
+"ini": 107.686,
+"fin": 108.266
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "e9",
+"ini": 108.885,
+"fin": 109.045
+},
+{
+"w": "ojo",
+"clave": true,
+"linea": "e9",
+"ini": 109.045,
+"fin": 109.325
+},
+{
+"w": "con",
+"clave": false,
+"linea": "e9",
+"ini": 109.325,
+"fin": 109.525
+},
+{
+"w": "este",
+"clave": false,
+"linea": "e9",
+"ini": 109.525,
+"fin": 109.705
+},
+{
+"w": "partido.",
+"clave": true,
+"linea": "e9",
+"ini": 109.705,
+"fin": 110.045
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "f1",
+"ini": 110.507,
+"fin": 110.647
+},
+{
+"w": "Giants",
+"clave": true,
+"linea": "f1",
+"ini": 110.647,
+"fin": 111.087
+},
+{
+"w": "podrían",
+"clave": false,
+"linea": "f1",
+"ini": 111.087,
+"fin": 111.499
+},
+{
+"w": "coronarse",
+"clave": false,
+"linea": "f1",
+"ini": 111.499,
+"fin": 112.065
+},
+{
+"w": "campeones",
+"clave": true,
+"linea": "f1",
+"ini": 112.065,
+"fin": 112.563
+},
+{
+"w": "de",
+"clave": false,
+"linea": "f1",
+"ini": 112.563,
+"fin": 112.687
+},
+{
+"w": "la",
+"clave": false,
+"linea": "f1",
+"ini": 112.687,
+"fin": 112.827
+},
+{
+"w": "NFC",
+"clave": true,
+"linea": "f1",
+"ini": 112.827,
+"fin": 113.967
+},
+{
+"w": "Este",
+"clave": true,
+"linea": "f1",
+"ini": 113.967,
+"fin": 114.317
+},
+{
+"w": "en",
+"clave": false,
+"linea": "f1",
+"ini": 114.317,
+"fin": 114.507
+},
+{
+"w": "la",
+"clave": false,
+"linea": "f1",
+"ini": 114.507,
+"fin": 114.623
+},
+{
+"w": "mismísima",
+"clave": true,
+"linea": "f1",
+"ini": 114.623,
+"fin": 115.287
+},
+{
+"w": "casa",
+"clave": false,
+"linea": "f1",
+"ini": 115.287,
+"fin": 115.467
+},
+{
+"w": "de",
+"clave": false,
+"linea": "f1",
+"ini": 115.467,
+"fin": 115.667
+},
+{
+"w": "Dallas",
+"clave": true,
+"linea": "f1",
+"ini": 115.667,
+"fin": 115.907
+},
+{
+"w": "si",
+"clave": false,
+"linea": "f2",
+"ini": 116.414,
+"fin": 116.654
+},
+{
+"w": "ganan",
+"clave": true,
+"linea": "f2",
+"ini": 116.654,
+"fin": 116.934
+},
+{
+"w": "y",
+"clave": false,
+"linea": "f2",
+"ini": 116.934,
+"fin": 117.034
+},
+{
+"w": "Washington",
+"clave": true,
+"linea": "f2",
+"ini": 117.034,
+"fin": 117.554
+},
+{
+"w": "no",
+"clave": false,
+"linea": "f2",
+"ini": 117.554,
+"fin": 117.854
+},
+{
+"w": "consigue",
+"clave": false,
+"linea": "f2",
+"ini": 117.854,
+"fin": 118.294
+},
+{
+"w": "la",
+"clave": false,
+"linea": "f2",
+"ini": 118.294,
+"fin": 118.414
+},
+{
+"w": "victoria.",
+"clave": true,
+"linea": "f2",
+"ini": 118.414,
+"fin": 118.894
+},
+{
+"w": "Imagínate",
+"clave": false,
+"linea": "f3",
+"ini": 119.286,
+"fin": 119.786
+},
+{
+"w": "pagar",
+"clave": false,
+"linea": "f3",
+"ini": 119.786,
+"fin": 120.026
+},
+{
+"w": "un",
+"clave": false,
+"linea": "f3",
+"ini": 120.026,
+"fin": 120.206
+},
+{
+"w": "boleto",
+"clave": true,
+"linea": "f3",
+"ini": 120.206,
+"fin": 120.566
+},
+{
+"w": "para",
+"clave": false,
+"linea": "f3",
+"ini": 120.566,
+"fin": 120.806
+},
+{
+"w": "ver",
+"clave": false,
+"linea": "f3",
+"ini": 120.806,
+"fin": 120.966
+},
+{
+"w": "a",
+"clave": false,
+"linea": "f3",
+"ini": 120.966,
+"fin": 121.046
+},
+{
+"w": "los",
+"clave": false,
+"linea": "f3",
+"ini": 121.046,
+"fin": 121.186
+},
+{
+"w": "Cowboys",
+"clave": true,
+"linea": "f3",
+"ini": 121.186,
+"fin": 121.646
+},
+{
+"w": "y",
+"clave": false,
+"linea": "f3",
+"ini": 121.646,
+"fin": 122.001
+},
+{
+"w": "terminar",
+"clave": false,
+"linea": "f3",
+"ini": 122.001,
+"fin": 122.221
+},
+{
+"w": "viendo",
+"clave": false,
+"linea": "f3",
+"ini": 122.221,
+"fin": 122.641
+},
+{
+"w": "cómo",
+"clave": false,
+"linea": "f3",
+"ini": 122.641,
+"fin": 122.981
+},
+{
+"w": "tu",
+"clave": false,
+"linea": "f3",
+"ini": 122.981,
+"fin": 123.14
+},
+{
+"w": "rival",
+"clave": true,
+"linea": "f3",
+"ini": 123.14,
+"fin": 123.401
+},
+{
+"w": "celebra",
+"clave": false,
+"linea": "f3",
+"ini": 123.401,
+"fin": 123.921
+},
+{
+"w": "el",
+"clave": false,
+"linea": "f3",
+"ini": 123.921,
+"fin": 124.001
+},
+{
+"w": "campeonato",
+"clave": true,
+"linea": "f3",
+"ini": 124.001,
+"fin": 124.541
+},
+{
+"w": "divisional",
+"clave": false,
+"linea": "f3",
+"ini": 124.541,
+"fin": 125.101
+},
+{
+"w": "en",
+"clave": false,
+"linea": "f3",
+"ini": 125.101,
+"fin": 125.261
+},
+{
+"w": "tu",
+"clave": true,
+"linea": "f3",
+"ini": 125.261,
+"fin": 125.401
+},
+{
+"w": "estadio.",
+"clave": true,
+"linea": "f3",
+"ini": 125.401,
+"fin": 125.881
+},
+{
+"w": "Cine",
+"clave": true,
+"linea": "f4",
+"ini": 126.306,
+"fin": 126.666
+},
+{
+"w": "absoluto.",
+"clave": true,
+"linea": "f4",
+"ini": 126.838,
+"fin": 127.498
+},
+{
+"w": "Buffalo",
+"clave": true,
+"linea": "g1",
+"ini": 128.086,
+"fin": 128.506
+},
+{
+"w": "visita",
+"clave": false,
+"linea": "g1",
+"ini": 128.506,
+"fin": 129.308
+},
+{
+"w": "a",
+"clave": false,
+"linea": "g1",
+"ini": 129.308,
+"fin": 129.448
+},
+{
+"w": "Miami",
+"clave": true,
+"linea": "g1",
+"ini": 129.448,
+"fin": 129.868
+},
+{
+"w": "con",
+"clave": false,
+"linea": "g1",
+"ini": 129.868,
+"fin": 130.223
+},
+{
+"w": "trece",
+"clave": true,
+"linea": "g1",
+"ini": 130.223,
+"fin": 130.523
+},
+{
+"w": "victorias",
+"clave": false,
+"linea": "g1",
+"ini": 130.523,
+"fin": 131.323
+},
+{
+"w": "y",
+"clave": false,
+"linea": "g1",
+"ini": 131.323,
+"fin": 131.563
+},
+{
+"w": "solamente",
+"clave": false,
+"linea": "g1",
+"ini": 131.563,
+"fin": 131.903
+},
+{
+"w": "dos",
+"clave": true,
+"linea": "g1",
+"ini": 131.903,
+"fin": 132.363
+},
+{
+"w": "derrotas.",
+"clave": false,
+"linea": "g1",
+"ini": 132.363,
+"fin": 132.983
+},
+{
+"w": "Si",
+"clave": false,
+"linea": "g2",
+"ini": 133.38,
+"fin": 133.54
+},
+{
+"w": "los",
+"clave": false,
+"linea": "g2",
+"ini": 133.54,
+"fin": 133.72
+},
+{
+"w": "Bills",
+"clave": true,
+"linea": "g2",
+"ini": 133.72,
+"fin": 133.88
+},
+{
+"w": "ganan,",
+"clave": false,
+"linea": "g2",
+"ini": 133.88,
+"fin": 134.38
+},
+{
+"w": "conseguirán",
+"clave": false,
+"linea": "g2",
+"ini": 134.38,
+"fin": 135.076
+},
+{
+"w": "catorce",
+"clave": true,
+"linea": "g2",
+"ini": 135.076,
+"fin": 135.412
+},
+{
+"w": "victorias",
+"clave": true,
+"linea": "g2",
+"ini": 135.412,
+"fin": 136.044
+},
+{
+"w": "por",
+"clave": false,
+"linea": "g2",
+"ini": 136.044,
+"fin": 136.251
+},
+{
+"w": "primera",
+"clave": true,
+"linea": "g2",
+"ini": 136.251,
+"fin": 136.575
+},
+{
+"w": "vez",
+"clave": true,
+"linea": "g2",
+"ini": 136.575,
+"fin": 136.791
+},
+{
+"w": "en",
+"clave": false,
+"linea": "g2",
+"ini": 136.791,
+"fin": 136.947
+},
+{
+"w": "la",
+"clave": false,
+"linea": "g2",
+"ini": 136.947,
+"fin": 137.067
+},
+{
+"w": "historia",
+"clave": true,
+"linea": "g2",
+"ini": 137.067,
+"fin": 137.377
+},
+{
+"w": "de",
+"clave": false,
+"linea": "g2",
+"ini": 137.377,
+"fin": 137.577
+},
+{
+"w": "la",
+"clave": false,
+"linea": "g2",
+"ini": 137.577,
+"fin": 137.677
+},
+{
+"w": "franquicia.",
+"clave": false,
+"linea": "g2",
+"ini": 137.677,
+"fin": 138.257
+},
+{
+"w": "Además,",
+"clave": false,
+"linea": "g3",
+"ini": 139.413,
+"fin": 139.753
+},
+{
+"w": "asegurarían",
+"clave": false,
+"linea": "g3",
+"ini": 140.017,
+"fin": 140.717
+},
+{
+"w": "el",
+"clave": false,
+"linea": "g3",
+"ini": 140.717,
+"fin": 140.857
+},
+{
+"w": "primer",
+"clave": true,
+"linea": "g3",
+"ini": 140.857,
+"fin": 141.097
+},
+{
+"w": "sembrado",
+"clave": true,
+"linea": "g3",
+"ini": 141.097,
+"fin": 141.597
+},
+{
+"w": "de",
+"clave": false,
+"linea": "g3",
+"ini": 141.597,
+"fin": 141.717
+},
+{
+"w": "la",
+"clave": false,
+"linea": "g3",
+"ini": 141.717,
+"fin": 141.797
+},
+{
+"w": "conferencia",
+"clave": false,
+"linea": "g3",
+"ini": 141.797,
+"fin": 142.317
+},
+{
+"w": "americana",
+"clave": true,
+"linea": "g3",
+"ini": 142.317,
+"fin": 142.877
+},
+{
+"w": "y",
+"clave": false,
+"linea": "g3",
+"ini": 142.877,
+"fin": 143.091
+},
+{
+"w": "descansarían",
+"clave": true,
+"linea": "g3",
+"ini": 143.091,
+"fin": 143.811
+},
+{
+"w": "durante",
+"clave": false,
+"linea": "g3",
+"ini": 143.811,
+"fin": 144.011
+},
+{
+"w": "la",
+"clave": false,
+"linea": "g3",
+"ini": 144.011,
+"fin": 144.311
+},
+{
+"w": "primera",
+"clave": false,
+"linea": "g3",
+"ini": 144.311,
+"fin": 144.531
+},
+{
+"w": "ronda",
+"clave": false,
+"linea": "g3",
+"ini": 144.531,
+"fin": 144.991
+},
+{
+"w": "de",
+"clave": false,
+"linea": "g3",
+"ini": 144.991,
+"fin": 145.091
+},
+{
+"w": "playoffs.",
+"clave": true,
+"linea": "g3",
+"ini": 145.091,
+"fin": 145.371
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "g4",
+"ini": 145.951,
+"fin": 146.091
+},
+{
+"w": "todo",
+"clave": true,
+"linea": "g4",
+"ini": 146.091,
+"fin": 146.271
+},
+{
+"w": "lo",
+"clave": false,
+"linea": "g4",
+"ini": 146.271,
+"fin": 146.411
+},
+{
+"w": "que",
+"clave": false,
+"linea": "g4",
+"ini": 146.411,
+"fin": 146.531
+},
+{
+"w": "tienen",
+"clave": false,
+"linea": "g4",
+"ini": 146.531,
+"fin": 146.751
+},
+{
+"w": "que",
+"clave": false,
+"linea": "g4",
+"ini": 146.751,
+"fin": 146.911
+},
+{
+"w": "hacer",
+"clave": false,
+"linea": "g4",
+"ini": 146.911,
+"fin": 147.211
+},
+{
+"w": "es",
+"clave": false,
+"linea": "g4",
+"ini": 147.211,
+"fin": 147.491
+},
+{
+"w": "vencer",
+"clave": true,
+"linea": "g4",
+"ini": 147.491,
+"fin": 147.951
+},
+{
+"w": "a",
+"clave": false,
+"linea": "g4",
+"ini": 147.951,
+"fin": 148.051
+},
+{
+"w": "Miami.",
+"clave": true,
+"linea": "g4",
+"ini": 148.051,
+"fin": 148.351
+},
+{
+"w": "Bueno…",
+"clave": true,
+"linea": "g5",
+"ini": 149.172,
+"fin": 149.392
+},
+{
+"w": "mejor",
+"clave": false,
+"linea": "g5",
+"ini": 149.772,
+"fin": 149.912
+},
+{
+"w": "no",
+"clave": true,
+"linea": "g5",
+"ini": 149.912,
+"fin": 150.072
+},
+{
+"w": "digo",
+"clave": false,
+"linea": "g5",
+"ini": 150.072,
+"fin": 150.232
+},
+{
+"w": "nada,",
+"clave": true,
+"linea": "g5",
+"ini": 150.232,
+"fin": 150.512
+},
+{
+"w": "porque",
+"clave": false,
+"linea": "g5",
+"ini": 150.512,
+"fin": 150.812
+},
+{
+"w": "luego",
+"clave": false,
+"linea": "g5",
+"ini": 150.812,
+"fin": 151.012
+},
+{
+"w": "pasan",
+"clave": true,
+"linea": "g5",
+"ini": 151.012,
+"fin": 151.372
+},
+{
+"w": "cosas.",
+"clave": true,
+"linea": "g5",
+"ini": 151.372,
+"fin": 151.592
+},
+{
+"w": "Minnesota",
+"clave": true,
+"linea": "h1",
+"ini": 152.392,
+"fin": 152.952
+},
+{
+"w": "necesita",
+"clave": false,
+"linea": "h1",
+"ini": 152.952,
+"fin": 153.332
+},
+{
+"w": "ganar",
+"clave": true,
+"linea": "h1",
+"ini": 153.332,
+"fin": 153.992
+},
+{
+"w": "o",
+"clave": false,
+"linea": "h1",
+"ini": 153.992,
+"fin": 154.072
+},
+{
+"w": "empatar",
+"clave": true,
+"linea": "h1",
+"ini": 154.072,
+"fin": 154.532
+},
+{
+"w": "para",
+"clave": false,
+"linea": "h1",
+"ini": 154.532,
+"fin": 154.852
+},
+{
+"w": "asegurar",
+"clave": false,
+"linea": "h1",
+"ini": 154.852,
+"fin": 155.432
+},
+{
+"w": "su",
+"clave": false,
+"linea": "h1",
+"ini": 155.432,
+"fin": 155.572
+},
+{
+"w": "clasificación.",
+"clave": true,
+"linea": "h1",
+"ini": 155.572,
+"fin": 156.192
+},
+{
+"w": "El",
+"clave": false,
+"linea": "h2",
+"ini": 156.929,
+"fin": 157.049
+},
+{
+"w": "pequeño",
+"clave": true,
+"linea": "h2",
+"ini": 157.049,
+"fin": 157.349
+},
+{
+"w": "problema",
+"clave": true,
+"linea": "h2",
+"ini": 157.349,
+"fin": 157.869
+},
+{
+"w": "es",
+"clave": false,
+"linea": "h2",
+"ini": 157.869,
+"fin": 158.324
+},
+{
+"w": "que",
+"clave": false,
+"linea": "h2",
+"ini": 158.324,
+"fin": 158.444
+},
+{
+"w": "los",
+"clave": false,
+"linea": "h2",
+"ini": 158.444,
+"fin": 158.604
+},
+{
+"w": "Jets",
+"clave": true,
+"linea": "h2",
+"ini": 158.604,
+"fin": 159.004
+},
+{
+"w": "vienen",
+"clave": false,
+"linea": "h2",
+"ini": 159.004,
+"fin": 159.184
+},
+{
+"w": "de",
+"clave": false,
+"linea": "h2",
+"ini": 159.184,
+"fin": 159.424
+},
+{
+"w": "humillar",
+"clave": true,
+"linea": "h2",
+"ini": 159.424,
+"fin": 159.804
+},
+{
+"w": "treinta",
+"clave": true,
+"linea": "h2",
+"ini": 159.804,
+"fin": 160.184
+},
+{
+"w": "y",
+"clave": true,
+"linea": "h2",
+"ini": 160.184,
+"fin": 160.239
+},
+{
+"w": "cuatro",
+"clave": true,
+"linea": "h2",
+"ini": 160.239,
+"fin": 160.564
+},
+{
+"w": "a",
+"clave": false,
+"linea": "h2",
+"ini": 160.564,
+"fin": 160.924
+},
+{
+"w": "cero",
+"clave": true,
+"linea": "h2",
+"ini": 160.924,
+"fin": 161.144
+},
+{
+"w": "a",
+"clave": false,
+"linea": "h2",
+"ini": 161.144,
+"fin": 161.284
+},
+{
+"w": "los",
+"clave": false,
+"linea": "h2",
+"ini": 161.284,
+"fin": 161.404
+},
+{
+"w": "Patriots.",
+"clave": true,
+"linea": "h2",
+"ini": 161.404,
+"fin": 161.984
+},
+{
+"w": "Todavía",
+"clave": false,
+"linea": "h3",
+"ini": 162.52,
+"fin": 162.9
+},
+{
+"w": "estoy",
+"clave": false,
+"linea": "h3",
+"ini": 162.9,
+"fin": 163.26
+},
+{
+"w": "procesando",
+"clave": true,
+"linea": "h3",
+"ini": 163.26,
+"fin": 163.94
+},
+{
+"w": "ese",
+"clave": false,
+"linea": "h3",
+"ini": 163.94,
+"fin": 164.32
+},
+{
+"w": "resultado.",
+"clave": true,
+"linea": "h3",
+"ini": 164.32,
+"fin": 164.76
+},
+{
+"w": "Pittsburgh",
+"clave": true,
+"linea": "i1",
+"ini": 165.447,
+"fin": 165.881
+},
+{
+"w": "visita",
+"clave": false,
+"linea": "i1",
+"ini": 165.881,
+"fin": 166.512
+},
+{
+"w": "a",
+"clave": false,
+"linea": "i1",
+"ini": 166.512,
+"fin": 166.632
+},
+{
+"w": "Tennessee",
+"clave": true,
+"linea": "i1",
+"ini": 166.632,
+"fin": 166.972
+},
+{
+"w": "buscando",
+"clave": false,
+"linea": "i1",
+"ini": 166.972,
+"fin": 167.467
+},
+{
+"w": "acercarse",
+"clave": true,
+"linea": "i1",
+"ini": 167.467,
+"fin": 168.267
+},
+{
+"w": "a",
+"clave": false,
+"linea": "i1",
+"ini": 168.267,
+"fin": 168.367
+},
+{
+"w": "los",
+"clave": false,
+"linea": "i1",
+"ini": 168.367,
+"fin": 168.487
+},
+{
+"w": "playoffs.",
+"clave": true,
+"linea": "i1",
+"ini": 168.487,
+"fin": 168.947
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "i2",
+"ini": 169.426,
+"fin": 169.546
+},
+{
+"w": "por",
+"clave": false,
+"linea": "i2",
+"ini": 169.546,
+"fin": 169.666
+},
+{
+"w": "favor,",
+"clave": true,
+"linea": "i2",
+"ini": 169.666,
+"fin": 169.966
+},
+{
+"w": "Pittsburgh,",
+"clave": false,
+"linea": "i2",
+"ini": 170.146,
+"fin": 170.486
+},
+{
+"w": "esta",
+"clave": false,
+"linea": "i2",
+"ini": 170.719,
+"fin": 170.959
+},
+{
+"w": "vez",
+"clave": false,
+"linea": "i2",
+"ini": 170.959,
+"fin": 171.179
+},
+{
+"w": "intenten",
+"clave": false,
+"linea": "i2",
+"ini": 171.179,
+"fin": 171.819
+},
+{
+"w": "anotar",
+"clave": false,
+"linea": "i2",
+"ini": 171.819,
+"fin": 172.239
+},
+{
+"w": "más",
+"clave": true,
+"linea": "i2",
+"ini": 172.239,
+"fin": 172.459
+},
+{
+"w": "de",
+"clave": false,
+"linea": "i2",
+"ini": 172.459,
+"fin": 172.619
+},
+{
+"w": "seis",
+"clave": true,
+"linea": "i2",
+"ini": 172.619,
+"fin": 172.779
+},
+{
+"w": "puntos.",
+"clave": true,
+"linea": "i2",
+"ini": 172.779,
+"fin": 173.099
+},
+{
+"w": "Las",
+"clave": true,
+"linea": "j1",
+"ini": 173.802,
+"fin": 173.962
+},
+{
+"w": "Vegas",
+"clave": true,
+"linea": "j1",
+"ini": 173.962,
+"fin": 174.302
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "j1",
+"ini": 174.302,
+"fin": 174.682
+},
+{
+"w": "Arizona.",
+"clave": true,
+"linea": "j1",
+"ini": 174.682,
+"fin": 175.042
+},
+{
+"w": "Si",
+"clave": false,
+"linea": "j2",
+"ini": 175.949,
+"fin": 176.069
+},
+{
+"w": "eres",
+"clave": false,
+"linea": "j2",
+"ini": 176.069,
+"fin": 176.209
+},
+{
+"w": "aficionado",
+"clave": true,
+"linea": "j2",
+"ini": 176.209,
+"fin": 176.869
+},
+{
+"w": "de",
+"clave": false,
+"linea": "j2",
+"ini": 176.869,
+"fin": 177.049
+},
+{
+"w": "alguno",
+"clave": false,
+"linea": "j2",
+"ini": 177.049,
+"fin": 177.449
+},
+{
+"w": "de",
+"clave": false,
+"linea": "j2",
+"ini": 177.449,
+"fin": 177.469
+},
+{
+"w": "estos",
+"clave": false,
+"linea": "j2",
+"ini": 177.469,
+"fin": 177.669
+},
+{
+"w": "equipos,",
+"clave": false,
+"linea": "j2",
+"ini": 177.669,
+"fin": 178.309
+},
+{
+"w": "déjame",
+"clave": false,
+"linea": "j2",
+"ini": 178.398,
+"fin": 178.798
+},
+{
+"w": "decirte",
+"clave": false,
+"linea": "j2",
+"ini": 178.798,
+"fin": 179.278
+},
+{
+"w": "que",
+"clave": false,
+"linea": "j2",
+"ini": 179.278,
+"fin": 179.418
+},
+{
+"w": "admiro",
+"clave": false,
+"linea": "j2",
+"ini": 179.418,
+"fin": 179.758
+},
+{
+"w": "profundamente",
+"clave": true,
+"linea": "j2",
+"ini": 179.758,
+"fin": 180.518
+},
+{
+"w": "tu",
+"clave": false,
+"linea": "j2",
+"ini": 180.518,
+"fin": 180.658
+},
+{
+"w": "lealtad.",
+"clave": true,
+"linea": "j2",
+"ini": 180.658,
+"fin": 181.078
+},
+{
+"w": "San",
+"clave": true,
+"linea": "k1",
+"ini": 181.555,
+"fin": 181.695
+},
+{
+"w": "Francisco",
+"clave": true,
+"linea": "k1",
+"ini": 181.695,
+"fin": 182.195
+},
+{
+"w": "recibe",
+"clave": false,
+"linea": "k1",
+"ini": 182.195,
+"fin": 182.675
+},
+{
+"w": "a",
+"clave": false,
+"linea": "k1",
+"ini": 182.675,
+"fin": 182.715
+},
+{
+"w": "Philadelphia",
+"clave": true,
+"linea": "k1",
+"ini": 182.715,
+"fin": 183.175
+},
+{
+"w": "después",
+"clave": false,
+"linea": "k1",
+"ini": 183.175,
+"fin": 183.655
+},
+{
+"w": "de",
+"clave": false,
+"linea": "k1",
+"ini": 183.655,
+"fin": 183.875
+},
+{
+"w": "volver",
+"clave": true,
+"linea": "k1",
+"ini": 183.875,
+"fin": 184.095
+},
+{
+"w": "a",
+"clave": false,
+"linea": "k1",
+"ini": 184.095,
+"fin": 184.295
+},
+{
+"w": "perder",
+"clave": false,
+"linea": "k1",
+"ini": 184.295,
+"fin": 184.615
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "k1",
+"ini": 184.615,
+"fin": 185.055
+},
+{
+"w": "Kansas",
+"clave": true,
+"linea": "k1",
+"ini": 185.055,
+"fin": 185.395
+},
+{
+"w": "City.",
+"clave": true,
+"linea": "k1",
+"ini": 185.395,
+"fin": 185.815
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "k2",
+"ini": 186.201,
+"fin": 186.321
+},
+{
+"w": "Niners",
+"clave": true,
+"linea": "k2",
+"ini": 186.321,
+"fin": 186.841
+},
+{
+"w": "todavía",
+"clave": false,
+"linea": "k2",
+"ini": 186.841,
+"fin": 187.261
+},
+{
+"w": "buscan",
+"clave": false,
+"linea": "k2",
+"ini": 187.261,
+"fin": 187.801
+},
+{
+"w": "asegurar",
+"clave": false,
+"linea": "k2",
+"ini": 187.801,
+"fin": 188.281
+},
+{
+"w": "el",
+"clave": false,
+"linea": "k2",
+"ini": 188.281,
+"fin": 188.381
+},
+{
+"w": "primer",
+"clave": true,
+"linea": "k2",
+"ini": 188.381,
+"fin": 188.601
+},
+{
+"w": "lugar",
+"clave": true,
+"linea": "k2",
+"ini": 188.601,
+"fin": 188.921
+},
+{
+"w": "de",
+"clave": false,
+"linea": "k2",
+"ini": 188.921,
+"fin": 189.101
+},
+{
+"w": "la",
+"clave": false,
+"linea": "k2",
+"ini": 189.101,
+"fin": 189.181
+},
+{
+"w": "conferencia",
+"clave": false,
+"linea": "k2",
+"ini": 189.181,
+"fin": 189.741
+},
+{
+"w": "nacional.",
+"clave": true,
+"linea": "k2",
+"ini": 189.741,
+"fin": 190.201
+},
+{
+"w": "Pero",
+"clave": false,
+"linea": "k3",
+"ini": 190.605,
+"fin": 190.805
+},
+{
+"w": "para",
+"clave": false,
+"linea": "k3",
+"ini": 190.805,
+"fin": 191.005
+},
+{
+"w": "conseguirlo",
+"clave": false,
+"linea": "k3",
+"ini": 191.005,
+"fin": 191.785
+},
+{
+"w": "esta",
+"clave": true,
+"linea": "k3",
+"ini": 191.785,
+"fin": 192.065
+},
+{
+"w": "semana",
+"clave": false,
+"linea": "k3",
+"ini": 192.065,
+"fin": 192.465
+},
+{
+"w": "necesitan",
+"clave": false,
+"linea": "k3",
+"ini": 192.465,
+"fin": 193.29
+},
+{
+"w": "ganar",
+"clave": true,
+"linea": "k3",
+"ini": 193.29,
+"fin": 193.733
+},
+{
+"w": "y",
+"clave": false,
+"linea": "k3",
+"ini": 193.733,
+"fin": 193.91
+},
+{
+"w": "que",
+"clave": false,
+"linea": "k3",
+"ini": 193.91,
+"fin": 194.03
+},
+{
+"w": "Detroit",
+"clave": true,
+"linea": "k3",
+"ini": 194.03,
+"fin": 194.43
+},
+{
+"w": "y",
+"clave": false,
+"linea": "k3",
+"ini": 194.43,
+"fin": 194.75
+},
+{
+"w": "Chicago",
+"clave": true,
+"linea": "k3",
+"ini": 194.75,
+"fin": 195.09
+},
+{
+"w": "empaten.",
+"clave": true,
+"linea": "k3",
+"ini": 195.09,
+"fin": 195.67
+},
+{
+"w": "Así",
+"clave": false,
+"linea": "k4",
+"ini": 196.196,
+"fin": 196.548
+},
+{
+"w": "que",
+"clave": false,
+"linea": "k4",
+"ini": 196.548,
+"fin": 196.834
+},
+{
+"w": "probablemente",
+"clave": false,
+"linea": "k4",
+"ini": 196.834,
+"fin": 197.646
+},
+{
+"w": "haya",
+"clave": false,
+"linea": "k4",
+"ini": 197.646,
+"fin": 197.744
+},
+{
+"w": "más",
+"clave": true,
+"linea": "k4",
+"ini": 197.744,
+"fin": 198.078
+},
+{
+"w": "gente",
+"clave": false,
+"linea": "k4",
+"ini": 198.078,
+"fin": 198.43
+},
+{
+"w": "en",
+"clave": false,
+"linea": "k4",
+"ini": 198.43,
+"fin": 198.628
+},
+{
+"w": "San",
+"clave": true,
+"linea": "k4",
+"ini": 198.628,
+"fin": 198.818
+},
+{
+"w": "Francisco",
+"clave": true,
+"linea": "k4",
+"ini": 198.818,
+"fin": 199.358
+},
+{
+"w": "deseando",
+"clave": false,
+"linea": "k4",
+"ini": 199.358,
+"fin": 200.03
+},
+{
+"w": "un",
+"clave": false,
+"linea": "k4",
+"ini": 200.03,
+"fin": 200.24
+},
+{
+"w": "empate",
+"clave": true,
+"linea": "k4",
+"ini": 200.24,
+"fin": 200.64
+},
+{
+"w": "que",
+"clave": false,
+"linea": "k4",
+"ini": 200.64,
+"fin": 200.84
+},
+{
+"w": "en",
+"clave": false,
+"linea": "k4",
+"ini": 200.84,
+"fin": 200.973
+},
+{
+"w": "toda",
+"clave": true,
+"linea": "k4",
+"ini": 200.973,
+"fin": 201.26
+},
+{
+"w": "la",
+"clave": false,
+"linea": "k4",
+"ini": 201.26,
+"fin": 201.34
+},
+{
+"w": "historia",
+"clave": true,
+"linea": "k4",
+"ini": 201.34,
+"fin": 201.691
+},
+{
+"w": "de",
+"clave": false,
+"linea": "k4",
+"ini": 201.691,
+"fin": 201.734
+},
+{
+"w": "la",
+"clave": false,
+"linea": "k4",
+"ini": 201.734,
+"fin": 201.82
+},
+{
+"w": "NFL.",
+"clave": false,
+"linea": "k4",
+"ini": 201.82,
+"fin": 202.9
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "l1",
+"ini": 204.177,
+"fin": 204.35
+},
+{
+"w": "ahora",
+"clave": false,
+"linea": "l1",
+"ini": 204.35,
+"fin": 204.53
+},
+{
+"w": "sí…",
+"clave": true,
+"linea": "l1",
+"ini": 204.53,
+"fin": 204.79
+},
+{
+"w": "Señoras",
+"clave": true,
+"linea": "l2",
+"ini": 205.459,
+"fin": 206.168
+},
+{
+"w": "y",
+"clave": false,
+"linea": "l2",
+"ini": 206.168,
+"fin": 206.348
+},
+{
+"w": "señores.",
+"clave": true,
+"linea": "l2",
+"ini": 206.348,
+"fin": 206.888
+},
+{
+"w": "Detroit",
+"clave": true,
+"linea": "l3",
+"ini": 208.483,
+"fin": 208.985
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "l3",
+"ini": 208.985,
+"fin": 209.365
+},
+{
+"w": "Chicago.",
+"clave": true,
+"linea": "l3",
+"ini": 209.365,
+"fin": 209.805
+},
+{
+"w": "Doce",
+"clave": true,
+"linea": "l4",
+"ini": 211.261,
+"fin": 211.481
+},
+{
+"w": "victorias",
+"clave": false,
+"linea": "l4",
+"ini": 211.481,
+"fin": 212.181
+},
+{
+"w": "y",
+"clave": false,
+"linea": "l4",
+"ini": 212.181,
+"fin": 212.381
+},
+{
+"w": "tres",
+"clave": true,
+"linea": "l4",
+"ini": 212.381,
+"fin": 212.581
+},
+{
+"w": "derrotas",
+"clave": false,
+"linea": "l4",
+"ini": 212.581,
+"fin": 213.141
+},
+{
+"w": "para",
+"clave": false,
+"linea": "l4",
+"ini": 213.141,
+"fin": 213.361
+},
+{
+"w": "cada",
+"clave": true,
+"linea": "l4",
+"ini": 213.361,
+"fin": 213.601
+},
+{
+"w": "uno.",
+"clave": true,
+"linea": "l4",
+"ini": 213.601,
+"fin": 213.921
+},
+{
+"w": "El",
+"clave": false,
+"linea": "l5",
+"ini": 214.593,
+"fin": 214.693
+},
+{
+"w": "ganador",
+"clave": true,
+"linea": "l5",
+"ini": 214.693,
+"fin": 215.073
+},
+{
+"w": "se",
+"clave": false,
+"linea": "l5",
+"ini": 215.073,
+"fin": 215.213
+},
+{
+"w": "convierte",
+"clave": false,
+"linea": "l5",
+"ini": 215.213,
+"fin": 215.673
+},
+{
+"w": "en",
+"clave": false,
+"linea": "l5",
+"ini": 215.673,
+"fin": 215.793
+},
+{
+"w": "campeón",
+"clave": true,
+"linea": "l5",
+"ini": 215.793,
+"fin": 216.233
+},
+{
+"w": "de",
+"clave": false,
+"linea": "l5",
+"ini": 216.233,
+"fin": 216.313
+},
+{
+"w": "la",
+"clave": false,
+"linea": "l5",
+"ini": 216.313,
+"fin": 216.433
+},
+{
+"w": "NFC",
+"clave": true,
+"linea": "l5",
+"ini": 216.433,
+"fin": 217.514
+},
+{
+"w": "Norte.",
+"clave": true,
+"linea": "l5",
+"ini": 217.514,
+"fin": 217.994
+},
+{
+"w": "Sin",
+"clave": false,
+"linea": "l6",
+"ini": 218.646,
+"fin": 218.786
+},
+{
+"w": "calculadoras,",
+"clave": true,
+"linea": "l6",
+"ini": 218.786,
+"fin": 219.686
+},
+{
+"w": "sin",
+"clave": false,
+"linea": "l6",
+"ini": 219.766,
+"fin": 220.006
+},
+{
+"w": "esperar",
+"clave": false,
+"linea": "l6",
+"ini": 220.006,
+"fin": 220.446
+},
+{
+"w": "otros",
+"clave": true,
+"linea": "l6",
+"ini": 220.446,
+"fin": 220.846
+},
+{
+"w": "resultados",
+"clave": false,
+"linea": "l6",
+"ini": 220.846,
+"fin": 221.386
+},
+{
+"w": "y",
+"clave": false,
+"linea": "l7",
+"ini": 221.874,
+"fin": 222.014
+},
+{
+"w": "sin",
+"clave": false,
+"linea": "l7",
+"ini": 222.014,
+"fin": 222.154
+},
+{
+"w": "tener",
+"clave": false,
+"linea": "l7",
+"ini": 222.154,
+"fin": 222.494
+},
+{
+"w": "que",
+"clave": false,
+"linea": "l7",
+"ini": 222.494,
+"fin": 222.654
+},
+{
+"w": "volver",
+"clave": false,
+"linea": "l7",
+"ini": 222.654,
+"fin": 222.934
+},
+{
+"w": "a",
+"clave": false,
+"linea": "l7",
+"ini": 222.934,
+"fin": 223.174
+},
+{
+"w": "apoyar",
+"clave": false,
+"linea": "l7",
+"ini": 223.174,
+"fin": 223.614
+},
+{
+"w": "a",
+"clave": false,
+"linea": "l7",
+"ini": 223.614,
+"fin": 223.674
+},
+{
+"w": "Green",
+"clave": true,
+"linea": "l7",
+"ini": 223.674,
+"fin": 223.874
+},
+{
+"w": "Bay,",
+"clave": true,
+"linea": "l7",
+"ini": 223.874,
+"fin": 224.114
+},
+{
+"w": "gracias",
+"clave": false,
+"linea": "l7",
+"ini": 224.521,
+"fin": 224.641
+},
+{
+"w": "a",
+"clave": false,
+"linea": "l7",
+"ini": 224.641,
+"fin": 224.921
+},
+{
+"w": "Dios.",
+"clave": true,
+"linea": "l7",
+"ini": 224.921,
+"fin": 225.081
+},
+{
+"w": "Chicago",
+"clave": true,
+"linea": "l8",
+"ini": 226.061,
+"fin": 226.421
+},
+{
+"w": "quiere",
+"clave": false,
+"linea": "l8",
+"ini": 226.421,
+"fin": 226.781
+},
+{
+"w": "defender",
+"clave": false,
+"linea": "l8",
+"ini": 226.781,
+"fin": 227.181
+},
+{
+"w": "su",
+"clave": false,
+"linea": "l8",
+"ini": 227.181,
+"fin": 227.441
+},
+{
+"w": "casa",
+"clave": true,
+"linea": "l8",
+"ini": 227.441,
+"fin": 227.721
+},
+{
+"w": "y",
+"clave": false,
+"linea": "l8",
+"ini": 227.721,
+"fin": 228.044
+},
+{
+"w": "mis",
+"clave": false,
+"linea": "l8",
+"ini": 228.044,
+"fin": 228.204
+},
+{
+"w": "Lions",
+"clave": true,
+"linea": "l8",
+"ini": 228.204,
+"fin": 228.504
+},
+{
+"w": "llegan",
+"clave": false,
+"linea": "l8",
+"ini": 228.504,
+"fin": 229.064
+},
+{
+"w": "con",
+"clave": false,
+"linea": "l8",
+"ini": 229.064,
+"fin": 229.184
+},
+{
+"w": "cuatro",
+"clave": true,
+"linea": "l8",
+"ini": 229.184,
+"fin": 229.504
+},
+{
+"w": "victorias",
+"clave": false,
+"linea": "l8",
+"ini": 229.504,
+"fin": 230.084
+},
+{
+"w": "consecutivas.",
+"clave": true,
+"linea": "l8",
+"ini": 230.084,
+"fin": 230.864
+},
+{
+"w": "¿Estoy",
+"clave": false,
+"linea": "m1",
+"ini": 231.501,
+"fin": 231.796
+},
+{
+"w": "nervioso?",
+"clave": true,
+"linea": "m1",
+"ini": 231.796,
+"fin": 232.296
+},
+{
+"w": "No.",
+"clave": true,
+"linea": "m2",
+"ini": 233.148,
+"fin": 233.388
+},
+{
+"w": "Bueno,",
+"clave": true,
+"linea": "m3",
+"ini": 234.308,
+"fin": 234.684
+},
+{
+"w": "sí.",
+"clave": true,
+"linea": "m3",
+"ini": 234.965,
+"fin": 235.105
+},
+{
+"w": "Muchísimo.",
+"clave": true,
+"linea": "m4",
+"ini": 236.934,
+"fin": 237.324
+},
+{
+"w": "Pero",
+"clave": false,
+"linea": "m5",
+"ini": 238.165,
+"fin": 238.345
+},
+{
+"w": "confío",
+"clave": true,
+"linea": "m5",
+"ini": 238.345,
+"fin": 238.985
+},
+{
+"w": "en",
+"clave": false,
+"linea": "m5",
+"ini": 238.985,
+"fin": 239.125
+},
+{
+"w": "mis",
+"clave": false,
+"linea": "m5",
+"ini": 239.125,
+"fin": 239.245
+},
+{
+"w": "muchachos.",
+"clave": true,
+"linea": "m5",
+"ini": 239.245,
+"fin": 239.905
+},
+{
+"w": "Chicago,",
+"clave": true,
+"linea": "m6",
+"ini": 240.902,
+"fin": 241.402
+},
+{
+"w": "nos",
+"clave": false,
+"linea": "m6",
+"ini": 241.625,
+"fin": 241.785
+},
+{
+"w": "vemos",
+"clave": false,
+"linea": "m6",
+"ini": 241.785,
+"fin": 242.085
+},
+{
+"w": "el",
+"clave": false,
+"linea": "m6",
+"ini": 242.085,
+"fin": 242.325
+},
+{
+"w": "domingo.",
+"clave": true,
+"linea": "m6",
+"ini": 242.325,
+"fin": 242.705
+},
+{
+"w": "Por",
+"clave": false,
+"linea": "n1",
+"ini": 243.488,
+"fin": 243.628
+},
+{
+"w": "la",
+"clave": false,
+"linea": "n1",
+"ini": 243.628,
+"fin": 243.748
+},
+{
+"w": "noche,",
+"clave": true,
+"linea": "n1",
+"ini": 243.748,
+"fin": 244.028
+},
+{
+"w": "Denver",
+"clave": true,
+"linea": "n1",
+"ini": 244.236,
+"fin": 244.587
+},
+{
+"w": "visita",
+"clave": false,
+"linea": "n1",
+"ini": 244.587,
+"fin": 245.167
+},
+{
+"w": "a",
+"clave": false,
+"linea": "n1",
+"ini": 245.167,
+"fin": 245.387
+},
+{
+"w": "Nueva",
+"clave": true,
+"linea": "n1",
+"ini": 245.387,
+"fin": 245.627
+},
+{
+"w": "Inglaterra.",
+"clave": true,
+"linea": "n1",
+"ini": 245.627,
+"fin": 246.167
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "n2",
+"ini": 246.413,
+"fin": 246.573
+},
+{
+"w": "Broncos",
+"clave": true,
+"linea": "n2",
+"ini": 246.573,
+"fin": 247.073
+},
+{
+"w": "quieren",
+"clave": false,
+"linea": "n2",
+"ini": 247.073,
+"fin": 247.473
+},
+{
+"w": "quedarse",
+"clave": false,
+"linea": "n2",
+"ini": 247.473,
+"fin": 248.013
+},
+{
+"w": "con",
+"clave": false,
+"linea": "n2",
+"ini": 248.013,
+"fin": 248.233
+},
+{
+"w": "la",
+"clave": false,
+"linea": "n2",
+"ini": 248.233,
+"fin": 248.413
+},
+{
+"w": "AFC",
+"clave": true,
+"linea": "n2",
+"ini": 248.413,
+"fin": 249.63
+},
+{
+"w": "Oeste",
+"clave": true,
+"linea": "n2",
+"ini": 249.63,
+"fin": 250.23
+},
+{
+"w": "y",
+"clave": false,
+"linea": "n3",
+"ini": 250.446,
+"fin": 250.546
+},
+{
+"w": "los",
+"clave": false,
+"linea": "n3",
+"ini": 250.546,
+"fin": 250.686
+},
+{
+"w": "Patriots",
+"clave": true,
+"linea": "n3",
+"ini": 250.686,
+"fin": 251.386
+},
+{
+"w": "necesitan",
+"clave": false,
+"linea": "n3",
+"ini": 251.386,
+"fin": 252.13
+},
+{
+"w": "recuperarse",
+"clave": false,
+"linea": "n3",
+"ini": 252.13,
+"fin": 252.87
+},
+{
+"w": "de",
+"clave": false,
+"linea": "n3",
+"ini": 252.87,
+"fin": 253.01
+},
+{
+"w": "la",
+"clave": false,
+"linea": "n3",
+"ini": 253.01,
+"fin": 253.11
+},
+{
+"w": "vergüenza",
+"clave": true,
+"linea": "n3",
+"ini": 253.11,
+"fin": 253.61
+},
+{
+"w": "que",
+"clave": false,
+"linea": "n3",
+"ini": 253.61,
+"fin": 253.79
+},
+{
+"w": "pasaron",
+"clave": false,
+"linea": "n3",
+"ini": 253.79,
+"fin": 254.25
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "n3",
+"ini": 254.25,
+"fin": 254.57
+},
+{
+"w": "los",
+"clave": false,
+"linea": "n3",
+"ini": 254.57,
+"fin": 254.77
+},
+{
+"w": "Jets.",
+"clave": true,
+"linea": "n3",
+"ini": 254.77,
+"fin": 255.11
+},
+{
+"w": "Porque",
+"clave": false,
+"linea": "n4",
+"ini": 255.635,
+"fin": 255.815
+},
+{
+"w": "después",
+"clave": false,
+"linea": "n4",
+"ini": 255.815,
+"fin": 256.195
+},
+{
+"w": "de",
+"clave": false,
+"linea": "n4",
+"ini": 256.195,
+"fin": 256.395
+},
+{
+"w": "perder",
+"clave": false,
+"linea": "n4",
+"ini": 256.395,
+"fin": 256.755
+},
+{
+"w": "treinta",
+"clave": true,
+"linea": "n4",
+"ini": 256.755,
+"fin": 257.095
+},
+{
+"w": "y",
+"clave": true,
+"linea": "n4",
+"ini": 257.095,
+"fin": 257.144
+},
+{
+"w": "cuatro",
+"clave": true,
+"linea": "n4",
+"ini": 257.144,
+"fin": 257.435
+},
+{
+"w": "a",
+"clave": false,
+"linea": "n4",
+"ini": 257.435,
+"fin": 257.695
+},
+{
+"w": "cero,",
+"clave": true,
+"linea": "n4",
+"ini": 257.695,
+"fin": 257.935
+},
+{
+"w": "lo",
+"clave": false,
+"linea": "n4",
+"ini": 258.214,
+"fin": 258.314
+},
+{
+"w": "mínimo",
+"clave": true,
+"linea": "n4",
+"ini": 258.314,
+"fin": 258.614
+},
+{
+"w": "sería",
+"clave": false,
+"linea": "n4",
+"ini": 258.614,
+"fin": 259.074
+},
+{
+"w": "presentarse",
+"clave": false,
+"linea": "n4",
+"ini": 259.074,
+"fin": 259.854
+},
+{
+"w": "a",
+"clave": false,
+"linea": "n4",
+"ini": 259.854,
+"fin": 259.974
+},
+{
+"w": "jugar",
+"clave": true,
+"linea": "n4",
+"ini": 259.974,
+"fin": 260.194
+},
+{
+"w": "esta",
+"clave": false,
+"linea": "n4",
+"ini": 260.194,
+"fin": 260.734
+},
+{
+"w": "semana.",
+"clave": false,
+"linea": "n4",
+"ini": 260.734,
+"fin": 261.114
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "o1",
+"ini": 261.749,
+"fin": 261.869
+},
+{
+"w": "cerramos",
+"clave": false,
+"linea": "o1",
+"ini": 261.869,
+"fin": 262.229
+},
+{
+"w": "el",
+"clave": false,
+"linea": "o1",
+"ini": 262.229,
+"fin": 262.489
+},
+{
+"w": "lunes",
+"clave": true,
+"linea": "o1",
+"ini": 262.489,
+"fin": 262.729
+},
+{
+"w": "con",
+"clave": false,
+"linea": "o1",
+"ini": 262.729,
+"fin": 262.969
+},
+{
+"w": "Houston",
+"clave": true,
+"linea": "o1",
+"ini": 262.969,
+"fin": 263.309
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "o1",
+"ini": 263.309,
+"fin": 263.849
+},
+{
+"w": "Green",
+"clave": true,
+"linea": "o1",
+"ini": 263.849,
+"fin": 264.109
+},
+{
+"w": "Bay.",
+"clave": true,
+"linea": "o1",
+"ini": 264.109,
+"fin": 264.349
+},
+{
+"w": "Los",
+"clave": false,
+"linea": "o2",
+"ini": 264.704,
+"fin": 264.844
+},
+{
+"w": "Packers",
+"clave": true,
+"linea": "o2",
+"ini": 264.844,
+"fin": 265.344
+},
+{
+"w": "siguen",
+"clave": false,
+"linea": "o2",
+"ini": 265.344,
+"fin": 265.684
+},
+{
+"w": "peleando",
+"clave": false,
+"linea": "o2",
+"ini": 265.684,
+"fin": 266.124
+},
+{
+"w": "por",
+"clave": false,
+"linea": "o2",
+"ini": 266.124,
+"fin": 266.304
+},
+{
+"w": "mantenerse",
+"clave": false,
+"linea": "o2",
+"ini": 266.304,
+"fin": 266.884
+},
+{
+"w": "con",
+"clave": false,
+"linea": "o2",
+"ini": 266.884,
+"fin": 267.064
+},
+{
+"w": "vida",
+"clave": true,
+"linea": "o2",
+"ini": 267.064,
+"fin": 267.304
+},
+{
+"w": "en",
+"clave": false,
+"linea": "o2",
+"ini": 267.304,
+"fin": 267.404
+},
+{
+"w": "la",
+"clave": false,
+"linea": "o2",
+"ini": 267.404,
+"fin": 267.484
+},
+{
+"w": "carrera",
+"clave": false,
+"linea": "o2",
+"ini": 267.484,
+"fin": 267.924
+},
+{
+"w": "por",
+"clave": false,
+"linea": "o2",
+"ini": 267.924,
+"fin": 268.194
+},
+{
+"w": "los",
+"clave": false,
+"linea": "o2",
+"ini": 268.194,
+"fin": 268.394
+},
+{
+"w": "playoffs.",
+"clave": true,
+"linea": "o2",
+"ini": 268.394,
+"fin": 268.694
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "o3",
+"ini": 269.378,
+"fin": 269.518
+},
+{
+"w": "después",
+"clave": false,
+"linea": "o3",
+"ini": 269.518,
+"fin": 269.878
+},
+{
+"w": "de",
+"clave": false,
+"linea": "o3",
+"ini": 269.878,
+"fin": 270.178
+},
+{
+"w": "haberlos",
+"clave": false,
+"linea": "o3",
+"ini": 270.178,
+"fin": 270.638
+},
+{
+"w": "apoyado",
+"clave": true,
+"linea": "o3",
+"ini": 270.638,
+"fin": 271.298
+},
+{
+"w": "la",
+"clave": false,
+"linea": "o3",
+"ini": 271.298,
+"fin": 271.438
+},
+{
+"w": "semana",
+"clave": false,
+"linea": "o3",
+"ini": 271.438,
+"fin": 271.738
+},
+{
+"w": "pasada",
+"clave": false,
+"linea": "o3",
+"ini": 271.738,
+"fin": 272.298
+},
+{
+"w": "para",
+"clave": false,
+"linea": "o3",
+"ini": 272.298,
+"fin": 272.558
+},
+{
+"w": "que",
+"clave": false,
+"linea": "o3",
+"ini": 272.558,
+"fin": 272.718
+},
+{
+"w": "perdieran",
+"clave": true,
+"linea": "o3",
+"ini": 272.718,
+"fin": 273.318
+},
+{
+"w": "contra",
+"clave": false,
+"linea": "o3",
+"ini": 273.318,
+"fin": 273.698
+},
+{
+"w": "Chicago,",
+"clave": false,
+"linea": "o3",
+"ini": 273.698,
+"fin": 274.058
+},
+{
+"w": "oficialmente",
+"clave": false,
+"linea": "o4",
+"ini": 274.34,
+"fin": 275.16
+},
+{
+"w": "anuncio",
+"clave": false,
+"linea": "o4",
+"ini": 275.16,
+"fin": 275.76
+},
+{
+"w": "que",
+"clave": false,
+"linea": "o4",
+"ini": 275.76,
+"fin": 275.88
+},
+{
+"w": "se",
+"clave": false,
+"linea": "o4",
+"ini": 275.88,
+"fin": 275.98
+},
+{
+"w": "terminó",
+"clave": true,
+"linea": "o4",
+"ini": 275.98,
+"fin": 276.38
+},
+{
+"w": "nuestra",
+"clave": false,
+"linea": "o4",
+"ini": 276.38,
+"fin": 276.58
+},
+{
+"w": "amistad.",
+"clave": true,
+"linea": "o4",
+"ini": 276.58,
+"fin": 277.02
+},
+{
+"w": "Vamos,",
+"clave": true,
+"linea": "o5",
+"ini": 277.48,
+"fin": 277.78
+},
+{
+"w": "Houston.",
+"clave": true,
+"linea": "o5",
+"ini": 277.88,
+"fin": 278.06
+},
+{
+"w": "Quedan",
+"clave": false,
+"linea": "p1",
+"ini": 278.884,
+"fin": 279.23
+},
+{
+"w": "solamente",
+"clave": false,
+"linea": "p1",
+"ini": 279.23,
+"fin": 279.61
+},
+{
+"w": "dos",
+"clave": true,
+"linea": "p1",
+"ini": 279.61,
+"fin": 279.97
+},
+{
+"w": "semanas",
+"clave": true,
+"linea": "p1",
+"ini": 279.97,
+"fin": 280.31
+},
+{
+"w": "de",
+"clave": false,
+"linea": "p1",
+"ini": 280.31,
+"fin": 280.53
+},
+{
+"w": "temporada",
+"clave": false,
+"linea": "p1",
+"ini": 280.53,
+"fin": 280.95
+},
+{
+"w": "regular",
+"clave": false,
+"linea": "p1",
+"ini": 280.95,
+"fin": 281.41
+},
+{
+"w": "y",
+"clave": false,
+"linea": "p1",
+"ini": 281.41,
+"fin": 281.748
+},
+{
+"w": "todavía",
+"clave": false,
+"linea": "p1",
+"ini": 281.748,
+"fin": 282.148
+},
+{
+"w": "hay",
+"clave": false,
+"linea": "p1",
+"ini": 282.148,
+"fin": 282.528
+},
+{
+"w": "muchísimo",
+"clave": true,
+"linea": "p1",
+"ini": 282.528,
+"fin": 282.968
+},
+{
+"w": "por",
+"clave": false,
+"linea": "p1",
+"ini": 282.968,
+"fin": 283.248
+},
+{
+"w": "decidir.",
+"clave": true,
+"linea": "p1",
+"ini": 283.248,
+"fin": 283.828
+},
+{
+"w": "Ahora",
+"clave": false,
+"linea": "p2",
+"ini": 284.683,
+"fin": 284.863
+},
+{
+"w": "quiero",
+"clave": false,
+"linea": "p2",
+"ini": 284.863,
+"fin": 285.083
+},
+{
+"w": "que",
+"clave": false,
+"linea": "p2",
+"ini": 285.083,
+"fin": 285.243
+},
+{
+"w": "me",
+"clave": false,
+"linea": "p2",
+"ini": 285.243,
+"fin": 285.363
+},
+{
+"w": "digas",
+"clave": false,
+"linea": "p2",
+"ini": 285.363,
+"fin": 285.643
+},
+{
+"w": "tres",
+"clave": true,
+"linea": "p2",
+"ini": 285.643,
+"fin": 285.843
+},
+{
+"w": "cosas.",
+"clave": true,
+"linea": "p2",
+"ini": 285.843,
+"fin": 286.203
+},
+{
+"w": "¿Quién",
+"clave": false,
+"linea": "p3",
+"ini": 286.712,
+"fin": 287.037
+},
+{
+"w": "dará",
+"clave": false,
+"linea": "p3",
+"ini": 287.037,
+"fin": 287.297
+},
+{
+"w": "la",
+"clave": false,
+"linea": "p3",
+"ini": 287.297,
+"fin": 287.397
+},
+{
+"w": "sorpresa?",
+"clave": true,
+"linea": "p3",
+"ini": 287.397,
+"fin": 287.957
+},
+{
+"w": "¿Qué",
+"clave": false,
+"linea": "p4",
+"ini": 289.486,
+"fin": 289.675
+},
+{
+"w": "equipo",
+"clave": false,
+"linea": "p4",
+"ini": 289.675,
+"fin": 289.935
+},
+{
+"w": "se",
+"clave": false,
+"linea": "p4",
+"ini": 289.935,
+"fin": 290.135
+},
+{
+"w": "quedará",
+"clave": false,
+"linea": "p4",
+"ini": 290.135,
+"fin": 290.475
+},
+{
+"w": "fuera",
+"clave": true,
+"linea": "p4",
+"ini": 290.475,
+"fin": 290.695
+},
+{
+"w": "de",
+"clave": false,
+"linea": "p4",
+"ini": 290.695,
+"fin": 290.915
+},
+{
+"w": "playoffs?",
+"clave": true,
+"linea": "p4",
+"ini": 290.915,
+"fin": 291.295
+},
+{
+"w": "Y",
+"clave": false,
+"linea": "p5",
+"ini": 291.879,
+"fin": 291.999
+},
+{
+"w": "lo",
+"clave": false,
+"linea": "p5",
+"ini": 291.999,
+"fin": 292.079
+},
+{
+"w": "más",
+"clave": false,
+"linea": "p5",
+"ini": 292.079,
+"fin": 292.379
+},
+{
+"w": "importante…",
+"clave": true,
+"linea": "p5",
+"ini": 292.379,
+"fin": 293.039
+},
+{
+"w": "¿Detroit",
+"clave": true,
+"linea": "p6",
+"ini": 293.955,
+"fin": 294.425
+},
+{
+"w": "o",
+"clave": false,
+"linea": "p6",
+"ini": 294.425,
+"fin": 294.495
+},
+{
+"w": "Chicago?",
+"clave": true,
+"linea": "p6",
+"ini": 294.495,
+"fin": 294.775
+},
+{
+"w": "Te",
+"clave": false,
+"linea": "p7",
+"ini": 295.505,
+"fin": 295.585
+},
+{
+"w": "leo",
+"clave": false,
+"linea": "p7",
+"ini": 295.585,
+"fin": 295.885
+},
+{
+"w": "en",
+"clave": false,
+"linea": "p7",
+"ini": 295.885,
+"fin": 296.005
+},
+{
+"w": "los",
+"clave": false,
+"linea": "p7",
+"ini": 296.005,
+"fin": 296.105
+},
+{
+"w": "comentarios.",
+"clave": true,
+"linea": "p7",
+"ini": 296.105,
+"fin": 296.565
+}
+],
+"lineas": {
+"a1": [
+0.1,
+4.536
+],
+"a2": [
+4.586,
+7.62
+],
+"a3": [
+7.7,
+10.636
+],
+"a4": [
+10.936,
+14.302
+],
+"a5": [
+14.552,
+17.302
+],
+"b1": [
+17.652,
+20.306
+],
+"b2": [
+20.526,
+26.385
+],
+"b3": [
+26.605,
+32.283
+],
+"b4": [
+32.563,
+36.574
+],
+"c1": [
+37.074,
+39.87
+],
+"c2": [
+40.07,
+45.381
+],
+"c3": [
+45.581,
+50.585
+],
+"d1": [
+50.905,
+53.865
+],
+"d2": [
+54.065,
+58.086
+],
+"d3": [
+58.146,
+61.899
+],
+"d4": [
+62.199,
+68.324
+],
+"d5": [
+68.674,
+72.143
+],
+"e1": [
+72.493,
+77.982
+],
+"e2": [
+78.262,
+80.218
+],
+"e3": [
+80.398,
+87.849
+],
+"e4": [
+88.199,
+92.984
+],
+"e5": [
+93.204,
+98.484
+],
+"e6": [
+98.804,
+101.218
+],
+"e7": [
+101.378,
+105.176
+],
+"e8": [
+105.726,
+108.385
+],
+"e9": [
+108.885,
+110.327
+],
+"f1": [
+110.507,
+116.364
+],
+"f2": [
+116.414,
+118.985
+],
+"f3": [
+119.285,
+125.956
+],
+"f4": [
+126.306,
+127.536
+],
+"g1": [
+128.086,
+133.16
+],
+"g2": [
+133.38,
+139.193
+],
+"g3": [
+139.413,
+145.701
+],
+"g4": [
+145.951,
+148.572
+],
+"g5": [
+149.172,
+151.942
+],
+"h1": [
+152.392,
+156.729
+],
+"h2": [
+156.929,
+162.22
+],
+"h3": [
+162.52,
+164.996
+],
+"i1": [
+165.447,
+169.206
+],
+"i2": [
+169.426,
+173.352
+],
+"j1": [
+173.802,
+175.729
+],
+"j2": [
+175.949,
+181.135
+],
+"k1": [
+181.555,
+185.981
+],
+"k2": [
+186.201,
+190.405
+],
+"k3": [
+190.605,
+195.895
+],
+"k4": [
+196.196,
+203.027
+],
+"l1": [
+204.177,
+204.909
+],
+"l2": [
+205.459,
+207.033
+],
+"l3": [
+208.483,
+210.011
+],
+"l4": [
+211.261,
+214.042
+],
+"l5": [
+214.592,
+218.15
+],
+"l6": [
+218.55,
+221.814
+],
+"l7": [
+221.874,
+225.711
+],
+"l8": [
+226.061,
+231.101
+],
+"m1": [
+231.501,
+232.648
+],
+"m2": [
+233.148,
+233.508
+],
+"m3": [
+234.308,
+236.484
+],
+"m4": [
+236.934,
+237.715
+],
+"m5": [
+238.165,
+240.552
+],
+"m6": [
+240.902,
+242.838
+],
+"n1": [
+243.488,
+246.213
+],
+"n2": [
+246.413,
+250.396
+],
+"n3": [
+250.446,
+255.355
+],
+"n4": [
+255.635,
+261.299
+],
+"o1": [
+261.749,
+264.503
+],
+"o2": [
+264.704,
+269.128
+],
+"o3": [
+269.378,
+274.28
+],
+"o4": [
+274.34,
+277.08
+],
+"o5": [
+277.48,
+278.434
+],
+"p1": [
+278.884,
+284.433
+],
+"p2": [
+284.683,
+286.492
+],
+"p3": [
+286.712,
+289.236
+],
+"p4": [
+289.486,
+291.599
+],
+"p5": [
+291.879,
+293.405
+],
+"p6": [
+293.955,
+295.105
+],
+"p7": [
+295.505,
+297.118
+]
+},
+"planos": {
+"playoffs": 0,
+"draft": 2.919,
+"terapia": 4.486,
+"choca": 7.6,
+"titulo": 10.836,
+"n17": 11.696,
+"medidor": 14.452,
+"pBAL": 17.552,
+"cin10": 20.426,
+"afcn": 22.665,
+"rival": 26.505,
+"cuervo": 28.385,
+"barda": 32.463,
+"vecino": 34.343,
+"pWSH": 36.974,
+"jax": 39.97,
+"jaxmeta": 42.769,
+"nfce": 45.481,
+"pKC": 50.805,
+"kcsf": 53.965,
+"lac3": 58.046,
+"logica": 62.099,
+"reves": 66.165,
+"boleto": 68.574,
+"pLAR": 72.393,
+"margen": 74.386,
+"regalo": 76.306,
+"pNO": 78.162,
+"discuten": 80.298,
+"lejos": 82.916,
+"sofa": 85.549,
+"pSEA": 88.099,
+"seadentro": 90.2,
+"pantera": 93.104,
+"confiado": 96.681,
+"pIND": 98.704,
+"enero": 101.278,
+"oido": 105.626,
+"ojo": 108.785,
+"pNYG": 110.407,
+"casadal": 114.543,
+"cuentas": 116.314,
+"entrada": 119.185,
+"vaquero": 121.921,
+"cine": 126.206,
+"pBUF": 127.986,
+"trece": 130.143,
+"n14": 133.28,
+"historia": 136.171,
+"sembrado": 139.313,
+"descanso": 143.011,
+"solo": 145.851,
+"bisonte": 149.072,
+"aleta": 150.432,
+"pMIN": 152.292,
+"puertas": 153.252,
+"pequeno": 156.829,
+"j34": 159.344,
+"procesa": 162.42,
+"pPIT": 165.347,
+"pitmesa": 167.387,
+"seis": 169.326,
+"meta": 171.099,
+"pLV": 173.702,
+"perro": 175.849,
+"medalla": 179.338,
+"pPHI": 181.455,
+"otravez": 183.795,
+"nfctop": 186.101,
+"cuentas2": 190.505,
+"marcador": 193.95,
+"velas": 196.096,
+"porra": 200.16,
+"silencio": 203.247,
+"ojos": 204.077,
+"estadio": 205.359,
+"leon": 207.133,
+"oso": 209.285,
+"duelo": 211.161,
+"tension": 214.082,
+"campeon": 215.713,
+"calcu": 218.45,
+"dios": 221.774,
+"casachi": 225.961,
+"racha": 228.124,
+"nervioso": 231.401,
+"no": 233.048,
+"bueno": 234.208,
+"muchisimo": 236.834,
+"confio": 238.065,
+"domingo": 240.802,
+"pDEN": 243.388,
+"afco": 246.313,
+"marca34": 250.346,
+"bolsa": 252.58,
+"lista": 255.535,
+"vestidor": 258.184,
+"pHOU": 261.649,
+"bateria": 264.604,
+"pelea": 267.054,
+"chat": 269.278,
+"favor": 272.638,
+"amistad": 274.24,
+"vamos": 277.38,
+"dos": 278.784,
+"cuadro": 281.668,
+"tres": 284.583,
+"sorpresa": 286.612,
+"fuera": 289.386,
+"importante": 291.779,
+"voto": 293.855,
+"fin": 295.405
+},
+"golpes": {
+"fin_a1": 4.536,
+"fin_a2": 7.62,
+"fin_a3": 10.636,
+"fin_a4": 14.302,
+"fin_a5": 17.302,
+"fin_b1": 20.306,
+"fin_b2": 26.385,
+"fin_b3": 32.283,
+"fin_b4": 36.574,
+"fin_c1": 39.87,
+"fin_c2": 45.381,
+"fin_c3": 50.585,
+"fin_d1": 53.865,
+"fin_d2": 58.086,
+"fin_d3": 61.899,
+"fin_d4": 68.324,
+"fin_d5": 72.143,
+"fin_e1": 77.982,
+"fin_e2": 80.218,
+"fin_e3": 87.849,
+"fin_e4": 92.984,
+"fin_e5": 98.484,
+"fin_e6": 101.218,
+"fin_e7": 105.176,
+"fin_e8": 108.385,
+"fin_e9": 110.327,
+"fin_f1": 116.364,
+"fin_f2": 118.985,
+"fin_f3": 125.956,
+"fin_f4": 127.536,
+"fin_g1": 133.16,
+"fin_g2": 139.193,
+"fin_g3": 145.701,
+"fin_g4": 148.572,
+"fin_g5": 151.942,
+"fin_h1": 156.729,
+"fin_h2": 162.22,
+"fin_h3": 164.996,
+"fin_i1": 169.206,
+"fin_i2": 173.352,
+"fin_j1": 175.729,
+"fin_j2": 181.135,
+"fin_k1": 185.981,
+"fin_k2": 190.405,
+"fin_k3": 195.895,
+"fin_k4": 203.027,
+"fin_l1": 204.909,
+"fin_l2": 207.033,
+"fin_l3": 210.011,
+"fin_l4": 214.042,
+"fin_l5": 218.15,
+"fin_l6": 221.814,
+"fin_l7": 225.711,
+"fin_l8": 231.101,
+"fin_m1": 232.648,
+"fin_m2": 233.508,
+"fin_m3": 236.484,
+"fin_m4": 237.715,
+"fin_m5": 240.552,
+"fin_m6": 242.838,
+"fin_n1": 246.213,
+"fin_n2": 250.396,
+"fin_n3": 255.355,
+"fin_n4": 261.299,
+"fin_o1": 264.503,
+"fin_o2": 269.128,
+"fin_o3": 274.28,
+"fin_o4": 277.08,
+"fin_o5": 278.434,
+"fin_p1": 284.433,
+"fin_p2": 286.492,
+"fin_p3": 289.236,
+"fin_p4": 291.599,
+"fin_p5": 293.405,
+"fin_p6": 295.105,
+"fin_p7": 297.118,
+"ini_a1": 0.1,
+"ini_a2": 4.586,
+"ini_a3": 7.7,
+"ini_a4": 10.936,
+"ini_a5": 14.552,
+"ini_b1": 17.652,
+"ini_b2": 20.526,
+"ini_b3": 26.605,
+"ini_b4": 32.563,
+"ini_c1": 37.074,
+"ini_c2": 40.07,
+"ini_c3": 45.581,
+"ini_d1": 50.905,
+"ini_d2": 54.065,
+"ini_d3": 58.146,
+"ini_d4": 62.199,
+"ini_d5": 68.674,
+"ini_e1": 72.493,
+"ini_e2": 78.262,
+"ini_e3": 80.398,
+"ini_e4": 88.199,
+"ini_e5": 93.204,
+"ini_e6": 98.804,
+"ini_e7": 101.378,
+"ini_e8": 105.726,
+"ini_e9": 108.885,
+"ini_f1": 110.507,
+"ini_f2": 116.414,
+"ini_f3": 119.285,
+"ini_f4": 126.306,
+"ini_g1": 128.086,
+"ini_g2": 133.38,
+"ini_g3": 139.413,
+"ini_g4": 145.951,
+"ini_g5": 149.172,
+"ini_h1": 152.392,
+"ini_h2": 156.929,
+"ini_h3": 162.52,
+"ini_i1": 165.447,
+"ini_i2": 169.426,
+"ini_j1": 173.802,
+"ini_j2": 175.949,
+"ini_k1": 181.555,
+"ini_k2": 186.201,
+"ini_k3": 190.605,
+"ini_k4": 196.196,
+"ini_l1": 204.177,
+"ini_l2": 205.459,
+"ini_l3": 208.483,
+"ini_l4": 211.261,
+"ini_l5": 214.592,
+"ini_l6": 218.55,
+"ini_l7": 221.874,
+"ini_l8": 226.061,
+"ini_m1": 231.501,
+"ini_m2": 233.148,
+"ini_m3": 234.308,
+"ini_m4": 236.934,
+"ini_m5": 238.165,
+"ini_m6": 240.902,
+"ini_n1": 243.488,
+"ini_n2": 246.413,
+"ini_n3": 250.446,
+"ini_n4": 255.635,
+"ini_o1": 261.749,
+"ini_o2": 264.704,
+"ini_o3": 269.378,
+"ini_o4": 274.34,
+"ini_o5": 277.48,
+"ini_p1": 278.884,
+"ini_p2": 284.683,
+"ini_p3": 286.712,
+"ini_p4": 289.486,
+"ini_p5": 291.879,
+"ini_p6": 293.955,
+"ini_p7": 295.505
+}
+}

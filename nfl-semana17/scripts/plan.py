@@ -1,0 +1,20 @@
+"""Planos del video: (id, línea, palabra que lo dispara | None = inicio | "$fin" = al terminar la línea [, desfase])."""
+PLANOS = [
+ ("playoffs", "a1", None), ("draft", "a1", "otros"), ("terapia", "a2", None), ("choca", "a3", None), ("titulo", "a4", None), ("n17", "a4", "semana"), ("medidor", "a5", None),
+ ("pBAL", "b1", None), ("cin10", "b2", None), ("afcn", "b2", "pueden"), ("rival", "b3", None), ("cuervo", "b3", "oportunidad"), ("barda", "b4", None), ("vecino", "b4", "por"),
+ ("pWSH", "c1", None), ("jax", "c2", None), ("jaxmeta", "c2", "todavía"), ("nfce", "c3", None),
+ ("pKC", "d1", None), ("kcsf", "d2", None), ("lac3", "d3", None), ("logica", "d4", None), ("reves", "d4", "termina"), ("boleto", "d5", None),
+ ("pLAR", "e1", None), ("margen", "e1", "prácticamente"), ("regalo", "e1", "andar"), ("pNO", "e2", None), ("discuten", "e3", None), ("lejos", "e3", "incluso"), ("sofa", "e3", "peleando"),
+ ("pSEA", "e4", None), ("seadentro", "e4", "victoria"), ("pantera", "e5", None), ("confiado", "e5", "yo"), ("pIND", "e6", None), ("enero", "e7", None), ("oido", "e8", None), ("ojo", "e9", None),
+ ("pNYG", "f1", None), ("casadal", "f1", "mismísima"), ("cuentas", "f2", None), ("entrada", "f3", None), ("vaquero", "f3", "terminar"), ("cine", "f4", None),
+ ("pBUF", "g1", None), ("trece", "g1", "trece"), ("n14", "g2", None), ("historia", "g2", "primera"), ("sembrado", "g3", None), ("descanso", "g3", "descansarían"), ("solo", "g4", None), ("bisonte", "g5", None), ("aleta", "g5", "porque"),
+ ("pMIN", "h1", None), ("puertas", "h1", "ganar"), ("pequeno", "h2", None), ("j34", "h2", "humillar"), ("procesa", "h3", None),
+ ("pPIT", "i1", None), ("pitmesa", "i1", "acercarse"), ("seis", "i2", None), ("meta", "i2", "intenten"),
+ ("pLV", "j1", None), ("perro", "j2", None), ("medalla", "j2", "admiro"),
+ ("pPHI", "k1", None), ("otravez", "k1", "volver"), ("nfctop", "k2", None), ("cuentas2", "k3", None), ("marcador", "k3", "detroit"), ("velas", "k4", None), ("porra", "k4", "empate"), ("silencio", "k4", "$fin", .22),
+ ("ojos", "l1", None), ("estadio", "l2", None), ("leon", "l2", "$fin", .1), ("oso", "l3", "chicago"), ("duelo", "l4", None), ("tension", "l4", "$fin", .04), ("campeon", "l5", "campeón"), ("calcu", "l6", None), ("dios", "l7", None), ("casachi", "l8", None), ("racha", "l8", "lions"),
+ ("nervioso", "m1", None), ("no", "m2", None), ("bueno", "m3", None), ("muchisimo", "m4", None), ("confio", "m5", None), ("domingo", "m6", None),
+ ("pDEN", "n1", None), ("afco", "n2", None), ("marca34", "n3", None), ("bolsa", "n3", "vergüenza", -.45), ("lista", "n4", None), ("vestidor", "n4", "mínimo", -.05),
+ ("pHOU", "o1", None), ("bateria", "o2", None), ("pelea", "o2", "carrera", -.35), ("chat", "o3", None), ("favor", "o3", "perdieran"), ("amistad", "o4", None), ("vamos", "o5", None),
+ ("dos", "p1", None), ("cuadro", "p1", "todavía"), ("tres", "p2", None), ("sorpresa", "p3", None), ("fuera", "p4", None), ("importante", "p5", None), ("voto", "p6", None), ("fin", "p7", None),
+]
