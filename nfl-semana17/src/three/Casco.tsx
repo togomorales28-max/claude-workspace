@@ -25,7 +25,7 @@ const carcasa = () => {
     P({a: [0.2, 0.93, -0.25], e: [0.05, 0.12, 0.16], resta: true, k: 0.02}),
     P({a: [-0.2, 0.93, -0.25], e: [0.05, 0.12, 0.16], resta: true, k: 0.02}),
   ]);
-  const {pos, nor, idx} = mallar(f, [-1.12, -1.15, -1.3], [1.12, 1.12, 1.3], 0.024);
+  const {pos, nor, idx} = mallar(f, [-1.12, -1.15, -1.3], [1.12, 1.12, 1.3], 0.036);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
@@ -83,6 +83,8 @@ const careta = () => {
 };
 
 const MATS: Partial<Record<Eq, {p: THREE.Material; m: THREE.Material}>> = {};
+/** pasada previa solo de profundidad: evita calcular pintura que luego queda tapada */
+const PRE = new THREE.MeshBasicMaterial({colorWrite: false, side: THREE.DoubleSide});
 const GOMA = new THREE.MeshStandardMaterial({color: '#151517', roughness: 0.85});
 const CLIP = new THREE.MeshStandardMaterial({color: '#d8dde3', metalness: 0.8, roughness: 0.3});
 const HULE = new THREE.MeshPhysicalMaterial({color: '#f2f2f2', roughness: 0.3, clearcoat: 1});
@@ -94,7 +96,7 @@ export const Casco: React.FC<PropsCasco> = ({eq, p = [0, 0, 0], rot = [0, 0, 0],
   if (s < 0.002) return null;
   return (
     <group position={p} rotation={rot} scale={[s * (2 - aplasta), s * aplasta, s * (2 - aplasta)]}>
-      <mesh geometry={geo} material={mat.p} />
+      <mesh geometry={geo} material={PRE} renderOrder={-1} /><mesh geometry={geo} material={mat.p} />
       {careta().map((b, i) => <mesh key={i} geometry={b} material={mat.m} />)}
       {/* fondo oscuro para que no se vea hueco */}
       <mesh position={[0, -0.12, -0.05]} scale={[0.72, 0.72, 0.8]}><sphereGeometry args={[1, 32, 24]} /><meshBasicMaterial color="#040506" /></mesh>

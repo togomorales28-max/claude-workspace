@@ -116,7 +116,7 @@ ev = [("jet", 0, .7), ("golpe", .35, .9), ("publico", .3, .4), ("tic", P["draft"
   ("golpe", P["pHOU"] + .5, .7), *[("bip", P["bateria"] + .4 + i * .9, .3) for i in range(3)], ("bip", P["chat"] + .3, .35), ("sello", P["favor"] + .6, .5), ("sello", W("o4", "terminó"), .9), ("error", W("o4", "terminó") + .1, .4), ("publico", P["vamos"] + .05, .6), ("corneta", P["vamos"] + .1, .45),
   ("hojas", P["dos"] + .3, .5), ("hojas", P["dos"] + .9, .4), ("golpe", W("p2", "tres"), .8), ("boing", P["sorpresa"] + .3, .45), ("whoosh", P["fuera"] + .5, .5), ("trombon", F0("p4") - .3, .3), ("latido", P["importante"] + .1, .9), ("latido", P["importante"] + .75, .9),
   ("golpe", W("p6", "detroit"), .9), ("golpe", W("p6", "chicago"), .9), ("rugido", W("p6", "chicago") + .1, .5), ("ding2", F0("p7"), .4), ("boom", F0("p7") + .05, .7), ("publico", F0("p7"), .45)]
-ev += [("whoosh", v - .1, .2) for k, v in P.items() if v > 0 and k not in {"silencio", "ojos", "tension", "campeon", "no", "importante", "oido"}]
+ev += [("whoosh", v - .12, .1) for k, v in P.items() if v > 0 and k not in {"silencio", "ojos", "tension", "campeon", "no", "importante", "oido"}]
 fx = Pista(DUR + .02); cache = {}
 for n, t, g in ev: cache.setdefault(n, FX[n]()); fx.pon(cache[n], max(0, t), g * .36)
 fx = np.pad(fx.fin(), (0, 2))[:N]
