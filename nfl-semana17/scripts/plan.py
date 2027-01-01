@@ -1,7 +1,7 @@
 """Planos del video: (id, línea, palabra que lo dispara | None = inicio | "$fin" = al terminar la línea [, desfase])."""
 PLANOS = [
  ("playoffs", "a1", None), ("draft", "a1", "otros"), ("choca", "a3", None), ("titulo", "a4", None), ("n17", "a4", "semana"), ("medidor", "a5", None),
- ("pBAL", "b1", None), ("cin10", "b2", None), ("afcn", "b2", "pueden"), ("rival", "b3", None), ("cuervo", "b3", "oportunidad"), ("barda", "b4", None), ("vecino", "b4", "por"),
+ ("pBAL", "b1", None), ("cin10", "b2", None), ("afcn", "b2", "sabiendo"), ("rival", "b3", None), ("cuervo", "b3", "oportunidad"), ("barda", "b4", None), ("vecino", "b4", "por"),
  ("pWSH", "c1", None), ("jax", "c2", None), ("jaxmeta", "c2", "todavía"), ("nfce", "c3", None),
  ("pKC", "d1", None), ("kcsf", "d2", None), ("lac3", "d3", None), ("logica", "d4", None), ("reves", "d4", "termina"), ("boleto", "d5", None),
  ("pLAR", "e1", None), ("margen", "e1", "prácticamente"), ("regalo", "e1", "andar"), ("pNO", "e2", None), ("discuten", "e3", None), ("lejos", "e3", "incluso"), ("sofa", "e3", "peleando"),

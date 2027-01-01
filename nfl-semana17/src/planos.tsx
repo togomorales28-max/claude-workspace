@@ -29,15 +29,15 @@ const Mano: React.FC<{x: number; y: number; e?: number}> = ({x, y, e = 1}) => <s
 
 /* ---- marcador de cada partido: la acción de los cascos cuenta el resultado ---- */
 type Modo = 'choque' | 'empuja' | 'orbita' | 'campo' | 'balon' | 'siesta';
-type Op = {arriba?: boolean; ang?: number; lado?: 1 | -1; baja?: string; nota?: string; extra?: Fn};
+type Op = {arriba?: boolean; ang?: number; lado?: 1 | -1; baja?: string; nota?: string; vivo?: boolean; extra?: Fn};
 /** segundo en que se dice una palabra de una línea */
 const w = (l: string, p: string) => { const x = palabras.find((q) => q.linea === l && q.w.toLowerCase().replace(/[^\wáéíóúñü]/g, '') === p); if (!x) throw new Error(`${l}: falta "${p}"`); return x.ini; };
 /** récords al 31/12/2026 (ESPN / NFL.com) */
 const REC: Partial<Record<Eq, string>> = {BUF: '13-2', DEN: '11-4', JAX: '11-4', CIN: '10-5', KC: '10-5', PIT: '8-6-1', NE: '8-7', CLE: '8-7', NYJ: '6-9', LV: '6-9', HOU: '6-9', BAL: '5-9-1', IND: '4-11', LAC: '3-12', TEN: '3-12', MIA: '1-14', SF: '13-2', CHI: '12-3', DET: '12-3', CAR: '9-6', NYG: '8-6-1', MIN: '10-5', SEA: '10-5', LAR: '8-7', GB: '8-7', WSH: '7-7-1', TB: '6-9', NO: '5-10', DAL: '5-10', ATL: '4-11', ARI: '4-11', PHI: '4-11'};
 const Tabla: React.FC<{a: Eq; b: Eq; dia: string; hora: string; u: number; o: Op}> = ({a, b, dia, hora, u, o}) => (
   <Abs y={o.arriba ? 215 : 735} style={{flexDirection: 'column', gap: 18}}><Tablero w={930} borde={EQ[a].panel} style={{transform: `perspective(1600px) rotateY(${mix(-26 * (o.lado ?? 1), -3 * (o.lado ?? 1), gs(u, 0, 0.7))}deg) rotateX(4deg) scale(${mix(0.8, 1, gs(u, 0, 0.4, 'back.out(1.6)'))})`}}>
-    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6}}><div style={{fontFamily: BC, fontWeight: 800, fontSize: 68, color: '#dbe6f2', letterSpacing: 2, lineHeight: 1.1}}>{dia}</div><div style={{fontFamily: ANTON, fontSize: 82, color: '#ffd60a', lineHeight: 1.15, textShadow: '0 0 22px rgba(255,214,10,.45)'}}>{hora}</div></div>
-    <div style={{textAlign: 'right', fontFamily: BC, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: '#93a4b6', marginTop: -8, marginBottom: 6}}>HORA DEL CENTRO</div>
+    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6}}><div style={{fontFamily: BC, fontWeight: 800, fontSize: 68, color: '#dbe6f2', letterSpacing: 2, lineHeight: 1.1}}>{dia}</div><div style={{fontFamily: ANTON, fontSize: 82, color: '#ffd60a', lineHeight: 1.15, textShadow: '0 0 22px rgba(255,214,10,.45)'}}>{o.vivo ? 'YA ARRANCÓ' : hora}</div></div>
+    <div style={{textAlign: 'right', fontFamily: BC, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: '#93a4b6', marginTop: -8, marginBottom: 6}}>{o.vivo ? `DESDE LAS ${hora} · ` : ''}HORA DEL CENTRO</div>
     {[a, b].map((e, i) => { const k = gs(u, 0.12 + i * 0.14, 0.32); return <div key={e} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 142, opacity: k, transform: `translateX(${mix(i ? 160 : -160, 0, k)}px)`, borderTop: '2px solid rgba(255,255,255,.1)'}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 22}}><div style={{width: 16, height: 104, background: EQ[e].panel, borderRadius: 6, boxShadow: `0 0 26px ${EQ[e].panel}`}} /><div><div style={{fontFamily: BC, fontWeight: 700, fontSize: 32, letterSpacing: 3, color: '#93a4b6', lineHeight: 1}}>{i ? 'LOCAL' : 'VISITA'}</div><Matriz t={EQ[e].n} tam={EQ[e].n.length > 9 ? 74 : 88} paso={5} /></div></div><Digitos t={REC[e]!} h={REC[e]!.length > 4 ? 84 : 98} /></div>; })}
   </Tablero>{o.baja ? <Pop u={u} a={0.55}><Etiqueta t={`BAJA: ${o.baja}`} tam={48} fondo="#e0202f" color="#fff" /></Pop> : o.nota ? <Pop u={u} a={0.55}><Etiqueta t={o.nota} tam={48} fondo="#fff" /></Pop> : null}</Abs>);
@@ -128,7 +128,7 @@ export const P: Record<IdPlano, Plano> = {
     dom: (u, _d, t) => { const g = mix(-88, 104, gs(u, 0.15, 1.1, 'power2.out')) + 7 * Math.sin(t * 31) * r(u, 1, 0.3), roto = u > 1.25; return <><Titular u={u} t="NIVEL DE CAOS" tam={156} y={225} color={AMARILLO} /><Abs y={500}><svg width="900" height="600" viewBox="0 0 900 600" style={{overflow: 'visible'}}>{[['#1fb868', 180, 216], ['#9fd13a', 216, 252], ['#ffd60a', 252, 288], ['#ff8a1f', 288, 324], ['#ff2338', 324, 360]].map(([c, a, b]) => { const f = (x: number, q: number) => `${450 + q * Math.cos((x * Math.PI) / 180)} ${480 + q * Math.sin((x * Math.PI) / 180)}`; return <path key={c} d={`M${f(+a + 1, 400)} A400 400 0 0 1 ${f(+b - 1, 400)} L${f(+b - 1, 270)} A270 270 0 0 0 ${f(+a + 1, 270)} Z`} fill={c as string} />; })}<g transform={`rotate(${g} 450 480)`}><path d="M436 480 L450 90 L464 480 Z" fill="#fff" stroke="#111" strokeWidth="6" /></g><circle cx="450" cy="480" r="44" fill="#111" stroke="#fff" strokeWidth="12" /></svg></Abs><Abs y={1140}>{roto ? <Sello t="SE ROMPIÓ" u={u - 1.25} tam={132} /> : null}</Abs></>; },
   },
   /* ═══ 2. JUEVES ═══ */
-  pBAL: previa('orbita', 'BAL', 'CIN', 'JUE 31 DIC', '7:15 PM', {baja: 'LAMAR JACKSON (QB)'}),
+  pBAL: previa('orbita', 'BAL', 'CIN', 'JUE 31 DIC', '7:15 PM', {vivo: true, baja: 'LAMAR JACKSON (QB)'}),
   cin10: {
     fondo: F.naranja, detras: (_u, _d, t) => <Focos t={t} c="#ffb27a" op={0.32} />,
     a3d: (u, d) => (<><Cam p={[mix(-1.8, 0.4, u / d), 0.3, mix(8.6, 7.8, u / d)]} m={[0, 0, 0]} /><Luces b="#ff9a4a" /><Piso y={-1.15} color="#ff8a3a" op={0.45} /><Casco eq="CIN" rot={[0.05, -0.6 + u * 0.55, 0]} s={1.05 * gs(u, 0, 0.35, 'back.out(1.8)')} /></>),

@@ -7,7 +7,7 @@ npm install
 uv venv -p 3.11 .venv && uv pip install -p .venv/bin/python -r requirements.txt
 # pon tu grabación en mi_voz/referencia.wav (si la cambias, borra voz/tomas/)
 .venv/bin/python scripts/voz.py --tomas 2          # tomas de Chatterbox revisadas con Whisper
-.venv/bin/python scripts/tiempos.py                # elige la mejor toma y sincroniza, sin acelerar (usé --fijar f2=4042,g3=4042,c3=5042,a3=942,l8=11,m6=11,a1=11,l6=11)
+.venv/bin/python scripts/tiempos.py                # elige la mejor toma y sincroniza, sin acelerar (usé --fijar f2=4042,g3=4042,c3=5042,a3=942,l8=11,m6=11,a1=11,l6=11,b1=77,b2=1077)
 .venv/bin/python scripts/mezcla.py                 # voz + música + efectos, -14 LUFS
 node scripts/render.mjs --forzar                   # out/SEMANA_17_FUERA_DE_CONTROL.mp4
 .venv/bin/python scripts/corta.py                  # out/SEMANA_17_CORTA.mp4 (menos de 140 s, quitando líneas)

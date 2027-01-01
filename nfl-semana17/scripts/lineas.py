@@ -9,8 +9,8 @@ L = [
  ("a4", "Bienvenidos a la semana *diecisiete* de la *NFL.*", "Bienvenidos a la semana diecisiete de la ene efe ele.", E, .25),
  ("a5", "Y sí, esto ya se puso bastante *interesante.*", "Y sí, esto ya se puso bastante interesante.", S, .35),
  # 2 jueves
- ("b1", "Terminamos el año con *Baltimore* contra *Cincinnati.*", "Terminamos el año con Báltimor contra Cincinati.", N, .22),
- ("b2", "Los *Bengals* llegan con *diez* *victorias* y pueden proclamarse *campeones* de la *AFC* *Norte* si ganan.", "Los Bénguls llegan con diez victorias, y pueden proclamarse campeones de la a, efe, ce, Norte, si ganan.", N, .22),
+ ("b1", "La semana ya *arrancó* con *Baltimore* contra *Cincinnati.*", "La semana ya arrancó con Báltimor contra Cincinati.", N, .22),
+ ("b2", "Los *Bengals* llegaron con *diez* *victorias,* sabiendo que si *ganaban* se proclamaban *campeones* de la *AFC* *Norte.*", "Los Bénguls llegaron con diez victorias, sabiendo que si ganaban se proclamaban campeones de la a, efe, ce, Norte.", N, .22),
  ("b3", "Mientras tanto, *Baltimore* tiene una oportunidad de *arruinarle* la *fiesta* a uno de sus mayores *rivales.*", "Mientras tanto, Báltimor tiene una oportunidad de arruinarle la fiesta a uno de sus mayores rivales.", N, .28),
  ("b4", "Porque si *tú* no puedes ser *feliz,* por lo menos que *tampoco* lo sea tu *vecino.*", "Porque si tú no puedes ser feliz, por lo menos que tampoco lo sea tu vecino.", S, .50, .25),
  # 3 sábado
