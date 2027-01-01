@@ -37,7 +37,7 @@ const REC: Partial<Record<Eq, string>> = {BUF: '13-2', DEN: '11-4', JAX: '11-4',
 const Tabla: React.FC<{a: Eq; b: Eq; dia: string; hora: string; u: number; o: Op}> = ({a, b, dia, hora, u, o}) => (
   <Abs y={o.arriba ? 215 : 735} style={{flexDirection: 'column', gap: 18}}><Tablero w={930} borde={EQ[a].panel} style={{transform: `perspective(1600px) rotateY(${mix(-26 * (o.lado ?? 1), -3 * (o.lado ?? 1), gs(u, 0, 0.7))}deg) rotateX(4deg) scale(${mix(0.8, 1, gs(u, 0, 0.4, 'back.out(1.6)'))})`}}>
     <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6}}><div style={{fontFamily: BC, fontWeight: 800, fontSize: 68, color: '#dbe6f2', letterSpacing: 2, lineHeight: 1.1}}>{dia}</div><div style={{fontFamily: ANTON, fontSize: 82, color: '#ffd60a', lineHeight: 1.15, textShadow: '0 0 22px rgba(255,214,10,.45)'}}>{hora}</div></div>
-    <div style={{textAlign: 'right', fontFamily: BC, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: '#93a4b6', marginTop: -8, marginBottom: 6}}>HORA DE SONORA</div>
+    <div style={{textAlign: 'right', fontFamily: BC, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: '#93a4b6', marginTop: -8, marginBottom: 6}}>HORA DEL CENTRO</div>
     {[a, b].map((e, i) => { const k = gs(u, 0.12 + i * 0.14, 0.32); return <div key={e} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 142, opacity: k, transform: `translateX(${mix(i ? 160 : -160, 0, k)}px)`, borderTop: '2px solid rgba(255,255,255,.1)'}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 22}}><div style={{width: 16, height: 104, background: EQ[e].panel, borderRadius: 6, boxShadow: `0 0 26px ${EQ[e].panel}`}} /><div><div style={{fontFamily: BC, fontWeight: 700, fontSize: 32, letterSpacing: 3, color: '#93a4b6', lineHeight: 1}}>{i ? 'LOCAL' : 'VISITA'}</div><Matriz t={EQ[e].n} tam={EQ[e].n.length > 9 ? 74 : 88} paso={5} /></div></div><Digitos t={REC[e]!} h={REC[e]!.length > 4 ? 84 : 98} /></div>; })}
   </Tablero>{o.baja ? <Pop u={u} a={0.55}><Etiqueta t={`BAJA: ${o.baja}`} tam={48} fondo="#e0202f" color="#fff" /></Pop> : o.nota ? <Pop u={u} a={0.55}><Etiqueta t={o.nota} tam={48} fondo="#fff" /></Pop> : null}</Abs>);
@@ -128,7 +128,7 @@ export const P: Record<IdPlano, Plano> = {
     dom: (u, _d, t) => { const g = mix(-88, 104, gs(u, 0.15, 1.1, 'power2.out')) + 7 * Math.sin(t * 31) * r(u, 1, 0.3), roto = u > 1.25; return <><Titular u={u} t="NIVEL DE CAOS" tam={156} y={225} color={AMARILLO} /><Abs y={500}><svg width="900" height="600" viewBox="0 0 900 600" style={{overflow: 'visible'}}>{[['#1fb868', 180, 216], ['#9fd13a', 216, 252], ['#ffd60a', 252, 288], ['#ff8a1f', 288, 324], ['#ff2338', 324, 360]].map(([c, a, b]) => { const f = (x: number, q: number) => `${450 + q * Math.cos((x * Math.PI) / 180)} ${480 + q * Math.sin((x * Math.PI) / 180)}`; return <path key={c} d={`M${f(+a + 1, 400)} A400 400 0 0 1 ${f(+b - 1, 400)} L${f(+b - 1, 270)} A270 270 0 0 0 ${f(+a + 1, 270)} Z`} fill={c as string} />; })}<g transform={`rotate(${g} 450 480)`}><path d="M436 480 L450 90 L464 480 Z" fill="#fff" stroke="#111" strokeWidth="6" /></g><circle cx="450" cy="480" r="44" fill="#111" stroke="#fff" strokeWidth="12" /></svg></Abs><Abs y={1140}>{roto ? <Sello t="SE ROMPIÓ" u={u - 1.25} tam={132} /> : null}</Abs></>; },
   },
   /* ═══ 2. JUEVES ═══ */
-  pBAL: previa('orbita', 'BAL', 'CIN', 'JUE 31 DIC', '6:15 PM', {baja: 'LAMAR JACKSON (QB)'}),
+  pBAL: previa('orbita', 'BAL', 'CIN', 'JUE 31 DIC', '7:15 PM', {baja: 'LAMAR JACKSON (QB)'}),
   cin10: {
     fondo: F.naranja, detras: (_u, _d, t) => <Focos t={t} c="#ffb27a" op={0.32} />,
     a3d: (u, d) => (<><Cam p={[mix(-1.8, 0.4, u / d), 0.3, mix(8.6, 7.8, u / d)]} m={[0, 0, 0]} /><Luces b="#ff9a4a" /><Piso y={-1.15} color="#ff8a3a" op={0.45} /><Casco eq="CIN" rot={[0.05, -0.6 + u * 0.55, 0]} s={1.05 * gs(u, 0, 0.35, 'back.out(1.8)')} /></>),
@@ -156,7 +156,7 @@ export const P: Record<IdPlano, Plano> = {
     dom: (u, d, t) => { const q = w('b4', 'tampoco'); return <><Casas t={t} u={9} apaga={t > q ? 1 : 0} z={mix(1.06, 1.16, u / d)} />{t > q + 0.1 ? <Abs y={225}><Pop u={t - q - 0.1} desde={1.7}><Rotulo t="EMPATE MORAL" tam={156} color={AMARILLO} giro={-3} /></Pop></Abs> : null}</>; },
   },
   /* ═══ 3. SÁBADO ═══ */
-  pWSH: previa('campo', 'WSH', 'JAX', 'SÁB 2 ENE', '2:30 PM', {arriba: true}),
+  pWSH: previa('campo', 'WSH', 'JAX', 'SÁB 2 ENE', '3:30 PM', {arriba: true}),
   jax: {
     fondo: rad('#0b6f80', '#052830'), detras: (u) => <Rayos g={u * 16} c="#ffe0a0" op={0.18} />,
     a3d: (u, d) => (<><Cam p={[mix(-1.4, 0.8, u / d), 0.2, 8.2]} m={[0, 0, 0]} /><Luces b="#5fe0f0" /><Piso y={-1.15} color="#1fb8c8" op={0.45} /><Casco eq="JAX" rot={[0.03, 0.7 - u * 0.5, 0]} s={1.05 * gs(u, 0, 0.35, 'back.out(1.8)')} /><Confeti q={u} c={['#d7a22a', '#006778', '#fff']} n={50} /></>),
@@ -170,7 +170,7 @@ export const P: Record<IdPlano, Plano> = {
     fondo: 'radial-gradient(circle at 50% 40%, #5a1a1a 0%, #1d0808 50%, #050202 100%)',
     dom: (u, d) => <><Posiciones u={u} t="NFC ESTE" f={[{e: 'NYG', tag: 'PUEDE CORONARSE', c: '#9fc0ff'}, {e: 'WSH', tag: 'CON VIDA', on: true, c: AMARILLO}, {e: 'DAL', apaga: true, tag: 'ELIMINADO', c: '#ff6a78'}, {e: 'PHI', apaga: true, tag: 'ELIMINADO', c: '#ff6a78'}]} /><Ecg u={u} d={d} y={990} c="#ffd60a" /></>,
   },
-  pKC: previa('choque', 'KC', 'LAC', 'SÁB 2 ENE', '6:00 PM'),
+  pKC: previa('choque', 'KC', 'LAC', 'SÁB 2 ENE', '7:00 PM'),
   kcsf: {
     fondo: F.rojo, detras: (_u, _d, t) => <Focos t={t} c="#ff8a94" op={0.3} />,
     a3d: (u, _d, t) => { const k = gs(u, 0.25, 0.4, 'power3.in'), v = gs(u, 0.65, 0.6, 'elastic.out(1,0.4)'), s = 0.06 * tiembla(u, 0.65, 0.45, 50); return (<><Cam p={[s, 0.2 + s, 9]} /><Luces b="#ff5566" /><Casco eq="SF" p={[0, 1.0 - 0.16 * v, 0]} rot={[0.1, 0.45, 0]} s={0.6} aplasta={mix(1, 0.62, v)} /><Casco eq="KC" p={[0, mix(5, 1.86, k), 0]} rot={[0.05, -0.5 + 0.1 * Math.sin(t * 2), 0]} s={0.72} /></>); },
@@ -195,7 +195,7 @@ export const P: Record<IdPlano, Plano> = {
     dom: (u, _d, t) => <Abs y={760}><div style={{transform: `translateY(${mix(-260, 0, gs(u, 0.15, 0.9, 'power1.out'))}px) rotate(${mix(6, -3, gs(u, 0.15, 0.9))}deg)`, opacity: gs(u, 0.15, 0.2)}}><Boleto a="ENERO 2027 · AFC" b="PLAYOFFS" c="KANSAS CITY · SI GANA" col="#c50d22" /></div>{t > w('d5', 'boleto') ? <div style={{position: 'absolute', top: 210, right: 20}}><Sello t="CASI" u={t - w('d5', 'boleto')} tam={120} color="#1d8a45" giro={-12} /></div> : null}</Abs>,
   },
   /* ═══ 4. DOMINGO POR LA MAÑANA ═══ */
-  pLAR: previa('balon', 'LAR', 'TB', 'DOM 3 ENE', '11:00 AM', {ang: 200}),
+  pLAR: previa('balon', 'LAR', 'TB', 'DOM 3 ENE', '12:00 PM', {ang: 200}),
   margen: {
     fondo: F.azul,
     dom: (u, _d, t) => { const q = w('e1', 'cero'); return <><Titular u={u} t="MARGEN DE ERROR" tam={136} y={225} /><Abs y={450}><Tablero w={840}><div style={{display: 'flex', justifyContent: 'center', padding: '20px 0 30px'}}><Digitos t={t > q ? '0' : String(9 - (Math.floor(u * 14) % 9))} h={430} color={t > q ? '#ff3a4a' : LED} /></div><div style={{display: 'flex', justifyContent: 'center'}}><Matriz t="RAMS: 8-7" tam={84} paso={5} color="#ffd60a" /></div></Tablero></Abs></>; },
@@ -205,7 +205,7 @@ export const P: Record<IdPlano, Plano> = {
     a3d: (u, _d, t) => (<><Cam p={[mix(-0.8, 0.4, gs(u, 0, 1.6)), 1.4, 8.4]} m={[0, 0, 0]} /><Luces b="#8fb8ff" /><Sombra p={[0, -1.1, 0]} s={4} /><Caja p={[0, -0.18 + 0.05 * Math.abs(Math.sin(t * 7)), 0]} rot={[0, -0.25 + 0.1 * Math.sin(t * 3), 0.04 * Math.sin(t * 14)]} s={1.05 * gs(u, 0, 0.3, 'back.out(1.8)')} abre={0} txt={['DE: LOS RAMS', 'CONTIENE', '1 PARTIDO']} /><Casco eq="LAR" p={[0, 1.5, -0.4]} rot={[0.3, 0.3 * Math.sin(t * 2), 0]} s={0.6} /></>),
     dom: (u) => <Abs y={1090}>{u > 0.35 ? <Sello t="NO REGALAR" u={u - 0.35} tam={140} /> : null}</Abs>,
   },
-  pNO: previa('siesta', 'NO', 'ATL', 'DOM 3 ENE', '11:00 AM', {arriba: true}),
+  pNO: previa('siesta', 'NO', 'ATL', 'DOM 3 ENE', '12:00 PM', {arriba: true}),
   discuten: {
     fondo: 'linear-gradient(100deg, #5a4a22 0 49.6%, #fff 49.6% 50.4%, #5a1220 50.4%)',
     a3d: (u, _d, t) => (<><Cam p={[0, 0.2, 9]} giro={0.03 * Math.sin(t * 6)} /><Luces /><Casco eq="NO" p={[-0.8 + 0.1 * Math.max(0, Math.sin(t * 9)), 0.1, 0]} rot={[0.1 + 0.12 * Math.sin(t * 9), 1.0, 0]} s={0.82 * gs(u, 0, 0.3, 'back.out(1.8)')} /><Casco eq="ATL" p={[0.8 - 0.1 * Math.max(0, -Math.sin(t * 9)), 0.1, 0]} rot={[0.1 - 0.12 * Math.sin(t * 9), -1.0, 0]} s={0.82 * gs(u, 0.05, 0.3, 'back.out(1.8)')} /></>),
@@ -221,7 +221,7 @@ export const P: Record<IdPlano, Plano> = {
     a3d: (u, _d, t) => (<><Cam p={[mix(0.7, -0.4, gs(u, 0, 2.4)), 0.7, 9]} m={[0, 0.1, 0]} /><Luces a={Math.sin(t * 9) > 0 ? '#9fc4ff' : '#c8d8ff'} i={0.75 + 0.15 * Math.sin(t * 13)} /><Sillon p={[0, -0.4, 0]} color="#5a3a24" /><Casco eq="NO" p={[-0.75, 0.3, 0.35]} rot={[0.12, 0.25, 0.1 * Math.sin(t * 1.8)]} s={0.62} /><Casco eq="ATL" p={[0.75, 0.3, 0.35]} rot={[0.12, -0.25, -0.1 * Math.sin(t * 1.8 + 1)]} s={0.62} /></>),
     dom: (u) => <><Titular u={u} t="VERÁN LA FINAL" tam={150} y={215} /><Abs y={1130}><Pop u={u} a={0.45}><Etiqueta t="DESDE SU SILLÓN" tam={80} /></Pop></Abs></>,
   },
-  pSEA: previa('empuja', 'SEA', 'CAR', 'DOM 3 ENE', '11:00 AM', {ang: 200}),
+  pSEA: previa('empuja', 'SEA', 'CAR', 'DOM 3 ENE', '12:00 PM', {ang: 200}),
   seadentro: {
     fondo: rad('#2f7a1a', '#0b2410'), detras: (u) => <Rayos g={u * 22} c="#b8ff8a" op={0.2} />,
     a3d: (u) => { const k = gs(u, 0.5, 0.5, 'power2.inOut'); return (<><Cam p={[0, 0.2, 9]} /><Luces b="#9fe07a" /><Casco eq="SEA" p={[0, 0.1, mix(-1.5, 1.2, k)]} rot={[0.05, mix(-0.7, 0.2, k), 0]} s={0.9} />{[-1, 1].map((q) => <group key={q} position={[q * 1.95, 0, 0]} rotation={[0, q * mix(0, 1.35, k), 0]}><mesh position={[-q * 0.98, 0, 0]}><boxGeometry args={[1.94, 4.4, 0.12]} /><meshPhysicalMaterial color="#0b2545" metalness={0.7} roughness={0.3} /></mesh><mesh position={[-q * 1.75, 0, 0.14]}><sphereGeometry args={[0.09, 20, 16]} /><meshStandardMaterial color="#ffd60a" metalness={0.9} roughness={0.2} /></mesh></group>)}</>); },
@@ -237,7 +237,7 @@ export const P: Record<IdPlano, Plano> = {
     a3d: (u, _d, t) => { const k = gs(u, 0, 1.6, 'power1.in'); return (<><Cam p={[0, 0.2, 9]} /><Luces b="#7ec8ff" i={0.8} /><Casco eq="CAR" p={[0, 1.35, -3 + 1.6 * k]} rot={[0.25, 0, 0]} s={1.5} ojos="#4fd0ff" ojosI={2} /><Casco eq="SEA" p={[0, -0.75, 1.2]} rot={[-0.1, 0.4 * Math.sin(t * 1.6), 0]} s={0.5} /></>); },
     dom: (u) => <><Titular u={u} t="ATRÁS DE TI" tam={176} y={200} giro={-3} /></>,
   },
-  pIND: previa('orbita', 'IND', 'CLE', 'DOM 3 ENE', '11:00 AM', {arriba: true, lado: -1}),
+  pIND: previa('orbita', 'IND', 'CLE', 'DOM 3 ENE', '12:00 PM', {arriba: true, lado: -1}),
   enero: {
     fondo: F.naranja, detras: (_u, _d, t) => <Focos t={t} c="#ffb27a" op={0.3} />,
     a3d: (u, _d, t) => (<><Cam p={[0, 0.2, 9]} /><Luces b="#ff9a4a" /><Casco eq="CLE" p={[0, -0.85, 1]} rot={[-0.25, 0.4 * Math.sin(t * 1.4), 0]} s={0.7 * gs(u, 0.1, 0.35, 'back.out(1.8)')} /></>),
@@ -252,7 +252,7 @@ export const P: Record<IdPlano, Plano> = {
     fondo: F.negro, detras: (u) => <Rayos g={u * 40} c={AMARILLO} op={0.22} />,
     dom: (u, _d, t) => { const k = gs(u, 0, 0.3, 'back.out(2)'), x = 60 * Math.sin(t * 6); return <Abs y={420}><svg width="960" height="520" viewBox="0 0 960 520"><g transform={`translate(480 260) scale(${mix(0.6, 1.02, k)} ${k})`}><path d="M-440 0 Q0 -400 440 0 Q0 400 -440 0Z" fill="#fff" stroke="#111" strokeWidth="18" /><circle cx={x} r="160" fill="#1f5bd8" /><circle cx={x} r="78" fill="#05070b" /><circle cx={x - 48} cy="-52" r="32" fill="#fff" /></g></svg></Abs>; },
   },
-  pNYG: previa('campo', 'NYG', 'DAL', 'DOM 3 ENE', '11:00 AM', {arriba: true, baja: 'JAXSON DART (QB)', lado: -1}),
+  pNYG: previa('campo', 'NYG', 'DAL', 'DOM 3 ENE', '12:00 PM', {arriba: true, baja: 'JAXSON DART (QB)', lado: -1}),
   casadal: {
     env: 0.7,
     a3d: (u, d, t) => (<><Cam p={[mix(9, 2, gs(u, 0, d)), mix(16, 6, gs(u, 0, 1.4)), mix(58, 36, gs(u, 0, 1.4))]} m={[0, 5, 0]} fov={46} /><Luces /><Estadio postes={false} zona="CASA DE DALLAS" color="#003594" /><Casco eq="NYG" p={[0, 6.6 + 0.4 * Math.sin(t * 3), 15]} rot={[0, 0.5 + u * 0.4, 0]} s={mix(1, 4.4, gs(u, 0.2, 0.5, 'back.out(1.6)'))} /></>),
@@ -277,7 +277,7 @@ export const P: Record<IdPlano, Plano> = {
     dom: (u) => { const k = gs(u, 0, 0.7, 'power2.inOut'); return <>{[0, 1].map((i) => <div key={i} style={{position: 'absolute', top: 0, bottom: 0, [i ? 'right' : 'left']: 0, width: mix(560, 120, k), background: 'repeating-linear-gradient(90deg, #7a0f1c 0 40px, #a8182a 40px 70px, #5a0912 70px 100px)', boxShadow: '0 0 60px #000'}} />)}<Abs y={480}><Pop u={u} a={0.12} desde={1.5}><div style={{textAlign: 'center'}}><Rotulo t="CINE" tam={330} color={AMARILLO} /><Rotulo t="ABSOLUTO" tam={176} /></div></Pop></Abs>{[0, 1].map((i) => <div key={i} style={{position: 'absolute', left: 0, right: 0, [i ? 'bottom' : 'top']: 0, height: 130 * k, background: '#000'}} />)}</>; },
   },
   /* ═══ 5. BUFFALO, MINNESOTA, PITTSBURGH ═══ */
-  pBUF: previa('campo', 'BUF', 'MIA', 'DOM 3 ENE', '11:00 AM', {arriba: true, baja: 'MALIK WILLIS (QB)'}),
+  pBUF: previa('campo', 'BUF', 'MIA', 'DOM 3 ENE', '12:00 PM', {arriba: true, baja: 'MALIK WILLIS (QB)'}),
   trece: {
     fondo: F.azul, detras: (u) => <Rayos g={u * 14} c="#8fb8ff" op={0.18} />,
     a3d: (u, d, t) => (<><Cam p={[mix(1.3, -0.7, gs(u, 0, d)), 0.2, 8.6]} m={[0, 0.1, 0]} /><Luces b="#ff6a7a" /><Humo t={t} n={12} colores={['#0a3aa0', '#7a0f22']} op={0.4} radio={2.4} /><Casco eq="BUF" p={[0, 0.85, 0]} rot={[0.05, mix(-0.9, 0.35, gs(u, 0, 0.9)), 0]} s={0.95} ojos="#8fc4ff" /></>),
@@ -315,7 +315,7 @@ export const P: Record<IdPlano, Plano> = {
     a3d: (u, _d, t) => (<><Cam p={[0, 0.5, 9]} /><Luces a="#cfe8ff" b="#12bdc8" i={0.7} /><Casco eq="BUF" p={[0.2, 0.02 + 0.09 * Math.sin(t * 2.4), 0]} rot={[0.05, 0.6 + 0.5 * Math.sin(t * 1.3), 0.08 * Math.sin(t * 2)]} s={0.72} />{u < 0 ? null : null}</>),
     dom: (u, d, t) => <><svg width="1080" height="1920" style={{position: 'absolute'}}>{[0, 1, 2, 3].map((i) => <path key={i} d={`M-100 ${1010 + i * 130} ${Array.from({length: 14}, (_, k) => `q45 ${-34 + 8 * Math.sin(t * 2 + k + i)} 90 0`).join(' ')} V1920 H-100 Z`} transform={`translate(${((t * (40 + i * 20)) % 90) - 45} ${6 * Math.sin(t * 2 + i)})`} fill={['#0e6a78', '#0b5562', '#08414c', '#052d36'][i]} opacity={0.93} />)}<g transform={`translate(${mix(-150, 1200, u / d)} ${1085 + 8 * Math.sin(t * 5)})`}><path d="M0 60 C20 -40 80 -110 150 -120 C120 -60 130 10 160 60 Z" fill="#7f929c" stroke="#04181d" strokeWidth="7" /><path d="M-50 62 Q80 30 220 62" stroke="#cfeef4" strokeWidth="9" fill="none" /></g></svg><Titular u={u} a={0.15} t="LUEGO PASAN COSAS" tam={132} y={215} giro={-2} /></>,
   },
-  pMIN: previa('choque', 'MIN', 'NYJ', 'DOM 3 ENE', '11:00 AM', {lado: -1}),
+  pMIN: previa('choque', 'MIN', 'NYJ', 'DOM 3 ENE', '12:00 PM', {lado: -1}),
   puertas: {
     fondo: rad('#5a2f9a', '#1b0d33'),
     dom: (u, _d, t) => <><Titular u={u} t="VIKINGS A PLAYOFFS" tam={122} y={215} color={AMARILLO} /><Abs y={430} style={{gap: 50}}>{([['GANAR', 'ganar'], ['EMPATAR', 'empatar']] as const).map(([s, p]) => { const k = gs(t, w('h1', p), 0.45, 'power2.inOut'); return <div key={s} style={{width: 420, height: 700, borderRadius: '210px 210px 0 0', background: 'radial-gradient(circle at 50% 60%, #fff6c0, #ffc62f 60%, #a06a00)', overflow: 'hidden', border: '16px solid #2a1550', position: 'relative', perspective: 1200, boxShadow: `0 0 ${80 * k}px #ffc62f`}}><div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: ANTON, fontSize: 96, color: '#4f2683'}}>SÍ</div><div style={{position: 'absolute', inset: 0, transformOrigin: 'left', transform: `rotateY(${-105 * k}deg)`, background: 'linear-gradient(90deg, #6a3ab0, #3a1a70)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: ANTON, fontSize: s.length > 5 ? 86 : 104, color: '#fff'}}>{s}<div style={{position: 'absolute', right: 26, top: '55%', width: 40, height: 40, borderRadius: 20, background: '#ffc62f'}} /></div></div>; })}</Abs></>,
@@ -334,7 +334,7 @@ export const P: Record<IdPlano, Plano> = {
     fondo: 'linear-gradient(180deg, #0f5fb8, #0a3a7a)',
     dom: (u, _d, t) => <><Abs y={330}><svg width="300" height="300" viewBox="0 0 100 100">{Array.from({length: 10}, (_, i) => { const a = (i / 10) * 6.283 + Math.floor(t * 10) * 0.628; return <circle key={i} cx={50 + 38 * Math.cos(a)} cy={50 + 38 * Math.sin(a)} r={3 + i * 0.45} fill="#fff" opacity={0.15 + i * 0.085} />; })}</svg></Abs><Abs y={690} style={{flexDirection: 'column', gap: 26}}><Rotulo t="PROCESANDO…" tam={150} borde={0} /><div style={{width: 820, height: 54, borderRadius: 27, background: 'rgba(255,255,255,.22)'}}><div style={{width: `${34 * gs(u, 0.1, 0.8)}%`, height: 54, borderRadius: 27, background: '#fff'}} /></div><div style={{fontFamily: BC, fontWeight: 700, fontSize: 60, color: '#fff'}}>jets_34_patriots_0.zip · {Math.round(34 * gs(u, 0.1, 0.8))} %</div>{u > 1.2 ? <div style={{fontFamily: BC, fontWeight: 700, fontSize: 52, color: '#bcd8ff'}}>Tiempo restante: 3 a 5 temporadas</div> : null}</Abs></>,
   },
-  pPIT: previa('balon', 'PIT', 'TEN', 'DOM 3 ENE', '11:00 AM', {arriba: true, baja: 'MASON RUDOLPH (QB)', ang: 200}),
+  pPIT: previa('balon', 'PIT', 'TEN', 'DOM 3 ENE', '12:00 PM', {arriba: true, baja: 'MASON RUDOLPH (QB)', ang: 200}),
   pitmesa: {
     fondo: F.negro, detras: (_u, _d, t) => <Focos t={t} c="#ffd060" op={0.28} />,
     dom: (u) => <Posiciones u={u} t="ÚLTIMOS LUGARES AFC" h={150} n0={5} corte={3} f={[{e: 'KC'}, {e: 'PIT', on: true, tag: 'GANAR Y ESPERAR AYUDA', c: AMARILLO}, {e: 'NE'}, {e: 'CLE', tag: 'POR AHORA, FUERA', c: '#ff8a94'}]} />,
@@ -350,7 +350,7 @@ export const P: Record<IdPlano, Plano> = {
     dom: (_u, _d, t) => <Abs y={990}>{t > w('i2', 'seis') - 0.15 ? <Pop u={t - w('i2', 'seis') + 0.15} desde={1.8}><div style={{textAlign: 'center'}}><Rotulo t="META: 7 PUNTOS" tam={150} color={AMARILLO} /></div></Pop> : null}</Abs>,
   },
   /* ═══ 6. DOMINGO POR LA TARDE ═══ */
-  pLV: previa('siesta', 'LV', 'ARI', 'DOM 3 ENE', '2:05 PM'),
+  pLV: previa('siesta', 'LV', 'ARI', 'DOM 3 ENE', '3:05 PM'),
   perro: {
     a3d: (u, d, t) => <>{camFoto(u, d, {z: [8.4, 7.2]})}<Foto n="perro" t={t} amp={0.9} resp={0.008 * Math.sin(t * 3)} centro={[0.5, 0.5]} /></>,
     dom: (u, _d, t) => <><div style={{position: 'absolute', inset: 0, opacity: 0.55}}><Lluvia t={t} /></div><Velo /><Titular u={u} a={0.2} t="AFICIONADO REAL" tam={150} y={1060} /></>,
@@ -360,7 +360,7 @@ export const P: Record<IdPlano, Plano> = {
     a3d: (u, _d, t) => (<><Cam p={[0, 0.2, 8.8]} /><Luces b="#ffc978" /><group position={[0, 0.25, 0]} rotation={[0, mix(5, 0, gs(u, 0, 1)) + 0.2 * Math.sin(t * 1.6), 0]} scale={gs(u, 0, 0.4)}><mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[1.15, 1.15, 0.16, 64]} /><meshPhysicalMaterial color="#ffcf3a" metalness={1} roughness={0.2} clearcoat={1} /></mesh><mesh position={[0, 0, 0.09]}><torusGeometry args={[0.98, 0.05, 12, 64]} /><meshPhysicalMaterial color="#fff0b0" metalness={1} roughness={0.2} /></mesh><group position={[0, 0, 0.16]} rotation={[0, 0, 0.7]} scale={0.7}><Balon p={[0, 0, 0]} s={0.95} /></group>{[-1, 1].map((q) => <mesh key={q} position={[q * 0.42, 1.75, -0.06]} rotation={[0, 0, -q * 0.32]}><boxGeometry args={[0.42, 1.7, 0.04]} /><meshStandardMaterial color={q > 0 ? '#97233f' : '#1a1a1a'} /></mesh>)}</group></>),
     dom: (_u, _d, t) => <Abs y={1050}>{t > w('j2', 'lealtad') - 0.25 ? <Sello t="LEALTAD EXTREMA" u={t - w('j2', 'lealtad') + 0.25} tam={118} color="#ffd60a" giro={-4} /> : null}</Abs>,
   },
-  pPHI: previa('empuja', 'PHI', 'SF', 'DOM 3 ENE', '2:25 PM', {lado: -1}),
+  pPHI: previa('empuja', 'PHI', 'SF', 'DOM 3 ENE', '3:25 PM', {lado: -1}),
   otravez: {
     fondo: F.negro, detras: (u) => <div style={{position: 'absolute', inset: 0, opacity: gs(u, 0, 0.4), background: 'radial-gradient(circle at 50% 28%, rgba(230,20,45,.95) 0%, rgba(110,5,20,.55) 32%, transparent 62%)'}} />,
     a3d: (u, d, t) => { const k = gs(u, 0, 0.5), s = 0.03 * Math.sin(t * 47); return (<><Cam p={[0, 0.1, mix(8.4, 7.9, u / d)]} m={[0, 0.25, 0]} /><Luces b="#ff2238" i={0.95} /><Casco eq="KC" p={[0, mix(-1.5, 1.35, k), -2.2]} rot={[0.22, 0.1 * Math.sin(t * 1.3), 0]} s={1.9} ojos="#ff2a2a" ojosI={1.8} /><Corbata p={[0, -0.45, -1.2]} s={0.7 * k} /><Casco eq="SF" p={[s, -0.95, 1.4]} rot={[0.12, 0.25 + s * 3, s]} s={0.5} /></>); },
@@ -434,10 +434,10 @@ export const P: Record<IdPlano, Plano> = {
   },
   domingo: {
     a3d: (u, d, t) => <>{camFoto(u, d, {x: [0.3, -0.3], z: [8.4, 7.7], dy: 0.25, giro: 0.02 * tiembla(u, 0, 0.7, 46)})}<Foto n="duelo" t={t} amp={0.85} viento={0.8} contraste={1.15} sat={1.2} /><Vaho t={t} p={HOCICO.duelo} dir={[0, 0.16]} op={0.4} /><Motas t={t} n={90} c={['#5cc0ff', '#ff8a3a', '#fff']} sube={0.4} /></>,
-    dom: (u, _d, t) => <><Haz t={t} op={0.2} /><Velo op={0.85} /><Titular u={u} t="LIONS VS. BEARS" tam={170} y={205} /><Abs y={1090} style={{flexDirection: 'column', gap: 16}}><Pop u={u} a={0.35}><Etiqueta t="DOMINGO 3 ENE · 2:25 PM" tam={78} /></Pop><Pop u={u} a={0.5}><Etiqueta t="HORA DE SONORA · SOLDIER FIELD" tam={50} fondo="#fff" /></Pop></Abs></>,
+    dom: (u, _d, t) => <><Haz t={t} op={0.2} /><Velo op={0.85} /><Titular u={u} t="LIONS VS. BEARS" tam={170} y={205} /><Abs y={1090} style={{flexDirection: 'column', gap: 16}}><Pop u={u} a={0.35}><Etiqueta t="DOMINGO 3 ENE · 3:25 PM" tam={78} /></Pop><Pop u={u} a={0.5}><Etiqueta t="HORA DEL CENTRO · SOLDIER FIELD" tam={50} fondo="#fff" /></Pop></Abs></>,
   },
   /* ═══ 8. DOMINGO POR LA NOCHE ═══ */
-  pDEN: previa('campo', 'DEN', 'NE', 'DOM 3 ENE', '6:20 PM', {arriba: true, baja: 'DRAKE MAYE (QB)'}),
+  pDEN: previa('campo', 'DEN', 'NE', 'DOM 3 ENE', '7:20 PM', {arriba: true, baja: 'DRAKE MAYE (QB)'}),
   afco: {
     fondo: F.naranja, detras: (_u, _d, t) => <Focos t={t} c="#ffb27a" op={0.25} />,
     dom: (u) => <Posiciones u={u} t="AFC OESTE" f={[{e: 'DEN', on: true, tag: 'YA EN PLAYOFFS, QUIERE EL TÍTULO', c: AMARILLO}, {e: 'KC', tag: 'A UN JUEGO', c: '#ff9aa4'}, {e: 'LV', apaga: true}, {e: 'LAC', apaga: true}]} />,
@@ -462,7 +462,7 @@ export const P: Record<IdPlano, Plano> = {
     dom: (u, _d, t) => { const q = w('n4', 'jugar') - 0.05; return <><Titular u={u} t="¿YA EMPEZÓ?" tam={170} y={215} />{t > q ? <Abs y={470}><Sello t="AL MENOS LLEGÓ" u={t - q} tam={104} color="#ffd60a" giro={-4} /></Abs> : null}</>; },
   },
   /* ═══ 9. LUNES ═══ */
-  pHOU: previa('choque', 'HOU', 'GB', 'LUN 4 ENE', '6:15 PM', {ang: 200}),
+  pHOU: previa('choque', 'HOU', 'GB', 'LUN 4 ENE', '7:15 PM', {ang: 200}),
   bateria: {
     fondo: 'linear-gradient(180deg, #203731, #0a1411)',
     a3d: (u, _d, t) => (<><Cam p={[0, 0.2, 9]} /><Luces b="#ffe08a" i={0.85} /><Casco eq="GB" p={[0, 1.35, 0]} rot={[0.35 + 0.05 * Math.sin(t * 3), 0.25 * Math.sin(t * 1.2), 0.08]} s={0.85 * gs(u, 0, 0.35, 'back.out(1.7)')} /></>),

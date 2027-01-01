@@ -20,24 +20,24 @@ node scripts/render.mjs --forzar                   # out/SEMANA_17_FUERA_DE_CONT
 - `npm run studio`: vista previa editable.
 
 ## Datos (ESPN y NFL.com, 31/12/2026, antes del Ravens-Bengals)
-| Sonora | Partido | Récords |
+| Centro de México | Partido | Récords |
 |---|---|---|
-| Jue 31, 6:15 PM | Baltimore en Cincinnati | 5-9-1 / 10-5 |
-| Sáb 2, 2:30 PM | Washington en Jacksonville | 7-7-1 / 11-4 |
-| Sáb 2, 6:00 PM | Kansas City en Chargers | 10-5 / 3-12 |
-| Dom 3, 11:00 AM | Rams en Tampa Bay | 8-7 / 6-9 |
-| Dom 3, 11:00 AM | New Orleans en Atlanta | 5-10 / 4-11 |
-| Dom 3, 11:00 AM | Seattle en Carolina | 10-5 / 9-6 |
-| Dom 3, 11:00 AM | Indianapolis en Cleveland | 4-11 / 8-7 |
-| Dom 3, 11:00 AM | Giants en Dallas | 8-6-1 / 5-10 |
-| Dom 3, 11:00 AM | Buffalo en Miami | 13-2 / 1-14 |
-| Dom 3, 11:00 AM | Minnesota en Jets | 10-5 / 6-9 |
-| Dom 3, 11:00 AM | Pittsburgh en Tennessee | 8-6-1 / 3-12 |
-| Dom 3, 2:05 PM | Las Vegas en Arizona | 6-9 / 4-11 |
-| Dom 3, 2:25 PM | Detroit en Chicago | 12-3 / 12-3 |
-| Dom 3, 2:25 PM | Philadelphia en San Francisco | 4-11 / 13-2 |
-| Dom 3, 6:20 PM | Denver en New England | 11-4 / 8-7 |
-| Lun 4, 6:15 PM | Houston en Green Bay | 6-9 / 8-7 |
+| Jue 31, 7:15 PM | Baltimore en Cincinnati | 5-9-1 / 10-5 |
+| Sáb 2, 3:30 PM | Washington en Jacksonville | 7-7-1 / 11-4 |
+| Sáb 2, 7:00 PM | Kansas City en Chargers | 10-5 / 3-12 |
+| Dom 3, 12:00 PM | Rams en Tampa Bay | 8-7 / 6-9 |
+| Dom 3, 12:00 PM | New Orleans en Atlanta | 5-10 / 4-11 |
+| Dom 3, 12:00 PM | Seattle en Carolina | 10-5 / 9-6 |
+| Dom 3, 12:00 PM | Indianapolis en Cleveland | 4-11 / 8-7 |
+| Dom 3, 12:00 PM | Giants en Dallas | 8-6-1 / 5-10 |
+| Dom 3, 12:00 PM | Buffalo en Miami | 13-2 / 1-14 |
+| Dom 3, 12:00 PM | Minnesota en Jets | 10-5 / 6-9 |
+| Dom 3, 12:00 PM | Pittsburgh en Tennessee | 8-6-1 / 3-12 |
+| Dom 3, 3:05 PM | Las Vegas en Arizona | 6-9 / 4-11 |
+| Dom 3, 3:25 PM | Detroit en Chicago | 12-3 / 12-3 |
+| Dom 3, 3:25 PM | Philadelphia en San Francisco | 4-11 / 13-2 |
+| Dom 3, 7:20 PM | Denver en New England | 11-4 / 8-7 |
+| Lun 4, 7:15 PM | Houston en Green Bay | 6-9 / 8-7 |
 
 ## Notas
 - La voz sale de `mi_voz/referencia.wav`, armada con la narración ya clonada de la semana 15. La grabación original no está en el repositorio.
