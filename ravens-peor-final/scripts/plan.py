@@ -17,7 +17,7 @@ GOLPES = dict(
  cero=("a3", "encontraron", 0), corona=("b1", "campeón", 0), impacto=("b2", "fiesta", 0), nombre=("c2", "ja'marr", 0), demanda=("d5", "demanda", 0), colectiva=("d5", "colectiva", 0),
  tercera=("e1", "tercera", 0), treinta=("e1", "treinta", 0), extra=("f1", "tiempo", 0), interesante=("f2", "verdaderamente", 0), suelta=("g1", "encontró", 0), td=("g1", "touchdown", 0), treintaysiete=("g2", "treinta", 0),
  dexter=("h4", "dexter", 0), sack1=("i1", "captura", .12), sack2=("i3", "captura", .18), acabo=("i4", "acabó", 0), cae1=("j2", "encima", 0), cae2=("j2", "veces", 0),
- p1=("k4", "puede", 0), p2=("k4", "propósitos", 0), p3=("k6", "bloquear", 0), dex2=("k6", "dexter", 0), law2=("k6", "lawrence", 0), subraya=("k6", "$fin", .16),
+ p1=("k4", "puede", 0), p2=("k4", "propósitos", 0), p3=("k6", "bloquear", 0), dex2=("k6", "dexter", 0), law2=("k6", "lawrence", 0), subraya=("k6", "$fin", .2),
 )
 # versión de 65-75 s: bloques de planos completos que se quitan (del primero al último, inclusive)
 CORTES = [("henry", "ventaja"), ("overtime", "overtime"), ("avance", "avance"), ("campeones", "asegurar"), ("banderines", "banderines")]

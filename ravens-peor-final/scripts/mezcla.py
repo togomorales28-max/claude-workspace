@@ -88,7 +88,7 @@ sec = [(0, G["cero"], misterio, .9), (P["casco_cin"], P["casco_bal"], S.trap, .8
   (P["henry"], sig("inconveniente"), S.duelo, .8), (P["inconveniente"], P["chase"], misterio, .7), (P["chase"], P["tarjeta"], S.epica, .95), (P["tarjeta"], G["colectiva"], S.chusca, .7),
   (P["reloj"], P["apagon"], S.duelo, .85), (P["apagon"] + .25, P["bolsillo"], suspenso, 1), (P["bolsillo"], P["serie"], S.epica, .95),
   (P["serie"], F0("h1") if P["avance"] is None else F0("h2"), suspenso, .95), (P["captura1"], G["sack1"], suspenso, 1.05), (P["otra"], F0("i2"), S.chusca, .55), (F0("i2") + .05, G["sack2"], suspenso, 1.15),
-  (P["campeones"], P["kilos"], S.epica, 1), (P["kilos"], G["cae2"], S.chusca, .75), (P["escritorio"], sig("libreta"), S.funk, .65), (P["libreta"], F0("k4"), S.chusca, .6), (P["bloquear"], G["subraya"] + .5, S.chusca, .6)]
+  (P["campeones"], P["kilos"], S.epica, 1), (P["kilos"], G["cae2"], S.chusca, .75), (P["escritorio"], sig("libreta"), S.funk, .65), (P["libreta"], F0("k4"), S.chusca, .6), (P["bloquear"], G["subraya"] + .75, S.chusca, .6)]
 mus = np.zeros((N, 2)); corte = {G["sack2"], G["sack1"], G["cero"], G["impacto"], G["colectiva"], G["cae2"]}
 for a, b, fn, g in sec:
     if a is None or b is None or b - a < .2: continue
@@ -118,7 +118,7 @@ ev = [("boom", 0.05, .6), ("whoosh", P["torre"], .5), ("whoosh", P["torre"] + .5
   ("golpe", P["kilos"] + .3, 1), ("conteo", P["kilos"] + .5, .5), ("conteo", P["kilos"] + .95, .5), ("ding", P["kilos"] + 1.6, .55), ("cascos", G["cae1"], .9), ("golpe", G["cae1"], 1.1), ("boing", G["cae1"] + .12, .5), ("cascos", G["cae2"], 1), ("golpe", G["cae2"], 1.2), ("boom", G["cae2"], .8), ("batacazo", F0("j2") + .02, .35),
   ("hojas", P["enfin"] + .3, .4), ("whoosh", P["escritorio"] + .05, .4), ("corneta", W("k2", "campeón"), .25), ("brillo", W("k2", "campeón") + .1, .35), *[("golpe", P["banderines"] and P["banderines"] + a + .12, .45) for a in (.1, .3, .72)], ("ding", P["banderines"] and P["banderines"] + .95, .4),
   ("whoosh", P["libreta"] + .05, .35), *[("lapiz", G["p1"] - .2 + i * .155, .34 + .1 * (i % 2)) for i in range(int((F0("k4") - G["p1"] + .3) / .155))], ("latido", P["uno"] + .5, .5), *[("lapiz", G["p3"] + i * .15, .5 + .12 * (i % 2)) for i in range(int((F0("k6") - G["p3"]) / .15))],
-  *[("plumon", G["subraya"] - .03 + i * .2, .75) for i in range(3)], ("whoosh", DUR - .62, .8), ("tic", DUR - .1, .5)]
+  *[("plumon", G["subraya"] - .05 + i * .27, .8) for i in range(3)], ("whoosh", DUR - .62, .8), ("tic", DUR - .1, .5)]
 ev += [("whoosh", v - .12, .12) for k, v in P.items() if v and k not in {"cero", "problema", "captura2", "negro", "seacabo", "enfin", "uno", "cuenta"}]
 fx = Pista(DUR + .02); cache = {}
 for n in range(1, int(G["cero"]) + 1): ev.append(("tic", G["cero"] - n, .8)); ev.append(("bip", G["cero"] - n, .1 if n > 3 else .28))

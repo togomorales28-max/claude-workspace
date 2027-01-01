@@ -14,7 +14,7 @@ const nogal = () => uno('nogal', () => lienzo(1024, 1024, (g) => { g.fillStyle =
 /* ── libreta escrita a mano ── */
 const L1 = '1. Ganar más partidos.', L2 = '2. Mejorar la defensa.', L3 = ['3. BLOQUEAR A', 'DEXTER', 'LAWRENCE'];
 const PW = 1024, PH = 1400;
-const tramos = () => { const a = G.p1, b = G.p2, c = G.fin_k4, d = G.p3, e = G.fin_k6; return {l1: [a - 0.25, b - 0.1], l2: [b, c + 0.1], l3: [[d - 0.05, G.dex2 - 0.05], [G.dex2, G.law2 - 0.03], [G.law2, e + 0.08]], s: [[G.subraya - 0.05, G.subraya + 0.16], [G.subraya + 0.17, G.subraya + 0.36], [G.subraya + 0.37, G.subraya + 0.52]]}; };
+const tramos = () => { const a = G.p1, b = G.p2, c = G.fin_k4, d = G.p3, e = G.fin_k6; return {l1: [a - 0.25, b - 0.1], l2: [b, c + 0.1], l3: [[d - 0.05, G.dex2 - 0.05], [G.dex2, G.law2 - 0.03], [G.law2, e + 0.08]], s: [[G.subraya - 0.05, G.subraya + 0.2], [G.subraya + 0.24, G.subraya + 0.46], [G.subraya + 0.5, G.subraya + 0.7]]}; };
 const FILAS: [string, number, number, string, number, string][] = [[L1, 90, 440, MANO, 100, '#1d2f6f'], [L2, 90, 580, MANO, 100, '#1d2f6f'], [L3[0], 80, 790, PLUMON, 118, '#15151a'], [L3[1], 130, 950, PLUMON, 140, '#15151a'], [L3[2], 130, 1110, PLUMON, 140, '#15151a']];
 const ancho = (s: string, f: string, t: number) => uno(`an${s}`, () => { const g = document.createElement('canvas').getContext('2d')!; g.font = `700 ${t}px "${f}"`; if (f === PLUMON) g.font = `${t}px "${f}"`; return Math.min(880, g.measureText(s).width); });
 const progreso = (t: number) => { const q = tramos(); return [r(t, q.l1[0], q.l1[1] - q.l1[0]), r(t, q.l2[0], q.l2[1] - q.l2[0]), ...q.l3.map(([a, b]) => r(t, a, b - a)), ...q.s.map(([a, b]) => gs(t, a, b - a, 'power2.inOut'))]; };

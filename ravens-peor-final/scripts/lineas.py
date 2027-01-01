@@ -43,7 +43,7 @@ L = [
  ("k3", "Joe Burrow consigue su *tercer* campeonato divisional", "Yo Bárrou consigue su tercer campeonato divisional,", N, C, .08, .12),
  ("k4", "y Baltimore ya puede empezar a pensar en sus *propósitos* de Año Nuevo.", "y Báltimor ya puede empezar a pensar en sus propósitos de Año Nuevo.", S, C, .30, .12),
  ("k5", "Yo les recomiendo *uno.*", "Yo les recomiendo uno.", S, C, .55, .2),
- ("k6", "*Bloquear* a *Dexter* *Lawrence.*", "Bloquear, a Dékster Lórens.", S, C, 1.10, .25),
+ ("k6", "*Bloquear* a *Dexter* *Lawrence.*", "Bloquear, a Dékster Lórens.", S, C, 1.85, .25),
 ]
 CORTE = set()
 if __name__ == "__main__":

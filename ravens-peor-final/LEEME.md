@@ -32,7 +32,7 @@ La voz, las tomas y los videos no se suben al repositorio (es público). Están 
 npm install
 # voz: necesita chatterbox-tts, faster-whisper, librosa, soundfile y scipy en .venv, y tu audio en mi_voz/referencia.wav
 .venv/bin/python scripts/voz.py --tomas 3              # tomas + revisión con Whisper
-.venv/bin/python scripts/tiempos.py --objetivo 60 --max 1.23   # elige tomas y calcula la sincronía
+.venv/bin/python scripts/tiempos.py --objetivo 60 --max 1.245 --fijar k3=301   # elige tomas y calcula la sincronía
 .venv/bin/python scripts/mezcla.py && .venv/bin/python scripts/mezcla.py --corta
 npx remotion studio                                    # vista previa interactiva
 node scripts/prueba.mjs --hoja captura2:0.5 dexter:0.9 # fotogramas sueltos
