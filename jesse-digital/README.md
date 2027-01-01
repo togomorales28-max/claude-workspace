@@ -9,6 +9,7 @@ npm install
 npm run dev       # desarrollo en http://localhost:5173
 npm run build     # revisa tipos y genera dist/
 npm run preview   # sirve dist/ para revisarlo
+npm run build:html  # un solo archivo: dist-html/jesse-digital.html
 ```
 
 Requiere Node 22 o superior.

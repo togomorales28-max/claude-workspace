@@ -10,7 +10,10 @@ import { VictoriaDemo } from '../demos/VictoriaDemo'
 import { CINEMATIC, gsap, MOTION_OK, ScrollTrigger, scrollToTarget, useGSAP, useMedia } from '../lib/motion'
 import { ProjectDialog } from './ProjectDialog'
 
-const fromPath = () => projects.find((p) => location.pathname === `/proyectos/${p.id}`) ?? null
+/** En la versión de un solo archivo no hay servidor: la dirección vive en el #. */
+const SINGLE = import.meta.env.MODE === 'html'
+const pathOf = (id: ProjectId) => (SINGLE ? `#proyectos/${id}` : `/proyectos/${id}`)
+const fromPath = () => projects.find((p) => (SINGLE ? location.hash : location.pathname) === pathOf(p.id)) ?? null
 
 /** Composición propia de cada proyecto; `.capa-img` y `.capa-ui` se mueven a distinta velocidad. */
 const VISUAL: Record<ProjectId, ReactNode> = {
@@ -58,7 +61,7 @@ function Info({ p, open, big }: CardProps & { big?: boolean }) {
       <div>
         <p className="text-gris">{p.status}. {p.category}</p>
         <p className="mt-3 max-w-[36ch] text-cuerpo">{p.summary}</p>
-        <a href={`/proyectos/${p.id}`} onClick={(e) => open(e, p)} className="mt-4 inline-flex min-h-11 items-center font-medium"><span className="trazo">Abrir demo<span className="sr-only"> de {p.name}</span></span></a>
+        <a href={pathOf(p.id)} onClick={(e) => open(e, p)} className="mt-4 inline-flex min-h-11 items-center font-medium"><span className="trazo">Abrir demo<span className="sr-only"> de {p.name}</span></span></a>
       </div>
     </>
   )
@@ -171,18 +174,18 @@ export function Projects() {
     if (e.metaKey || e.ctrlKey) return
     e.preventDefault()
     origin.current = e.currentTarget.closest('.proyecto')!.querySelector('[data-origen]')!.getBoundingClientRect()
-    history.pushState({ demo: true }, '', `/proyectos/${p.id}`)
+    history.pushState({ demo: true }, '', pathOf(p.id))
     setCurrent(p)
   }
   const go = (id: ProjectId) => {
     origin.current = null
-    history.replaceState(history.state, '', `/proyectos/${id}`)
+    history.replaceState(history.state, '', pathOf(id))
     setCurrent(projects.find((p) => p.id === id)!)
   }
   const close = () => {
     setCurrent(null)
     if (history.state?.demo) history.back()
-    else history.replaceState(null, '', '/')
+    else history.replaceState(null, '', SINGLE ? location.pathname : '/')
   }
 
   return (
