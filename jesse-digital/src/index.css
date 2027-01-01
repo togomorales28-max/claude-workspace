@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+@font-face { font-family: 'Host Grotesk'; src: url('./fonts/host-grotesk.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
+/* Tipografías de las demos: el navegador solo las descarga cuando la demo se pinta. */
+@font-face { font-family: 'Gloock'; src: url('./fonts/gloock.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Anton'; src: url('./fonts/anton.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url('./fonts/space-grotesk.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Bagel Fat One'; src: url('./fonts/bagel.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Young Serif'; src: url('./fonts/young-serif.woff2') format('woff2'); font-display: swap; }
+
+@theme {
+  --color-carbon: #0a0a0a;
+  --color-papel: #f5f5f3;
+  --color-azul: #244bff;
+  --color-grafito: #191919;
+  --color-gris: #a1a1a1;
+  --color-gris-tinta: #5f5f5c; /* gris secundario con contraste suficiente sobre papel */
+
+  --font-sans: 'Host Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-victoria: 'Gloock', Georgia, serif;
+  --font-rojo: 'Anton', Impact, sans-serif;
+  --font-turnex: 'Space Grotesk', sans-serif;
+  --font-mop: 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif;
+  --font-vivero: 'Young Serif', Georgia, serif;
+
+  --text-cuerpo: clamp(1.0625rem, 0.98rem + 0.35vw, 1.3125rem);
+  --text-cuerpo--line-height: 1.42;
+  --text-medio: clamp(1.5rem, 1.1rem + 1.7vw, 2.75rem);
+  --text-medio--line-height: 1.1;
+  --text-medio--letter-spacing: -0.03em;
+  --text-grande: clamp(2.75rem, 1.4rem + 5.6vw, 7rem);
+  --text-grande--line-height: 0.94;
+  --text-grande--letter-spacing: -0.05em;
+  --text-monumental: clamp(3.6rem, 12.4vw, 15rem);
+  --text-monumental--line-height: 0.86;
+  --text-monumental--letter-spacing: -0.06em;
+
+  --ease-firme: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-corte: cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+@layer base {
+  html { background: var(--color-carbon); -webkit-text-size-adjust: 100%; }
+  html.lenis { height: auto; }
+  html.is-locked { overflow: hidden; }
+  body { background: var(--color-papel); color: var(--color-carbon); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.45; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+  h1, h2, h3 { font-weight: 500; text-wrap: balance; word-spacing: -0.07em; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-azul); color: #fff; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  button, a, label, summary { touch-action: manipulation; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  img { user-select: none; }
+}
+
+@utility marco { padding-inline: clamp(1.25rem, 2.3vw, 2.75rem); }
+
+/* Máscara para revelar texto sin cortar descendentes. */
+@utility mascara { display: inline-block; overflow: clip; overflow-clip-margin: 0; padding: 0.08em 0.06em 0.22em 0; margin: -0.08em -0.06em -0.22em 0; vertical-align: top; }
+.mascara > span { display: inline-block; will-change: transform; }
+
+/* Subrayado que se vuelve a trazar al pasar el cursor. */
+@utility trazo { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 0.14em; transition: background-size 0.5s var(--ease-firme); }
+@utility trazo-oculto { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 0.14em; transition: background-size 0.5s var(--ease-firme); }
+@media (hover: hover) {
+  .trazo-oculto:hover { background-size: 100% 1px; }
+  .trazo:hover { animation: trazar 0.7s var(--ease-firme); }
+}
+@keyframes trazar { from { background-size: 0 1px; } to { background-size: 100% 1px; } }
+
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes forjar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes subir { from { translate: 0 20px; opacity: 0; } }
