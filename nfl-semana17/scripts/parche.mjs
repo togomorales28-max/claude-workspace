@@ -24,14 +24,20 @@ if (!ver) {
   const col = ['-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'], pz = [], run = promisify(execFile);
   for (const x of tr) for (let a = x.a; a < x.b; a += x.copia ? 1800 : 150) pz.push({...x, c0: a, c1: Math.min(x.b, a + (x.copia ? 1800 : 150)), f: join(G, String(pz.length).padStart(3, '0') + '.mp4')});
   const serveUrl = await bundle({entryPoint: join(RAIZ, 'src/index.ts')}), opt = {serveUrl, browserExecutable: CHROME, chromiumOptions: {gl: 'swangle'}, logLevel: 'error'}, composition = await selectComposition({...opt, id: 'semana17'});
+  // mismo codificador y misma escala de tiempo en todos los trozos: si no, al unirlos se desordena el reloj del video
+  const cod = ['-r', '60', '-c:v', 'libx264', '-crf', '15', '-preset', 'veryfast', ...col, '-video_track_timescale', '15360'];
   const dib = pz.filter((x) => !x.copia), cop = pz.filter((x) => x.copia);
   await Promise.all([0, 1, 2, 3].map(async () => { while (dib.length) {
     const x = dib.shift(), nav = await openBrowser('chrome', {browserExecutable: CHROME, chromiumOptions: opt.chromiumOptions, logLevel: 'error'});
-    await renderMedia({...opt, puppeteerInstance: nav, composition, frameRange: [x.c0, x.c1 - 1], codec: 'h264', crf: 15, pixelFormat: 'yuv420p', colorSpace: 'bt709', x264Preset: 'medium', muted: true, imageFormat: 'jpeg', jpegQuality: 95, concurrency: 1, outputLocation: x.f, timeoutInMilliseconds: 240000}); await nav.close({silent: true}); console.log('dibujado', x.ids.join(' '));
+    await renderMedia({...opt, puppeteerInstance: nav, composition, frameRange: [x.c0, x.c1 - 1], codec: 'h264', crf: 15, pixelFormat: 'yuv420p', colorSpace: 'bt709', x264Preset: 'medium', muted: true, imageFormat: 'jpeg', jpegQuality: 95, concurrency: 1, outputLocation: x.f.replace('.mp4', '.bruto.mp4'), timeoutInMilliseconds: 240000}); await nav.close({silent: true});
+    await run('ffmpeg', ['-y', '-v', 'error', '-i', x.f.replace('.mp4', '.bruto.mp4'), '-an', ...cod, x.f]); console.log('dibujado', x.ids.join(' '));
   } }));
   for (const x of cop) { // copia exacta por número de cuadro; si falta uno al final, repite el último
-    const o = x.o + x.c0 - x.a, n = x.c1 - x.c0; await run('ffmpeg', ['-y', '-v', 'error', '-ss', String(Math.max(0, (o - 0.5) / 60)), '-i', VIEJO, '-an', '-vf', `trim=end_frame=${Math.min(n, x.o + x.n - o)},tpad=stop=3:stop_mode=clone`, '-frames:v', String(n), '-r', '60', '-c:v', 'libx264', '-crf', '15', '-preset', 'veryfast', ...col, x.f]); console.log('copiado', x.c0, x.c1);
+    const o = x.o + x.c0 - x.a, n = x.c1 - x.c0; await run('ffmpeg', ['-y', '-v', 'error', '-ss', String(Math.max(0, (o - 0.5) / 60)), '-i', VIEJO, '-an', '-vf', `trim=end_frame=${Math.min(n, x.o + x.n - o)},tpad=stop=3:stop_mode=clone`, '-frames:v', String(n), ...cod, x.f]); console.log('copiado', x.c0, x.c1);
   }
   const l = join(G, 'lista.txt'), S = join(O, 'SEMANA_17_FUERA_DE_CONTROL.mp4'); writeFileSync(l, pz.map((x) => `file '${x.f}'`).join('\n'));
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-i', join(RAIZ, 'public/mezcla.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', S + '.tmp.mp4']); renameSync(S + '.tmp.mp4', S); console.log('listo');
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', l, '-i', join(RAIZ, 'public/mezcla.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', S + '.tmp.mp4']);
+  const pts = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', S + '.tmp.mp4'], {maxBuffer: 1e8}).toString().trim().split('\n').map(parseFloat).sort((a, b) => a - b);
+  if (pts.length !== N || pts.some((v, i) => Math.abs(v - i / 60) > 0.002)) throw new Error('el video unido no va a 60 cuadros por segundo constantes');
+  renameSync(S + '.tmp.mp4', S); console.log('listo');
 }
