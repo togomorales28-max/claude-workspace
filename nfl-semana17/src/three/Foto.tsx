@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {staticFile} from 'remotion';
 import {azar, cl} from '../lib';
 import {ruido3} from './sdf';
-export const FOTOS = ['leon', 'oso', 'duelo', 'rugido', 'estadio', 'terapia', 'cuervo', 'vaquero', 'bisonte', 'perro', 'velas', 'nervioso'] as const;
+export const FOTOS = ['leon', 'oso', 'duelo', 'rugido', 'estadio', 'cuervo', 'vaquero', 'bisonte', 'perro', 'velas'] as const;
 export type NFoto = (typeof FOTOS)[number];
 const TX: Record<string, THREE.Texture> = {};
 export const cargarFotos = () => Promise.all(FOTOS.flatMap((n) => [n, n + '_p']).map(async (n) => { const t = await new THREE.TextureLoader().loadAsync(staticFile(`fotos/${n}.jpg`)); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; TX[n] = t; }));

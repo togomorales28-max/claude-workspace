@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from lineas import L
 R = Path(__file__).resolve().parent.parent; D = json.loads((R / "src/tiempos.json").read_text()); lin = D["lineas"]; FPS = 60
-SI = "a1 a2 a3 a4 b1 b2 c1 d1 d5 e1 e2 e4 e6 e7 e8 f1 f2 g1 g2 h1 i1 j1 k1 l1 l2 l3 l4 l5 l8 m1 m2 m3 m4 m6 n1 n2 o1 o5 p5 p6 p7".split()
+SI = "a1 a3 a4 a5 b1 b2 c1 d1 d5 e1 e2 e4 e6 e7 e8 f1 f2 g1 g2 h1 h2 i1 j1 k1 l1 l2 l3 l4 l5 l6 l8 m6 n1 n2 o1 p5 p6 p7".split()
 ids = [x[0] for x in L]; cu = lambda s: round(max(0, s) * FPS)
 borde = {k: cu(lin[k][0] - .1) for k in ids}; fin = {k: borde[ids[i + 1]] if i + 1 < len(ids) else cu(D["dur"]) for i, k in enumerate(ids)}
 tr = []

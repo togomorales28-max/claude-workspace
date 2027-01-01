@@ -4,9 +4,8 @@ Exageración: .45 natural, .60 emoción, .35 sarcasmo. CFG .45."""
 N, E, S, C = .45, .60, .35, .45
 L = [
  # 1 gancho
- ("a1", "Esta semana tenemos equipos peleando por los *playoffs,* otros peleando por el *Draft*", "Esta semana tenemos equipos peleando por los pléiofs, otros peleando por el Draft,", E, .05),
- ("a2", "y a mí peleando por conservar mi *estabilidad* *emocional*", "y a mí peleando por conservar mi estabilidad emocional,", S, .08),
- ("a3", "porque *Detroit* se juega la *división* contra *Chicago.*", "porque Ditróit se juega la división contra Chicago.", E, .30),
+ ("a1", "Esta semana tenemos equipos peleando por los *playoffs,* otros peleando por el *Draft.*", "Esta semana tenemos equipos peleando por los pléiofs, otros peleando por el Draft.", E, .22),
+ ("a3", "*Detroit* se juega la *división* contra *Chicago.*", "Ditróit se juega la división contra Chicago.", E, .30),
  ("a4", "Bienvenidos a la semana *diecisiete* de la *NFL.*", "Bienvenidos a la semana diecisiete de la ene efe ele.", E, .25),
  ("a5", "Y sí, esto ya se puso bastante *interesante.*", "Y sí, esto ya se puso bastante interesante.", S, .35),
  # 2 jueves
@@ -61,15 +60,9 @@ L = [
  ("l3", "*Detroit* contra *Chicago.*", "¡Ditróit, contra Chicago!", E, 1.25),
  ("l4", "*Doce* victorias y *tres* derrotas para *cada* *uno.*", "Doce victorias y tres derrotas para cada uno.", N, .55),
  ("l5", "El *ganador* se convierte en *campeón* de la *NFC* *Norte.*", "¡El ganador se convierte en campeón de la ene, efe, ce, Norte!", E, .40),
- ("l6", "Sin *calculadoras,* sin esperar *otros* resultados", "Sin calculadoras, sin esperar otros resultados,", N, .06),
- ("l7", "y sin tener que volver a apoyar a *Green* *Bay,* gracias a *Dios.*", "y sin tener que volver a apoyar a Grin Bei, gracias a Dios.", S, .35),
- ("l8", "*Chicago* quiere defender su *casa* y mis *Lions* llegan con *cuatro* victorias *consecutivas.*", "Chicago quiere defender su casa, y mis Láions llegan con cuatro victorias consecutivas.", E, .40),
- ("m1", "¿Estoy *nervioso?*", "¿Estoy nervioso?", N, .50),
- ("m2", "*No.*", "No, para nada.", S, .80),
- ("m3", "*Bueno,* *sí.*", "Bueno, sí.", S, .45),
- ("m4", "*Muchísimo.*", "Muchísimo.", E, .45),
- ("m5", "Pero *confío* en mis *muchachos.*", "Pero confío en mis muchachos.", N, .35),
- ("m6", "*Chicago,* nos vemos el *domingo.*", "Chicago, nos vemos el domingo.", E, .65),
+ ("l6", "Sin *calculadoras,* sin esperar *otros* resultados.", "Sin calculadoras, sin esperar otros resultados.", N, .30),
+ ("l8", "*Chicago* quiere defender su *casa* y los *Lions* llegan con *cuatro* victorias *consecutivas.*", "Chicago quiere defender su casa, y los Láions llegan con cuatro victorias consecutivas.", E, .40),
+ ("m6", "Nos vemos el *domingo.*", "Nos vemos el domingo.", E, .65),
  # 8 domingo noche
  ("n1", "Por la *noche,* *Denver* visita a *Nueva* *Inglaterra.*", "Por la noche, Dénver visita a Nueva Inglaterra.", N, .20),
  ("n2", "Los *Broncos* quieren quedarse con la *AFC* *Oeste*", "Los Broncos quieren quedarse con la a, efe, ce, Oeste,", N, .05),
@@ -78,9 +71,6 @@ L = [
  # 9 lunes
  ("o1", "Y cerramos el *lunes* con *Houston* contra *Green* *Bay.*", "Y cerramos el lunes con Jiúston contra Grin Bei.", N, .20),
  ("o2", "Los *Packers* siguen peleando por mantenerse con *vida* en la carrera por los *playoffs.*", "Los Pákers siguen peleando por mantenerse con vida en la carrera por los pléiofs.", N, .25),
- ("o3", "Y después de haberlos *apoyado* la semana pasada para que *perdieran* contra Chicago,", "Y después de haberlos apoyado la semana pasada para que perdieran contra Chicago,", S, .06),
- ("o4", "oficialmente anuncio que se *terminó* nuestra *amistad.*", "oficialmente anuncio que se terminó nuestra amistad.", S, .40),
- ("o5", "*Vamos,* *Houston.*", "¡Vamos, Jiúston!", E, .45),
  # 10 despedida
  ("p1", "Quedan solamente *dos* *semanas* de temporada regular y todavía hay *muchísimo* por *decidir.*", "Quedan solamente dos semanas de temporada regular, y todavía hay muchísimo por decidir.", N, .25),
  ("p2", "Ahora quiero que me digas *tres* *cosas.*", "Ahora quiero que me digas tres cosas.", E, .22),
@@ -90,8 +80,7 @@ L = [
  ("p6", "¿*Detroit* o *Chicago?*", "¿Ditróit o Chicago?", E, .40),
  ("p7", "Te leo en los *comentarios.*", "Te leo en los comentarios.", N, 1.7),
 ]
-# m2: "No, para nada" se genera completo (una sola sílaba sale inestable) y se corta en "No"
-CORTE = {"m2": "no"}
+CORTE = {}
 L = [(x[0], x[1], x[2], x[3], C, x[4], x[5] if len(x) > 5 else .16) for x in L]
 if __name__ == "__main__":
     print(len(L), "frases,", sum(len(x[2].split()) for x in L), "palabras habladas, pausas", round(sum(x[5] for x in L), 1), "s")

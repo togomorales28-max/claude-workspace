@@ -108,10 +108,6 @@ export const P: Record<IdPlano, Plano> = {
     a3d: (u, _d, t) => { const e: Eq[] = ['MIA', 'TEN', 'LAC', 'ARI', 'ATL']; return (<><Cam p={[0, 0.4, 9.2]} m={[0, 0, 0]} /><Luces b="#ffd98a" />{e.map((q, i) => { const f = rebote(u - i * 0.1, {x: (i - 2) * 0.55, y: 3.6, vx: (i - 2) * 0.14, piso: -1.1 + (i % 2) * 0.2, g: 13, e: 0.45, sem: i * 3 + 2}); return <Casco key={q} eq={q} p={[(i - 2) * 0.72, f.y + 0.15, i % 2 ? -0.7 : 0.4]} rot={[0.35, f.a * 0.25 + 0.4 * Math.sin(i), 0.18 * Math.sin(t * 5 + i)]} s={0.55} />; })}<Destello p={[0, -1.5, 0.5]} s={7} color="#ffb84a" op={0.35} /></>); },
     dom: (u) => <><Titular u={u} t="PICK N.º 1" tam={190} y={225} color={AMARILLO} giro={-3} /><Abs y={1165}><Pop u={u} a={0.4}><Etiqueta t="PERDER TAMBIÉN ES UN DEPORTE" tam={58} fondo="#fff" /></Pop></Abs></>,
   },
-  terapia: {
-    a3d: (u, d, t) => <>{camFoto(u, d)}<Foto n="terapia" t={t} amp={0.8} resp={0.012 * Math.sin(t * 2.4)} centro={[0.5, 0.5]} viento={0.5} /></>,
-    dom: (u, _d, t) => <><Velo /><Titular u={u} t="YO, ESTA SEMANA" tam={138} y={225} /><Abs y={1150}>{t > w('a2', 'emocional') - 0.05 ? <Sello t="ESTABILIDAD: 3 %" u={t - w('a2', 'emocional') + 0.05} tam={108} color="#ff3a4a" giro={-4} /> : null}</Abs></>,
-  },
   choca: {
     fondo: 'linear-gradient(100deg, #06395c 0 49.6%, #fff 49.6% 50.4%, #7a2f0a 50.4%)',
     a3d: (u, _d, t) => { const k = gs(u, 0, 0.4, 'power3.in'), v = gs(u, 0.4, 0.6), s = 0.07 * tiembla(u, 0.4, 0.5, 50); return (<><Cam p={[s, 0.1 + s, mix(9, 7.6, gs(u, 0.4, 2.2))]} m={[0, 0, 0]} /><Luces a="#dff0ff" b="#ffb27a" /><Casco eq="DET" p={[mix(-4, -0.62, k) - 0.24 * v, 0.55, 0]} rot={[0.06, 1.05 - 0.35 * v, 0.03 * Math.sin(t * 9)]} s={0.98} ojos="#8fe0ff" ojosI={1.6} /><Casco eq="CHI" p={[mix(4, 0.62, k) + 0.24 * v, -0.35, 0]} rot={[0.06, -1.05 + 0.35 * v, 0.03 * Math.sin(t * 8)]} s={0.98} ojos="#ff9a4a" ojosI={1.6} /><Destello p={[0, 0.1, 1.5]} s={9} color="#fff3c8" op={u > 0.4 ? 1 - r(u, 0.4, 0.45) : 0} /></>); },
@@ -428,11 +424,6 @@ export const P: Record<IdPlano, Plano> = {
     fondo: F.noche,
     dom: (u, _d, t) => { const q = w('l6', 'calculadoras') + 0.25, k = r(t, q, 0.9), v = gs(t, q, 0.9, 'power1.in'); return <Abs y={300}><div style={{width: 640, height: 860, borderRadius: 60, padding: 46, background: 'linear-gradient(150deg, #5a6472, #1c222b)', boxShadow: '0 60px 120px rgba(0,0,0,.7)', transform: `translate(${k * 60}px, ${v * 1500 - 220 * Math.sin(k * 3.14)}px) rotate(${mix(-6, 3, gs(u, 0, 0.4)) + 210 * v}deg)`}}><div style={{height: 190, borderRadius: 24, background: '#a9c49a', color: '#1b2a16', fontFamily: BC, fontWeight: 800, fontSize: 76, textAlign: 'right', padding: '46px 30px'}}>{t > q - 0.3 ? 'NO HACE FALTA' : 'SI PIERDE X Y…'.slice(0, Math.floor(u * 18))}</div><div style={{display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 22, marginTop: 40}}>{[...'789÷456×123−0.=+'].map((c, i) => <div key={i} style={{height: 118, borderRadius: 26, background: i % 4 === 3 ? '#ff8a1f' : '#e6eaf0', color: '#111', fontFamily: ANTON, fontSize: 68, textAlign: 'center', lineHeight: '112px', transform: Math.floor(t * 9) % 16 === i ? 'scale(.9)' : undefined}}>{c}</div>)}</div></div></Abs>; },
   },
-  dios: {
-    fondo: 'linear-gradient(180deg, #2f5a4c, #10241e)',
-    a3d: (u, _d, t) => { const q = w('l7', 'gracias') - ini.dios - 0.1, k = gs(u, q, 0.8, 'power2.in'); return (<><Cam p={[0, 0.2, 9]} /><Luces b="#ffe08a" /><group position={[mix(0, 5, k), -0.15 + 1.6 * k, 0]} rotation={[0.03, 0.4 * Math.sin(t * 1.4) + k * 8, -k * 3]}><Casco eq="GB" s={0.95} /><Queso p={[0, 1.1, -0.1]} rot={[0.75, 0.2, 0]} s={0.72} /></group>{k > 0.4 ? <Casco eq="DET" p={[0, mix(-4, 0, gs(u, q + 0.4, 0.5, 'back.out(1.4)')), 0]} rot={[-0.35, 0.1 * Math.sin(t * 2), 0]} s={0.95} /> : null}</>); },
-    dom: (u, _d, t) => <><Titular u={u} t="NUNCA MÁS" tam={210} y={215} />{t > w('l7', 'dios') - 0.15 ? <Abs y={1110}><Pop u={t - w('l7', 'dios') + 0.15}><Etiqueta t="GRACIAS A DIOS" tam={90} /></Pop></Abs> : null}</>,
-  },
   casachi: {
     a3d: (u, d, t) => <>{camFoto(u, d, {x: [-0.2, 0.25], y: [0.2, 0.3], z: [6.6, 5.9], dy: 0.1})}<Foto n="oso" t={t} amp={1.1} viento={0.6} resp={0.014 * Math.sin(t * 2.2)} centro={[0.5, 0.3]} /><Vaho t={t + 0.3} p={HOCICO.oso} color="#ffe2c8" op={0.55} /></>,
     dom: (u, _d, t) => <><Haz t={t} c="#ff9a4a" op={0.24} /><Velo op={0.7} /><Titular u={u} t="SU CASA" tam={210} y={960} /><Abs y={1230}><Pop u={u} a={0.5}><Etiqueta t="EN LA SEMANA 12: CHI 39, DET 35" tam={62} fondo="#c83803" color="#fff" /></Pop></Abs></>,
@@ -440,30 +431,6 @@ export const P: Record<IdPlano, Plano> = {
   racha: {
     a3d: (u, d, t) => <>{camFoto(u, d, {x: [0.2, -0.2], z: [7.9, 6.9], dy: 0.5, giro: 0.025 * tiembla(u, 0, 1.2, 46)})}<Foto n="rugido" t={t} amp={1.1} viento={1.4} resp={0.03 * tiembla(u, 0, 1.6, 30)} centro={[0.5, 0.45]} /><Vaho t={t} p={HOCICO.rugido} ciclo={0.9} e={1.3} color="#bfe2ff" op={0.4} /><Motas t={t} n={80} c={['#5cc0ff', '#fff']} sube={0.7} /></>,
     dom: (u) => <><Velo op={0.7} /><Titular u={u} t="4 AL HILO" tam={220} y={200} color={AMARILLO} /><Abs y={1130} style={{gap: 12}}>{['ATL 20-12', 'TEN 31-24', 'MIN 27-24', 'NYG 17-10'].map((s, i) => <Pop key={s} u={u} a={0.35 + i * 0.22}><Etiqueta t={s} tam={44} fondo="#0076b6" color="#fff" /></Pop>)}</Abs></>,
-  },
-  nervioso: {
-    a3d: (u, d, t) => <>{camFoto(u, d, {z: [8.4, 7.2]})}<Foto n="nervioso" t={t} amp={0.85} resp={0.01 * Math.sin(t * 9)} centro={[0.5, 0.5]} luz={0.95 + 0.1 * azar(Math.floor(t * 9))} /></>,
-    dom: (u) => <><Velo /><Titular u={u} a={0.1} t="¿NERVIOSO?" tam={200} y={1050} /></>,
-  },
-  no: {
-    fondo: '#0076b6',
-    a3d: (u) => (<><Cam p={[0, 0, 6.4]} m={[0, 0.02, 0]} /><Luces b="#bfe4ff" /><group rotation={[0, 0, 0]}><Casco eq="DET" s={1.0} /><group position={[0, mix(1.6, 0, gs(u, 0.1, 0.35, 'bounce.out')), 0]}><Lentes /></group></group></>),
-    dom: () => <Abs y={215}><Rotulo t="NO." tam={260} /></Abs>,
-  },
-  bueno: {
-    fondo: 'linear-gradient(180deg, #0a5a8c, #04263c)',
-    a3d: (u, _d, t) => { const k = gs(u, 0.25, 0.5, 'power2.in'); return (<><Cam p={[0, 0, 6.4]} m={[0, 0.02, 0]} /><Luces b="#bfe4ff" /><group rotation={[0.1 * k, 0.05 * Math.sin(t * 30) * k, 0]}><Casco eq="DET" s={1.0} /></group><group position={[0, -2.6 * k, 0.6 * k]} rotation={[k, 0, 0.7 * k]}><Lentes /></group>{[0, 1, 2].map((i) => { const q = (t * 0.8 + i * 0.33) % 1; return <mesh key={i} position={[(i - 1) * 0.75 + (i === 1 ? 0.35 : 0), 1.0 - q * 1.7, 1.15]} scale={[0.07, 0.11, 0.07]}><sphereGeometry args={[1, 16, 12]} /><meshPhysicalMaterial color="#8fdcff" roughness={0.1} transparent opacity={0.85} /></mesh>; })}</>); },
-    dom: (_u, _d, t) => t > w('m3', 'sí') - 0.05 ? <Abs y={215}><Pop u={t - w('m3', 'sí') + 0.05} desde={1.6}><Rotulo t="SÍ." tam={260} color={AMARILLO} /></Pop></Abs> : null,
-  },
-  muchisimo: {
-    fondo: F.rojo, detras: (u) => <Rayos g={u * 60} op={0.16} />,
-    a3d: (_u, _d, t) => (<><Cam p={[0.05 * Math.sin(t * 61), 0.05 * Math.sin(t * 53), 7]} giro={0.03 * Math.sin(t * 47)} /><Luces b="#ff8a94" /><Casco eq="DET" p={[0.07 * Math.sin(t * 71), 0.06 * Math.sin(t * 83), 0]} rot={[0.1, 0.15 * Math.sin(t * 37), 0.08 * Math.sin(t * 59)]} s={0.95} /></>),
-    dom: (u, d, t) => <><Ecg u={u} d={d} y={1010} c="#fff" loco={1.5} /><Abs y={205}><Rotulo t="MUCHÍSIMO" tam={220} color={AMARILLO} esc={1 + 0.03 * Math.sin(t * 40)} /></Abs></>,
-  },
-  confio: {
-    fondo: 'radial-gradient(circle at 50% 42%, #cfeaff 0%, #1f9be8 14%, #06395c 42%, #010a12 100%)', detras: (_u, _d, t) => <Focos t={t} c="#bfe4ff" op={0.35} />,
-    a3d: (u, d, t) => (<><Cam p={[0, 0.1, mix(9.4, 8.2, u / d)]} m={[0, 0, 0]} /><Luces a="#7fb8e0" b="#8fd8ff" i={0.75} /><Humo t={t} n={18} colores={['#bfe4ff', '#1f9be8']} op={0.4} radio={2.3} y={-2} />{([[0, 0.1, 1.2, 0.8], [-1.15, 0, 0, 0.72], [1.15, 0, 0, 0.72], [-0.6, 0.55, -1.8, 0.7], [0.6, 0.55, -1.8, 0.7]] as const).map(([x, y, z, s], i) => <Casco key={i} eq="DET" p={[x, y + 0.05 * Math.abs(Math.sin(t * 5 + i * 1.3)), z + u * 0.35]} rot={[0.12, -x * 0.25, 0]} s={s} ojos="#8fe0ff" ojosI={1.7} />)}</>),
-    dom: (u) => <Titular u={u} a={0.15} t="MIS MUCHACHOS" tam={160} y={215} />,
   },
   domingo: {
     a3d: (u, d, t) => <>{camFoto(u, d, {x: [0.3, -0.3], z: [8.4, 7.7], dy: 0.25, giro: 0.02 * tiembla(u, 0, 0.7, 46)})}<Foto n="duelo" t={t} amp={0.85} viento={0.8} contraste={1.15} sat={1.2} /><Vaho t={t} p={HOCICO.duelo} dir={[0, 0.16]} op={0.4} /><Motas t={t} n={90} c={['#5cc0ff', '#ff8a3a', '#fff']} sube={0.4} /></>,
@@ -505,24 +472,6 @@ export const P: Record<IdPlano, Plano> = {
     fondo: 'radial-gradient(circle at 50% 40%, #1f4a3a 0%, #0c1f18 50%, #040806 100%)',
     dom: (u) => <Posiciones u={u} t="COMODINES NFC" n0={6} corte={2} h={165} f={[{e: 'MIN', tag: 'ADENTRO POR AHORA', c: '#7dff9a'}, {e: 'SEA', tag: 'ADENTRO POR AHORA', c: '#7dff9a'}, {e: 'LAR', tag: 'POR AHORA, FUERA', c: '#ff9aa4'}, {e: 'GB', on: true, tag: 'NECESITA AYUDA', c: AMARILLO}]} />,
   },
-  chat: {
-    fondo: F.noche,
-    dom: (u, d, t) => <Abs y={215}><Celular fondo="#fff" style={{transform: `translateY(${mix(600, 0, gs(u, 0, 0.35))}px) rotate(${mix(5, -1.5, gs(u, 0, 0.6))}deg)`}}><CabChat e="GB" n="Green Bay" s="en línea" /><div style={{display: 'flex', flexDirection: 'column', gap: 24, padding: '34px 28px'}}><Burbuja u={u} a={0.25} yo>Los apoyé un partido</Burbuja><Burbuja u={u} a={d * 0.32} yo>UNO.</Burbuja><Burbuja u={t} a={w('o3', 'perdieran') - 0.05}>Perdimos 21-19 jeje</Burbuja><Burbuja u={u} a={d * 0.86} yo>🙂</Burbuja></div></Celular></Abs>,
-  },
-  favor: {
-    fondo: F.queso, detras: (u) => <Rayos g={u * 20} c="#ffb612" op={0.16} />,
-    a3d: (u, _d, t) => { const f = rebote(u, {x: -0.5, y: 3.4, vx: 0.5, piso: -0.9, sem: 4}); return (<><Cam p={[0, 0.2, 9]} /><Luces b="#ffe08a" /><Piso y={-0.95} color="#ffb612" op={0.35} /><Casco eq="GB" p={[0.35, 0, -0.4]} rot={[0.3, 0.5 * Math.sin(t * 1.6), mix(0, -0.35, gs(u, 0.2, 0.5))]} s={0.95} /><Balon p={[f.x - 0.6, f.y, 1.4]} rot={[0.2, 0.4, f.a]} s={0.42} /></>); },
-    dom: (u) => <><Titular u={u} t="FAVOR CUMPLIDO" tam={150} y={215} color={AMARILLO} />{u > 0.55 ? <Abs y={1040}><Sello t="GB 19 – 21 CHI" u={u - 0.55} tam={104} color="#7dff9a" giro={-4} /></Abs> : null}</>,
-  },
-  amistad: {
-    fondo: F.noche,
-    dom: (u, _d, t) => { const q = w('o4', 'terminó'); return <Abs y={215}><Celular fondo="#fff" style={{transform: 'rotate(-1.5deg)'}}><CabChat e="GB" n="Green Bay" s={t > q ? 'bloqueado' : 'escribiendo…'} /><div style={{display: 'flex', flexDirection: 'column', gap: 24, padding: '34px 28px'}}><Burbuja u={9} a={0}>Perdimos 21-19 jeje</Burbuja><Burbuja u={u} a={0.3} yo>COMUNICADO OFICIAL</Burbuja>{t > q ? <div style={{textAlign: 'center', fontWeight: 700, fontSize: 40, color: '#69707a', padding: 14}}>Bloqueaste a este contacto</div> : null}</div>{t > q ? <div style={{position: 'absolute', left: 0, right: 0, top: 620, display: 'flex', justifyContent: 'center'}}><Sello t="AMISTAD TERMINADA" u={t - q} tam={66} /></div> : null}</Celular><Mano x={mix(980, 700, gs(t, q - 0.5, 0.4))} y={mix(1000, 720, gs(t, q - 0.5, 0.4))} e={t > q - 0.05 && t < q + 0.08 ? 0.8 : 1} /></Abs>; },
-  },
-  vamos: {
-    fondo: rad('#8a1428', '#03202f'), detras: (u) => <Rayos g={u * 30} op={0.2} />,
-    a3d: (u, _d, t) => (<><Cam p={[0, 0.1, 7.8]} giro={0.03 * tiembla(u, 0, 0.6)} /><Luces b="#ff8a9a" i={1.1} /><Casco eq="HOU" p={[0, 0.18 * Math.abs(Math.sin(t * 6)), 0]} rot={[0.05, 0.3 * Math.sin(t * 3), 0]} s={1.05 * gs(u, 0, 0.3, 'back.out(2)')} ojos="#ffd98a" /><Confeti q={u} c={['#a71930', '#fff', '#1f9be8']} n={90} /></>),
-    dom: (u) => <><Titular u={u} t="¡VAMOS, HOUSTON!" tam={146} y={215} color={AMARILLO} /><Abs y={1165}><Pop u={u} a={0.35}><Etiqueta t="AFICIONADO DESDE HACE 3 SEGUNDOS" tam={52} fondo="#fff" /></Pop></Abs></>,
-  },
   /* ═══ 10. DESPEDIDA ═══ */
   dos: {
     fondo: F.azul, detras: (_u, _d, t) => <Focos t={t} op={0.25} />,
@@ -558,8 +507,8 @@ export const P: Record<IdPlano, Plano> = {
     dom: (u, _d, t) => <><Velo op={0.75} /><Abs y={205} style={{justifyContent: 'space-between', padding: '0 50px', boxSizing: 'border-box'}}><Pop u={u} desde={2}><Rotulo t="DETROIT" tam={150} color="#6ac8ff" /></Pop>{t > w('p6', 'chicago') - 0.1 ? <Pop u={t - w('p6', 'chicago') + 0.1} desde={2}><Rotulo t="CHICAGO" tam={150} color="#ff8a4a" /></Pop> : null}</Abs><Abs y={1130} style={{justifyContent: 'space-around'}}><Pop u={u} a={0.15}><Etiqueta t="🦁 LIONS" tam={84} fondo="#0076b6" color="#fff" /></Pop>{t > w('p6', 'chicago') ? <Pop u={t - w('p6', 'chicago')}><Etiqueta t="BEARS 🐻" tam={84} fondo="#c83803" color="#fff" /></Pop> : null}</Abs></>,
   },
   fin: {
-    fondo: F.azul, detras: (u, _d, t) => <><Rayos g={u * 18} c="#bfe4ff" op={0.16} /><Focos t={t} op={0.3} /></>,
-    a3d: (u, _d, t) => { const f = rebote(u, {x: -1.6, y: 3.6, vx: 0.8, piso: -0.4, sem: 5}); return (<><Cam p={[0, 0.2, 9]} /><Luces b="#8fd0ff" /><Casco eq="DET" p={[0, 1.3 + 0.05 * Math.sin(t * 2), 0]} rot={[0.05, 0.5 * Math.sin(t * 1.2), 0]} s={0.95 * gs(u, 0, 0.35, 'back.out(1.7)')} /><Balon p={[f.x, f.y, 1.3]} rot={[0.2, 0.4, f.a]} s={0.32} /></>); },
+    fondo: F.oro, detras: (u, _d, t) => <><Rayos g={u * 18} c="#ffe07a" op={0.2} /><Focos t={t} op={0.3} /></>,
+    a3d: (u, _d, t) => { const f = rebote(u, {x: -1.6, y: 3.6, vx: 0.8, piso: -0.4, sem: 5}); return (<><Cam p={[0, 0.2, 9]} /><Luces b="#ffd98a" />{([['DET', -1], ['CHI', 1]] as const).map(([q, k]) => <Casco key={q} eq={q} p={[0.92 * k, 1.3 + 0.05 * Math.sin(t * 2 + k), 0]} rot={[0.05, -0.55 * k + 0.1 * Math.sin(t * 1.2), 0]} s={0.74 * gs(u, 0, 0.35, 'back.out(1.7)')} />)}<Balon p={[f.x, f.y, 1.3]} rot={[0.2, 0.4, f.a]} s={0.32} /></>); },
     dom: (u, _d, t) => <><Abs y={215}><Rotulo t="VOTA EN COMENTARIOS" tam={108} color={AMARILLO} esc={1 + 0.025 * Math.sin(t * 8)} /></Abs><Abs y={960} style={{flexDirection: 'column', gap: 18}}><Pop u={u} a={0.25} desde={1.5}><Rotulo t="CURIOSIDADES NFL" tam={128} /></Pop><Pop u={u} a={0.6}><Etiqueta t="SÍGUEME PARA LA SEMANA 18" tam={66} /></Pop></Abs></>,
   },
 };

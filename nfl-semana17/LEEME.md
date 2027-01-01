@@ -7,7 +7,7 @@ npm install
 uv venv -p 3.11 .venv && uv pip install -p .venv/bin/python -r requirements.txt
 # pon tu grabación en mi_voz/referencia.wav (si la cambias, borra voz/tomas/)
 .venv/bin/python scripts/voz.py --tomas 2          # tomas de Chatterbox revisadas con Whisper
-.venv/bin/python scripts/tiempos.py                # elige la mejor toma y sincroniza, sin acelerar (usé --fijar f2=4042,g3=4042,c3=5042,m1=42)
+.venv/bin/python scripts/tiempos.py                # elige la mejor toma y sincroniza, sin acelerar (usé --fijar f2=4042,g3=4042,c3=5042,a3=942,l8=11,m6=11,a1=11,l6=11)
 .venv/bin/python scripts/mezcla.py                 # voz + música + efectos, -14 LUFS
 node scripts/render.mjs --forzar                   # out/SEMANA_17_FUERA_DE_CONTROL.mp4
 .venv/bin/python scripts/corta.py                  # out/SEMANA_17_CORTA.mp4 (menos de 140 s, quitando líneas)
@@ -16,6 +16,7 @@ node scripts/render.mjs --forzar                   # out/SEMANA_17_FUERA_DE_CONT
 - `scripts/plan.py`: qué palabra dispara cada plano. `src/planos.tsx`: los planos. `src/equipos.ts`: los 32 equipos.
 - `scripts/corta.py`: la lista `SI` dice qué líneas se quedan en la versión corta.
 - `scripts/voz.py --arranque "Bueno, mira."` genera una entrada y la corta: evita que se pierda la primera consonante. `scripts/recorta.py` la quita a mano.
+- `node scripts/parche.mjs <video anterior> <tiempos.json anterior>`: tras cambiar líneas o planos, dibuja solo lo que cambió.
 - `npm run studio`: vista previa editable.
 
 ## Datos (ESPN y NFL.com, 31/12/2026, antes del Ravens-Bengals)

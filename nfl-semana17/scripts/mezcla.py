@@ -80,10 +80,10 @@ sec = [(0, P["titulo"], S.trap, .85), (P["titulo"], P["medidor"], S.epica, .95),
   (P["pMIN"], P["procesa"], S.duelo, .85), (P["procesa"], F0("h3"), S.chusca, .7), (P["pPIT"], P["seis"], S.trap, .75), (P["seis"], F0("i2"), S.chusca, .75),
   (P["pLV"], F0("j2"), S.triste, .85), (P["pPHI"], P["nfctop"], S.trap, .8), (P["nfctop"], P["cuentas2"], S.epica, .8), (P["cuentas2"], P["velas"], misterio, .85), (P["velas"], P["silencio"], S.cumbia, .75),
   # Lions vs Bears: un segundo sin música, tensión que crece, corte y explosión
-  (P["ojos"], F0("l4") + .1, suspenso, 1.05), (P["campeon"], P["dios"], S.epica, 1.1), (P["dios"], F0("l7"), S.chusca, .7), (P["casachi"], F0("l8") + .1, S.epica, .95),
-  (P["nervioso"], P["no"] - .05, suspenso, .9), (P["bueno"], F0("m3"), S.triste, .85), (P["confio"], F0("m6") + .5, S.epica, .95),
+  (P["ojos"], F0("l4") + .1, suspenso, 1.05), (P["campeon"], F0("l6") + .1, S.epica, 1.1), (P["casachi"], F0("l8") + .1, S.epica, .95),
+  (P["domingo"], F0("m6") + .5, S.epica, .95),
   (P["pDEN"], P["marca34"], S.duelo, .8), (P["marca34"], P["lista"], S.triste, .9), (P["lista"], F0("n4"), S.chusca, .7),
-  (P["pHOU"], P["chat"], S.funk, .75), (P["chat"], F0("o4"), S.triste, .9), (P["vamos"], P["dos"], S.epica, .9),
+  (P["pHOU"], P["dos"], S.funk, .75),
   (P["dos"], P["importante"], S.trap, .8), (P["importante"], F0("p5") + .1, suspenso, .9), (P["voto"], DUR, S.epica, .85)]
 mus = np.zeros((N, 2))
 for a, b, fn, g in sec:
@@ -92,7 +92,7 @@ for a, b, fn, g in sec:
     mus[i:i + m, 0] += (x + .28 * h2)[:m]; mus[i:i + m, 1] += (x - .28 * h2)[:m]
 # ---- efectos: (nombre, segundo, volumen) ----
 choca = lambda p, d=.42: [("whoosh", P[p] + d - .3, .5), ("golpe", P[p] + d, .85)]
-ev = [("jet", 0, .7), ("golpe", .35, .9), ("publico", .3, .4), ("tic", P["draft"] + .15, .6), ("latido", P["terapia"] + .2, .5), ("latido", W("a2", "estabilidad"), .6), *choca("choca"), ("boom", P["choca"] + .42, .7),
+ev = [("jet", 0, .7), ("golpe", .35, .9), ("publico", .3, .4), ("tic", P["draft"] + .15, .6), *choca("choca"), ("boom", P["choca"] + .42, .7),
   ("boom", P["titulo"] + .05, 1), ("brillo", P["titulo"] + .35, .35), ("golpe", W("a4", "diecisiete"), .9), ("publico", W("a4", "diecisiete"), .4), ("alarma", W("a5", "puso"), .25),
   *choca("pBAL"), ("ding", P["cin10"] + .4, .4), ("sello", W("b2", "campeones"), .6), ("golpe", W("b3", "arruinarle"), .6), ("bip", P["cuervo"] + .3, .2), ("batacazo", F0("b4") + .03, .45),
   ("whoosh", P["pWSH"] + .2, .5), ("sello", W("c2", "división"), .6), ("latido", W("c3", "vida"), .7), ("latido", W("c3", "vida") + .6, .6), *choca("pKC"), ("rugido", P["kcsf"] + .1, .45), *[("tic", P["lac3"] + .1 + i * .06, .4) for i in range(15)], ("ding2", W("d3", "tres"), .45),
@@ -110,13 +110,13 @@ ev = [("jet", 0, .7), ("golpe", .35, .9), ("publico", .3, .4), ("tic", P["draft"
   ("publico", P["porra"] + .1, .4), ("corneta", P["porra"] + .3, .3), ("scratch", P["silencio"] - .12, .6),
   ("latido", P["ojos"] + .15, .9), ("latido", P["ojos"] + .85, .9), ("trueno", P["estadio"] + .05, .4), ("publico", P["estadio"] + .2, .35), ("boom", P["leon"] + .02, .9), ("rugido", P["leon"] + .05, .8), ("boom", P["oso"] + .02, .9), ("oso", P["oso"] + .05, .9),
   ("golpe", W("l4", "doce"), .7), ("golpe", W("l4", "tres"), .7), ("latido", P["tension"] + .02, 1), ("subida", max(0, P["campeon"] - 1.0), .75), ("rugido", P["campeon"], .8), ("boom", P["campeon"], 1), ("golpe", P["campeon"], 1), ("publico", P["campeon"] + .05, .8), ("campanada", P["campeon"], .35), ("cadena", W("l5", "norte"), .4),
-  ("batacazo", W("l6", "calculadoras") + .9, .35), ("brillo", P["dios"] + .2, .4), ("publico", P["casachi"] + .1, .45), *[("sello", W("l8", "cuatro") + i * .13, .45) for i in range(4)], ("rugido", P["racha"] + .05, .5),
-  *[("latido", P["nervioso"] + .1 + i * .55, .9) for i in range(2)], ("grillos", F0("m2") + .05, .7), ("boing", P["bueno"] + .15, .35), ("alarma", P["muchisimo"] + .1, .35), ("latido", P["muchisimo"] + .1, .9), ("latido", P["muchisimo"] + .45, .9), ("latido", P["muchisimo"] + .8, .9), ("publico", P["confio"] + .2, .4), ("rugido", W("m6", "domingo"), .6), ("boom", F0("m6") + .05, .9),
+  ("batacazo", W("l6", "calculadoras") + .9, .35), ("publico", P["casachi"] + .1, .45), *[("sello", W("l8", "cuatro") + i * .13, .45) for i in range(4)], ("rugido", P["racha"] + .05, .5),
+  ("rugido", W("m6", "domingo"), .6), ("boom", F0("m6") + .05, .9),
   *choca("pDEN"), ("sello", W("n2", "afc"), .5), ("hojas", P["bolsa"] + .1, .5), ("trombon", W("n3", "vergüenza"), .35), *[("tic", P["lista"] + .35 + i * .42, .8) for i in range(5)], ("sello", W("n4", "mínimo") - .7, .6), ("sello", W("n4", "jugar"), .7), ("batacazo", F0("n4") + .03, .4),
-  ("golpe", P["pHOU"] + .5, .7), *[("bip", P["bateria"] + .4 + i * .9, .3) for i in range(3)], ("bip", P["chat"] + .3, .35), ("sello", P["favor"] + .6, .5), ("sello", W("o4", "terminó"), .9), ("error", W("o4", "terminó") + .1, .4), ("publico", P["vamos"] + .05, .6), ("corneta", P["vamos"] + .1, .45),
+  ("golpe", P["pHOU"] + .5, .7), *[("bip", P["bateria"] + .4 + i * .9, .3) for i in range(3)],
   ("hojas", P["dos"] + .3, .5), ("hojas", P["dos"] + .9, .4), ("golpe", W("p2", "tres"), .8), ("boing", P["sorpresa"] + .3, .45), ("whoosh", P["fuera"] + .5, .5), ("trombon", F0("p4") - .3, .3), ("latido", P["importante"] + .1, .9), ("latido", P["importante"] + .75, .9),
   ("golpe", W("p6", "detroit"), .9), ("golpe", W("p6", "chicago"), .9), ("rugido", W("p6", "chicago") + .1, .5), ("ding2", F0("p7"), .4), ("boom", F0("p7") + .05, .7), ("publico", F0("p7"), .45)]
-ev += [("whoosh", v - .12, .1) for k, v in P.items() if v > 0 and k not in {"silencio", "ojos", "tension", "campeon", "no", "importante", "oido"}]
+ev += [("whoosh", v - .12, .1) for k, v in P.items() if v > 0 and k not in {"silencio", "ojos", "tension", "campeon", "importante", "oido"}]
 fx = Pista(DUR + .02); cache = {}
 for n, t, g in ev: cache.setdefault(n, FX[n]()); fx.pon(cache[n], max(0, t), g * .36)
 fx = np.pad(fx.fin(), (0, 2))[:N]

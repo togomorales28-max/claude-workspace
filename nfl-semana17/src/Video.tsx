@@ -27,7 +27,7 @@ export const Video: React.FC = () => {
   if (!ok) return <AbsoluteFill style={{background: '#000'}} />;
   const i = Math.max(0, PLANOS.findLastIndex((p) => t >= p.ini)); const pl = PLANOS[i], u = t - pl.ini, d = pl.fin - pl.ini, X = P[pl.id];
   // paneo continuo: el plano sale acelerando y el siguiente entra frenando en la misma dirección
-  const corte = ['silencio', 'ojos', 'tension', 'campeon', 'no', 'importante'].includes(pl.id), corteSig = ['silencio', 'ojos', 'tension', 'campeon', 'no', 'importante'].includes(PLANOS[i + 1]?.id);
+  const corte = ['silencio', 'ojos', 'tension', 'campeon', 'importante'].includes(pl.id), corteSig = ['silencio', 'ojos', 'tension', 'campeon', 'importante'].includes(PLANOS[i + 1]?.id);
   const sale = corteSig ? 0 : pl.id === 'fin' ? 0 : r(t, pl.fin - 0.15, 0.15) ** 3, entra = i && !corte ? (1 - r(u, 0, 0.26)) ** 3 : 0, k = Math.max(sale, entra);
   const x = 175 * (entra - sale), borron = k > 0.04 ? 16 * k : 0;
   return (
