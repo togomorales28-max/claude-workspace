@@ -2,10 +2,11 @@
 
 Video vertical para Curiosidades NFL: 1080x1920, 60 FPS, H.264 + AAC. Todo está animado por código (Remotion, React, Three.js, GSAP), con modelos de casco hechos en Blender.
 
-Salen dos versiones del mismo proyecto:
+Salen tres versiones del mismo proyecto:
 
 | Archivo | Contenido |
 |---|---|
+| `out/BALTIMORE_TERMINO_EL_ANO_ligera.mp4` | La recomendada para TikTok: 71 segundos y unos 50 MB |
 | `out/BALTIMORE_TERMINO_EL_ANO_corta.mp4` | 65-75 segundos, sin cinco frases del guion |
 | `out/BALTIMORE_TERMINO_EL_ANO.mp4` | Guion completo, palabra por palabra |
 
@@ -37,7 +38,8 @@ npm install
 npx remotion studio                                    # vista previa interactiva
 node scripts/prueba.mjs --hoja captura2:0.5 dexter:0.9 # fotogramas sueltos
 node scripts/render.mjs --previa                       # borrador rápido
-node scripts/render.mjs                                # las dos versiones finales
+node scripts/render.mjs                                # las versiones completa y corta
+.venv/bin/python scripts/mezcla.py --mini && node scripts/render.mjs --mini   # la ligera, con lo ya dibujado
 ```
 
 Los cascos se regeneran con Blender (`scripts/casco_blender.py`, `scripts/casco_ligero.py`).

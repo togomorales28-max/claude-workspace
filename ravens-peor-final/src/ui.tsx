@@ -13,8 +13,8 @@ const LARGAS = 17; // letras por bloque
 /** bloques de 1 a 4 palabras que no cruzan frases ni pausas */
 const bloques = (() => { const B: Palabra[][] = []; palabras.forEach((p, i) => { const u = B[B.length - 1], a = palabras[i - 1]; const junta = u && a && a.linea === p.linea && u.length < 4 && !/[.,?!:]$/.test(a.w) && p.ini - a.fin < 0.35 && u.reduce((s, x) => s + x.w.length, 0) + p.w.length <= LARGAS; if (junta) u.push(p); else B.push([p]); }); return B; })();
 /** subtítulos palabra por palabra; solo las claves cambian de color y tamaño */
-export const Subtitulos: React.FC<{t: number; y?: number}> = ({t, y = 1330}) => {
-  const i = bloques.findLastIndex((b) => t >= b[0].ini - 0.04); if (i < 0) return null; const b = bloques[i], sig = bloques[i + 1]?.[0].ini ?? DUR, fin = Math.min(b[b.length - 1].fin + 0.35, sig - 0.04); if (t > fin) return null;
+export const Subtitulos: React.FC<{t: number; y?: number; sin?: string[]}> = ({t, y = 1330, sin = []}) => {
+  const i = bloques.findLastIndex((b) => t >= b[0].ini - 0.04); if (i < 0) return null; const b = bloques[i]; if (sin.includes(b[0].linea)) return null; const sig = bloques[i + 1]?.[0].ini ?? DUR, fin = Math.min(b[b.length - 1].fin + 0.35, sig - 0.04); if (t > fin) return null;
   return <div style={{position: 'absolute', left: 70, width: 900, top: y, minHeight: 150, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 20, rowGap: 0}}>{b.map((p, j) => { const k = gs(t, p.ini - 0.04, 0.26, 'back.out(2.2)'), v = t >= p.ini - 0.04, on = t <= p.fin + 0.04;
     return <span key={j} style={{fontFamily: ANTON, fontSize: p.clave ? 100 : 84, lineHeight: 1.16, color: p.clave ? AMARILLO : CALIDO, opacity: v ? 1 : 0, textTransform: 'uppercase', display: 'inline-block', transform: `translateY(${(1 - k) * 34}px) scale(${0.72 + 0.28 * k + (p.clave && on ? 0.04 : 0)})`, WebkitTextStroke: '13px #0b0b0e', paintOrder: 'stroke fill', textShadow: '0 9px 20px rgba(0,0,0,.65)'}}>{p.w}</span>; })}</div>;
 };

@@ -7,11 +7,11 @@ import numpy as np, soundfile as sf
 from scipy.ndimage import uniform_filter1d
 import sintetizador as S
 from sintetizador import SR, T, seno, filt, reverb, Pista, norm, env, f, FX, rng
-from plan import CORTES
-R = Path(__file__).resolve().parent.parent; CORTA = "--corta" in sys.argv
+from plan import CORTES, MINI
+R = Path(__file__).resolve().parent.parent; ES_MINI = "--mini" in sys.argv; CORTA = ES_MINI or "--corta" in sys.argv; SUF = "_mini" if ES_MINI else "_corta" if CORTA else ""
 D = json.loads((R / "src/tiempos.json").read_text()); voz, _ = sf.read(R / "voz/narracion.wav")
 ORD = list(D["planos"]); fin_de = lambda p: D["planos"][ORD[ORD.index(p) + 1]] if p != ORD[-1] else D["dur"]
-Q = [(D["planos"][a], fin_de(b)) for a, b in CORTES] if CORTA else []
+Q = [(D["planos"][a], fin_de(b)) for a, b in (MINI if ES_MINI else CORTES)] if CORTA else []
 Q = [(np.ceil(a * 60) / 60, np.ceil(b * 60) / 60) for a, b in Q]
 def m(t):
     """segundo del video largo -> segundo de esta versión (None si se quitó)"""
@@ -20,7 +20,7 @@ def m(t):
 if CORTA:
     keep = np.ones(len(voz), bool)
     for a, b in Q: keep[int(a * SR):int(b * SR)] = False
-    voz = voz[keep]; json.dump([[int(round(a * 60)), int(round(b * 60))] for a, b in Q], open(R / "voz/cortes.json", "w"))
+    voz = voz[keep]; json.dump([[int(round(a * 60)), int(round(b * 60))] for a, b in Q], open(R / f"voz/cortes{SUF.replace('_corta', '')}.json", "w"))
 DUR = D["dur"] - sum(b - a for a, b in Q); P = {k: m(v) for k, v in D["planos"].items()}; G = {k: m(v) for k, v in D["golpes"].items()}
 N = int(round(DUR * 60) / 60 * SR); voz = np.pad(voz, (0, max(0, N - len(voz))))[:N]
 def W(l, p):
@@ -116,7 +116,7 @@ ev = [("boom", 0.05, .6), ("whoosh", P["torre"], .5), ("whoosh", P["torre"] + .5
   ("respira", P["captura2"] - .15, .5), *[("sello", P["captura2"] + (G["sack2"] - P["captura2"]) * (.16 + i * .17), .5) for i in range(3)], ("cascos", G["sack2"], 1.5), ("golpe", G["sack2"], 1.3),
   ("golpe", P["seacabo"] + .16, 1), ("boom", P["seacabo"] + .16, .8), ("trombon", F0("i4") + .02, .3), ("golpe", P["campeones"] and P["campeones"] + .35, .7), ("golpe", P["campeones"] and P["campeones"] + .57, .8), ("publico", P["campeones"] and P["campeones"] + .1, .8), ("brillo", P["asegurar"] and P["asegurar"] + .5, .5),
   ("golpe", P["kilos"] + .3, 1), ("conteo", P["kilos"] + .5, .5), ("conteo", P["kilos"] + .95, .5), ("ding", P["kilos"] + 1.6, .55), ("cascos", G["cae1"], .9), ("golpe", G["cae1"], 1.1), ("boing", G["cae1"] + .12, .5), ("cascos", G["cae2"], 1), ("golpe", G["cae2"], 1.2), ("boom", G["cae2"], .8), ("batacazo", F0("j2") + .02, .35),
-  ("hojas", P["enfin"] + .3, .4), ("whoosh", P["escritorio"] + .05, .4), ("corneta", W("k2", "campeón"), .25), ("brillo", W("k2", "campeón") + .1, .35), *[("golpe", P["banderines"] and P["banderines"] + a + .12, .45) for a in (.1, .3, .72)], ("ding", P["banderines"] and P["banderines"] + .95, .4),
+  ("hojas", P["enfin"] + .3, .4), *([("whoosh", P["escritorio"] + .05, .4), ("corneta", W("k2", "campeón"), .25), ("brillo", W("k2", "campeón") + .1, .35)] if P["escritorio"] is not None else []), *[("golpe", P["banderines"] and P["banderines"] + a + .12, .45) for a in (.1, .3, .72)], ("ding", P["banderines"] and P["banderines"] + .95, .4),
   ("whoosh", P["libreta"] + .05, .35), *[("lapiz", G["p1"] - .2 + i * .155, .34 + .1 * (i % 2)) for i in range(int((F0("k4") - G["p1"] + .3) / .155))], ("latido", P["uno"] + .5, .5), *[("lapiz", G["p3"] + i * .15, .5 + .12 * (i % 2)) for i in range(int((F0("k6") - G["p3"]) / .15))],
   *[("plumon", G["subraya"] - .05 + i * .27, .8) for i in range(3)], ("whoosh", DUR - .62, .8), ("tic", DUR - .1, .5)]
 ev += [("whoosh", v - .12, .12) for k, v in P.items() if v and k not in {"cero", "problema", "captura2", "negro", "seacabo", "enfin", "uno", "cuenta"}]
@@ -132,7 +132,7 @@ v = filt(voz, "high", 75); v = v + .22 * filt(v, "high", 3500); lento = uniform_
 mus[-int(.4 * SR):] *= np.linspace(1, 0, int(.4 * SR))[:, None]
 mix = v[:, None] * 1.25 + mus * duck[:, None] + amb * (1 - .4 * k)[:, None] + (fx * dfx)[:, None]
 q = int(.012 * SR); mix[:q] *= np.linspace(0, 1, q)[:, None]; mix[-q:] *= np.linspace(1, 0, q)[:, None]
-sal = R / ("public/mezcla_corta.wav" if CORTA else "public/mezcla.wav"); tmp = R / f"voz/_m{int(CORTA)}.wav"; sf.write(tmp, np.tanh(mix * 1.1) / 1.1, SR)
+sal = R / f"public/mezcla{SUF}.wav"; tmp = R / f"voz/_m{SUF}.wav"; sf.write(tmp, np.tanh(mix * 1.1) / 1.1, SR)
 o = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", "loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr; z = json.loads(o[o.rindex("{"):])
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", f"loudnorm=I=-14:TP=-1.2:LRA=11:measured_I={z['input_i']}:measured_TP={z['input_tp']}:measured_LRA={z['input_lra']}:measured_thresh={z['input_thresh']}:offset={z['target_offset']}:linear=true", "-ar", str(SR), sal], check=True); tmp.unlink()
 db = lambda x: round(20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9), 1); hab = ev_ > .5

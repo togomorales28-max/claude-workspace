@@ -21,3 +21,5 @@ GOLPES = dict(
 )
 # versión de 65-75 s: bloques de planos completos que se quitan (del primero al último, inclusive)
 CORTES = [("henry", "ventaja"), ("overtime", "overtime"), ("avance", "avance"), ("campeones", "asegurar"), ("banderines", "banderines")]
+# versión mini: además se va la frase "Cincinnati comienza el dos mil veintisiete..."
+MINI = CORTES[:-1] + [("escritorio", "banderines")]

@@ -39,7 +39,7 @@ export const Video: React.FC<{corta?: boolean}> = ({corta}) => {
       {X.dom?.(u, d, t)}
       {L.negro === 1 ? null : <><AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,.42) 0%, transparent 14%, transparent 62%, rgba(0,0,0,.5) 100%)'}} /><Firma op={X.firma?.(u, d) ?? 1} /></>}
       <Titular t={t} fin={ini('torre') + 0.1} />
-      {X.sinSub ? null : <Subtitulos t={t0} y={t < ini('torre') + 0.1 ? 1500 : X.subY ?? 1330} />}
+      {X.sinSub ? null : <Subtitulos sin={corta ? ['c1', 'f2', 'h2', 'j1', 'k2', 'k3'] : []} t={t0} y={t < ini('torre') + 0.1 ? 1500 : X.subY ?? 1330} />}
       </AbsoluteFill>
     </AbsoluteFill>
   );
