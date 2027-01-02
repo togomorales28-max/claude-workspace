@@ -6,7 +6,7 @@ Salen tres versiones del mismo proyecto:
 
 | Archivo | Contenido |
 |---|---|
-| `out/BALTIMORE_TERMINO_EL_ANO_ligera.mp4` | La recomendada para TikTok: 71 segundos y unos 50 MB |
+| `out/BALTIMORE_TERMINO_EL_ANO_ligera.mp4` | La recomendada para TikTok: 74 segundos y unos 56 MB |
 | `out/BALTIMORE_TERMINO_EL_ANO_corta.mp4` | 65-75 segundos, sin cinco frases del guion |
 | `out/BALTIMORE_TERMINO_EL_ANO.mp4` | Guion completo, palabra por palabra |
 
@@ -33,7 +33,7 @@ La voz, las tomas y los videos no se suben al repositorio (es público). Están 
 npm install
 # voz: necesita chatterbox-tts, faster-whisper, librosa, soundfile y scipy en .venv, y tu audio en mi_voz/referencia.wav
 .venv/bin/python scripts/voz.py --tomas 3              # tomas + revisión con Whisper
-.venv/bin/python scripts/tiempos.py --objetivo 60 --max 1.245 --fijar k3=301   # elige tomas y calcula la sincronía
+.venv/bin/python scripts/tiempos.py --objetivo 60 --max 1.245 --fijar k3=301,a1=1511,k2=711 --casa a2=2.775   # elige tomas y calcula la sincronía
 .venv/bin/python scripts/mezcla.py && .venv/bin/python scripts/mezcla.py --corta
 npx remotion studio                                    # vista previa interactiva
 node scripts/prueba.mjs --hoja captura2:0.5 dexter:0.9 # fotogramas sueltos
@@ -57,3 +57,6 @@ Cincinnati 37, Baltimore 30 en tiempo extra, 31 de diciembre de 2026.
 - Ja'Marr Chase: 12 recepciones, 185 yardas, 3 touchdowns (13, 7 y 5 yardas). El tercero, con 3:00 en el último cuarto, empató a 30.
 - Andrei Iosivas: touchdown de 8 yardas con 7:07 en el tiempo extra.
 - Dexter Lawrence: capturas de 9 y 12 yardas en las dos últimas jugadas de Baltimore (3.ª y 6, 4.ª y 15).
+
+## Inicio y final nuevos
+El inicio usa la copa con las doce uvas y el final, el cartel de SE BUSCA en la azotea (escenas `uvas`, `cartel`, `sebusca`, `ultimavez`, `recompensa` y `sorpresa`). `scripts/reusar.mjs` arma la versión ligera dibujando solo lo que cambió y tomando el resto de un render anterior.

@@ -4,7 +4,7 @@ Exageración: .50 normal, .65 emoción, .35 sarcasmo. CFG .45."""
 N, E, S, C = .50, .65, .35, .45
 L = [
  # 1 · contador de Año Nuevo
- ("a1", "Mientras tú estabas pensando en tus propósitos de *Año* *Nuevo,*", "Mientras tú estabas pensando en tus propósitos de Año Nuevo,", N, C, .05, .15),
+ ("a1", "Mientras tú estabas atragantándote con las doce *uvas* de *Año* *Nuevo,*", "Mientras tú estabas atragantándote con las doce uvas de Año Nuevo,", N, C, .05, .15),
  ("a2", "los *Baltimore* *Ravens* estaban buscando una nueva manera de *decepcionar* a su afición.", "los Báltimor Réivens estaban buscando una nueva manera de decepcionar a su afición.", N, C, .30, .15),
  ("a3", "Y vaya que la *encontraron.*", "Y vaya que la encontraron.", S, C, .38, .2),
  # 2 · los equipos
@@ -37,13 +37,14 @@ L = [
  ("i4", "Se *acabó* el partido.", "Se acabó el partido.", S, C, .34, .2),
  ("j1", "*Dos* capturas consecutivas para terminar el encuentro y asegurar el *campeonato* de la división.", "Dos capturas consecutivas para terminar el encuentro, y asegurar el campeonato de la división.", E, C, .24, .12),
  ("j2", "Imagínate terminar el año viendo al *mismo* señor de más de *ciento* *cincuenta* *kilos* caer *encima* de ti *dos* *veces* seguidas.", "Imagínate terminar el año viendo al mismo señor, de más de ciento cincuenta kilos, caer encima de ti dos veces seguidas.", S, C, .36, .14),
- # 8 · propósitos
+ # 8 · el cartel
  ("k1", "En fin.", "En fin.", S, C, .30, .2),
- ("k2", "*Cincinnati* comienza el dos mil veintisiete siendo *campeón* de la AFC Norte,", "Cincinati comienza el dos mil veintisiete siendo campeón de la a, efe, ce, Norte,", N, C, .08, .12),
+ ("k2", "Cincinnati, *campeón* de división.", "Cincinati, campeón de división.", N, C, .15, .15),
  ("k3", "Joe Burrow consigue su *tercer* campeonato divisional", "Yo Bárrou consigue su tercer campeonato divisional,", N, C, .08, .12),
- ("k4", "y Baltimore ya puede empezar a pensar en sus *propósitos* de Año Nuevo.", "y Báltimor ya puede empezar a pensar en sus propósitos de Año Nuevo.", S, C, .30, .12),
- ("k5", "Yo les recomiendo *uno.*", "Yo les recomiendo uno.", S, C, .55, .2),
- ("k6", "*Bloquear* a *Dexter* *Lawrence.*", "Bloquear, a Dékster Lórens.", S, C, 1.85, .25),
+ ("m1", "Y en Baltimore ya pegaron un *cartel.*", "Y en Báltimor, ya pegaron un cartel.", N, C, .22, .12),
+ ("m2", "*Se* *busca.*", "¡Se busca!", E, C, .38, .15),
+ ("m3", "Visto por *última* *vez* encima del *quarterback.*", "Visto por última vez, encima del cuórterbak.", S, C, .34, .28),
+ ("m4", "¿Recompensa? La que quieran. Nomás *bloquéenlo.*", "¿Recompensa? La que quieran. Nomás, bloquéenlo.", S, C, 1.8, .25),
 ]
 CORTE = set()
 if __name__ == "__main__":

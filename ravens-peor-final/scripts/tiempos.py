@@ -7,7 +7,7 @@ from lineas import L, CORTE
 from plan import PLANOS, GOLPES
 from voz import norm
 R = Path(__file__).resolve().parent.parent
-p = argparse.ArgumentParser(); p.add_argument("--objetivo", type=float, default=99); p.add_argument("--fijar", default=""); p.add_argument("--max", type=float, default=1.0)
+p = argparse.ArgumentParser(); p.add_argument("--objetivo", type=float, default=99); p.add_argument("--fijar", default=""); p.add_argument("--casa", default="", help="a2=2.775: la línea arranca a un número entero de fotogramas de ese segundo"); p.add_argument("--max", type=float, default=1.0)
 a = p.parse_args(); fijas = dict(x.split("=") for x in a.fijar.split(",") if x)
 INI = 0.10
 
@@ -59,7 +59,9 @@ fac = min(a.max, max(1.0, habla / (a.objetivo - pausas))); print(f"habla {habla:
 SR = 48000; t = INI; pista = []; W = []; lin = {}
 pista.append(np.zeros(int(INI * SR)))
 tmp = R / "voz/_t.wav"; tm2 = R / "voz/_t2.wav"
+casa = dict(x.split("=") for x in a.casa.split(",") if x)
 for k, w, sr, ps, pausa in piezas:
+    if k in casa: q = (float(casa[k]) - t) * 60 % 1 / 60; pista.append(np.zeros(int(round(q * SR)))); t += q
     sf.write(tmp, w, sr); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", f"rubberband=tempo={fac}:formant=preserved:pitchq=quality,aresample={SR}" if fac > 1.001 else f"aresample={SR}", tm2], check=True)
     x, _ = sf.read(tm2); x = x / (np.sqrt(np.mean(x[np.abs(x) > .02] ** 2)) + 1e-9) * .13
     for q in ps: W.append(dict(w=q["w"], clave=q["clave"], linea=k, ini=round(t + q["ini"] / fac, 3), fin=round(t + q["fin"] / fac, 3)))
