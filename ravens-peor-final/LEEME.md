@@ -22,7 +22,7 @@ La voz, las tomas y los videos no se suben al repositorio (es público). Están 
 | Escenas 1-2 (contador, cascos) | `src/escenas/a_apertura.tsx` |
 | Escenas 3-4 (partido, Chase) | `src/escenas/b_partido.tsx` |
 | Escenas 5-7 (tiempo extra, touchdown, capturas) | `src/escenas/c_extra.tsx` |
-| Escena 8 (escritorio y libreta) | `src/escenas/d_remate.tsx` |
+| Escena 8 (escritorio y azotea) | `src/escenas/d_remate.tsx` |
 | Subtítulos, titular, fichas de datos | `src/ui.tsx` |
 | Colores y tipografías | `src/lib.ts` |
 | Estadio, jugadas, cámara y posproceso | `src/motor/` |
@@ -33,7 +33,7 @@ La voz, las tomas y los videos no se suben al repositorio (es público). Están 
 npm install
 # voz: necesita chatterbox-tts, faster-whisper, librosa, soundfile y scipy en .venv, y tu audio en mi_voz/referencia.wav
 .venv/bin/python scripts/voz.py --tomas 3              # tomas + revisión con Whisper
-.venv/bin/python scripts/tiempos.py --objetivo 60 --max 1.245 --fijar k3=301,a1=1511,k2=711 --casa a2=2.775   # elige tomas y calcula la sincronía
+.venv/bin/python scripts/tiempos.py --objetivo 60 --max 1.245 --fijar k3=301,k2=711   # elige tomas y calcula la sincronía
 .venv/bin/python scripts/mezcla.py && .venv/bin/python scripts/mezcla.py --corta
 npx remotion studio                                    # vista previa interactiva
 node scripts/prueba.mjs --hoja captura2:0.5 dexter:0.9 # fotogramas sueltos
@@ -59,4 +59,5 @@ Cincinnati 37, Baltimore 30 en tiempo extra, 31 de diciembre de 2026.
 - Dexter Lawrence: capturas de 9 y 12 yardas en las dos últimas jugadas de Baltimore (3.ª y 6, 4.ª y 15).
 
 ## Inicio y final nuevos
-El inicio usa la copa con las doce uvas y el final, el cartel de SE BUSCA en la azotea (escenas `uvas`, `cartel`, `sebusca`, `ultimavez`, `recompensa` y `sorpresa`). `scripts/reusar.mjs` arma la versión ligera dibujando solo lo que cambió y tomando el resto de un render anterior.
+El inicio usa los cascos peleando por el último taco y el final, el cartel de SE BUSCA en la azotea (escenas `taco`, `cartel`, `sebusca`, `ultimavez`, `recompensa` y `sorpresa`). `scripts/reusar.mjs` arma la versión ligera dibujando solo lo que cambió y tomando el resto de un render anterior.
+Con `--todo`, `reusar.mjs` dibuja la versión ligera completa desde cero.

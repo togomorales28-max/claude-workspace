@@ -1,4 +1,5 @@
 // Versión ligera reutilizando planos ya dibujados de un render anterior: solo dibuja lo que cambió.
+//   --todo dibuja todos los planos de la versión ligera desde cero
 //   node scripts/reusar.mjs <viejo.mp4> <tiempos viejos.json> <dir con ot.mp4 y unionN.mp4>
 // Los planos reutilizados deben estar a un número entero de fotogramas del original (tiempos.py --casa).
 import {bundle} from '@remotion/bundler';
@@ -8,12 +9,12 @@ import {existsSync, mkdirSync, readFileSync, renameSync} from 'node:fs';
 import {join} from 'node:path';
 import {CHROME, RAIZ} from './comun.mjs';
 const [viejo, tv, dv] = process.argv.slice(2), lee = (f) => JSON.parse(readFileSync(f)), T = lee(join(RAIZ, 'src/tiempos.json')), V = lee(tv), Q = lee(join(RAIZ, 'voz/cortes_mini.json')), N = Math.round(T.dur * 60), D = join(RAIZ, 'out/nuevo'); mkdirSync(D, {recursive: true});
-const c = (x) => Math.ceil(x * 60 - 1e-6), P = T.planos, W = V.planos, dx = Math.round((P.buscando - W.buscando) * 60), A = c(P.buscando), B = c(P.escritorio); // [A, B) se reutiliza
+const c = (x) => Math.ceil(x * 60 - 1e-6), P = T.planos, W = V.planos, dx = Math.round((P.buscando - W.buscando) * 60), todo = process.argv.includes('--todo'), A = todo ? N : c(P.buscando), B = c(P.escritorio); // [A, B) se reutiliza
 console.log('desfase', dx, 'fotogramas; planos desalineados:', Object.keys(P).filter((k) => W[k] !== undefined && P[k] >= P.buscando && P[k] <= P.escritorio && Math.abs((P[k] - W[k]) * 60 - dx) > 0.1).join() || 'ninguno');
 const R = []; let u = 0; for (const [x, y] of [...Q, [N, N]]) { if (x > u) R.push([u, x]); u = y; }
 const J = 9, a = c(P.apagon), b = c(P.overtime), PAR = [[a, b, join(dv, 'ot.mp4')], ...Q.filter(([, y]) => y <= B).map(([, y]) => [y, y + J, join(dv, `union${y - dx}.mp4`)])].sort((p, q) => p[0] - q[0]);
 const piezas = [], dib = []; for (const [x, y] of R) { let k = x; while (k < y) {
-  if (k < A || k >= B) { const z = Math.min(y, k < A ? A : N, k + 150), f = join(D, `${k}-${z}.mp4`); dib.push([k, z, f]); piezas.push([f, 0, z - k]); k = z; continue; }
+  if (k < A || k >= B) { const z = Math.min(y, k < A ? A : N, k + 222), f = join(D, `${k}-${z}.mp4`); dib.push([k, z, f]); piezas.push([f, 0, z - k]); k = z; continue; }
   const p = PAR.find(([s]) => s === k); if (p) { piezas.push([p[2], 0, p[1] - p[0]]); k = p[1]; continue; }
   const z = Math.min(y, B, ...PAR.map(([s]) => s).filter((s) => s > k)); piezas.push([viejo, k - dx, z - dx]); k = z; } }
 const falta = dib.filter(([, , f]) => !existsSync(f)), t0 = Date.now(), opt = {browserExecutable: CHROME, chromiumOptions: {gl: 'swangle'}, logLevel: 'error'};

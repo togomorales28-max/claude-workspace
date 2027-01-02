@@ -4,7 +4,7 @@ Exageración: .50 normal, .65 emoción, .35 sarcasmo. CFG .45."""
 N, E, S, C = .50, .65, .35, .45
 L = [
  # 1 · contador de Año Nuevo
- ("a1", "Mientras tú estabas atragantándote con las doce *uvas* de *Año* *Nuevo,*", "Mientras tú estabas atragantándote con las doce uvas de Año Nuevo,", N, C, .05, .15),
+ ("a1", "Mientras tú te peleabas por el último *taco,*", "Mientras tú te peleabas por el último taco,", N, C, .05, .15),
  ("a2", "los *Baltimore* *Ravens* estaban buscando una nueva manera de *decepcionar* a su afición.", "los Báltimor Réivens estaban buscando una nueva manera de decepcionar a su afición.", N, C, .30, .15),
  ("a3", "Y vaya que la *encontraron.*", "Y vaya que la encontraron.", S, C, .38, .2),
  # 2 · los equipos

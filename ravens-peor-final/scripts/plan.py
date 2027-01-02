@@ -1,6 +1,6 @@
 """Qué palabra dispara cada plano y cada golpe: (id, línea, palabra | None = inicio | '$fin', desfase s)."""
 PLANOS = [
- ("exterior", "a1", None, 0), ("uvas", "a1", "atragantándote", 0), ("buscando", "a2", None, 0), ("cuenta", "a2", "decepcionar", -.35), ("cero", "a3", "encontraron", 0),
+ ("exterior", "a1", None, 0), ("taco", "a1", "peleabas", 0), ("buscando", "a2", None, 0), ("cuenta", "a2", "decepcionar", -.35), ("cero", "a3", "encontraron", 0),
  ("casco_cin", "b1", None, 0), ("afcnorte", "b1", "campeón", 0), ("casco_bal", "b2", None, 0), ("frente", "b2", "podían", 0), ("choque", "b2", "intentar", 0),
  ("henry", "c1", None, 0), ("ventaja", "c1", "parecía", 0), ("inconveniente", "c2", None, 0), ("chase", "c2", "ja'marr", 0),
  ("doce", "d1", None, 0), ("yardas", "d2", None, 0), ("tds", "d3", None, 0), ("tarjeta", "d4", None, 0), ("demanda", "d5", None, 0),

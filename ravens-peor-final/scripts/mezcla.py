@@ -35,7 +35,7 @@ def sig(p):
 
 # ---- música propia de este video ----
 def misterio(dur):
-    """trap oscuro con campanas de fin de año"""
+    """trap oscuro con campanas"""
     r = [38, 38, 34, 33]; ac = [[62, 65, 69], [62, 65, 70], [58, 62, 65], [57, 61, 64]]; mel = [(0, 86), (.75, 81), (1.5, 82), (2.25, 77), (3, 81), (3.5, 80)]
     def c(p, t, b, k):
         p.pon(S.cuerdas([x - 12 for x in ac[k % 4]], 4 * b, .3), t, .20)
@@ -102,7 +102,7 @@ niv = [(a, v) for a, v in niv if a is not None]; c = np.zeros(N)
 for a, v in niv: c[int(a * SR):] = v
 c2 = uniform_filter1d(c, int(.25 * SR)); i = int(G["sack2"] * SR); j = int(sig("campeones") * SR); c2[i:j] = 0; c2[:i] = np.where(t[:i] > G["sack2"] - .2, .8, c2[:i]); amb = amb * (c2 * .010)[:, None]
 # ---- efectos: (nombre, segundo, volumen) ----
-ev = [("boom", 0.05, .6), ("whoosh", P["uvas"], .5), *[("boing", P["uvas"] + .3 + i * (P["buscando"] - P["uvas"] - .4) / 5, .16) for i in range(5)], *[("atrapa", P["uvas"] + .5 + i * (P["buscando"] - P["uvas"] - .6) / 11, .3) for i in range(12)], ("cohete", .55, .3), ("cohete", 1.3, .3), ("hojas", P["buscando"] + .25, .18), ("hojas", P["buscando"] + 1.3, .15), ("subida", G["cero"] - 1.0, .55), ("boom", G["cero"], .9), ("particulas", G["cero"] + .02, .6), ("cohete", G["cero"] + .1, .5), ("publico", G["cero"] + .1, .6), ("ding", G["cero"] + 1.1, .4),
+ev = [("boom", 0.05, .6), ("whoosh", P["taco"], .5), *[("atrapa", P["taco"] + .12 + i * .37, .3) for i in range(int((P["buscando"] - P["taco"] - .5) / .37) + 1)], ("boing", P["buscando"] - .42, .35), ("whoosh", P["buscando"] - .35, .4), ("hojas", P["buscando"] + .25, .18), ("hojas", P["buscando"] + 1.3, .15), ("subida", G["cero"] - 1.0, .55), ("boom", G["cero"], .9), ("particulas", G["cero"] + .02, .6), ("publico", G["cero"] + .1, .6), ("ding", G["cero"] + 1.1, .4),
   ("whoosh", P["casco_cin"], .5), ("golpe", P["casco_cin"] + .35, .5), ("corneta", P["afcnorte"] + .05, .28), ("golpe", P["afcnorte"] + .34, .55), ("brillo", P["afcnorte"] + .6, .35), ("whoosh", P["casco_bal"], .5), ("trueno", P["casco_bal"] + .1, .35), ("latido", P["casco_bal"] + 1, .5), ("publico", P["frente"] + .05, .25),
   ("subida", G["impacto"] - .9, .5), ("cascos", G["impacto"], 1.15), ("boom", G["impacto"], .8), ("publico", G["impacto"] + .1, .5),
   ("golpe", P["henry"] and P["henry"] + 1.3, .6), ("publico", P["henry"] and P["henry"] + 1.2, .4), ("ding", P["ventaja"] and P["ventaja"] + .4, .4), ("scratch", P["inconveniente"] - .12, .5), ("latido", P["inconveniente"] + .5, .7), ("latido", P["inconveniente"] + 1.2, .8), ("golpe", P["chase"] + .24, 1), ("boom", P["chase"] + .24, .8), ("rugido", P["chase"] + .3, .4), ("publico", P["chase"] + .3, .5),
@@ -116,7 +116,7 @@ ev = [("boom", 0.05, .6), ("whoosh", P["uvas"], .5), *[("boing", P["uvas"] + .3 
   ("respira", P["captura2"] - .15, .5), *[("sello", P["captura2"] + (G["sack2"] - P["captura2"]) * (.16 + i * .17), .5) for i in range(3)], ("cascos", G["sack2"], 1.5), ("golpe", G["sack2"], 1.3),
   ("golpe", P["seacabo"] + .16, 1), ("boom", P["seacabo"] + .16, .8), ("trombon", F0("i4") + .02, .3), ("golpe", P["campeones"] and P["campeones"] + .35, .7), ("golpe", P["campeones"] and P["campeones"] + .57, .8), ("publico", P["campeones"] and P["campeones"] + .1, .8), ("brillo", P["asegurar"] and P["asegurar"] + .5, .5),
   ("golpe", P["kilos"] + .3, 1), ("conteo", P["kilos"] + .5, .5), ("conteo", P["kilos"] + .95, .5), ("ding", P["kilos"] + 1.6, .55), ("cascos", G["cae1"], .9), ("golpe", G["cae1"], 1.1), ("boing", G["cae1"] + .12, .5), ("cascos", G["cae2"], 1), ("golpe", G["cae2"], 1.2), ("boom", G["cae2"], .8), ("batacazo", F0("j2") + .02, .35),
-  ("hojas", P["enfin"] + .3, .4), *([("whoosh", P["escritorio"] + .05, .4), ("corneta", W("k2", "campeón"), .25), ("brillo", W("k2", "campeón") + .1, .35)] if P["escritorio"] is not None else []), *[("golpe", P["banderines"] and P["banderines"] + a + .12, .45) for a in (.1, .3, .72)], ("ding", P["banderines"] and P["banderines"] + .95, .4),
+  ("golpe", P["enfin"] + .05, .5), *([("whoosh", P["escritorio"] + .05, .4), ("corneta", W("k2", "campeón"), .25), ("brillo", W("k2", "campeón") + .1, .35)] if P["escritorio"] is not None else []), *[("golpe", P["banderines"] and P["banderines"] + a + .12, .45) for a in (.1, .3, .72)], ("ding", P["banderines"] and P["banderines"] + .95, .4),
   ("hojas", G["pega"] - .3, .5), ("golpe", G["pega"] + .02, .8), *[("mazo", G["pega"] + .2 + i * .13, .4) for i in range(4)], ("boom", G["busca"], .7), ("sello", G["busca"], .7), *[("plumon", x, .6) for x in (G["encimaq"] - .22, G["encimaq"] + .05, P["recompensa"] + .58, P["recompensa"] + .8)],
   ("cohete", G["salto"] - .1, .2), ("cascos", G["salto"] + .34, 1.1), ("boom", G["salto"] + .34, 1), ("golpe", G["salto"] + .34, 1.1), ("rugido", G["salto"] + .4, .35), ("hojas", G["salto"] + .4, .4), ("whoosh", DUR - .62, .8), ("tic", DUR - .1, .5)]
 ev += [("whoosh", v - .12, .12) for k, v in P.items() if v and k not in {"cero", "problema", "captura2", "negro", "seacabo", "enfin", "sorpresa", "cuenta"}]
